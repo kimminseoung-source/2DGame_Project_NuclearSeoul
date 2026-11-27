@@ -54,6 +54,7 @@ HEAD_HITSTOP = 0.06              # s the game stalls on a head shot/blow that en
 
 from supplies import KINDS, PILL_EFFECT, Supply
 from vision_cone import CONE_HALF, VisionCone, ray_hit
+import zombie_spawn
 
 
 WAVE_TOTAL = 12              # infected in this area, the starting ones included
@@ -146,6 +147,11 @@ class Game:
         self.zombies = [Zombie(self.zombie_look, s[0], s[1],
                                crawler=s[2] == "crawler" if len(s) > 2 else random.random() < infected.CRAWLER_SHARE)
                         for s in ZOMBIE_STARTS]
+        # the alley (2026-11-27): nobody placed beforehand, they come in from off screen (zombie_spawn.py)
+        self.trickle = zombie_spawn.ON and not area.TEST_ARENA
+        if self.trickle:
+            self.zombies = []
+        self.spawner = zombie_spawn.Spawner()
         self.effects = []
         # the station (2026-11-18 "역에서 기차가 도착할 때까지 디펜스", "군인, 민간인들이 있다"): people
         # wait by the exit; E there starts the defense, the train comes after DEFENSE_TIME
@@ -625,6 +631,8 @@ class Game:
         self.jolt("light")                               # the gun kicks
         if self.senses:
             self.make_noise(shot["noise"])
+            if self.trickle and self.defense is None and not self.dev.no_spawn:
+                self.spawner.on_gunshot(self, self.hero.x, self.hero.y)   # a pack answers from off screen
         return struck
 
     def hero_sees(self, zombie):
@@ -743,6 +751,10 @@ class Game:
             z.state, z.target, z.memory = "search", (random.uniform(200, ROOM_W - 200),
                                                      random.uniform(150, ROOM_H - 150)), 8.0
         return self.arrive(z)
+
+    def zombie_keep_out(self):
+        """Where an off-screen arrival may not appear: the fenced station until it opens."""
+        return [] if self.station_open else [self.station_zone]
 
     def new_arrival(self, x, y):
         """Alley only, never the defense (2026-11-26 사용자 "디펜스 요소는 빼고"): from the
@@ -1027,10 +1039,13 @@ class Game:
             if self.defense <= 0:
                 self.train_arrives()
         defending = self.defense is not None
-        if not hero.dead and self.director.update(world_dt, self):   # the director: is it time?
+        if self.trickle and not defending:                # the alley: steady arrivals from off screen
+            if not hero.dead and not self.dev.no_spawn:
+                self.spawner.update(world_dt, self)
+        elif not hero.dead and self.director.update(world_dt, self):   # the director: is it time?
             if self.to_spawn > 0 and not self.dev.no_spawn:
                 self.spawn()
-        if not self.cleared and not defending and self.to_spawn == 0 and all(not z.alive for z in self.zombies):
+        if not self.cleared and not defending and not self.trickle and self.to_spawn == 0 and all(not z.alive for z in self.zombies):
             self.cleared = True
             self.message = "구역 정리! R로 다시 해 보기"
         # the camera may go HUD_PAD past the top edge so nothing up there hides under the HUD bar

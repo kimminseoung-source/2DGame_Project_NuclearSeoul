@@ -19,6 +19,8 @@ import bag_screen
 import dev_tools
 import ui
 from play import Game
+import zombie_spawn
+zombie_spawn.ON = True   # the real game: alley infected come in from off screen (older checks keep the fixed starts)
 if os.environ.get("BUSAN_HERO") != "sword":   # red-jacket hero, gun + melee swap (2026-11-25)
     from pistol_hero import RedJacketGame as Game
 from settings import EXPOSURE_ON, HEIGHT, WIDTH
