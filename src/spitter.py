@@ -42,52 +42,97 @@ def ray_circle_entry(x, y, ux, uy, cx, cy, radius):
     return max(0., along - sqrt(disc))
 
 
+SPLASH = 18.0                 # px: landing within this of the hero hits him (= the tell's ring)
+MOUTH = 40.0                  # px above the ground the gob leaves from (bodies are drawn +40)
+POP_TIME = .28                # s the splat lasts where it lands
+
+
+def landing(x, y, aim):
+    """Where a gob from (x, y) at `aim` comes down: the aim (no further than SHOT_RANGE), or the
+    first wall on the way. The tell and SpitShot both use this, so they always agree."""
+    dx, dy = aim[0] - x, aim[1] - y
+    length = hypot(dx, dy) or 1.
+    ux, uy = dx / length, dy / length
+    far = min(length, SHOT_RANGE)
+    walls = near_blocks(min(x, x + ux * far) - SpitShot.radius, min(y, y + uy * far) - SpitShot.radius,
+                        max(x, x + ux * far) + SpitShot.radius, max(y, y + uy * far) + SpitShot.radius)
+    wall = min((ray_rect_entry(x, y, ux, uy, (l - SpitShot.radius, b - SpitShot.radius,
+                                              r + SpitShot.radius, t + SpitShot.radius))
+                for l, b, r, t in walls), default=float('inf'))
+    far = min(far, wall)
+    return x + ux * far, y + uy * far, ux, uy, far
+
+
 class SpitShot:
+    """A lobbed gob (2026-11-27 사용자 "날아가다 떨어져서 거기서 펑 없어지면"): it arcs to the
+    locked aim on the ground, its shadow running along the tell's line, and bursts where it lands.
+    Only the burst hurts: the hero within SPLASH of it then."""
     radius = 3.
 
     def __init__(self, owner, aim):
         self.owner = owner
-        self.x = owner.x + (owner.facing * 16 if getattr(owner, 'ranged', False) else 0.)
-        self.y = owner.y
-        dx, dy = aim[0] - self.x, aim[1] - self.y
-        length = hypot(dx, dy) or 1.
-        self.ux, self.uy = dx / length, dy / length
-        self.left = SHOT_RANGE
+        self.x0 = self.x = owner.x + (owner.facing * 16 if getattr(owner, 'ranged', False) else 0.)
+        self.y0 = self.y = owner.y
+        self.lx, self.ly, self.ux, self.uy, self.dist = landing(self.x, self.y, aim)
+        self.flight = max(.3, self.dist / SHOT_SPEED)
+        self.peak = 26. + self.dist * .12
+        self.age = 0.
+        self.left = self.dist
+
+    @property
+    def height(self):
+        f = min(1., self.age / self.flight)
+        return MOUTH * (1 - f) + 4 * self.peak * f * (1 - f)
 
     def update(self, dt, game):
-        step = min(self.left, SHOT_SPEED * dt)
-        if step <= 0:
-            return self.left > 0
-        end_x, end_y = self.x + self.ux * step, self.y + self.uy * step
-        walls = near_blocks(min(self.x, end_x) - self.radius, min(self.y, end_y) - self.radius,
-                            max(self.x, end_x) + self.radius, max(self.y, end_y) + self.radius)
-        wall = min((ray_rect_entry(self.x, self.y, self.ux, self.uy,
-                    (l - self.radius, b - self.radius, r + self.radius, t + self.radius))
-                    for l, b, r, t in walls), default=float('inf'))
+        self.age += dt
+        f = min(1., self.age / self.flight)
+        self.x, self.y = self.x0 + (self.lx - self.x0) * f, self.y0 + (self.ly - self.y0) * f
+        self.left = self.dist * (1 - f)
+        if f < 1.:
+            return True
         hero = game.hero
-        hit = float('inf') if hero.dead else ray_circle_entry(
-            self.x, self.y, self.ux, self.uy, hero.x, hero.y, 12 + self.radius)
-        travel = min(step, wall, hit)
-        self.x += self.ux * travel
-        self.y += self.uy * travel
-        self.left -= travel
-        if wall <= min(step, hit):
-            return False
-        if hit <= step:
+        if not hero.dead and hypot(hero.x - self.lx, hero.y - self.ly) <= SPLASH:
             if not hero.invulnerable and not game.dev.god:
                 game.spit_hit(self)
-            return False          # dodging consumes the shot; no delayed hit
-        return self.left > 0
+        if hasattr(game, 'effects'):
+            game.effects.append(SpitPop(self.lx, self.ly))
+        return False
 
     def draw(self, cx, cy):
         # Effect only: body art is never drawn in code.
-        x, y = self.x - cx, self.y - cy + 40
         q = 1 / DOT
-        for ox, oy, r, colour in ((-self.ux * 5, -self.uy * 5, 1, (78, 112, 29)),
+        gx, gy = round((self.x - cx) * DOT) / DOT, round((self.y - cy) * DOT) / DOT
+        pico2d.draw_rectangle(gx - 2*q, gy - q, gx + 2*q, gy + q, 24, 28, 18, filled=True)   # shadow
+        y = gy + self.height
+        for ox, oy, r, colour in ((-self.ux * 5, 2, 1, (78, 112, 29)),
                                   (0, 0, 2, (117, 165, 31)), (0, 0, 1, (216, 246, 89))):
-            px, py = round((x + ox) * DOT) / DOT, round((y + oy) * DOT) / DOT
+            px, py = round((gx + ox) * DOT) / DOT, round((y + oy) * DOT) / DOT
             pico2d.draw_rectangle(px - r*q, py - r*q, px + r*q, py + r*q, *colour, filled=True)
 
+
+class SpitPop:
+    """The splat where a gob lands: a puff and drops thrown out, gone in POP_TIME."""
+    DROPS = ((1, 0), (.7, .7), (0, 1), (-.7, .7), (-1, 0), (-.7, -.7), (0, -1), (.7, -.7))
+
+    def __init__(self, x, y):
+        self.x, self.y, self.age = x, y, 0.
+
+    def update(self, dt):
+        self.age += dt
+        return self.age < POP_TIME
+
+    def draw(self, cx, cy):
+        p, q = self.age / POP_TIME, 1 / DOT
+        x, y = self.x - cx, self.y - cy
+        if p < .4:
+            r = (2 + p * 10) * q
+            pico2d.draw_rectangle(x - r, y - r * .6, x + r, y + r * .6, 216, 246, 89, filled=True)
+        for dx, dy in self.DROPS:
+            d = SPLASH * (.3 + p * .8)
+            px, py = round((x + dx * d) * DOT) / DOT, round((y + dy * d * .6) * DOT) / DOT
+            colour = (117, 165, 31) if p < .6 else (78, 112, 29)
+            pico2d.draw_rectangle(px - q, py - q, px + q, py + q, *colour, filled=True)
 
 class SpitterLook:
     def __init__(self, folder=ART):

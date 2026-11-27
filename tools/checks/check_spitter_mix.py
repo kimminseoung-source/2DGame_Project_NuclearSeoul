@@ -63,7 +63,7 @@ s = Spitter(game.spitter_look, 300., 200.)
 s.facing, s.aim, s.state, s.timer, s.windup = -1, (120., 260.), 'windup', .4, .8
 (sx, sy), aim = attack_tells.spit_path(s)
 shot = SpitShot(s, s.aim)
-if (round(sx, 3), round(sy, 3)) != (round(shot.x, 3), round(shot.y, 3)) or aim != s.aim:
+if (round(sx, 3), round(sy, 3)) != (round(shot.x, 3), round(shot.y, 3)) or (round(aim[0], 3), round(aim[1], 3)) != (round(shot.lx, 3), round(shot.ly, 3)):
     fails.append(f'tell start {(sx, sy)} vs shot {(shot.x, shot.y)}')
 game.zombies = [s]
 game.draw()                                   # the tell draws without errors

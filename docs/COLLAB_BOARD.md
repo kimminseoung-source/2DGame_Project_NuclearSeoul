@@ -16,6 +16,8 @@
 
 ## 지금 목표
 
+- [확정] 애니메이션은 칼 정지→칼 걷기→칼 공격→권총 통일→앞뒤 방향 순으로, 이후 구르기/피격·사망/줍기·교체를 진행한다. 단계마다 사용자 확인, 자연스러움 부족 시 현재 단계 수정. **Claude용 현재 그림/검수/승인 상태는 [GRAPHICS_HANDOFF.md](collab/GRAPHICS_HANDOFF.md)를 먼저 읽는다.** 현재 칼 정지v3 승인 대기. — 2026-11-27
+
 - [확정] **그림은 사용자가 GPT와 직접 작업.** Claude는 받은 그림을 게임에 연결·검증(요청 시)만 한다. Claude의 `codex exec` 그림 부탁은 중단. 사용자: "그냥 그림 작업은 따로 GPT한테 맡기겠습니다". — 2026-11-27
 
 - [확정] 그래픽·UI 기준: 차가운 회청색 + 초록 위험, 3/4 탑뷰, 세상 물건 같은 UI → **[ART_BIBLE.md](planning/ART_BIBLE.md) 초안, 기준 장면 보고 확정**. — 2026-11-25
@@ -32,7 +34,8 @@
 
 | 누구 | 할 일 | 고치는 파일 | 시작 |
 |---|---|---|---|
-| GPT 관리 | [설치 승인·진행 중] 사용자 "설치 필요한거 하세요". 별도 `busan_ai/pixeloe_trial/.venv`에 PixelOE CPU 설치→정지1장 비교·자체 검수. 첨부 그림의 도트 느낌을 참고하며 기존 원화·게임은 보존 | `docs/plans/2026-11-27_PixelOE_단일원화_비교.md`, `assets/characters/previews/pixeloe_trial_v1/`, `tools/sprites/compare_pixeloe_idle.py` | 11-27 |
+| 사용자/독립 검수 대기 | 손잡이v3: 잘못 늘어난 손/그립축/칼날 뿌리9px 국소 수정. 범위 밖 변경0·머리/다리 보존·반투명0. 다음: 손 확대와 실제 크기에서 쥐는 모양 판단 | `assets/characters/previews/hero_sword_up_v3/README.md`, `grip_detail.png`(편집 완료) | 11-27 |
+| GPT→Claude/사용자 | [정지 비교 자체검수 완료·독립 재검증 대기] PixelOE CPU 설치/실행 끝. 비교 결과 기준 그림보다 개선 근거 부족→주인공 대체 보류. 다음 첫 단계: `pixeloe_trial_v1/README.md`·비교PNG·validation 재확인. 게임 미연결 | `assets/characters/previews/pixeloe_trial_v1/`, `tools/sprites/compare_pixeloe_idle.py`(편집 완료) | 11-27 |
 | (비어 있음) | | | |
 
 ## 다음 후보 (사용자가 고르면 "진행 중"으로)
@@ -56,6 +59,12 @@
 | 배경 비교 시안: 지금 골목 한 조각을 도트 타일·소품으로(같은 구도) — 차이를 보고 결정 | GPT 대기(11-27 이후) | [requests/2026-11-25_기준장면.md](collab/requests/2026-11-25_기준장면.md) |
 
 ## 끝남 (최근 것 위로, 오래된 건 DEVLOG로)
+- **[확정] 원거리 피폭체 공격 경로: 포물선+떨어진 자리 펑 (Claude, 11-27)**: 사용자 "날아가다 떨어져서 펑". 침이 겨냥한 땅(벽이면 벽)에 떨어져 터짐, 반경 18px 안 피해 12, 그림자가 예고선 따라감, 예고선 끝=착지점(같은 함수). 검수 check_spitter 9/9·run_all 83/83. 남은 것: 실제 플레이 미확인. src/spitter.py·src/attack_tells.py만(play.py 안 건드림).
+- [끝남·단계 확인/Claude 고정 인수인계] 2026-11-27 GPT: **한 일** `docs/collab/GRAPHICS_HANDOFF.md`에 현재v3/기준/미채택본·수정/검수/승인·8단계와 자연스러움/중간 확인 기준 정리, AGENTS·상태표에 먼저 읽을 링크 추가. **검증** 실제 로더가 기존MELEE 폴더 사용·v3 validation 대조, 문서/링크 확인. **남은 일** 칼 정지v3 사용자 승인/독립 검수. **다음 첫 단계** 현재 정지 자세 전체/손 확대 확인; 승인 전 걷기 미착수. **시도 실패** 초기 문서패치 중복대상 검증거절→단일대상 패치로 수정. **고치던 파일** 새 인수인계·AGENTS·HERO_MOTION_STATUS·작업판; 미완료 편집 없음. 그림/게임 변경·Claude 메시지 전송·커밋/푸시 없음.
+- [끝남·손잡이v3 국소 수정/자체검수] 2026-11-27 GPT: **한 일** 사용자 손잡이 지적 반영, 손/칼 연결9px 수정·비교/확대PNG·validation 저장, ART_FEEDBACK에 교훈 추가. **검증** 국소 범위 밖 변경0·머리 동일·다리v2동일·반투명0·원본/v2해시 보존. **남은 일** 사용자/독립 시각 검수. **다음 첫 단계** 손잡이 확대/전체 비교로 그립 판단, 새 구현은 새 대화. **시도 실패** v2 칼날만 회전한 그립 불일치와 잘못 연장한 손 픽셀→v3 수정. **고치던 파일** `tools/sprites/fix_idle_sword_grip.py`, `assets/characters/previews/hero_sword_up_v3/`, 기존 계획서·ART_FEEDBACK·작업판; 미완료 편집 없음. 게임 변경/커밋/푸시 없음.
+- [끝남·칼만 위로 수정/자체검수] 2026-11-27 GPT: **한 일** 사용자 수정에 따라 전체 재생성 취소, 기존 검 픽셀만 이동한v2 저장. **검증** 64×64·머리 동일·칼영역 밖 변경0·반투명0·원본 해시 동일, 비교PNG 자체 확인. **남은 일** 위 독립 검수/사용자 판단. **다음 첫 단계** 칼 각도/손잡이 연결 확인, 새 구현은 새 대화. **시도 실패/제한** v1 얼굴/하체 재작화→폐기 후보, v2 원래 검 아래13px는 인접색 복원·새 검이 몸9px 가림. **고치던 파일** `tools/sprites/raise_idle_sword.py`, `assets/characters/previews/hero_sword_up_v2/`, 기존 시안 계획서·작업판; 미완료 편집 없음. 게임 변경/커밋/푸시 없음.
+- [끝남·칼끝 위쪽 자세 시안 제작만] 2026-11-27 GPT: **한 일** 내장image_gen으로 시안1장·프롬프트·검수 기록 저장. **검증** 칼끝 전방 위/얼굴 가림 없음/칼1자루 시각 확인, 원본 해시 보존. **남은 일** 사용자 자세 판단·원래 얼굴/하체 보존·64×64 마무리·독립 재검증. **다음 첫 단계** 시안 각도/손 위치만 선택, 구현은 새 대화. **시도 실패** 팔/칼만 편집 요청했으나 머리/하체도 재작화됨,1254×1254·반투명147395px으로 게임용 미통과. **고치던 파일** `assets/characters/previews/hero_sword_up_v1/`, `docs/plans/2026-11-27_칼끝_위쪽_정지시안.md`, 작업판; 미완료 편집 없음. PixelOE 미적용·게임 변경/커밋/푸시 없음.
+- [끝남·PixelOE 설치/실행 환경] 2026-11-27 GPT: **한 일** 사용자 승인 후 별도 `busan_ai/pixeloe_trial/.venv`에 PixelOE1.0.0/CPU torch 등18패키지 설치, 재현 스크립트·정지1장 비교PNG·validation/README 작성. **검증** 의존성 검사·실행 성공,4개 그림64×64·키37·반투명/잘림0·입력/게임 원본 해시 동일, 처리0.1143/0.1013초. **남은 일** 그림 독립 재검증/사용자 판단(위 진행 중), 동작 미검증. **다음 첫 단계** 비교PNG 확인, 다음 구현은 새 대화. **시도 실패** D3D12/compile 경고(명시적CPU실행 완료), 사전 소스URL404→설치된 실제API 확인. **고치던 파일** `tools/sprites/compare_pixeloe_idle.py`, `assets/characters/previews/pixeloe_trial_v1/` 결과, PixelOE 계획서·AI_GAME_TOOLS·작업판; 미완료 편집 없음. 주인공 자동 대체 보류·게임 변경/커밋/푸시 없음.
 - [끝남·GitHub 조사 지속 관리 복원] 2026-11-27 GPT: **한 일** 기존 `docs/research/AI_GAME_TOOLS.md`에서11-14 사용자 지시 확인, 이 파일을 지속 관리 목록으로 명시·최신 상세 조사/트렌딩 연결. GitHub 직접 검색5건 중 PixelHand·Sprite Sage 공식 README 추가 확인·채택 판단 기록. **검증** 저장소 검색/공식 원문·저장 파일 확인, 설치/실행 없음. **남은 일** 실제 도입 비교·실행 결과 환류. **다음 첫 단계** 새 작업에서 이 목록과 관련 상세 조사부터 읽고 기존 PixelOE 작업 상태 확인. **시도 실패** 없음. **고치던 파일** `docs/research/AI_GAME_TOOLS.md`, `docs/RESEARCH_INDEX.md`, 이 작업판; 미완료 편집 없음. 커밋/푸시 없음.
 - [끝남·관리자 오픈소스 재검토] 2026-11-27 GPT: **한 일** 기존10개 후보·실패 기록을 공식 README/소스와 대조, 조사 문서 말미에 제작 순서·시험 기준 추가. 2dimg2motion 절차/3D 자세 참고→필요한 변환 하나→Pixelorama 마무리 제안. **검증** GPU8151MiB 재조회, Sprute 기본 모델/설치 소스·SCAIL-2 FP8 파일17.7GB 확인(필요VRAM과 구분); 그림/실행/설치 검증 없음. **남은 일** 실제 품질·속도 비교. **다음 첫 단계** 새 대화에서 진행 중 PixelOE 설치 확인 상태 확인→정지1장 비교, 보행은 별도 작업. **시도 실패** Sprite Pose Agent LICENSE404·일부 상세 문서 열기; 공식 README/소스로 대체, 미확인 사항 표시. **고치던 파일** `docs/research/AI_SPRITE_TOOLS_2026-11-27.md`, `docs/plans/2026-11-27_AI_게임리소스_추가조사.md`, 이 작업판; 미완료 편집 없음. 커밋/푸시·게임 변경 없음.
 - [시험·미채택] 2026-11-27 도구 시험 A(GPT 직접)·B(2dimg2motion+PixelOE) 권총 걷기 4장 — 사용자 "둘 다 별로". 결과 `docs/references/USEFUL_TOOLS.md` 실제 시험 결과, 비교 `tool_trial_walk/compare.png`. B 임시 폴더 `work/`는 지움(커밋 a30418e에 남음).

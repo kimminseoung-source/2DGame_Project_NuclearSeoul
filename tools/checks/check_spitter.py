@@ -54,9 +54,27 @@ class Mechanics(unittest.TestCase):
     def test_moving_sideways_evades_locked_aim(self):
         shot, g = self.shot(), self.game(y=45)
         with patch.object(spitter, 'near_blocks', return_value=[]):
-            self.assertTrue(shot.update(1., g))
+            self.assertTrue(shot.update(.2, g))           # still in the air
+            self.assertGreater(shot.height, 0.)
+            self.assertFalse(shot.update(1., g))          # lands at the aim, bursts, gone
         self.assertEqual(g.hits, 0)
         self.assertEqual(shot.uy, 0.)
+        self.assertEqual((shot.x, shot.y), (100., 0.))
+
+    def test_lands_at_aim_not_beyond(self):
+        g = self.game(x=300)                              # hero far past the aim: never reached
+        shot = self.shot()
+        with patch.object(spitter, 'near_blocks', return_value=[]):
+            while shot.update(1/60, g):
+                self.assertLessEqual(shot.x, 100.)
+        self.assertEqual(g.hits, 0)
+        self.assertEqual(shot.x, 100.)
+
+    def test_splash_hits_near_landing(self):
+        g = self.game(x=100, y=spitter.SPLASH - 1)
+        with patch.object(spitter, 'near_blocks', return_value=[]):
+            self.assertFalse(self.shot().update(1., g))
+        self.assertEqual(g.hits, 1)
 
     def test_aim_locks_before_release(self):
         hero = NS(x=125., y=0., dead=False)

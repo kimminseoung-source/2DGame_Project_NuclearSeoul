@@ -57,21 +57,22 @@ def draw(game, cx, cy):
             k += step
 
 
-SPIT_RING = 10                 # px: the circle where the locked aim lands
-
-
 def spit_path(z):
-    """(start, aim) of a spitter's shot: the same points SpitShot is made from (aim locked at wind-up)."""
+    """(start, landing) of a spitter's gob: the same points SpitShot flies between (aim locked at
+    wind-up, cut short by a wall)."""
+    from spitter import landing
     sx = z.x + z.facing * 16
-    return (sx, z.y), z.aim
+    lx, ly, *_ = landing(sx, z.y, z.aim)
+    return (sx, z.y), (lx, ly)
 
 
 def draw_spit(z, cx, cy):
-    """Ranged tell (2026-11-26): a dotted line toward the locked aim, filling in as the wind-up runs out,
-    and a ring where it is aimed. Step aside and it misses."""
+    """Ranged tell (2026-11-26/27): a dotted line on the ground to where the gob will come down,
+    filling in as the wind-up runs out, and the burst's ring there (spitter.SPLASH). Step out of it."""
+    from spitter import SPLASH
     (sx, sy), (ax, ay) = spit_path(z)
     done = min(1.0, 1 - z.timer / max(1e-6, getattr(z, "windup", 0.8) or 0.8))
     now = z.timer <= COUNTER_WINDOW
     edge, fill = (EDGE_NOW, FILL_NOW) if now else (EDGE, FILL)
     gm.line(sx - cx, sy - cy, sx - cx + (ax - sx) * done, sy - cy + (ay - sy) * done, fill, gap=3)
-    gm.arc(ax - cx, ay - cy, SPIT_RING, -pi, pi, edge, gap=2)
+    gm.arc(ax - cx, ay - cy, SPLASH, -pi, pi, edge, gap=2)
