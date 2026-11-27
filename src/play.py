@@ -894,7 +894,7 @@ class Game:
                 marked = aim is not None and aim[0] is z and from_start <= span + weapons.PART_HALF_WIDTH
                 # the one marked when the button was let go is hit (2026-11-16 "어디가 맞을지 뜨면
                 #그때는 공격 판정이 들어가게"); others: inside the shown range and its arc
-                if (z is struck) if shot else (touching or marked or (from_start <= span and abs(diff) <= arc)):
+                if (z is struck or z in hero.slash.get("pierce", ())) if shot else (touching or marked or (from_start <= span and abs(diff) <= arc)):
                     # no sure kills: the weapon's damage range, by the part (weapons.roll_damage)
                     part = aim[1] if aim is not None and aim[0] is z else "torso"
                     part = "ground" if stomp else "torso" if part == "ground" else part

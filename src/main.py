@@ -19,6 +19,8 @@ import bag_screen
 import dev_tools
 import ui
 from play import Game
+import growth
+growth.ON = True       # the real game: endless rounds + crystals + level-up cards (2026-11-27)
 import zombie_spawn
 zombie_spawn.ON = True   # the real game: alley infected come in from off screen (older checks keep the fixed starts)
 if os.environ.get("BUSAN_HERO") != "sword":   # red-jacket hero, gun + melee swap (2026-11-25)

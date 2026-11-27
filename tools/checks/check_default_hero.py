@@ -1,4 +1,4 @@
-﻿"""Default game (src/main.py Game) = red-jacket hero (2026-11-25): pistol D look with FACE-R1 heads,
+"""Default game (src/main.py Game) = red-jacket hero (2026-11-25): pistol D look with FACE-R1 heads,
 melee look after Q, moving shot hits and keeps the legs, death art, R restart. Numbers only."""
 import sys
 from pathlib import Path
@@ -34,7 +34,7 @@ def main():
     out = []
     hero = g.hero
     assert isinstance(hero.look, PistolLook) and hero.weapon is weapons.WEAPONS["pistol"]
-    assert g.ammo == weapons.WEAPONS["pistol"]["shot"]["rounds"]
+    assert g.ammo == (g.growth.mag() if g.growth else weapons.WEAPONS["pistol"]["shot"]["rounds"])   # growth.py: a full magazine
     assert g.bag.get(weapons.item(weapons.DEFAULT)) == 1
     out.append(f"start: pistol in hand, ammo {g.ammo}, {weapons.DEFAULT} in bag")
     # FACE-R1: every loaded state/walk key comes from identity/ (head shared)
@@ -85,7 +85,7 @@ def main():
     out.append(f"death sprites: {a} -> {b}")
     # R restart
     g.key_down(sdl2.SDLK_r, keys); tick(2)
-    assert isinstance(g.hero.look, PistolLook) and g.ammo == weapons.WEAPONS["pistol"]["shot"]["rounds"]
+    assert isinstance(g.hero.look, PistolLook) and g.ammo == (g.growth.mag() if g.growth else weapons.WEAPONS["pistol"]["shot"]["rounds"])
     assert g.bag.get(weapons.item(weapons.DEFAULT)) == 1
     out.append("R restart: pistol + full rounds + 1 machete again")
     pico2d.close_canvas()

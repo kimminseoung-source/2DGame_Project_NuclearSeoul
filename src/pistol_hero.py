@@ -13,6 +13,7 @@ from math import atan2, cos, hypot, sin
 
 import pico2d
 
+import growth
 import weapons
 from play import Game
 from settings import DOT, ROOT
@@ -234,12 +235,19 @@ class RedJacketGame(Game):
         self.reset()
 
     def reset(self):
+        # growth.py (2026-11-27): a fresh gun table for the run, before the hero takes it in hand
+        self.growth = growth.Growth() if growth.ON else None
         super().reset()
         if not hasattr(self, "pistol_look"):
             return                                   # Game.__init__'s own reset, looks not loaded yet
         hero = self.hero
         hero.weapon = weapons.WEAPONS["pistol"]
         self.ammo = hero.weapon["shot"]["start"]     # the gun table's starting rounds (2026-11-27: 3)
+        if self.growth is not None:
+            self.ammo = self.growth.mag()            # endless rounds: a full magazine, reloads after
+            if not growth.AMMO_PICKUP:
+                self.supplies = [s for s in self.supplies if s.kind != "ammo"]
+            self.growth.apply(self)
         self.bag[weapons.item(weapons.DEFAULT)] = self.bag.get(weapons.item(weapons.DEFAULT), 0) + 1
         hero.walk_while_shooting = True
         hero.distance_step_audio = False             # D plays its own contact steps
@@ -255,12 +263,29 @@ class RedJacketGame(Game):
 
     def update(self, dt, keys):
         hero = self.hero
+        grow = self.growth
+        if grow is not None and not (self.left or self.bag_open):
+            grow.update(self, dt * self.dev.speed)
+            if grow.paused:                          # level up: the world stands while choosing
+                self.ease_zoom(dt)
+                return
         self._wear()
         x, y, t = hero.x, hero.y, hero.time
+        standing = [z for z in self.zombies if z.alive] if grow is not None else ()
+        hp = hero.hp
         super().update(dt, keys)
         if self.hero is not hero:
             self._wear()
             return
+        if grow is not None:
+            for z in standing:                       # each one put down leaves a crystal
+                if not z.alive:
+                    grow.drop(z)
+            if 0 < hero.hp < hp and grow.vest_cut():  # 방탄 조끼: part of the blow given back
+                hero.hp += (hp - hero.hp) * grow.vest_cut()
+            if (grow.trigger and grow.taken["rapid"] and gun_in_hand(hero) and self.ammo > 0
+                    and hero.slash is None and hero.free and self.aim[0] is not None):
+                self.click(*self.aim)                # 연사 개조: held = it keeps firing
         self._wear()
         if gun_in_hand(hero):
             if self.aim[0] is not None and (hero.ready is not None or hero.slash):
@@ -310,6 +335,23 @@ class RedJacketGame(Game):
                     struck, at = z, t
         if struck is not None:                       # where the line crosses it: head or torso
             slash["aim"] = (struck, weapons.bullet_part(struck, ox, oy, ux, uy, at))
+        if struck is not None and self.growth is not None and self.growth.pierce():
+            behind = []                              # 관통탄: the next ones on the line behind it
+            for z in self.zombies:
+                if not z.alive or z is struck:
+                    continue
+                for up in ((6,) if z.prone else (8, CHEST, 40)):
+                    dx, dy = z.x - ox, z.y + up - oy
+                    tz = dx * ux + dy * uy
+                    if at < tz < limit and abs(dx * uy - dy * ux) <= shot["width"]:
+                        behind.append((tz, id(z), z))
+                        break
+            behind.sort()
+            slash["pierce"] = [z for _, _, z in behind[:self.growth.pierce()]]
+            if slash["pierce"]:
+                at = max(at, behind[min(len(behind), self.growth.pierce()) - 1][0])
+        if self.growth is not None:
+            self.growth.shots += 1
         self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at))
         self.effects.append(Spark(ox, oy, big=True))
         self.effects.append(Casing(ox - 10 * hero.facing, oy - 4, -hero.facing, hero.y + 2))
@@ -358,3 +400,43 @@ class RedJacketGame(Game):
                 pico2d.draw_rectangle(min(x0, x0 + 5 * dx), y0 - 1, max(x0, x0 + 5 * dx), y0, *colour, filled=True)
                 pico2d.draw_rectangle(x0, min(y0, y0 + 5 * dy), x0 + 1, max(y0, y0 + 5 * dy), *colour, filled=True)
             ui.world_text_center(z.x - cx, z.y + (24 if z.prone else 62) - cy, weapons.PART_NAMES[part], colour, 12)
+
+
+    # ---- growth (growth.py, 2026-11-27): the trigger held, the cards, crystals and the bar ----
+    def press(self, sx, sy):
+        grow = self.growth
+        if grow is not None and grow.paused:
+            i = grow.card_at(sx, sy)
+            if grow.choice == [] or i is not None:
+                grow.pick(self, i if i is not None else 0)
+            return
+        super().press(sx, sy)
+        if grow is not None and gun_in_hand(self.hero):
+            grow.trigger = True
+
+    def release(self, sx, sy):
+        grow = self.growth
+        if grow is not None:
+            grow.trigger = False
+            if grow.paused:
+                return
+        super().release(sx, sy)
+
+    def key_down(self, key, keys):
+        grow = self.growth
+        if grow is not None and grow.paused:
+            import sdl2
+            if sdl2.SDLK_1 <= key <= sdl2.SDLK_3:
+                grow.pick(self, key - sdl2.SDLK_1)
+            return
+        super().key_down(key, keys)
+
+    def draw_world(self, cx, cy):
+        if self.growth is not None:
+            self.growth.draw_ground(cx, cy)          # on the floor, under everyone
+        super().draw_world(cx, cy)
+
+    def draw_screen(self):
+        super().draw_screen()
+        if self.growth is not None and not self.bag_open:
+            self.growth.draw_screen(self)
