@@ -111,7 +111,7 @@ WEAPONS = {
     # found on the ground comes with `rounds`. Strong but loud: to spare or to shoot.
     "pistol": {
         "name": "권총", "style": "stab", "pose": "stab", "sprite": "pistol",
-        "time": 0.3 * TEMPO, "hit": 0.05 * TEMPO, "cooldown": 0.22, "lunge": -5.0,   # a step back: recoil
+        "time": 0.3 * TEMPO, "hit": 0.05 * TEMPO, "cooldown": 0.22, "lunge": 0.0,   # no step back (2026-11-27 "몸이 뒤로 밀리는걸 없애")
         "cells": 1,
         "damage": (12, 15),         # ends a plain infected (health 8-12) in one; armour will not
         "stamina": 0.0, "push": 140,

@@ -24,6 +24,16 @@ IDENTITY = GAIT / "identity"               # FACE-R1: one head drawing shared by
 MELEE = PREV / "hero_redjacket_motion_v1"
 K = 32 / 54                                # art px -> world, as in the trials
 
+# Pistol recoil feel (2026-11-27 "몸이 뒤로 밀리는걸 없애는게 좋을듯, 너무 약하다, 어색하다",
+# docs/plans/2026-11-27_권총_반동.md). The body no longer steps back (weapons.py lunge 0);
+# the kick is the view thrown back along the shot, a bigger flash and a spent case instead.
+RECOIL_SHAKE = 3.5       # canvas px the view is thrown back, against the shot
+RECOIL_SHAKE_TIME = .14  # s it takes to settle (one wobble back past centre)
+RECOIL_HITSTOP = .017    # s: one frame (was 0.035, 2 frames - the stall read as awkward)
+CASE_LIFE = 1.4          # s a spent case flies, falls to the feet, bounces once, lies, fades (last .2 s)
+CASE_SPEED = (55., 70.)  # world px/s: out sideways (behind the gun), up
+CASE_GRAVITY = 420.      # world px/s^2
+
 
 def _blit(im, x, feet_y, facing, alpha):
     im.opacify(alpha)
@@ -181,6 +191,33 @@ class MeleeLook:
         return None
 
 
+class Casing:
+    """A spent brass case: out behind the gun, falls to the feet, one small bounce, lies, fades."""
+
+    def __init__(self, x, y, side, ground):
+        self.x, self.y, self.ground = x, y, ground
+        self.vx, self.vy = CASE_SPEED[0] * side, CASE_SPEED[1]
+        self.age, self.bounced = 0., False
+
+    def update(self, dt):
+        self.age += dt
+        self.x += self.vx * dt; self.y += self.vy * dt; self.vy -= CASE_GRAVITY * dt
+        if self.y <= self.ground and self.vy < 0:
+            self.y = self.ground
+            if self.bounced:
+                self.vx = self.vy = 0.
+            else:
+                self.bounced, self.vx, self.vy = True, self.vx * .4, -self.vy * .3
+        return self.age < CASE_LIFE
+
+    def draw(self, cam_x, cam_y):
+        fade = max(0., 1 - max(0., self.age - (CASE_LIFE - .2)) / .2)
+        x = round((self.x - cam_x) * DOT) / DOT
+        y = round((self.y - cam_y) * DOT) / DOT
+        pico2d.draw_rectangle(x, y, x + 1.99 / DOT, y + .99 / DOT,
+                              int(214 * fade), int(170 * fade), int(70 * fade), filled=True)
+
+
 def gun_in_hand(hero):
     return bool(hero.weapon.get("shot"))
 
@@ -267,9 +304,13 @@ class RedJacketGame(Game):
                 if 0 < t < at and abs(dx * uy - dy * ux) <= shot["width"]:
                     struck, at = z, t
         self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at))
-        self.effects.append(Spark(ox, oy))
+        self.effects.append(Spark(ox, oy, big=True))
+        self.effects.append(Casing(ox - 10 * hero.facing, oy - 4, -hero.facing, hero.y + 2))
         self.sounds.play("shot", 1.)
-        self.jolt("light")
+        self.hitstop = max(self.hitstop, RECOIL_HITSTOP)
+        if RECOIL_SHAKE >= self.shake_amp or self.shake <= 0:
+            self.shake, self.shake_amp, self.shake_len = RECOIL_SHAKE_TIME, RECOIL_SHAKE, RECOIL_SHAKE_TIME
+            self.shake_dir = (-ux, -uy)              # the scene jumps back toward the shooter
         if self.senses:
             self.make_noise(shot["noise"])
         return struck
