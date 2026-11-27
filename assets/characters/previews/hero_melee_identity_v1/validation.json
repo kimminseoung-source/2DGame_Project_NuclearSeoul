@@ -1,0 +1,1441 @@
+{
+  "status": "자체 검증 / Claude 재검증 대기",
+  "checks_1_to_5": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "source_unchanged": true,
+  "source_sha256": {
+    "idle": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+    "guard": "bb1fffadb207e9ab92dc0b288621dd40aeeb6c1bbf24c16a9251d12b4e63af33",
+    "windup": "f3d24f6f1c7fb301200daa1f5718607d77789ec6c936600aa69a0418ca50e3d4",
+    "impact": "d9c834d51921af4ebdc0dc0436e09351303c2c75e23f61117f28c66b333325b1",
+    "recover": "2a2b2d8edbbce6d75373832befb05f48d3ba49ebe6b146585875666738a0b901",
+    "walk_0": "984171563fb66643438105027d17083d985a0ac6462a3d88a011766433198042",
+    "walk_1": "13a05039ce40ff4acbfee7f39d068cec0ccf744079d2cda8279c3e48b6d1135f",
+    "walk_2": "600715744daa6d9b639f4ac935f2a703241884cde9e44f4dfc98a1325043eada",
+    "walk_3": "6c10d03cdd8f932e01b28b6d5a5b51267f644a4e7eb5df5ba8ce9165b50eda19",
+    "walk_4": "64380cc601ff370f1b4020c68f3635fb4f66f7d3b7194fd493afb8b2c71a00bb",
+    "walk_5": "2825b5cf698276038b20de1ee5ba8fe915ac6489c5c16b79cd85a17a0a273022"
+  },
+  "head_size": [
+    7,
+    9
+  ],
+  "head_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+  "head_rows_in_idle": {
+    "21": [
+      32,
+      33
+    ],
+    "22": [
+      31,
+      35
+    ],
+    "23": [
+      30,
+      36
+    ],
+    "24": [
+      30,
+      36
+    ],
+    "25": [
+      29,
+      36
+    ],
+    "26": [
+      30,
+      35
+    ],
+    "27": [
+      31,
+      36
+    ],
+    "28": [
+      32,
+      34
+    ],
+    "29": [
+      32,
+      34
+    ]
+  },
+  "canonical_neck": [
+    33,
+    29
+  ],
+  "palette_method": "불투명 RGB만 Pillow MEDIANCUT 10색, 각 대표색의 가장 가까운 묶음 평균까지 유클리드 거리",
+  "dark_method": "max(R,G,B)<40; idle 170/436",
+  "foot_contact_method": "시각 지정 부츠 ROI의 실제 최하단 불투명 픽셀 y=57. 정지 그림 접촉만; 이동 중 고정/미끄러짐 검증 아님",
+  "foot_contact_counts": {
+    "left": 4,
+    "right": 4
+  },
+  "records": [
+    {
+      "name": "idle",
+      "neck_anchor": [
+        33,
+        29
+      ],
+      "head_top_left": [
+        29,
+        21
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        21,
+        21,
+        50,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 436,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 170,
+      "dark_ratio_percent": 38.991,
+      "palette_10": [
+        [
+          202,
+          154,
+          125
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          76,
+          61,
+          54
+        ],
+        [
+          57,
+          42,
+          41
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          14,
+          12,
+          13
+        ],
+        [
+          12,
+          10,
+          11
+        ]
+      ],
+      "palette_distance": {
+        "skin": 0.0,
+        "jacket": 0.0
+      },
+      "feet": {},
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "guard",
+      "neck_anchor": [
+        32,
+        30
+      ],
+      "head_top_left": [
+        28,
+        22
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        17,
+        22,
+        45,
+        58
+      ],
+      "height": 36,
+      "opaque_pixels": 468,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 187,
+      "dark_ratio_percent": 39.957,
+      "palette_10": [
+        [
+          202,
+          151,
+          121
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          74,
+          63,
+          63
+        ],
+        [
+          76,
+          61,
+          54
+        ],
+        [
+          57,
+          43,
+          43
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          13,
+          11,
+          12
+        ]
+      ],
+      "palette_distance": {
+        "skin": 5.0,
+        "jacket": 0.0
+      },
+      "feet": {},
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "windup",
+      "neck_anchor": [
+        33,
+        30
+      ],
+      "head_top_left": [
+        29,
+        22
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        17,
+        20,
+        46,
+        58
+      ],
+      "height": 38,
+      "opaque_pixels": 526,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 191,
+      "dark_ratio_percent": 36.312,
+      "palette_10": [
+        [
+          201,
+          151,
+          120
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          94,
+          68,
+          55
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          74,
+          60,
+          54
+        ],
+        [
+          57,
+          42,
+          41
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          13,
+          11,
+          12
+        ]
+      ],
+      "palette_distance": {
+        "skin": 5.9161,
+        "jacket": 0.0
+      },
+      "feet": {},
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "impact",
+      "neck_anchor": [
+        30,
+        30
+      ],
+      "head_top_left": [
+        26,
+        22
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        15,
+        22,
+        49,
+        58
+      ],
+      "height": 36,
+      "opaque_pixels": 465,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 157,
+      "dark_ratio_percent": 33.763,
+      "palette_10": [
+        [
+          202,
+          151,
+          121
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          76,
+          61,
+          54
+        ],
+        [
+          57,
+          43,
+          42
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          30,
+          26,
+          27
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          13,
+          11,
+          11
+        ]
+      ],
+      "palette_distance": {
+        "skin": 5.0,
+        "jacket": 0.0
+      },
+      "feet": {},
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "recover",
+      "neck_anchor": [
+        31,
+        30
+      ],
+      "head_top_left": [
+        27,
+        22
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        15,
+        22,
+        49,
+        58
+      ],
+      "height": 36,
+      "opaque_pixels": 452,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 155,
+      "dark_ratio_percent": 34.292,
+      "palette_10": [
+        [
+          204,
+          155,
+          125
+        ],
+        [
+          175,
+          113,
+          83
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          76,
+          61,
+          54
+        ],
+        [
+          57,
+          42,
+          42
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          13,
+          11,
+          12
+        ]
+      ],
+      "palette_distance": {
+        "skin": 2.2361,
+        "jacket": 0.0
+      },
+      "feet": {},
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "walk_0",
+      "neck_anchor": [
+        31,
+        29
+      ],
+      "head_top_left": [
+        27,
+        21
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        18,
+        21,
+        49,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 443,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 151,
+      "dark_ratio_percent": 34.086,
+      "palette_10": [
+        [
+          204,
+          155,
+          125
+        ],
+        [
+          175,
+          113,
+          83
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          74,
+          60,
+          54
+        ],
+        [
+          57,
+          42,
+          41
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          13,
+          10,
+          11
+        ]
+      ],
+      "palette_distance": {
+        "skin": 2.2361,
+        "jacket": 0.0
+      },
+      "feet": {
+        "left": {
+          "reviewed_boot_roi": [
+            18,
+            53,
+            25,
+            58
+          ],
+          "sole_y": 57,
+          "ground_contact": true,
+          "sole_pixels": [
+            [
+              18,
+              57
+            ],
+            [
+              19,
+              57
+            ],
+            [
+              20,
+              57
+            ],
+            [
+              21,
+              57
+            ],
+            [
+              22,
+              57
+            ],
+            [
+              23,
+              57
+            ]
+          ]
+        },
+        "right": {
+          "reviewed_boot_roi": [
+            35,
+            53,
+            44,
+            58
+          ],
+          "sole_y": 57,
+          "ground_contact": true,
+          "sole_pixels": [
+            [
+              37,
+              57
+            ],
+            [
+              38,
+              57
+            ],
+            [
+              39,
+              57
+            ]
+          ]
+        }
+      },
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "walk_1",
+      "neck_anchor": [
+        32,
+        30
+      ],
+      "head_top_left": [
+        28,
+        22
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        21,
+        22,
+        50,
+        58
+      ],
+      "height": 36,
+      "opaque_pixels": 413,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 147,
+      "dark_ratio_percent": 35.593,
+      "palette_10": [
+        [
+          204,
+          155,
+          125
+        ],
+        [
+          175,
+          113,
+          83
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          77,
+          62,
+          55
+        ],
+        [
+          57,
+          43,
+          42
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          13,
+          11,
+          11
+        ]
+      ],
+      "palette_distance": {
+        "skin": 2.2361,
+        "jacket": 0.0
+      },
+      "feet": {
+        "left": {
+          "reviewed_boot_roi": [
+            21,
+            52,
+            26,
+            57
+          ],
+          "sole_y": 56,
+          "ground_contact": false,
+          "sole_pixels": [
+            [
+              22,
+              56
+            ],
+            [
+              23,
+              56
+            ],
+            [
+              24,
+              56
+            ]
+          ]
+        },
+        "right": {
+          "reviewed_boot_roi": [
+            30,
+            52,
+            38,
+            58
+          ],
+          "sole_y": 57,
+          "ground_contact": true,
+          "sole_pixels": [
+            [
+              31,
+              57
+            ],
+            [
+              32,
+              57
+            ],
+            [
+              33,
+              57
+            ],
+            [
+              34,
+              57
+            ],
+            [
+              35,
+              57
+            ],
+            [
+              36,
+              57
+            ],
+            [
+              37,
+              57
+            ]
+          ]
+        }
+      },
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "walk_2",
+      "neck_anchor": [
+        32,
+        29
+      ],
+      "head_top_left": [
+        28,
+        21
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        23,
+        21,
+        49,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 381,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 141,
+      "dark_ratio_percent": 37.008,
+      "palette_10": [
+        [
+          204,
+          155,
+          125
+        ],
+        [
+          197,
+          135,
+          98
+        ],
+        [
+          112,
+          74,
+          64
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          77,
+          62,
+          55
+        ],
+        [
+          57,
+          43,
+          43
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          12,
+          10,
+          11
+        ]
+      ],
+      "palette_distance": {
+        "skin": 2.2361,
+        "jacket": 3.3166
+      },
+      "feet": {
+        "left": {
+          "reviewed_boot_roi": [
+            24,
+            51,
+            27,
+            54
+          ],
+          "sole_y": 53,
+          "ground_contact": false,
+          "sole_pixels": [
+            [
+              25,
+              53
+            ],
+            [
+              26,
+              53
+            ]
+          ]
+        },
+        "right": {
+          "reviewed_boot_roi": [
+            28,
+            53,
+            35,
+            58
+          ],
+          "sole_y": 57,
+          "ground_contact": true,
+          "sole_pixels": [
+            [
+              28,
+              57
+            ],
+            [
+              29,
+              57
+            ],
+            [
+              30,
+              57
+            ],
+            [
+              31,
+              57
+            ],
+            [
+              32,
+              57
+            ],
+            [
+              33,
+              57
+            ],
+            [
+              34,
+              57
+            ]
+          ]
+        }
+      },
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "walk_3",
+      "neck_anchor": [
+        32,
+        29
+      ],
+      "head_top_left": [
+        28,
+        21
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        17,
+        21,
+        50,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 441,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 151,
+      "dark_ratio_percent": 34.24,
+      "palette_10": [
+        [
+          202,
+          151,
+          121
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          74,
+          59,
+          54
+        ],
+        [
+          57,
+          42,
+          41
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          30,
+          26,
+          27
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          13,
+          11,
+          12
+        ]
+      ],
+      "palette_distance": {
+        "skin": 5.0,
+        "jacket": 0.0
+      },
+      "feet": {
+        "left": {
+          "reviewed_boot_roi": [
+            35,
+            53,
+            42,
+            58
+          ],
+          "sole_y": 57,
+          "ground_contact": true,
+          "sole_pixels": [
+            [
+              36,
+              57
+            ],
+            [
+              37,
+              57
+            ]
+          ]
+        },
+        "right": {
+          "reviewed_boot_roi": [
+            17,
+            53,
+            24,
+            58
+          ],
+          "sole_y": 57,
+          "ground_contact": true,
+          "sole_pixels": [
+            [
+              19,
+              57
+            ],
+            [
+              20,
+              57
+            ],
+            [
+              21,
+              57
+            ],
+            [
+              22,
+              57
+            ]
+          ]
+        }
+      },
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "walk_4",
+      "neck_anchor": [
+        33,
+        30
+      ],
+      "head_top_left": [
+        29,
+        22
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        20,
+        22,
+        50,
+        58
+      ],
+      "height": 36,
+      "opaque_pixels": 398,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 143,
+      "dark_ratio_percent": 35.93,
+      "palette_10": [
+        [
+          204,
+          155,
+          125
+        ],
+        [
+          175,
+          113,
+          83
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          77,
+          61,
+          54
+        ],
+        [
+          57,
+          43,
+          43
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          13,
+          11,
+          12
+        ]
+      ],
+      "palette_distance": {
+        "skin": 2.2361,
+        "jacket": 0.0
+      },
+      "feet": {
+        "left": {
+          "reviewed_boot_roi": [
+            28,
+            53,
+            35,
+            58
+          ],
+          "sole_y": 57,
+          "ground_contact": true,
+          "sole_pixels": [
+            [
+              28,
+              57
+            ],
+            [
+              29,
+              57
+            ],
+            [
+              30,
+              57
+            ],
+            [
+              31,
+              57
+            ],
+            [
+              32,
+              57
+            ],
+            [
+              33,
+              57
+            ],
+            [
+              34,
+              57
+            ]
+          ]
+        },
+        "right": {
+          "reviewed_boot_roi": [
+            21,
+            52,
+            25,
+            56
+          ],
+          "sole_y": 55,
+          "ground_contact": false,
+          "sole_pixels": [
+            [
+              22,
+              55
+            ],
+            [
+              23,
+              55
+            ]
+          ]
+        }
+      },
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "walk_5",
+      "neck_anchor": [
+        32,
+        29
+      ],
+      "head_top_left": [
+        28,
+        21
+      ],
+      "head_region_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "foot_pivot": [
+        32,
+        58
+      ],
+      "bbox": [
+        24,
+        21,
+        50,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 378,
+      "semitransparent_pixels": 0,
+      "dark_pixels": 143,
+      "dark_ratio_percent": 37.831,
+      "palette_10": [
+        [
+          204,
+          155,
+          125
+        ],
+        [
+          175,
+          113,
+          83
+        ],
+        [
+          109,
+          73,
+          63
+        ],
+        [
+          99,
+          64,
+          58
+        ],
+        [
+          77,
+          61,
+          55
+        ],
+        [
+          58,
+          43,
+          43
+        ],
+        [
+          41,
+          31,
+          31
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          16,
+          14,
+          15
+        ],
+        [
+          13,
+          11,
+          12
+        ]
+      ],
+      "palette_distance": {
+        "skin": 2.2361,
+        "jacket": 0.0
+      },
+      "feet": {
+        "left": {
+          "reviewed_boot_roi": [
+            28,
+            53,
+            35,
+            58
+          ],
+          "sole_y": 57,
+          "ground_contact": true,
+          "sole_pixels": [
+            [
+              28,
+              57
+            ],
+            [
+              29,
+              57
+            ],
+            [
+              30,
+              57
+            ],
+            [
+              31,
+              57
+            ],
+            [
+              32,
+              57
+            ],
+            [
+              33,
+              57
+            ],
+            [
+              34,
+              57
+            ]
+          ]
+        },
+        "right": {
+          "reviewed_boot_roi": [
+            25,
+            51,
+            28,
+            53
+          ],
+          "sole_y": 52,
+          "ground_contact": false,
+          "sole_pixels": [
+            [
+              26,
+              52
+            ],
+            [
+              27,
+              52
+            ]
+          ]
+        }
+      },
+      "checks_1_to_5": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "game_connected": false,
+  "claude_review": "대기"
+}
