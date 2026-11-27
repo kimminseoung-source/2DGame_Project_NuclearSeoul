@@ -11,7 +11,8 @@ The ground nearby is still laid out fresh each time (pack).
 
 BAG_GRID = (5, 4)
 NEAR_GRID = (3, 2)
-SUPPLY_SHAPE = {"bandage": (1, 1), "pill": (1, 1), "can": (1, 1)}    # 2026-11-18 "통조림은 1칸으로"
+SUPPLY_SHAPE = {"bandage": (1, 1), "pill": (1, 1), "can": (1, 1), "ammo": (1, 1)}
+    # 2026-11-18 "통조림은 1칸으로"
 # Supplies of one kind stack in one spot (2026-11-18 bag step 2), up to this many; weapons do not.
 STACK = {"bandage": 5, "pill": 5, "can": 3}
 

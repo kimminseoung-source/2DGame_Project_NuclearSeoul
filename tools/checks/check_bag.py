@@ -41,7 +41,7 @@ bag_screen.key(g, sdl2.SDLK_RETURN); print("after Enter: bag", dict(g.bag), "msg
 g.bag_side, g.bag_cell = "bag", (2, 0)
 bag_screen.key(g, sdl2.SDLK_x); print("after X: bag", dict(g.bag), "near", [s.kind for s in hud.nearby_items(g)])
 # Shift+F takes everything nearby
-bag_screen.key(g, sdl2.SDLK_f, shift=True); print("after Shift+F: bag", dict(g.bag), "weight", round(sum(v*{'bandage':0.1,'can':0.4,'pill':0.1}[k] for k,v in g.bag.items()),1))
+bag_screen.key(g, sdl2.SDLK_f, shift=True); print("after Shift+F: bag", dict(g.bag), "weight", round(sum(v*{'bandage':0.1,'can':0.4,'pill':0.1}.get(k, 0) for k,v in g.bag.items()),1))
 # fill to the limit, then F must refuse
 g.bag["can"] = 4; g.bag["bandage"] = 4
 g.supplies.append(Supply(g.hero.x, g.hero.y + 5, "can"))

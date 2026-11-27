@@ -75,6 +75,7 @@ class Hero:
         self.rolls = breath.Charges()       # rolls stored (2026-11-21, stamina off)
         self.weapon = weapons.WEAPONS[weapons.DEFAULT]
         self.ready = None            # s the blow has been held ready (left button held), or None
+        self.aiming = None           # s the gun has been aimed (right button held), or None
 
     @property
     def invulnerable(self):
@@ -205,6 +206,11 @@ class Hero:
         self.slowed = max(0.0, self.slowed - SLOW_RECOVER * dt)
         self.shove_cooldown = max(0.0, self.shove_cooldown - adt)
         self.sneaking = bool(keys[sdl2.SDL_SCANCODE_LCTRL] or keys[sdl2.SDL_SCANCODE_RCTRL])
+        if self.aiming is not None:
+            if "shot" not in self.weapon or self.dead:
+                self.aiming = None
+            else:
+                self.aiming += adt
         if self.ready is not None:
             if not self.free:                          # hit, grabbed, rolling: the stance is lost
                 self.ready = None
@@ -264,8 +270,11 @@ class Hero:
     def _walk_step(self, dt, mx, my, raised=False):
         length = hypot(mx, my)
         speed = RUN_SPEED * (SNEAK_SPEED if self.sneaking else 1.0) * (1 - self.slowed)
-        if raised:
+        if self.aiming is not None and "shot" in self.weapon:   # aiming the gun: the gun table's pace
+            speed *= self.weapon["shot"]["aim_speed"]
+        elif raised:
             speed *= weapons.READY_SPEED
+
         move_body(self, mx / length * speed * dt, my / length * speed * dt)
         self.run_distance += speed * dt / 32
         self.moving = True

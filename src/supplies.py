@@ -13,6 +13,10 @@ PICK_NOISE = 100           # px the rummaging carries
 
 CAN_HEAL = 25.0             # health % a can gives back (2026-11-17 "통조림은 체력 회복"; hunger later)
 QUICK_KEYS = {"bandage": "1", "can": "2", "pill": "3"}     # number key that uses each supply
+# Ammo (2026-11-27 "탄약 부족 + 쏠지 말지"): a box goes straight to the gun's rounds, not the bag.
+# It takes rummaging: stand still RUMMAGE_TIME s (moving or being hit stops it), heard PICK_NOISE.
+AMMO_BOX = (2, 4)           # rounds in one box
+RUMMAGE_TIME = 1.5          # s
 
 KINDS = {
     # kind: (name, body colour, band colour, description shown in the bag); its size in the bag:
@@ -20,6 +24,8 @@ KINDS = {
     "bandage": ("붕대", (220, 216, 200), (120, 160, 120), "출혈을 멈추고 체력 +15%"),
     "pill": ("피폭 억제제", (70, 150, 90), (200, 240, 200), "피폭을 늦춘다. 피폭 -30"),
     "can": ("통조림", (150, 150, 158), (190, 120, 60), f"먹으면 체력 +{CAN_HEAL:.0f}%"),
+    "ammo": ("탄약", (96, 104, 70), (214, 178, 84), f"권총 탄 {AMMO_BOX[0]}~{AMMO_BOX[1]}발 · 가만히 {RUMMAGE_TIME:g}초 뒤지기"),
+
 }
 
 

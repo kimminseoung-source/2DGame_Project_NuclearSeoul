@@ -50,6 +50,8 @@ import dodge_fx
 from slash_fx import BLOOD_INFECTED, Blood, Crescent, Spark, SpriteFx, Streak, Tracer, draw_stains
 from sound import Sounds
 import supplies as supply_rules
+HEAD_HITSTOP = 0.06              # s the game stalls on a head shot/blow that ends one (2026-11-27)
+
 from supplies import KINDS, PILL_EFFECT, Supply
 from vision_cone import CONE_HALF, VisionCone, ray_hit
 
@@ -189,6 +191,8 @@ class Game:
         self.bag = {kind: 0 for kind in KINDS}
         self.bag_places = []         # where each thing lies in the bag (bag_grid)
         self.ammo = 0                # rounds for the gun (weapons.py "shot"); found with a gun
+        self.rummage = None          # [ammo box, s] while rummaging one (E, standing still)
+        self.gun_click = False       # the left press already fired the gun: its release does nothing
         self.kills = 0
         self.left = False            # reached the exit: the area is done
 
@@ -259,6 +263,10 @@ class Game:
         """Shove: infected right in front reel (or fall) and any attack they wind up is broken off.
         Off with settings.SHOVE_ON (2026-11-20): the right button does nothing in play."""
         self.aim = (sx, sy)
+        if "shot" in self.hero.weapon and not self.hero.dead:   # a gun: aim while it is held (2026-11-27)
+            self.hero.aiming = 0.0
+            self.used.add("aim")
+            return
         if not SHOVE_ON:
             return
         hero = self.hero
@@ -354,10 +362,17 @@ class Game:
             self.note_click = True
             return
         self.aim = (sx, sy)
+        if "shot" in self.hero.weapon:                   # a gun fires on the press (2026-11-27 우클릭 조준)
+            self.gun_click = True
+            self.click(sx, sy)
+            return
         self.hero.start_ready()
 
     def release(self, sx, sy):
         """Left button up: the blow, at what the cursor aims at."""
+        if self.gun_click:                               # a gun fires on the press
+            self.gun_click = False
+            return
         if self.note_click:
             self.note_click = False
             return
@@ -509,6 +524,14 @@ class Game:
         item = supply_rules.nearest(self.supplies, self.hero.x, self.hero.y)
         if item is None or self.hero.pickup > 0 or self.hero.slash or self.hero.roll > 0:
             return
+        if item.kind == "ammo":                            # a box to rummage: stand still a moment
+            if self.rummage is None:
+                self.rummage = [item, 0.0]
+                self.message = "탄약을 뒤지는 중... (움직이면 끊김)"
+                self.sounds.play("pickup", 0.5)
+                if self.senses:
+                    self.make_noise(supply_rules.PICK_NOISE)
+            return
         if not bag_grid.room_for(self, item.kind):
             self.message = "배낭이 무겁다 (Tab에서 X로 버리기)"
             return
@@ -521,6 +544,39 @@ class Game:
         self.sounds.play("pickup", 0.8)
         if self.senses:
             self.make_noise(supply_rules.PICK_NOISE)
+
+    def right_release(self):
+        """Right button up: the gun is lowered."""
+        self.hero.aiming = None
+
+    def rummage_step(self, dt):
+        """An ammo box being rummaged: done after RUMMAGE_TIME standing still; moving, being hit
+        or anything else busy stops it."""
+        if self.rummage is None:
+            return
+        item, t = self.rummage
+        hero = self.hero
+        if hero.moving or not hero.free or item.taken:
+            self.rummage = None
+            if not item.taken:
+                self.message = "뒤지다 말았다"
+            return
+        t += dt
+        if t < supply_rules.RUMMAGE_TIME:
+            self.rummage[1] = t
+            self.message = f"탄약을 뒤지는 중... {int(100 * t / supply_rules.RUMMAGE_TIME)}%"
+            return
+        self.rummage = None
+        self.take_ammo(item)
+
+    def take_ammo(self, item):
+        """An ammo box: its rounds go straight to the gun."""
+        n = random.randint(*supply_rules.AMMO_BOX)
+        item.taken = True
+        self.ammo += n
+        self.used.add("pick")
+        self.message = f"탄약 +{n} (지금 {self.ammo}발)"
+        self.sounds.play("pickup", 0.8)
 
     def nearest_weapon(self):
         hero = self.hero
@@ -854,6 +910,8 @@ class Game:
                     if part == "head":                           # a head blow that ends it: felt
                         self.effects.append(Blood(zx, zy - 4, atan2(zy - sy, zx - sx), 26, infected=True))
                         self.jolt("heavy", z)
+                        self.hitstop = max(self.hitstop, HEAD_HITSTOP)
+                        self.message = "머리!"
                     self.sounds.play("slash_hit", 0.9)
                     self.sounds.play("infected_down", 0.6, at=(z.x, z.y))
                     if self.real:
@@ -869,6 +927,7 @@ class Game:
                         self.effects.append(Spark(zx, zy + 4, big=True))
                         self.jolt("heavy", z)
 
+        self.rummage_step(real_dt)
         if self.senses and not hero.dead:          # the hero's noise: steps, rolls, slashes
             if hero.slash and hero.slash["time"] <= real_dt:
                 self.make_noise(NOISE_STEP if hero.slash.get("quiet") else NOISE_SLASH)   # every melee blow sounds alike (2026-11-16 "근접 무기는 큰 차이 없어도")

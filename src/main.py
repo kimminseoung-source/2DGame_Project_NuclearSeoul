@@ -87,6 +87,8 @@ def main(window_x=None):
                 game.right_click(event.x, event.y)       # shove (time crawl is off for now)
             elif event.type == sdl2.SDL_MOUSEBUTTONUP and event.button == sdl2.SDL_BUTTON_RIGHT:
                 game.slow = False
+                game.right_release()                     # the gun is no longer aimed
+
         game.update(dt, keys)
         pico2d.clear_canvas()
         game.draw()

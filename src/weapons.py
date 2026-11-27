@@ -44,6 +44,8 @@ def roll_damage(w, part):
     import random
     if part == "ground":
         return random.randint(*STOMP_DAMAGE)
+    if part == "head" and "shot" in w:              # a gun: its own head damage (the gun table)
+        return random.randint(*w["shot"]["head_damage"])
     return random.randint(*w["damage"]) * PART_SHARE[part]
 
 # Each weapon: its style's motion ("pose": a hero sheet), timing, reach, damage per part, stamina,
@@ -113,10 +115,22 @@ WEAPONS = {
         "name": "권총", "style": "stab", "pose": "stab", "sprite": "pistol",
         "time": 0.3 * TEMPO, "hit": 0.05 * TEMPO, "cooldown": 0.22, "lunge": 0.0,   # no step back (2026-11-27 "몸이 뒤로 밀리는걸 없애")
         "cells": 1,
-        "damage": (12, 15),         # ends a plain infected (health 8-12) in one; armour will not
+        "damage": (6, 7),           # torso: always two for a plain infected (health 8-12), never one (2026-11-27 "한 방에 죽는 건 밸런스가 안 맞")
         "stamina": 0.0, "push": 140,
         "stagger": True,
-        "shot": {"range": 420.0, "noise": 400, "width": 12.0, "rounds": 6},
+        # The gun's table (2026-11-27 "총 정보 표 한 곳에"): every gun number lives here, so parts
+        # (silencer, magazine, laser, grip) can change these later. Head = one shot, torso = two.
+        "shot": {"range": 420.0, "noise": 400, "width": 12.0,
+                 "start": 3,                    # rounds in hand at the start (was 6)
+                 "rounds": 3,                   # rounds a gun found on the ground comes with
+                 "head_damage": (20, 24),       # a head shot ends any infected
+                 "spread_hip": 4.0,             # px the bullet strays at the cursor, not aiming
+                 "spread_aim": 1.5,             # ...after aiming `aim_time` (right button held)
+                 "aim_time": 0.35,              # s of aiming for the steadiest shot
+                 "aim_speed": 0.5,              # share of the walking speed while aiming
+                 "recoil": {"shake": 3.5,       # canvas px the view is thrown back, against the shot
+                            "shake_time": .14,  # s it takes to settle
+                            "hitstop": .017}},  # s: one frame
         "good": "멀리서 한 방", "bad": "소리가 모두를 부름·탄 적음",
     },
 }
@@ -236,3 +250,18 @@ def part_at(z, wx, wy):
         if low <= up < high:
             return part
     return None
+
+def bullet_part(z, ox, oy, ux, uy, at):
+    """The part a bullet from (ox, oy) along (ux, uy) hits on infected `z`, struck `at` along it:
+    where the line crosses the body's middle (head or torso; a crawler is all torso)."""
+    if z.prone:
+        return "torso"
+    t = (z.x - ox) / ux if abs(ux) > 0.25 else at
+    up = oy + uy * t - z.y
+    return "head" if up >= next(lo for p, lo, hi in PARTS if p == "head") else "torso"
+
+
+def spread_at(shot, aimed):
+    """px the bullet may stray at the cursor: small from the hip, smaller once aimed (`aimed` s)."""
+    k = 0.0 if aimed is None else min(1.0, aimed / shot["aim_time"])
+    return shot["spread_hip"] + (shot["spread_aim"] - shot["spread_hip"]) * k

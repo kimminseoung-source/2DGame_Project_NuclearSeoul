@@ -27,9 +27,10 @@ K = 32 / 54                                # art px -> world, as in the trials
 # Pistol recoil feel (2026-11-27 "몸이 뒤로 밀리는걸 없애는게 좋을듯, 너무 약하다, 어색하다",
 # docs/plans/2026-11-27_권총_반동.md). The body no longer steps back (weapons.py lunge 0);
 # the kick is the view thrown back along the shot, a bigger flash and a spent case instead.
-RECOIL_SHAKE = 3.5       # canvas px the view is thrown back, against the shot
-RECOIL_SHAKE_TIME = .14  # s it takes to settle (one wobble back past centre)
-RECOIL_HITSTOP = .017    # s: one frame (was 0.035, 2 frames - the stall read as awkward)
+# The numbers live in the gun table (weapons.py pistol "shot" "recoil", 2026-11-27).
+RECOIL_SHAKE = weapons.WEAPONS["pistol"]["shot"]["recoil"]["shake"]            # canvas px thrown back
+RECOIL_SHAKE_TIME = weapons.WEAPONS["pistol"]["shot"]["recoil"]["shake_time"]  # s to settle
+RECOIL_HITSTOP = weapons.WEAPONS["pistol"]["shot"]["recoil"]["hitstop"]        # s: one frame
 CASE_LIFE = 1.4          # s a spent case flies, falls to the feet, bounces once, lies, fades (last .2 s)
 CASE_SPEED = (55., 70.)  # world px/s: out sideways (behind the gun), up
 CASE_GRAVITY = 420.      # world px/s^2
@@ -95,7 +96,7 @@ class PistolLook:
         shot = hero.slash if hero.slash and hero.slash["weapon"].get("shot") else None
         if shot is not None and shot.get("hit") and shot is not self.seen_shot:
             self.seen_shot = shot; self.recoil = .11; self.linger = .18
-        aimed = hero.ready is not None or shot is not None or self.linger > 0
+        aimed = hero.ready is not None or hero.aiming is not None or shot is not None or self.linger > 0
         self.raise_amount = max(0., min(1., self.raise_amount + (1 if aimed else -1) * dt / .12))
         moving = hero.moving and hero.roll <= 0 and hypot(dx, dy) > 1e-6
         if moving:
@@ -238,7 +239,7 @@ class RedJacketGame(Game):
             return                                   # Game.__init__'s own reset, looks not loaded yet
         hero = self.hero
         hero.weapon = weapons.WEAPONS["pistol"]
-        self.ammo = hero.weapon["shot"]["rounds"]    # the normal pistol rule: it comes loaded
+        self.ammo = hero.weapon["shot"]["start"]     # the gun table's starting rounds (2026-11-27: 3)
         self.bag[weapons.item(weapons.DEFAULT)] = self.bag.get(weapons.item(weapons.DEFAULT), 0) + 1
         hero.walk_while_shooting = True
         hero.distance_step_audio = False             # D plays its own contact steps
@@ -291,6 +292,10 @@ class RedJacketGame(Game):
         if self.aim[0] is not None:
             ax, ay = self.mouse_world(*self.aim)
             angle = atan2(ay - oy, ax - ox)
+            # a small stray at the cursor: less once aimed (right button, the gun table's spread)
+            import random
+            stray = random.uniform(-1, 1) * weapons.spread_at(shot, hero.aiming)
+            angle += atan2(stray, max(40., hypot(ax - ox, ay - oy)))
         ux, uy = cos(angle), sin(angle)
         reach = shot["range"]
         limit = min(reach, ray_hit(ox, oy, ux, uy, area.sight_blocks(ox - reach, oy - reach, ox + reach, oy + reach)))
@@ -303,6 +308,8 @@ class RedJacketGame(Game):
                 t = dx * ux + dy * uy
                 if 0 < t < at and abs(dx * uy - dy * ux) <= shot["width"]:
                     struck, at = z, t
+        if struck is not None:                       # where the line crosses it: head or torso
+            slash["aim"] = (struck, weapons.bullet_part(struck, ox, oy, ux, uy, at))
         self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at))
         self.effects.append(Spark(ox, oy, big=True))
         self.effects.append(Casing(ox - 10 * hero.facing, oy - 4, -hero.facing, hero.y + 2))
@@ -331,14 +338,18 @@ class RedJacketGame(Game):
         ux, uy = cos(ang), sin(ang)
         length = hero.weapon["shot"]["range"]
         far = min(length, ray_hit(sx, sy, ux, uy, area.sight_blocks(sx - length, sy - length, sx + length, sy + length)))
-        colour = (196, 170, 92) if hero.charge >= 1 else (176, 172, 158) if self.ammo else (120, 60, 54)
+        aiming = hero.aiming is not None             # right button: shows where the shot lands
+        colour = (196, 170, 92) if aiming else (176, 172, 158) if self.ammo else (120, 60, 54)
         for distance in range(8, int(far), 3 * self.DOT_GAP):
             x = round((sx + ux * distance - cx) * DOT) / DOT
             y = round((sy + uy * distance - cy) * DOT) / DOT
             pico2d.draw_rectangle(x, y, x + 1.99 / DOT, y + 1.99 / DOT, *colour, filled=True)
-        target = self.aimed(*self.aim) if hero.charge >= 1 else None
+        target = self.aimed(*self.aim) if aiming else None
         if target is not None:
             z, part = target
+            if part == "head":                       # one shot: a head shows red
+                colour = (222, 84, 62)
+
             low, high, half = (0, 14, weapons.PART_HALF_WIDTH * 2) if z.prone else next(
                 (lo, hi, weapons.PART_HALF_WIDTH) for p, lo, hi in weapons.PARTS if p == part)
             left, right = z.x - half - cx, z.x + half - cx

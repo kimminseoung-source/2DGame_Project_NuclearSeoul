@@ -67,7 +67,11 @@ def move(game, dc, dr):
 
 def take(game, supply):
     """Pick one thing up off the ground into the bag; False when it does not fit."""
+    if supply.kind == "ammo":                        # rounds go to the gun, not the bag
+        game.take_ammo(supply)
+        return True
     if not hud.fits(game, supply.kind):
+
         return False
     supply.taken = True
     game.bag[supply.kind] += 1

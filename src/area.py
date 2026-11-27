@@ -25,7 +25,9 @@ HERO_START = (100.0, 300.0)
 WEAPONS_LYING = [(300, 200, "knife"), (820, 380, "bat"), (620, 250, "pipe"), (420, 560, "axe")]
 # Supplies lying around: (x, y, kind) - see supplies.py
 SUPPLIES = [(330, 380, "can"), (560, 200, "pill"), (700, 500, "bandage"), (180, 470, "can"),
-            (880, 140, "pill"), (450, 90, "bandage"), (760, 320, "can")]   # pills only with exposure on
+            (880, 140, "pill"), (450, 90, "bandage"), (760, 320, "can"),   # pills only with exposure on
+            (240, 320, "ammo"), (600, 110, "ammo")]                        # ammo boxes by the wrecks
+
 # The way out of this area: a subway entrance in the far corner (left, bottom, right, top).
 EXIT = (905, 560, 985, 628)
 EXIT_NAME = "지하철 입구"
@@ -57,6 +59,11 @@ if AREA not in ("test", "arena"):
     HERO_START = tuple(float(v) for v in _data["hero_start"])
     WEAPONS_LYING = [tuple(w) for w in _data["weapons"]]
     SUPPLIES = [tuple(s) for s in _data["supplies"]]
+    # Ammo boxes (2026-11-27 탄약 부족): kept here, not in area.json, which tools/map rebuilds.
+    # The alley: by the two car wrecks, inside the house, behind the shop on the right.
+    SUPPLIES += {"alley": [(272, 626, "ammo"), (976, 530, "ammo"), (620, 860, "ammo"),
+                           (1130, 300, "ammo")]}.get(AREA, [])
+
     EXIT = tuple(_data["exit"])
     GROUND = _dir / "ground.png"
     CREDIT = _data.get("credit", "")
