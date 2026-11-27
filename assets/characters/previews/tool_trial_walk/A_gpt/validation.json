@@ -1,0 +1,626 @@
+{
+  "status": "A안 제작·자체 검증 완료; Claude 독립 재검증 전; 게임 미연결",
+  "method": "내장 이미지 생성 1회(가로 4프레임 시트) + Python/Pillow 결정적 분할·최근접 축소·idle 10색 대표에 가장 가까운 원본 실색 매핑·손 피부색 정리·공유 머리 합성·다리 명암 교대",
+  "reference_idle": "assets/characters/previews/hero_redjacket_motion_v1/idle.png",
+  "reference_head": "assets/characters/previews/hero_melee_identity_v1/head.png",
+  "source_file_sha256": {
+    "idle.png": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+    "head.png": "fcec776cb61a6679ddaae34cf547015ef1c6dd79e7bf9dfd7c21192ff55d2e0a",
+    "exec-796e023a-78ff-4092-aa7b-164334fd91af.png": "7e0d50fe94c8341a587f04777d2c99413864acd08deff57a71397de53226b465"
+  },
+  "generated_sheet_source": "C:\\Users\\doboh\\.codex\\generated_images\\01a21a9a-5820-7612-b3a1-b3165d1daec1\\exec-796e023a-78ff-4092-aa7b-164334fd91af.png",
+  "head_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+  "neck_in_head": [
+    4,
+    8
+  ],
+  "coordinate_system": "좌상단 (0,0), x 오른쪽/y 아래, ROI 끝 좌표 제외. near=화면 가까운 다리, far=먼 다리; 해부학적 좌우는 추정하지 않음.",
+  "palette_distance_method": "기존 검수와 동일: 불투명 RGB만 MEDIANCUT 10색 평균; 기준 피부 #CA9A7D/재킷 #6D493F에서 가장 가까운 평균색까지 유클리드 RGB 거리. 부위 평균/형태 동일성 판정 아님.",
+  "dark_method": "불투명 픽셀 중 max(R,G,B)<40. 기준 idle 실제170/436=38.9908%, 비교 표시는39%.",
+  "head_method": "head.png의 불투명 38px 위치만 추출하여 원본 RGBA 바이트 비교. 투명 모서리 아래 어깨는 비교 대상 아님.",
+  "foot_method": "시각 지정 부츠 ROI의 최하단 불투명 픽셀과 기준선57 비교. 4장의 정적 접촉/들림만 측정; 월드 이동·미끄러짐·관절 물리 검증 아님.",
+  "timing": {
+    "measured_from": "2026-11-27T10:25:25.822043+09:00",
+    "measured_to": "2026-11-27T10:29:45.524922+09:00",
+    "seconds": 259.7,
+    "scope": "10:25:25 명령 시각부터 후처리·검증 파일 작성까지. 앞선 규칙/자료 확인 및 이미 시작된 이미지 생성의 전반부 제외; 세션 총시간은 미측정."
+  },
+  "limitations": [
+    "생성 모델이 접지/통과 실루엣을 비슷하게 반복해 가까운/먼 다리를 idle 명암으로 구분했다. 0·2 접지와 1·3 통과의 반주기는 명암 깊이와 발 위치로 읽으며 실제 게임에서 평가하지 않았다.",
+    "몸통은 AI 신규 생성이므로 팔레트·머리 동일성 통과가 몸 전체 외형 동일성을 보장하지 않는다.",
+    "Claude 재검증 및 사용자 시각 판단 미실시."
+  ],
+  "records": [
+    {
+      "file": "walk_0.png",
+      "phase": "contact",
+      "canvas": [
+        64,
+        64
+      ],
+      "bbox_xyxy_exclusive": [
+        20,
+        21,
+        44,
+        58
+      ],
+      "height_px": 37,
+      "neck_anchor": [
+        33,
+        29
+      ],
+      "head_top_left": [
+        29,
+        21
+      ],
+      "head_mask_pixels": 38,
+      "head_identical": true,
+      "head_mask_rgba_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "semitransparent_pixels": 0,
+      "opaque_pixels": 346,
+      "palette_outside_idle_pixels": 0,
+      "palette_10": [
+        [
+          209,
+          152,
+          114
+        ],
+        [
+          113,
+          71,
+          56
+        ],
+        [
+          94,
+          68,
+          55
+        ],
+        [
+          74,
+          63,
+          63
+        ],
+        [
+          60,
+          50,
+          52
+        ],
+        [
+          57,
+          39,
+          41
+        ],
+        [
+          40,
+          30,
+          30
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          15,
+          13,
+          14
+        ]
+      ],
+      "palette_rgb_distance": {
+        "skin": 13.1909,
+        "jacket": 8.3066
+      },
+      "dark_pixels": 117,
+      "dark_ratio_percent": 33.815,
+      "dark_difference_vs_39_percentage_points": -5.185,
+      "feet": {
+        "near": {
+          "role": "front_contact",
+          "roi_xyxy_exclusive": [
+            35,
+            54,
+            44,
+            58
+          ],
+          "bottom_y": 57,
+          "lowest_opaque_pixels": [
+            [
+              37,
+              57
+            ],
+            [
+              38,
+              57
+            ],
+            [
+              39,
+              57
+            ]
+          ],
+          "ground_y": 57,
+          "clearance_px": 0,
+          "on_ground": true
+        },
+        "far": {
+          "role": "rear_contact",
+          "roi_xyxy_exclusive": [
+            20,
+            53,
+            26,
+            58
+          ],
+          "bottom_y": 57,
+          "lowest_opaque_pixels": [
+            [
+              22,
+              57
+            ],
+            [
+              23,
+              57
+            ],
+            [
+              24,
+              57
+            ]
+          ],
+          "ground_y": 57,
+          "clearance_px": 0,
+          "on_ground": true
+        }
+      },
+      "rgba_sha256": "243b3aca21c96adf02f9a7124317130f4eadee5e2302348a7bebe767a2312fd4"
+    },
+    {
+      "file": "walk_1.png",
+      "phase": "passing",
+      "canvas": [
+        64,
+        64
+      ],
+      "bbox_xyxy_exclusive": [
+        26,
+        21,
+        41,
+        58
+      ],
+      "height_px": 37,
+      "neck_anchor": [
+        33,
+        29
+      ],
+      "head_top_left": [
+        29,
+        21
+      ],
+      "head_mask_pixels": 38,
+      "head_identical": true,
+      "head_mask_rgba_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "semitransparent_pixels": 0,
+      "opaque_pixels": 309,
+      "palette_outside_idle_pixels": 0,
+      "palette_10": [
+        [
+          208,
+          151,
+          113
+        ],
+        [
+          113,
+          71,
+          56
+        ],
+        [
+          88,
+          63,
+          56
+        ],
+        [
+          74,
+          63,
+          63
+        ],
+        [
+          60,
+          50,
+          52
+        ],
+        [
+          57,
+          39,
+          41
+        ],
+        [
+          40,
+          30,
+          30
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          17,
+          14,
+          15
+        ],
+        [
+          13,
+          11,
+          12
+        ]
+      ],
+      "palette_rgb_distance": {
+        "skin": 13.7477,
+        "jacket": 8.3066
+      },
+      "dark_pixels": 127,
+      "dark_ratio_percent": 41.1,
+      "dark_difference_vs_39_percentage_points": 2.1,
+      "feet": {
+        "near": {
+          "role": "support",
+          "roi_xyxy_exclusive": [
+            29,
+            54,
+            36,
+            58
+          ],
+          "bottom_y": 57,
+          "lowest_opaque_pixels": [
+            [
+              29,
+              57
+            ],
+            [
+              30,
+              57
+            ],
+            [
+              31,
+              57
+            ],
+            [
+              32,
+              57
+            ],
+            [
+              33,
+              57
+            ],
+            [
+              34,
+              57
+            ],
+            [
+              35,
+              57
+            ]
+          ],
+          "ground_y": 57,
+          "clearance_px": 0,
+          "on_ground": true
+        },
+        "far": {
+          "role": "swing",
+          "roi_xyxy_exclusive": [
+            26,
+            49,
+            29,
+            54
+          ],
+          "bottom_y": 53,
+          "lowest_opaque_pixels": [
+            [
+              27,
+              53
+            ],
+            [
+              28,
+              53
+            ]
+          ],
+          "ground_y": 57,
+          "clearance_px": 4,
+          "on_ground": false
+        }
+      },
+      "rgba_sha256": "df202a317fec53243556db93764ac72dd22b380789aa7e4f186dd44faff3ee42"
+    },
+    {
+      "file": "walk_2.png",
+      "phase": "opposite_contact",
+      "canvas": [
+        64,
+        64
+      ],
+      "bbox_xyxy_exclusive": [
+        20,
+        21,
+        43,
+        58
+      ],
+      "height_px": 37,
+      "neck_anchor": [
+        33,
+        29
+      ],
+      "head_top_left": [
+        29,
+        21
+      ],
+      "head_mask_pixels": 38,
+      "head_identical": true,
+      "head_mask_rgba_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "semitransparent_pixels": 0,
+      "opaque_pixels": 350,
+      "palette_outside_idle_pixels": 0,
+      "palette_10": [
+        [
+          208,
+          150,
+          112
+        ],
+        [
+          113,
+          71,
+          56
+        ],
+        [
+          103,
+          65,
+          59
+        ],
+        [
+          76,
+          62,
+          54
+        ],
+        [
+          60,
+          50,
+          52
+        ],
+        [
+          57,
+          39,
+          41
+        ],
+        [
+          40,
+          30,
+          30
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          17,
+          14,
+          16
+        ],
+        [
+          13,
+          11,
+          12
+        ]
+      ],
+      "palette_rgb_distance": {
+        "skin": 14.8661,
+        "jacket": 8.3066
+      },
+      "dark_pixels": 117,
+      "dark_ratio_percent": 33.429,
+      "dark_difference_vs_39_percentage_points": -5.571,
+      "feet": {
+        "near": {
+          "role": "rear_toe_off",
+          "roi_xyxy_exclusive": [
+            20,
+            53,
+            26,
+            57
+          ],
+          "bottom_y": 56,
+          "lowest_opaque_pixels": [
+            [
+              22,
+              56
+            ],
+            [
+              23,
+              56
+            ],
+            [
+              24,
+              56
+            ]
+          ],
+          "ground_y": 57,
+          "clearance_px": 1,
+          "on_ground": false
+        },
+        "far": {
+          "role": "front_contact",
+          "roi_xyxy_exclusive": [
+            35,
+            54,
+            43,
+            58
+          ],
+          "bottom_y": 57,
+          "lowest_opaque_pixels": [
+            [
+              36,
+              57
+            ],
+            [
+              37,
+              57
+            ],
+            [
+              38,
+              57
+            ]
+          ],
+          "ground_y": 57,
+          "clearance_px": 0,
+          "on_ground": true
+        }
+      },
+      "rgba_sha256": "57310ae63b94941765223b75fd73d720b731cec87ee1783cb1bc681b15d4c40d"
+    },
+    {
+      "file": "walk_3.png",
+      "phase": "passing",
+      "canvas": [
+        64,
+        64
+      ],
+      "bbox_xyxy_exclusive": [
+        27,
+        21,
+        41,
+        58
+      ],
+      "height_px": 37,
+      "neck_anchor": [
+        33,
+        29
+      ],
+      "head_top_left": [
+        29,
+        21
+      ],
+      "head_mask_pixels": 38,
+      "head_identical": true,
+      "head_mask_rgba_sha256": "f128ba62401dde283b31101d653cc1db3905d8873614c426e33d105791d09d50",
+      "semitransparent_pixels": 0,
+      "opaque_pixels": 284,
+      "palette_outside_idle_pixels": 0,
+      "palette_10": [
+        [
+          208,
+          150,
+          112
+        ],
+        [
+          113,
+          71,
+          56
+        ],
+        [
+          103,
+          65,
+          59
+        ],
+        [
+          76,
+          62,
+          54
+        ],
+        [
+          74,
+          63,
+          63
+        ],
+        [
+          60,
+          50,
+          52
+        ],
+        [
+          57,
+          39,
+          41
+        ],
+        [
+          40,
+          30,
+          30
+        ],
+        [
+          24,
+          20,
+          21
+        ],
+        [
+          15,
+          13,
+          14
+        ]
+      ],
+      "palette_rgb_distance": {
+        "skin": 14.8661,
+        "jacket": 8.3066
+      },
+      "dark_pixels": 116,
+      "dark_ratio_percent": 40.845,
+      "dark_difference_vs_39_percentage_points": 1.845,
+      "feet": {
+        "near": {
+          "role": "swing",
+          "roi_xyxy_exclusive": [
+            27,
+            47,
+            29,
+            52
+          ],
+          "bottom_y": 51,
+          "lowest_opaque_pixels": [
+            [
+              28,
+              51
+            ]
+          ],
+          "ground_y": 57,
+          "clearance_px": 6,
+          "on_ground": false
+        },
+        "far": {
+          "role": "support",
+          "roi_xyxy_exclusive": [
+            29,
+            54,
+            36,
+            58
+          ],
+          "bottom_y": 57,
+          "lowest_opaque_pixels": [
+            [
+              29,
+              57
+            ],
+            [
+              30,
+              57
+            ],
+            [
+              31,
+              57
+            ],
+            [
+              32,
+              57
+            ],
+            [
+              33,
+              57
+            ],
+            [
+              34,
+              57
+            ]
+          ],
+          "ground_y": 57,
+          "clearance_px": 0,
+          "on_ground": true
+        }
+      },
+      "rgba_sha256": "990e52a5d4ce7a3d2e5eb211dd153e1e1108f215c6ae046d049f873e6f537d01"
+    }
+  ]
+}

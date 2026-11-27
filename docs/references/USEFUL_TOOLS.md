@@ -137,8 +137,72 @@
 - 엔진 설명은 비교 자료로 보관하며, 현재 Python+pico2d 제작 기준을 변경한 결정으로 해석하지 않는다.
 - 구체적인 설치 명령·서비스별 장단점·성능은 본문이나 공식 문서를 추가 확인한 뒤 기록한다. 이번에는 링크·메타데이터·설명의 시간표를 등록했다.
 
+## 2026-11-25 공유 — AI 토큰 절약 도구
+
+사용자가 다른 AI의 추천 글을 붙여 넣고 의견을 물음. 저장소 README는 이번에 다시 열어 보지 않았고, 절감률(60~90%)은 글쓴이·제작자 주장이다. 설치한 것 없음.
+
+| 저장소 | 하는 일 | 우리에게 |
+|---|---|---|
+| [yamadashy/repomix](https://github.com/yamadashy/repomix) | 폴더를 한 파일로 묶음, `--compress`는 함수 몸통을 빼고 선언만 | 웹 채팅(설계 상담)에 프로젝트 구조를 넘길 때만 유용. Claude Code 안에서는 필요 없음 |
+| [oraios/serena](https://github.com/oraios/serena) | LSP 기반 MCP. 심볼 단위로 코드 조회·수정 | 큰 C++/언리얼 코드에서 효과. 지금 pico2d 프로젝트 규모에선 이득 작고, MCP 도구 설명이 매 요청 토큰을 먹음 |
+| [rtk-ai/rtk](https://github.com/rtk-ai/rtk) | git·빌드·테스트 출력 요약 프록시 | 긴 테스트 로그에 효과 가능. Windows/PowerShell 지원은 확인 필요 |
+| [eyaltoledano/claude-task-master](https://github.com/eyaltoledano/claude-task-master) | 요구사항 → 태스크 파일, 상태 저장 | 이미 docs/plans·DEVLOG로 같은 일을 함. 중복 |
+| [obra/superpowers](https://github.com/obra/superpowers) | 계획/서브에이전트 분리 스킬 모음 | 개념은 좋지만 Claude Code 기본 기능과 겹침 |
+| [microsoft/LLMLingua](https://github.com/microsoft/LLMLingua) | 경량 모델로 프롬프트 압축 | API로 직접 앱 만들 때용. Claude Code 사용에는 해당 없음 |
+
+판단: 가장 큰 절약은 도구보다 습관 — 작업마다 새 세션, 긴 세션은 `/compact`, 스크린샷 최소화, 안 쓰는 MCP 서버 끄기.
+
 ### 관련 프로젝트 문서
 
 - [주인공 스프라이트 기준 방식과 비교 계획](../plans/2026-11-23_주인공_스프라이트_기준방식과_비교계획.md)
 - [애니메이션 제작 참고 모음](ANIMATION_GUIDES.md)
 - [조사·참고 자료 목차](../RESEARCH_INDEX.md)
+
+## 2026-11-27 · 사용자 공유 GitHub 월간·주간·일간 트렌딩
+
+- 원본 목록: [월간](https://github.com/trending?since=monthly), [주간](https://github.com/trending?since=weekly), [일간](https://github.com/trending?since=daily). 세 페이지의 GitHub 원본 HTML을 직접 조회했다. 검색 도구에서는 월간 URL 접근이 실패하여 읽기 전용 HTTP 조회로 확인했으며, 아래 기능은 각 저장소 README에서 추가 확인했다. 순위/등재는 조회 시점 기록이지 계속 유지되는 사실이 아니다.
+- 사용자 관심은 GitHub AI 오픈소스를 실제 게임 리소스 제작에 활용하는 것. 아래는 **후보 조사**이며 설치/실행/품질 검증은 하지 않았다. 오픈소스 코드 공개와 별도 AI 모델/API의 무료 이용은 구분한다.
+
+| 후보 / 당시 목록 | README에서 확인한 역할 | 우리 프로젝트 적용 판단 |
+|---|---|---|
+| [HKUDS/CLI-Anything](https://github.com/HKUDS/CLI-Anything) / 일간 | 소프트웨어를 에이전트가 쓸 CLI로 연결하는 체계. Blender/GIMP 예제와 CLI-Hub가 있으며 실제 원본 프로그램이 별도로 필요할 수 있다 | 자세 안내·렌더·레이어 내보내기 자동화 비교 후보. 이미 쓰는 Blender Python 스크립트보다 편한지 작은 작업으로 비교해야 한다. 그림 생성 모델/스프라이트 일관성 보장 도구는 아니다 |
+| [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) / 월간·주간 | FFmpeg 기반 로컬 영상 편집 도구/스킬/MCP. 잘라내기·프레임/영상 처리 등 | 동작 비교 영상·검수·게임 소개 영상 작업 후보. 현재 Pillow/pico2d 캡처로 하는 일을 단순화할 수 있는지 평가. 새 보행 원화를 생성하는 도구는 아니다 |
+| [backnotprop/plannotator](https://github.com/backnotprop/plannotator) / 월간·주간 | 계획/문서/HTML 등 결과물 주석, 코드 변경 검토, 에이전트 피드백 전달 | 잘못된 프레임/얼굴 차이를 표시하고 수정 요구를 명확히 전달하는 검토 화면 후보. 기존 MD/비교 이미지와 중복되는지 판단. Windows 설치 안내는 있으나 Codex 네이티브 Windows 훅은 실험적이며 수동 단계가 있다고 README에 명시 |
+| [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) / 월간 | 세션 관찰·압축·관련 맥락 재주입을 제공하는 기억 도구. 여러 에이전트와 Windows 설정 안내 | 이전 조사/결정 재사용의 보조 후보. 현재 AGENTS/CLAUDE/인수인계와 역할을 비교해야 한다. 얼굴 크기는 기준 자산 공유/시각 검수로 따로 보장해야 한다 |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) / 월간 | HTML/CSS/JS·미디어·애니메이션을 영상으로 렌더하는 오픈소스 프레임워크/영상 편집 도구 | 게임 소개·업데이트 영상, 비교 영상의 제목/배치 자동화 후보. 실시간 게임 스프라이트 생성기와 구분한다 |
+| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) / 월간 | 코딩 에이전트용 디자인 스킬, 페이지 제작·감사/재설계·스크린샷 확인 | 게임 홍보 웹페이지/UI 스타일 검토에 참고할 수 있다. 픽셀 캐릭터의 얼굴/보행 원화 제작용으로 우선 도입하지 않는다 |
+| [obra/superpowers](https://github.com/obra/superpowers) / 일간 | 설계/계획/디버깅/테스트/완료 전 검증 등의 개발 절차 스킬 | 기존 프로젝트의 조사→계획→작은 시험→검수와 비교해 빠진 절차를 참고. 자동 병렬 위임/강제 테스트 절차를 무작정 도입하지 않는다. 이 자료를 읽었다는 이유로 스킬을 실행하거나 설치하지 않았다 |
+
+### 판단과 다음 비교 기준
+
+1. 현재 코드·원화 파이프라인에 바로 비교할 후보는 CLI-Anything(프로그램 조작), ffmpeg-skill(영상 처리), Plannotator(검토/피드백)다. 이 우선순위는 저장소 순위가 아니라 우리 작업의 병목에 대한 판단이다.
+2. 확인한 세 목록의 후보만으로 같은 얼굴·같은 체형·자연스러운 좌우 발 교대를 보장하는 생성 모델을 찾았다고 하지 않는다. 그림 생성 방식은 별도 전용 저장소/가중치/참조 이미지·포즈 제어 지원을 확인해야 한다.
+3. 도입 시험은 같은 캐릭터/같은 보행 한 주기/같은 게임 크기를 기준으로 얼굴·체형 보존, 발 교대, 손/총 기준, 수정 시간, 로컬 실행 요구사항과 비용을 비교한다. 인기도를 품질 검증으로 대신하지 않는다.
+4. 현재까지 설치/서비스 가입/프로젝트 의존성 변경은 하지 않았다. 과거 Sprite Sheet Diffusion/SD1.5 실패 기록은 당시 결과이며, 이번 트렌딩 후보를 이미 시험한 근거로 쓰지 않는다.
+
+## 2026-11-27 · 게임 원화·스프라이트 직접 관련 후보 추가 조사
+
+- [상세 비교·공식 출처·다음 시험 기준](../research/AI_SPRITE_TOOLS_2026-11-27.md):2dimg2motion, Sprite Pose Agent, SpriteForge, PixelOE, Sprute, Wan-Animate-2, SpriteCast, AI Sprite Animation, RD Flow64, Pixelorama를 신규 조사/재검토했다.
+- 실제GPU:RTX5060 Laptop,8151MiB VRAM. Sprute의32GB 시험과 Wan-Animate-2의A800 기준을 우리8GB 실행 보장으로 해석하지 않는다. SpriteCast의 실제 그림 생성은 유료API 경로여서 보류한다.
+- 코드공개/모델가중치/출력물/비용을 구분했다. RD Flow64는 코드MIT지만 모델은 비상업용 별도 라이선스이며, SpriteForge 무료데모는 MockProvider다. Sprite Pose Agent LICENSE는 미확인이다.
+- **조사만 완료, 설치·다운로드·생성/성능 시험 없음.** 설치는 사용자 확인 후. 다음은 기존 생성 절차 대조 또는 PixelOE 단일 이미지 비교 중 하나를 새 대화에서 선택한다.
+
+## 실제 시험 결과 — 권총 걷기 4장, A(GPT 직접) vs B(2dimg2motion → PixelOE) (Claude, 2026-11-27)
+
+사용자 "전체 작업을 하지 말고 일부만 해서 확인하고 다음으로 넘어가자" → 칼 정지 `hero_redjacket_motion_v1/idle.png` 기준, 옆 걷기 4장만. 모두 무료(ChatGPT 구독 안 Codex `image_gen`, 로컬 PixelOE).
+
+- 도구 확인: 2dimg2motion(MIT)은 독립 도구가 아니라 **Codex/Claude용 스킬 문서**, 그림은 Codex 내장 `image_gen`이 그림. 스크립트는 Pillow만(네트워크 없음). PixelOE 1.0.0(Apache-2.0, AI 없음, GPU 불필요) — 긴 경로에서 pip 실패(Windows 경로 길이), `C:\Users\doboh\.pxoe_venv`에 설치. CLI `pixeloe.pixelize` 없음, `pixeloe.torch.pixelize`만.
+- 결과: `assets/characters/previews/tool_trial_walk/` — `A_gpt/`, `B_2dimg2motion/raw/`(14장 원본), `B_2dimg2motion/pixeloe/`(4장, 설정 README), 비교 그림 `compare.png`(idle / A / B, 8배).
+
+| 항목 (기준 idle) | A GPT 직접 | B 2dimg2motion+PixelOE |
+|---|---|---|
+| 키 (37) | 37 ×4 | 37~38 |
+| 어두운 픽셀 (39%) | 33~41% | 37~45% |
+| 피부 색 거리 (≤20) | 17.3 | 9~47 (3장 불통과) |
+| 머리 폭 (4~8) | 7 | 9~10 (불통과) |
+| idle 머리와 동일 | 4/4 100% | 0% (장마다 얼굴 다름) |
+| 걷기 느낌 | 약함(다리 단조) | 좋음(보폭·무게 이동) |
+| 권총 읽힘 | 약함 | 더 잘 읽힘(노이즈 섞임) |
+| 비용 | 약 4.3분, image_gen 1회 | 약 7분 + PixelOE 10분, image_gen 5회 |
+
+- 판단(서브에이전트, [제안]): 얼굴 일관성 최우선이라 **A가 기본으로 낫다**. B는 자세만 좋다 → "B 자세 참고 + A식(머리 공유·idle 팔레트)" 혼합은 미시험. B 후처리(머리 교체·팔레트 맞춤)는 안 해 봤으므로 B가 구조적으로 안 된다는 증거는 아님. 게임 안 이동·발 고정 검사 안 함. 사용자 선택 대기.

@@ -1,0 +1,319 @@
+{
+  "source": "assets/characters/previews/hero_redjacket_motion_v1/idle.png",
+  "standardizedSource": "../baseline-standard.png",
+  "baseline": "../pistol-baseline.png",
+  "baselineAdaptation": "image_gen sword-to-two-handed-low-pistol edit; 00/13 preserve adapted standardized baseline, not original sword pixels",
+  "frameCount": 14,
+  "keyframeIndices": [
+    2,
+    5,
+    8,
+    11
+  ],
+  "anchorIndices": [
+    0,
+    2,
+    5,
+    8,
+    11,
+    13
+  ],
+  "segmentInsertions": [
+    1,
+    2,
+    2,
+    2,
+    1
+  ],
+  "previewBackground": "#FFFFFF",
+  "canvas": [
+    677,
+    828
+  ],
+  "footBaseline": 594,
+  "durationMs": 75,
+  "coordinateSpace": "screen-space",
+  "activeLimb": "camera-near arm, visible near shoulder to screen-right grip",
+  "activeShoulder": "camera-near shoulder at screen-left of grip",
+  "anchorLimb": "camera-far arm supports grip from original far shoulder",
+  "activeWeapon": "one compact dark pistol",
+  "weaponHand": "near hand owns grip; far hand supports",
+  "emptyHand": null,
+  "carriedProp": null,
+  "passiveAccessory": null,
+  "detachedProp": null,
+  "sharedGeneratedScale": 0.8071748878923767,
+  "horizontalRegistration": "fixed cell-center translation, no per-frame fit",
+  "verticalRegistration": "translation only to fixed bottom baseline",
+  "alphaCleanup": "alpha <=16 removed before standardizing pistol baseline and packing strips",
+  "frameOrder": [
+    "fullframe/hero-walk_00.png",
+    "fullframe/hero-walk_01.png",
+    "fullframe/hero-walk_02.png",
+    "fullframe/hero-walk_03.png",
+    "fullframe/hero-walk_04.png",
+    "fullframe/hero-walk_05.png",
+    "fullframe/hero-walk_06.png",
+    "fullframe/hero-walk_07.png",
+    "fullframe/hero-walk_08.png",
+    "fullframe/hero-walk_09.png",
+    "fullframe/hero-walk_10.png",
+    "fullframe/hero-walk_11.png",
+    "fullframe/hero-walk_12.png",
+    "fullframe/hero-walk_13.png"
+  ],
+  "imageGenCalls": 5,
+  "rejectedBatches": 1,
+  "records": {
+    "2": {
+      "source": "exec-b858781d-c54c-4e35-b4dc-b6fadf1ebf3c.png",
+      "cell": 0,
+      "sourceBBox": [
+        131,
+        140,
+        410,
+        586
+      ],
+      "offset": [
+        119,
+        119
+      ],
+      "outputBBox": [
+        222,
+        230,
+        452,
+        594
+      ]
+    },
+    "5": {
+      "source": "exec-b858781d-c54c-4e35-b4dc-b6fadf1ebf3c.png",
+      "cell": 1,
+      "sourceBBox": [
+        126,
+        147,
+        372,
+        586
+      ],
+      "offset": [
+        119,
+        119
+      ],
+      "outputBBox": [
+        218,
+        235,
+        421,
+        594
+      ]
+    },
+    "8": {
+      "source": "exec-b858781d-c54c-4e35-b4dc-b6fadf1ebf3c.png",
+      "cell": 2,
+      "sourceBBox": [
+        183,
+        137,
+        370,
+        586
+      ],
+      "offset": [
+        119,
+        119
+      ],
+      "outputBBox": [
+        264,
+        227,
+        420,
+        594
+      ]
+    },
+    "11": {
+      "source": "exec-b858781d-c54c-4e35-b4dc-b6fadf1ebf3c.png",
+      "cell": 3,
+      "sourceBBox": [
+        118,
+        141,
+        404,
+        586
+      ],
+      "offset": [
+        119,
+        119
+      ],
+      "outputBBox": [
+        214,
+        230,
+        445,
+        594
+      ]
+    },
+    "1": {
+      "source": "exec-b892340b-56a7-4184-9e5c-b50f423f01c4.png",
+      "cell": 0,
+      "sourceBBox": [
+        136,
+        142,
+        402,
+        585
+      ],
+      "offset": [
+        119,
+        120
+      ],
+      "outputBBox": [
+        227,
+        232,
+        446,
+        594
+      ]
+    },
+    "3": {
+      "source": "exec-b892340b-56a7-4184-9e5c-b50f423f01c4.png",
+      "cell": 1,
+      "sourceBBox": [
+        138,
+        148,
+        371,
+        586
+      ],
+      "offset": [
+        119,
+        120
+      ],
+      "outputBBox": [
+        228,
+        237,
+        420,
+        594
+      ]
+    },
+    "4": {
+      "source": "exec-b892340b-56a7-4184-9e5c-b50f423f01c4.png",
+      "cell": 2,
+      "sourceBBox": [
+        165,
+        148,
+        371,
+        586
+      ],
+      "offset": [
+        119,
+        119
+      ],
+      "outputBBox": [
+        250,
+        236,
+        421,
+        594
+      ]
+    },
+    "6": {
+      "source": "exec-b892340b-56a7-4184-9e5c-b50f423f01c4.png",
+      "cell": 3,
+      "sourceBBox": [
+        186,
+        148,
+        370,
+        586
+      ],
+      "offset": [
+        119,
+        120
+      ],
+      "outputBBox": [
+        267,
+        237,
+        420,
+        594
+      ]
+    },
+    "7": {
+      "source": "exec-6760025c-9401-4587-8cce-889fbfe62533.png",
+      "cell": 0,
+      "sourceBBox": [
+        189,
+        140,
+        372,
+        586
+      ],
+      "offset": [
+        119,
+        119
+      ],
+      "outputBBox": [
+        269,
+        231,
+        420,
+        594
+      ]
+    },
+    "9": {
+      "source": "exec-6760025c-9401-4587-8cce-889fbfe62533.png",
+      "cell": 1,
+      "sourceBBox": [
+        153,
+        141,
+        410,
+        586
+      ],
+      "offset": [
+        119,
+        119
+      ],
+      "outputBBox": [
+        240,
+        230,
+        452,
+        594
+      ]
+    },
+    "10": {
+      "source": "exec-6760025c-9401-4587-8cce-889fbfe62533.png",
+      "cell": 2,
+      "sourceBBox": [
+        132,
+        141,
+        402,
+        587
+      ],
+      "offset": [
+        119,
+        119
+      ],
+      "outputBBox": [
+        223,
+        231,
+        445,
+        594
+      ]
+    },
+    "12": {
+      "source": "exec-6760025c-9401-4587-8cce-889fbfe62533.png",
+      "cell": 3,
+      "sourceBBox": [
+        171,
+        140,
+        400,
+        587
+      ],
+      "offset": [
+        119,
+        119
+      ],
+      "outputBBox": [
+        256,
+        230,
+        444,
+        594
+      ]
+    }
+  },
+  "visualStatus": "comparison trial delivered; structural validation passed; continuous-gait visual acceptance not passed",
+  "gameIntegrated": false,
+  "limitations": [
+    "06-08 have similar passing poses; continuous leg alternation needs review",
+    "00/13 use adapted standing pistol baseline, causing neutral return rather than uninterrupted walk",
+    "Original face pixels are not shared; image_gen redraw does not prove exact identity lock",
+    "GIF inspected as decoded sequential frames; real-time playback not viewed"
+  ],
+  "gifActualDurationMs": 70,
+  "sourceSha256": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab"
+}
