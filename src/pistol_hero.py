@@ -289,8 +289,7 @@ class RedJacketGame(Game):
         self._wear()
         if gun_in_hand(hero):
             if self.aim[0] is not None and (hero.ready is not None or hero.slash):
-                ax, _ = self.mouse_world(*self.aim)
-                hero.facing = 1 if ax >= hero.x else -1
+                hero.face_toward(self.mouse_world(*self.aim)[0])
             self.pistol_look.advance(hero, max(0., hero.time - t), hero.x - x, hero.y - y)
             from dodge_fx import Dust
             for contact in self.pistol_look.contacts:
@@ -310,8 +309,7 @@ class RedJacketGame(Game):
         hero = self.hero
         self.ammo -= 1
         if self.aim[0] is not None:
-            ax, _ = self.mouse_world(*self.aim)
-            hero.facing = 1 if ax >= hero.x else -1
+            hero.face_toward(self.mouse_world(*self.aim)[0], force=True)
         ox, oy = self.pistol_look.firing_muzzle(hero)
         angle = slash["angle"]
         if self.aim[0] is not None:

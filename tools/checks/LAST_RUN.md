@@ -1,4 +1,4 @@
-# 점검 결과 (2026-11-27 12:06, 85개 중 85개 통과, 410초)
+# 점검 결과 (2026-11-27 12:44, 87개 중 87개 통과, 457초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -32,9 +32,11 @@
 | check_f5 | PASS | ok |  |
 | check_f6 | PASS | ok |  |
 | check_f6_live | PASS | ok |  |
+| check_facing | PASS | OK |  |
 | check_feel | PASS | ok |  |
 | check_fence | PASS | ok |  |
 | check_gap | PASS | shove early in the warning: {'windup': 40} / |  |
+| check_growth | PASS | FAILS: none |  |
 | check_hit_fx | PASS | ok |  |
 | check_hud_bible | PASS | ok |  |
 | check_identity | PASS | axe      noise - / torso -> health 23, flinch / quick head -> 23 |  |
@@ -58,7 +60,7 @@
 | check_range | PASS | axe: range 45px / marked at the edge -> hit (shown torso) / outside range -> not hit / blow 1.01s + rest 0.35s (느림) |  |
 | check_real | PASS | ok |  |
 | check_redjacket_motion | PASS | ["all six walk frames during real movement", "idle does not advance walking distance", "blocked wall movement does not cycle feet", "quick cut: real d |  |
-| check_reel | PASS | shoved idle, hero gone -> search no crash |  |
+| check_reel | PASS | shoved idle, hero gone -> idle no crash |  |
 | check_rings | PASS | ok |  |
 | check_roll8 | PASS | ok |  |
 | check_roll_chain | PASS | gap between rolls (s): [0.066] / rolls: 2 / dust puffs at starts: 2 / moved 417 px (walking adds the rest) |  |
@@ -74,7 +76,7 @@
 | check_shove_crawler | PASS | draw ok |  |
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
-| check_spawn | PASS | after a slash: next arrival 5.02s later, target (734, 774) (hero at 120,120) |  |
+| check_spawn | PASS | after a slash: next arrival 5.02s later, target (1114, 488) (hero at 120,120) |  |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
 | check_spot | PASS | 살금 {30: True, 95: True, 135: True, 145: True, 240: True, 260: False} / 등 돌림 80: True 150: False 30: True |  |

@@ -32,6 +32,10 @@ CANCEL_MOVE = 0.06          # s after the hit that walking or a roll ends the bl
 # (1.0, 1.0) is the old even roll. F4 "구르기 속도".
 ROLL_EASE = (1.6, 0.4)
 CANCEL_BLOW = 0.5           # share of the follow-through after which the next blow may start
+# 좌우 방향 (2026-11-27 "바라보는 방향이 달라서 좌우로 슉슉", docs/plans/2026-11-27_주인공_방향_흔들림.md):
+# the body always faces the mouse (gun or blade); walking away from it plays the walk backwards.
+FACE_DEADZONE = 0.6         # world units: mouse this close left/right of the hero (above/below) keeps the side
+FACE_HOLD = 0.15            # s: after turning, the side is kept at least this long
 CANCEL_REST = 0.5           # share of the weapon's rest (cooldown) kept after walking out of a blow
 
 
@@ -112,7 +116,7 @@ class Hero:
         if not self.free:
             return
         angle = atan2(ay - (self.y + CHEST), ax - self.x)
-        self.facing = 1 if cos(angle) >= 0 else -1
+        self.face_toward(ax, force=True)            # dead zone above/below keeps the side
         w = self.weapon
         if stomp:
             whole, hit, lunge, cost = STOMP_TIME, STOMP_HIT, STOMP_LUNGE, breath.COST["stomp"]
@@ -194,9 +198,23 @@ class Hero:
     hand = None                     # screen point of the weapon hand last drawn (8-direction art)
     angle = None                    # where the hero looks (world radians), set by play for 8-direction art
 
+    def face_toward(self, aim_x, force=False):
+        """Turn to the mouse side, with a dead zone above/below and a short hold (FACE_*).
+        `force` (a shot leaving) skips the hold but keeps the dead zone."""
+        if aim_x is None:
+            return
+        side = aim_x - self.x
+        if abs(side) < FACE_DEADZONE:
+            return
+        want = 1 if side > 0 else -1
+        if want != self.facing and (force or self.time >= getattr(self, "face_until", 0.0)):
+            self.facing = want
+            self.face_until = self.time + FACE_HOLD
+
     def update(self, dt, keys, aim_x):
         adt = dt * self.action_speed               # the hero's action clock
         self.time += dt
+        self.aim_x = aim_x
         self.hurt = max(0.0, self.hurt - dt)
         self.reeling = max(0.0, self.reeling - dt)
         self.slash_cooldown = max(0.0, self.slash_cooldown - adt)
@@ -264,8 +282,8 @@ class Hero:
         elif mx or my:
             self.end_slash()                           # walking out of a landed blow (no-op otherwise)
             self._walk_step(dt, mx, my, raised=self.ready is not None)
-        elif aim_x is not None:
-            self.facing = 1 if aim_x >= self.x else -1
+        else:
+            self.face_toward(aim_x)
 
     def _walk_step(self, dt, mx, my, raised=False):
         length = hypot(mx, my)
@@ -279,7 +297,9 @@ class Hero:
         move_body(self, mx / length * speed * dt, my / length * speed * dt)
         self.run_distance += speed * dt / 32
         self.moving = True
-        if mx:
+        if getattr(self, "aim_x", None) is not None:
+            self.face_toward(self.aim_x)            # the mouse wins; walking away = backwards legs
+        elif mx:
             self.facing = mx
 
     DODGE_STRIDE = 2               # which walking picture the body glides on while dodging (legs apart)
