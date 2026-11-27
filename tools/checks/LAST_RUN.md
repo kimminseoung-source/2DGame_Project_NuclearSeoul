@@ -1,4 +1,4 @@
-# 점검 결과 (2026-11-27 11:58, 85개 중 85개 통과, 410초)
+# 점검 결과 (2026-11-27 12:06, 85개 중 85개 통과, 410초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -74,7 +74,7 @@
 | check_shove_crawler | PASS | draw ok |  |
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
-| check_spawn | PASS | after a slash: next arrival 5.02s later, target (847, 375) (hero at 120,120) |  |
+| check_spawn | PASS | after a slash: next arrival 5.02s later, target (734, 774) (hero at 120,120) |  |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
 | check_spot | PASS | 살금 {30: True, 95: True, 135: True, 145: True, 240: True, 260: False} / 등 돌림 80: True 150: False 30: True |  |

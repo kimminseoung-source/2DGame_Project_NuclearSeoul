@@ -7,10 +7,16 @@ import random
 from math import atan2, cos, hypot, pi, sin
 
 import area
+from infected import SEEN_BEFORE_STRIKE
 
 ON = False                   # src/main.py turns it on for the real game; off: the old fixed starts
                              # + director arrivals through entrances (what the older checks expect)
-CAP = 20                     # alive at once in the alley (the trickle stops here)
+CAP = 20                     # alive at once at the start (the trickle stops here)
+CAP_MAX = 40                 # ...rising to this (2026-11-27 기획: 시간이 갈수록 상한↑)
+EVERY_MIN = (1.0, 2.0)       # ...and the gap between arrivals falling to this range
+RAMP_TIME = 300.0            # s from the start to CAP_MAX / EVERY_MIN
+CHASE = True                 # arrivals come straight for the hero (2026-11-27 기획: 감지 없이 처음부터 옴)
+PACK_ON = False              # gunshot packs (2026-11-27 기획: 끔, 코드는 남김)
 PACK_OVER = 5                # a gunshot pack may go this far past CAP
 EVERY = (3.0, 5.0)           # s between trickle arrivals (random in this range)
 FIRST_IN = 1.5               # s before the first one after a (re)start
@@ -57,6 +63,7 @@ def spot(cam, view, toward=None, spread=pi / 3, rng=random, avoid=()):
 
 class Spawner:
     def __init__(self):
+        self.age = 0.0               # s since the (re)start: drives the ramp
         self.next_in = FIRST_IN
         self.pack_ready = 0.0        # clock time after which a gunshot may call a pack
         self.pending = []            # [(time it steps in, x, y, size, noise spot)]
@@ -66,7 +73,7 @@ class Spawner:
 
     def on_gunshot(self, game, x, y):
         """A gunshot at (x, y): a pack from outside the screen on that side, after a warning."""
-        if game.clock < self.pack_ready:
+        if not PACK_ON or game.clock < self.pack_ready:
             return False
         cam, view = tuple(game.cam), (game.view_w, game.view_h)
         cx, cy = cam[0] + view[0] / 2, cam[1] + view[1] / 2
@@ -84,7 +91,16 @@ class Spawner:
             game.message = "총소리에 무리가 몰려온다"
         return True
 
+    def ramp(self):
+        """(cap, gap range) now: from CAP / EVERY at the start to CAP_MAX / EVERY_MIN at RAMP_TIME."""
+        k = min(1.0, self.age / RAMP_TIME)
+        cap = round(CAP + (CAP_MAX - CAP) * k)
+        gap = tuple(a + (b - a) * k for a, b in zip(EVERY, EVERY_MIN))
+        return cap, gap
+
     def update(self, dt, game):
+        self.age += dt
+        cap, gap = self.ramp()
         cam, view = tuple(game.cam), (game.view_w, game.view_h)
         alive = sum(z.alive for z in game.zombies)
         # a called pack steps in
@@ -108,12 +124,14 @@ class Spawner:
         # the steady trickle
         self.next_in -= dt
         if self.next_in <= 0:
-            self.next_in = random.uniform(*EVERY)
-            if alive < CAP:
+            self.next_in = random.uniform(*gap)
+            if alive < cap:
                 p = spot(cam, view, avoid=game.zombie_keep_out())
                 if p is not None:
                     z = game.new_arrival(*p)
-                    if game.senses:                           # wanders somewhere near the hero
+                    if CHASE:                                 # straight for the hero
+                        z.state, z.seen_time = "chase", SEEN_BEFORE_STRIKE
+                    elif game.senses:                         # wanders somewhere near the hero
                         h = game.hero
                         z.state, z.target, z.memory = "search", (h.x + random.uniform(-200, 200),
                                                                  h.y + random.uniform(-160, 160)), 8.0
@@ -125,8 +143,8 @@ class Spawner:
             keep = []
             for z in game.zombies:
                 far = outside(cam, view, z.x, z.y) > CULL_DIST
-                hunting = z.alive and z.state in ("chase", "poised", "windup", "strike", "recover")
-                if far and not hunting:
+                hunting = z.alive and z.state in ("poised", "windup", "strike", "recover")
+                if far and not hunting:                       # far off: gone, chasing or not
                     self.culled += 1
                     continue
                 keep.append(z)
