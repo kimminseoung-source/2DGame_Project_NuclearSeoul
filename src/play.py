@@ -22,6 +22,7 @@ from director import Director
 from daylight import Daylight
 import daylight as daylight_rules
 import mood_fx
+import perf_hud
 import survivors
 import weapons
 from weapons import BODY_CONTACT
@@ -1372,4 +1373,5 @@ class Game:
         if self.hero.dead > 0.4:
             hud.draw_death(self)
         dev_tools.draw_director(self)                      # F7
+        perf_hud.draw(self)                                # F8
         dev_tools.draw_panel(self)                         # F4

@@ -17,6 +17,7 @@ from pico2d import pico2d as canvas
 
 import bag_screen
 import dev_tools
+import perf_hud
 import ui
 from play import Game
 import growth
@@ -93,10 +94,7 @@ def main(window_x=None):
                 game.slow = False
                 game.right_release()                     # the gun is no longer aimed
 
-        game.update(dt, keys)
-        pico2d.clear_canvas()
-        game.draw()
-        pico2d.update_canvas()
+        perf_hud.step(game, dt, keys)                    # update + draw, timed for F8
     pico2d.close_canvas()
 
 

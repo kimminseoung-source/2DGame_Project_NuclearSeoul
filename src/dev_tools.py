@@ -63,6 +63,7 @@ class Dev:
         self.sight = False           # F5: the infected's sight
         self.sounds = False          # F6: the hero's noises and the entrances they call through
         self.director = False        # F7: the AI director's intensity graph
+        self.perf = False            # F8: FPS / frame ms / infected count (perf_hud.py)
         self.tells = True            # where a winding-up claw will land, faintly on the ground (attack_tells)
         self.noises = []             # [x, y, radius, age] of noises the hero made (F6 rings)
         self.god = False             # blows do nothing, no bleeding
@@ -342,6 +343,9 @@ def key(game, k):
         return True
     if k == sdl2.SDLK_F7:
         dev.director = not dev.director
+        return True
+    if k == sdl2.SDLK_F8:
+        dev.perf = not dev.perf
         return True
     if k == sdl2.SDLK_F4:
         dev.open = not dev.open
