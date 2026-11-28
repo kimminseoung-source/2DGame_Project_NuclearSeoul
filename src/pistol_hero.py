@@ -398,7 +398,13 @@ class RedJacketGame(Game):
                 if 0 < t < at and abs(dx * uy - dy * ux) <= shot["width"]:
                     struck, at = z, t
         if struck is not None:                       # where the line crosses it: head or torso
-            slash["aim"] = (struck, weapons.bullet_part(struck, ox, oy, ux, uy, at))
+            # 2026-11-28 [확정] (가) "ㅇㅇ": the cursor on the body it hit picks the part, the stray only
+            # decides hit or miss (rapid fire at the torso never turns into a head shot). Off the body
+            # (shooting along a path, or the stray carried it into another one) the crossing height
+            # still decides - there is no aimed part to keep (docs/plans/2026-11-28_손맛_묶음.md).
+            aimed = weapons.part_at(struck, *self.mouse_world(*self.aim)) if self.aim[0] is not None else None
+            part = aimed if aimed in ("head", "torso") else weapons.bullet_part(struck, ox, oy, ux, uy, at)
+            slash["aim"] = (struck, part)
         if struck is not None and self.growth is not None and self.growth.pierce():
             behind = []                              # 관통탄: the next ones on the line behind it
             for z in self.zombies:

@@ -241,11 +241,19 @@ class DirLook:
         keys = Path(folder) / "keyframes.json"
         self.keys = json.loads(keys.read_text(encoding="utf-8")) if keys.exists() else {}
 
+    _cache = {}                                       # path -> (image, rows): a new Game reuses them
+
     @staticmethod
     def _load(path, Image):
+        # 2026-11-28: ~740 pictures took ~0.9 s per Game(); R and the checks make many
+        hit = DirLook._cache.get(str(path))
+        if hit is not None:
+            return hit
         alpha = Image.open(path).convert("RGBA").getchannel("A")
         box = alpha.getbbox() or (0, 0, alpha.width, alpha.height)
-        return pico2d.load_image(str(path)), alpha.height - box[3]      # image, empty rows under the feet
+        out = pico2d.load_image(str(path)), alpha.height - box[3]      # image, empty rows under the feet
+        DirLook._cache[str(path)] = out
+        return out
 
     def __getattr__(self, name):                      # has, blade_lines, impact_of, ... come from the old sheets
         return getattr(self.base, name)

@@ -19,6 +19,8 @@ MASTER = 0.8
 
 
 class Sounds:
+    _loaded = None                         # name -> wav, loaded on the first Sounds()
+
     def __init__(self):
         self.wavs = {}
         self.listener = (0.0, 0.0)
@@ -28,11 +30,14 @@ class Sounds:
             sdlmixer.Mix_AllocateChannels(32)  # many short effects at once + the ambience loop
         except Exception:
             pass
-        for path in sorted(SOUNDS.glob("*.wav")):
-            try:
-                self.wavs[path.stem] = pico2d.load_wav(str(path))
-            except Exception:              # no audio device: play silently
-                pass
+        if Sounds._loaded is None:         # once per run: a new game (R, checks) reuses them
+            Sounds._loaded = {}
+            for path in sorted(SOUNDS.glob("*.wav")):
+                try:
+                    Sounds._loaded[path.stem] = pico2d.load_wav(str(path))
+                except Exception:          # no audio device: play silently
+                    pass
+        self.wavs = dict(Sounds._loaded)
 
     def play(self, name, volume=1.0, at=None):
         self.played.append(name)
