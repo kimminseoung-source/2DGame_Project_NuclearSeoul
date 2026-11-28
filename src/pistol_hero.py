@@ -46,11 +46,14 @@ GUN_KICK_PX = 1          # art px the gun end jumps back on a shot (1.5 canvas p
 GUN_KICK_TIME = .08      # ...and is home again after this many s
 DRY_SHAKE_TIME = .12     # s the gun end shakes 1 art px either way on an empty click (손맛 ④)
 DRY_SHAKE_HZ = 40        # flips per s
-SIGHT_GAP = 3            # canvas px from the cursor to the sight's four ticks at rest
+# 2026-11-28 사용자 "연결함": the sight IS the stray. Its ticks sit at the real spread at the cursor
+# (weapons.spread_at: hip / right-button aim, 레이저 카드 included) plus the bloom from rapid fire,
+# which the same aim and laser share scale. SIGHT_GAP is only the least it is drawn at.
+SIGHT_GAP = 2            # canvas px: the ticks never closer than this
 SIGHT_TICK = 3           # canvas px each tick is long
-SIGHT_KICK = 5           # canvas px it opens per shot... (2026-11-28 "점점 더 벌어지면": 3 -> 5)
-SIGHT_MAX = 30           # ...up to this much open, rapid fire adding up (12 -> 30)
-SIGHT_SETTLE = 40.       # canvas px/s it closes again
+SIGHT_KICK = 5.6         # world px of stray at the cursor added per shot, hip-fire, no laser (~5 canvas px)...
+SIGHT_MAX = 34.          # ...up to this much, rapid fire adding up (~30 canvas px)
+SIGHT_SETTLE = 45.       # world px/s it closes again
 SIGHT_C = (236, 228, 206)
 LEVEL_SLOW = .25         # 손맛 ②: the world runs at this share while the level-up light spreads
 # 손맛 ⑦ the hush after a big fight: this many put down within HUSH_WINDOW s, then HUSH_CALM s with
@@ -307,7 +310,7 @@ class RedJacketGame(Game):
         hero.walk_while_shooting = True
         hero.distance_step_audio = False             # D plays its own contact steps
         self.pistol_look.reset(); self.melee_look.reset()
-        self.sight_bloom = 0.                        # canvas px the sight is open beyond SIGHT_GAP
+        self.sight_bloom = 0.                        # world px of stray added by rapid fire (hip, no laser)
         self.dry_clicks = 0                          # empty-gun clicks (checks)
         self.hush_at, self.hush_share = -99., 1.     # when the last hush began, the wind's share now
         self._wear()
@@ -379,7 +382,7 @@ class RedJacketGame(Game):
             angle = atan2(ay - oy, ax - ox)
             # a small stray at the cursor: less once aimed (right button, the gun table's spread)
             import random
-            stray = random.uniform(-1, 1) * weapons.spread_at(shot, hero.aiming)
+            stray = random.uniform(-1, 1) * self.spread_now()     # what the sight shows
             angle += atan2(stray, max(40., hypot(ax - ox, ay - oy)))
         ux, uy = cos(angle), sin(angle)
         reach = shot["range"]
@@ -471,9 +474,19 @@ class RedJacketGame(Game):
             self.sounds.hush(share)
             self.hush_share = share
 
+    def spread_now(self):
+        """World px the next bullet may stray at the cursor: the gun table's spread (aim, laser) and
+        the bloom, scaled by the same share."""
+        shot = self.hero.weapon.get("shot") or weapons.WEAPONS["pistol"]["shot"]
+        s = weapons.spread_at(shot, self.hero.aiming)
+        base = growth._BASE["pistol"]["shot"]["spread_hip"]
+        return s * (1 + self.sight_bloom / base)
+
     def sight_size(self):
-        """Canvas px from the cursor to the sight's ticks."""
-        return SIGHT_GAP + self.sight_bloom
+        """Canvas px from the cursor to the sight's ticks = the real spread there."""
+        import pixel_ui as px
+        from settings import WIDTH
+        return max(SIGHT_GAP, self.spread_now() * WIDTH / self.view_w / px.K)
 
     def draw_sight(self):
         """Four short ticks round the cursor; they open with each shot and close again (손맛 A)."""

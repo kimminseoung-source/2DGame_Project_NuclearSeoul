@@ -122,15 +122,39 @@ def main():
     rest = g.sight_size()
     g.ammo = 99
     sizes = []
-    for _ in range(6):
+    for _ in range(8):
         g.fire({"angle": 0.0}, h.weapon["shot"]); sizes.append(g.sight_size())
     tick(g, 60)
-    ok(rest == ph.SIGHT_GAP and sizes[0] == rest + ph.SIGHT_KICK and max(sizes) == ph.SIGHT_GAP + ph.SIGHT_MAX
-       and g.sight_size() == rest, f"조준점 쉬는 {rest} → 한 발 {sizes[0]} → 연사 {sizes} (상한 {ph.SIGHT_GAP + ph.SIGHT_MAX}) → 1초 뒤 {g.sight_size()}")
+    sizes = [round(s, 1) for s in sizes]
+    ok(sizes[0] > rest + 3 and sizes == sorted(sizes) and sizes[-1] == sizes[-2] and abs(g.sight_size() - rest) < 1e-9,
+       f"조준점(캔버스px) 쉬는 {rest:.1f} → 한 발 {sizes[0]} → 연사 {sizes} (상한) → 1초 뒤 {g.sight_size():.1f}")
+    # the sight is the stray: a bullet at the edge of the roll lands on the ticks (hip, aimed, laser)
+    import growth as gw
+    from settings import WIDTH as W
+    real_uniform = random.uniform
+    for label, bloom, aimed, laser in (("허리", 0., None, 0), ("연사", 20., None, 0), ("우클릭 조준", 20., 9., 0),
+                                       ("레이저 2단계", 20., None, 2)):
+        g.growth.taken["laser"] = laser; g.growth.apply(g)
+        g.sight_bloom, h.aiming = bloom, aimed
+        want = g.sight_size() / (W / g.view_w / px.K)      # world px at the cursor the ticks show
+        ax, ay = g.mouse_world(*g.aim)
+        random.uniform = lambda a, b: b                    # the widest stray
+        tracers0 = len(g.effects)
+        g.fire({"angle": 0.0}, h.weapon["shot"])
+        random.uniform = real_uniform
+        from slash_fx import Tracer
+        tr = [e for e in g.effects if isinstance(e, Tracer)][-1]
+        (x0, y0), (x1, y1) = tr.a, tr.b
+        d = hypot(ax - x0, ay - y0)
+        ux, uy = (x1 - x0), (y1 - y0); L = hypot(ux, uy); ux, uy = ux / L, uy / L
+        off = abs((ax - x0) * uy - (ay - y0) * ux) / max(1e-9, (ax - x0) * ux + (ay - y0) * uy) * d
+        ok(abs(off - want) < 0.05 * max(1, want) or want <= ph.SIGHT_GAP / (W / g.view_w / px.K),
+           f"조준점 반경 = 실제 퍼짐 [{label}]: 눈금 {want:.2f} / 가장 멀리 빗나간 탄 {off:.2f} 월드px")
+    g.growth.taken["laser"] = 0; g.growth.apply(g); g.sight_bloom, h.aiming = 0., None
     import pixel_ui as px
     pico2d.clear_canvas(); g.draw(); img = grab()
     cx, cy = (round(v) for v in px.to_canvas(*g.aim))
-    tick_at = img.getpixel(((cx + ph.SIGHT_GAP) * px.K, cy * px.K))
+    tick_at = img.getpixel(((cx + round(g.sight_size())) * px.K, cy * px.K))
     ok(tick_at == ph.SIGHT_C, f"조준점 눈금 그림 {tick_at} == {ph.SIGHT_C}")
     ok(getattr(g, "cursor_hidden", False) and sdl2.SDL_ShowCursor(sdl2.SDL_QUERY) == 0, "총 든 채 OS 커서 숨김, 조준점만")
     g.bag_open = True; pico2d.clear_canvas(); g.draw()
