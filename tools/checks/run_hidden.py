@@ -1,7 +1,8 @@
 """Run a check script with the game window hidden (2026-11-16: windows popping up in front got in
 the user's way). pico2d makes its window with SDL_CreateWindow; this adds SDL_WINDOW_HIDDEN.
     python run_hidden.py <script.py> [args...]"""
-import runpy, sys
+import os, runpy, sys
+os.environ["SDL_AUDIODRIVER"] = "dummy"   # 2026-11-28: no sound from checks (user works on other things)
 import sdl2
 import pico2d.pico2d as p2
 _create = p2.SDL_CreateWindow
