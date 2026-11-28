@@ -76,6 +76,11 @@ CORPSE_MAX = 30                 # bodies at once; past this the oldest start fad
 DEATH_PUSH = 160                # px/s it slides as it falls
 TWITCH_AT, TWITCH_TIME = 0.55, 0.5   # s after the blow: it twitches once on the ground for this long
 TWITCH_PX, TWITCH_HZ = 1.0, 14       # world px either way, flips per s
+# A bullet that does not drop it (2026-11-28 "몸을 맞으면 넉백을 조금? 거의 제자리에서 멈추는느낌? 머리를
+# 맞으면 넉백 조금더"): a tiny shove and a short stop on the spot (px/s, fading 0.88 a frame while it stands).
+GUN_TORSO_PUSH, GUN_TORSO_STOP = 38., 0.15   # ~2.5 px (measured, the stop cuts the slide short), s it stands
+GUN_HEAD_PUSH, GUN_HEAD_STOP = 72., 0.25     # ~7 px, a little longer
+HEAD_KILL_PUSH = 1.4                         # a finishing head shot throws the body this much further
 
 
 class Zombie:
@@ -100,6 +105,7 @@ class Zombie:
         self.death = (0.0, 0.0)
         self.push = (0.0, 0.0)
         self.health = random.randint(*(CRAWLER_HEALTH if crawler else HEALTH))
+        self.full_health = self.health     # what it started with (a gun's torso shot takes a share)
         self.prone = crawler and LEGS_AND_CRAWLERS   # a crawler: on the ground, moves and bites from there
         roll, self.pace = random.random(), 1.0
         for name, share, pace in PACES:
@@ -168,7 +174,7 @@ class Zombie:
             self.stagger_time = self.timer
         return countered
 
-    def hurt(self, from_x, from_y, damage=1, part="torso", push=HIT_PUSH, stagger=False):
+    def hurt(self, from_x, from_y, damage=1, part="torso", push=HIT_PUSH, stagger=False, shot=False):
         """A blow on an aware infected (weapons.py: damage by the part it lands on): True when it
         was more than it could take. Each part does its own thing (2026-11-16 "다리를 노릴 이유"):
         - legs: always takes them, whatever its health - it crawls from then on
@@ -182,11 +188,17 @@ class Zombie:
             self.state, self.seen_time = "chase", SEEN_BEFORE_STRIKE
             self.target, self.memory = (from_x, from_y), MEMORY
             return False
+        if shot and part in ("torso", "head"):      # a bullet: a small shove, a short stop (head: more)
+            far, stop = (GUN_HEAD_PUSH, GUN_HEAD_STOP) if part == "head" else (GUN_TORSO_PUSH, GUN_TORSO_STOP)
+            self.reel(from_x, from_y, far, "flinch", stop)
+            self.flinch_time = stop
+            return False
         if part == "torso" and stagger:              # a heavy swing: it reels and its attack breaks off
             self.reel(from_x, from_y, push, "stagger", STAGGER_TIME)
             self.stagger_time = self.timer
         elif part == "torso":
             self.reel(from_x, from_y, push, "flinch", FLINCH_TIME)
+            self.flinch_time = FLINCH_TIME
         return False
 
     def sees(self, hero):
@@ -363,7 +375,8 @@ class Zombie:
         elif self.state == "poised":
             self.look.draw("attack", 0.08, x, y, self.facing)        # arms up, not yet striking
         elif self.state in ("stagger", "flinch"):
-            whole = getattr(self, "stagger_time", STAGGER_TIME) if self.state == "stagger" else FLINCH_TIME
+            whole = (getattr(self, "stagger_time", STAGGER_TIME) if self.state == "stagger"
+                     else getattr(self, "flinch_time", FLINCH_TIME))
             self.look.draw("hurt", 1 - self.timer / whole, x, y, self.facing)
         elif self.state in ("chase", "search"):
             self.look.draw("walk", self.time, x, y, self.facing, distance=self.walk)

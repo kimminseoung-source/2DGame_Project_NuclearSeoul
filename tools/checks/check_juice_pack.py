@@ -295,6 +295,44 @@ def main():
     tick(g, 60)
     ok(g.hush_share == 1.0, f"두 마리만 처치: 정적 없음 ({g.hush_share})")
 
+    # ---- knockback by part (2026-11-28 "몸을 맞으면 넉백을 조금? … 머리를 맞으면 넉백 조금더") ----
+    def knock(part, health):
+        g = fresh(); h = g.hero
+        z = zombie_at(g, h.x + 110, h.y, health)
+        z.state = "chase"; z.seen_time = 9.
+        x0 = z.x
+        g.ammo = 99
+        g.aim = to_screen(g, z.x, z.y + (41.5 if part == "head" else 17.5))
+        g.sight_bloom = 0.
+        h.start_ready(); tick(g, 14)
+        x0 = z.x
+        g.release(*g.aim)
+        stop, far, hit, z.v_dead = 0., 0., None, 0.
+        for _ in range(60):
+            alive = z.alive
+            tick(g)
+            if alive and not z.alive:
+                z.v_dead = hypot(*z.death)              # the slide it falls with (first frame)
+            if z.state == "flinch" and hit is None:
+                hit = z.timer + 1 / 60                  # read one frame after the shot
+            if hit is not None and z.state == "flinch":
+                stop += 1 / 60
+            far = max(far, z.x - x0)
+            if hit is not None and z.state != "flinch":
+                break
+        return far, hit, z
+    tf, ts, _ = knock("torso", 999)
+    hf, hs, _ = knock("head", 999)
+    ok(1.5 <= tf <= 3.5 and abs(ts - infected.GUN_TORSO_STOP) < .02,
+       f"몸통 명중(안 죽음): {tf:.1f}px 밀림, 멈칫 {ts:.2f}s (2~3px, {infected.GUN_TORSO_STOP}s)")
+    ok(5 <= hf <= 8.5 and abs(hs - infected.GUN_HEAD_STOP) < .02 and hf > tf,
+       f"머리 명중(안 죽음): {hf:.1f}px 밀림, 멈칫 {hs:.2f}s (6~8px, {infected.GUN_HEAD_STOP}s)")
+    _, _, zt = knock("torso", 0.5)
+    _, _, zh = knock("head", 0.5)
+    vt, vh = zt.v_dead, zh.v_dead
+    ok(not zt.alive and not zh.alive and vh > vt * 1.3,
+       f"처치 밀림 속도: 몸통 {vt:.0f}, 머리 {vh:.0f} ({vh / max(1, vt):.2f}배, 설정 {infected.HEAD_KILL_PUSH})")
+
     print("check_juice_pack:", "OK" if not bad else f"{len(bad)} BAD: {bad}")
     if bad:
         raise SystemExit(1)

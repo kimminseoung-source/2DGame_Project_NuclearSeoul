@@ -115,15 +115,20 @@ WEAPONS = {
         "name": "권총", "style": "stab", "pose": "stab", "sprite": "pistol",
         "time": 0.3 * TEMPO, "hit": 0.05 * TEMPO, "cooldown": 0.22, "lunge": 0.0,   # no step back (2026-11-27 "몸이 뒤로 밀리는걸 없애")
         "cells": 1,
-        "damage": (6, 7),           # torso: always two for a plain infected (health 8-12), never one (2026-11-27 "한 방에 죽는 건 밸런스가 안 맞")
+        "damage": (6, 7),           # (melee-style roll; the gun's torso uses shot "torso_hits" below)
         "stamina": 0.0, "push": 140,
         "stagger": True,
         # The gun's table (2026-11-27 "총 정보 표 한 곳에"): every gun number lives here, so parts
-        # (silencer, magazine, laser, grip) can change these later. Head = one shot, torso = two.
+        # (silencer, magazine, laser, grip) can change these later. Head = one shot, torso = four.
         "shot": {"range": 420.0, "noise": 400, "width": 12.0,
                  "start": 3,                    # rounds in hand at the start (was 6)
                  "rounds": 3,                   # rounds a gun found on the ground comes with
-                 "head_damage": (20, 24),       # a head shot ends any infected
+                 "head_damage": (20, 24),       # a head shot ends any infected (health 8-12, crawlers 5-8)
+                 # 2026-11-28 [확정] B안 "몸통 4발, 머리 1발": a torso shot takes this share of the
+                 # infected's starting health, so it is exactly 4 whatever its health (8-12) - fixed
+                 # damage cannot (3 x d < 8 and 4 x d >= 12 has no answer). Infected health stays as
+                 # it is, so blades and the 날 세운 칼 card are untouched.
+                 "torso_hits": 4,
                  "spread_hip": 4.0,             # px the bullet strays at the cursor, not aiming
                  "spread_aim": 1.5,             # ...after aiming `aim_time` (right button held)
                  "aim_time": 0.35,              # s of aiming for the steadiest shot

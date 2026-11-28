@@ -904,13 +904,15 @@ class Game:
                     part = aim[1] if aim is not None and aim[0] is z else "torso"
                     part = "ground" if stomp else "torso" if part == "ground" else part
                     damage = weapons.roll_damage(weapon, part)
+                    if shot and part == "torso" and shot.get("torso_hits"):    # B안: always 4 to the body
+                        damage = getattr(z, "full_health", z.health) / shot["torso_hits"]
                     part = "torso" if part == "ground" else part
                     was_crawling = z.prone
                     push = weapon["push"]
                     if SpriteFx.on and not shot:             # the drawn burst where it lands
                         self.effects.append(SpriteFx("hit", zx, zy, atan2(zy - sy, zx - sx)))
                     counter = z.counter_ready()                  # landed at the end of its wind-up
-                    if not z.hurt(hero.x, hero.y, damage, part, push, weapon.get("stagger", False)):
+                    if not z.hurt(hero.x, hero.y, damage, part, push, weapon.get("stagger", False), shot=bool(shot)):
                         self.wound_fx(z, zx, zy, sx, sy)          # it takes the blow and keeps coming
                         if counter:                              # a counter (was the shove's, 2026-11-20)
                             z.countered(hero.x, hero.y)
@@ -921,7 +923,8 @@ class Game:
                             self.jolt("heavy", z)
                         continue
                     # the magazine's last round throws it further along the shot (손맛 ①, 2026-11-28)
-                    z.kill(zx - sx, zy - sy, LAST_SHOT_PUSH if hero.slash.get("last") else 1.0)
+                    z.kill(zx - sx, zy - sy, (LAST_SHOT_PUSH if hero.slash.get("last") else 1.0)
+                           * (infected.HEAD_KILL_PUSH if shot and part == "head" else 1.0))
                     if SpriteFx.on and not shot:
                         self.effects.append(SpriteFx("hit_big", zx, zy))
                     self.kills += 1
