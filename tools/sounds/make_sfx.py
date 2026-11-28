@@ -105,6 +105,26 @@ RECIPES = {
 }
 
 
+# 손맛 묶음 (2026-11-28, docs/plans/2026-11-28_손맛_묶음.md)
+RECIPES.update({
+    # 장전 완료 "철컥": two hard metal clicks, the second lower (the slide going home)
+    "reload": lambda: mix(layer(0.04, "noise", 6000, 3000, attack=0.001, lowpass=0.6, gain=0.7, seed=21),
+                          [0.0] * int(RATE * 0.07) + layer(0.06, "noise", 3500, 1500, attack=0.001, lowpass=0.5, gain=0.9, seed=22),
+                          [0.0] * int(RATE * 0.07) + layer(0.08, "square", 300, 180, attack=0.001, lowpass=0.2, gain=0.4)),
+    # 머리 처치: a small wet crack, short and quiet next to the shot
+    "head": lambda: mix(layer(0.05, "noise", 5000, 1800, attack=0.001, lowpass=0.45, gain=0.6, seed=23),
+                        layer(0.10, "sine", 200, 90, attack=0.002, gain=0.5)),
+})
+# 결정 연속 먹기: the same short glint, one step higher each time (a major-scale stair)
+for _i, _semi in enumerate((0, 2, 4, 5, 7, 9)):
+    RECIPES[f"crystal_{_i}"] = (lambda f: lambda: mix(
+        layer(0.10, "sine", f, f, attack=0.002, gain=0.7),
+        layer(0.06, "square", f * 2, f * 2, attack=0.002, lowpass=0.3, gain=0.15)))(880 * 2 ** (_semi / 12))
+
+
 if __name__ == "__main__":
+    import sys
+    wanted = set(sys.argv[1:])                 # names given: only those (the rest stay as they are)
     for name, recipe in RECIPES.items():
-        save(name, recipe())
+        if not wanted or name in wanted:
+            save(name, recipe())

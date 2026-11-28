@@ -37,6 +37,13 @@ LEVEL_FREEZE = 0.35          # s the world stands while the light spreads, befor
 WAVE_RADIUS = 130            # px the light pushes the infected back from
 WAVE_PUSH = 260              # px/s of that push
 WAVE_REEL = 0.5              # s they reel
+# 손맛 (2026-11-28, docs/plans/2026-11-28_손맛_묶음.md)
+LEVEL_FLASH = 0.15           # s the whole screen flashes pale as the light goes out (②)
+LEVEL_FLASH_A = 110          # its strength at first (0..255)
+CARD_STAGGER = 0.12          # s between one card turning over and the next (②)
+CARD_FLIP = 0.16             # s one card takes to turn over (back -> narrow -> face)
+CHAIN_GAP = 0.6              # s: crystals taken this close one after another climb a step (③)
+CHAIN_STEPS = 6              # crystal_0..5 (tools/sounds/make_sfx.py)
 
 # the cards: name, what one more level does, the most levels (2026-11-27 기획 8장)
 CARDS = {
@@ -94,6 +101,12 @@ class Growth:
         self.picked = []               # cards taken, in order (checks)
         self.collected = 0
         self.shots = 0
+        self.clock = 0.0               # real s (the chain, the flash, the cards)
+        self.chain, self.chain_at = -1, -9.0   # the step of the last crystal sound, when
+        self.chain_log = []            # steps played (checks)
+        self.level_at = -9.0           # when the last level-up light began
+        self.cards_at = None           # when the cards were dealt
+        self.reloaded = 0              # reloads finished (checks)
 
     # ---- numbers ----
     def need(self):
@@ -131,6 +144,7 @@ class Growth:
     def update(self, game, dt):
         """Crystals, the reload, the level-up light; dt is real time (runs while choosing too)."""
         hero = game.hero
+        self.clock += dt
         if self.wave is not None:
             self.wave = (self.wave[0], self.wave[1], self.wave[2] + dt)
             if self.wave[2] > 0.8:
@@ -139,6 +153,7 @@ class Growth:
             self.freeze -= dt
             if self.freeze <= 0:
                 self.choice = self.deal()
+                self.cards_at = self.clock
             return
         if self.choice is not None:
             return
@@ -157,7 +172,13 @@ class Growth:
                     c.taken = True
                     self.xp += CRYSTAL_VALUE
                     self.collected += 1
-                    game.sounds.play("pickup", 0.25)
+                    # 손맛 ③: one after another, each a step higher; a pause starts it over
+                    self.chain = min(CHAIN_STEPS - 1, self.chain + 1) if self.clock - self.chain_at <= CHAIN_GAP else 0
+                    self.chain_at = self.clock
+                    self.chain_log.append(self.chain)
+                    del self.chain_log[:-32]
+                    name = f"crystal_{self.chain}"
+                    game.sounds.play(name if game.sounds.has(name) else "pickup", 0.3)
             else:
                 c.x += c.vx * dt; c.y += c.vy * dt
                 c.vx *= max(0., 1 - 6 * dt); c.vy *= max(0., 1 - 6 * dt)
@@ -174,13 +195,15 @@ class Growth:
                 if self.reload <= 0:
                     self.reload = None
                     game.ammo = self.mag()
-                    game.sounds.play("dry", 0.8)           # 철컥: the new one in
+                    self.reloaded += 1                     # 손맛 ⑤: the ring flashes white (hud)
+                    game.sounds.play("reload" if game.sounds.has("reload") else "dry", 0.8)   # 철컥
 
     def level_up(self, game):
         self.xp -= self.need()
         self.level += 1
         hero = game.hero
         self.freeze = LEVEL_FREEZE
+        self.level_at = self.clock
         self.wave = (hero.x, hero.y + 20, 0.0)
         self.trigger = False
         hero.ready = None
@@ -264,6 +287,9 @@ class Growth:
                 a = k / 48 * 2 * pi
                 x, y = round(x0 + cos(a) * r), round(y0 + sin(a) * r * 0.6)
                 px.rect(x - 1, y - 1, x + 1, y + 1, (*GREEN_LIGHT, alpha))
+        flash = self.clock - (self.level_at + LEVEL_FREEZE)   # the light goes out: a pale flash
+        if 0 <= flash < LEVEL_FLASH:
+            px.rect(0, 0, 639, 359, (255, 250, 230, round(LEVEL_FLASH_A * (1 - flash / LEVEL_FLASH))))
         self.draw_bar(game)
         # the reload is shown by hud.draw_cursor_ammo's red ring now (2026-11-28); draw_reload kept unused
         if self.choice is not None and self.freeze <= 0:
@@ -300,6 +326,13 @@ class Growth:
         return [(l0 + i * (self.CARD_W + self.CARD_GAP), t, l0 + i * (self.CARD_W + self.CARD_GAP) + self.CARD_W, t + self.CARD_H)
                 for i in range(n)]
 
+    def card_turn(self, i):
+        """0 before card i is dealt, 0..1 while it turns over, 1 once face up."""
+        if self.cards_at is None:
+            return 1.0
+        t = self.clock - self.cards_at - i * CARD_STAGGER
+        return max(0.0, min(1.0, t / CARD_FLIP)) if t > 0 else 0.0
+
     def card_at(self, sx, sy):
         cx, cy = px.to_canvas(sx, sy)
         for i, (l, t, r, b) in enumerate(self.card_rects()):
@@ -316,6 +349,15 @@ class Growth:
         if game.aim[0] is not None:
             self.hover = self.card_at(*game.aim)
         for i, ((l, t, r, b), key) in enumerate(zip(self.card_rects(), self.choice)):
+            turn = self.card_turn(i)
+            if turn <= 0:
+                continue                                   # not dealt yet (손맛 ②: one after another)
+            if turn < 1:                                   # turning over: narrows, back -> face
+                half = max(1, round((r - l) / 2 * abs(cos(pi * turn))))
+                mid = (l + r) // 2
+                px.rect(mid - half, t, mid + half, b, PLATE_EDGE if turn < .5 else PLATE)
+                px.frame(mid - half, t, mid + half, b, ORANGE if turn < .5 else PLATE_EDGE)
+                continue
             card, lv = CARDS[key], self.taken[key]
             px.rect(l, t, r, b, PLATE)
             px.frame(l, t, r, b, ORANGE if i == self.hover else PLATE_EDGE)

@@ -1,4 +1,4 @@
-# 점검 결과 (2026-11-27 12:44, 87개 중 87개 통과, 457초)
+# 점검 결과 (2026-11-28 16:55, 91개 중 90개 통과, 504초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -10,6 +10,7 @@
 | check_aim3d | PASS | ok |  |
 | check_aim_weapons | PASS | ok |  |
 | check_ammo_balance | PASS | RESULT: PASS |  |
+| check_ammo_ui | PASS | check_ammo_ui: OK |  |
 | check_arena | PASS | ok |  |
 | check_bag | PASS | game runs ok |  |
 | check_bag2 | PASS | ok |  |
@@ -36,12 +37,13 @@
 | check_feel | PASS | ok |  |
 | check_fence | PASS | ok |  |
 | check_gap | PASS | shove early in the warning: {'windup': 40} / |  |
-| check_growth | PASS | FAILS: none |  |
+| check_growth | FAIL | AssertionError: ['카드 고르는 동안 게임 시간 멈춤 (0.092초 흐름)'] | AssertionError: ['카드 고르는 동안 게임 시간 멈춤 (0.092초 흐름)'] |
 | check_hit_fx | PASS | ok |  |
 | check_hud_bible | PASS | ok |  |
 | check_identity | PASS | axe      noise - / torso -> health 23, flinch / quick head -> 23 |  |
 | check_inv | PASS | ok |  |
 | check_jolt | PASS | ok |  |
+| check_juice_pack | PASS | check_juice_pack: OK |  |
 | check_keypose | PASS | ok |  |
 | check_map | PASS | stuck: 1 |  |
 | check_mixed | PASS | crawl speed 12.6 px/s |  |
@@ -49,6 +51,8 @@
 | check_muffled | PASS | where the infected goes vs the real spot (min / avg / max px): {'behind the car': (0, 0, 0), 'in the open': (0, 0, 0)} |  |
 | check_nolegs | PASS | ok |  |
 | check_paperdoll | PASS | ok |  |
+| check_perf_hud | PASS | PASS |  |
+| check_perf_zombies | PASS | 저장 C:\Users\doboh\Desktop\Universitiy\2026 - 2\2D 겜플\2D_Game_Project\docs\plans\2026-11-28_좀비_성능측정.json |  |
 | check_pick | PASS | ok |  |
 | check_pistol | PASS | fire frame caught: False |  |
 | check_pistol_flow | PASS | {"checks": ["normal walk uses all four full-body keys", "stationary raise reaches planted A-like aim", "aimed movement uses short-step keys, then sett |  |
@@ -60,7 +64,7 @@
 | check_range | PASS | axe: range 45px / marked at the edge -> hit (shown torso) / outside range -> not hit / blow 1.01s + rest 0.35s (느림) |  |
 | check_real | PASS | ok |  |
 | check_redjacket_motion | PASS | ["all six walk frames during real movement", "idle does not advance walking distance", "blocked wall movement does not cycle feet", "quick cut: real d |  |
-| check_reel | PASS | shoved idle, hero gone -> idle no crash |  |
+| check_reel | PASS | shoved idle, hero gone -> search no crash |  |
 | check_rings | PASS | ok |  |
 | check_roll8 | PASS | ok |  |
 | check_roll_chain | PASS | gap between rolls (s): [0.066] / rolls: 2 / dust puffs at starts: 2 / moved 417 px (walking adds the rest) |  |
@@ -76,7 +80,7 @@
 | check_shove_crawler | PASS | draw ok |  |
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
-| check_spawn | PASS | after a slash: next arrival 5.02s later, target (1114, 488) (hero at 120,120) |  |
+| check_spawn | PASS | after a slash: next arrival 5.02s later, target (393, 343) (hero at 120,120) |  |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
 | check_spot | PASS | 살금 {30: True, 95: True, 135: True, 145: True, 240: True, 260: False} / 등 돌림 80: True 150: False 30: True |  |
@@ -92,4 +96,4 @@
 | check_walk | PASS | ok |  |
 | check_zombie_spawn | PASS | OK |  |
 
-되돌린 그림 8개(점검이 바꾼 docs/planning 그림): docs/planning/attack_tells.png, docs/planning/attack_variants_game.png, docs/planning/dev_sliders.png, docs/planning/hero_walk_south.gif, docs/planning/hero_walk_south_strip.png, docs/planning/sneak_8dirs_game.png, docs/planning/tool_vs_pixellab.gif, docs/planning/tool_vs_pixellab_strip.png
+되돌린 그림 14개(점검이 바꾼 docs/planning 그림): docs/planning/ammo_ui_done0.png, docs/planning/ammo_ui_done2.png, docs/planning/ammo_ui_empty.png, docs/planning/ammo_ui_half0.png, docs/planning/ammo_ui_half2.png, docs/planning/ammo_ui_normal.png, docs/planning/attack_tells.png, docs/planning/attack_variants_game.png, docs/planning/dev_sliders.png, docs/planning/hero_walk_south.gif, docs/planning/hero_walk_south_strip.png, docs/planning/sneak_8dirs_game.png, docs/planning/tool_vs_pixellab.gif, docs/planning/tool_vs_pixellab_strip.png

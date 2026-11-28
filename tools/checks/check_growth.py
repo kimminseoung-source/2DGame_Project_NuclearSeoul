@@ -132,7 +132,12 @@ def main():
     ok(gr.paused and gr.level == 1, f"경험치 차면 멈춤 (레벨 {gr.level + 1})")
     ok(near.state == "stagger", f"가까운 좀비(60px) 밀려남: {near.state}, 먼 좀비(300px): {farz.state}")
     tick(30)
-    ok(g.clock - clock0 < 0.05, f"카드 고르는 동안 게임 시간 멈춤 ({g.clock - clock0:.3f}초 흐름)")
+    # 2026-11-28 손맛 ②: the light (LEVEL_FREEZE s) runs the world at LEVEL_SLOW, then it stands for the cards
+    import pistol_hero
+    slow = growth.LEVEL_FREEZE * pistol_hero.LEVEL_SLOW
+    c1 = g.clock; tick(30)
+    ok(g.clock - clock0 < slow + 0.03 and g.clock - c1 == 0,
+       f"빛 동안 느려짐 {g.clock - clock0:.3f}초 흐름(≈{slow:.3f}), 카드 고르는 동안 멈춤 ({g.clock - c1:.3f}초)")
     ok(gr.choice is not None and len(gr.choice) == 3 and "rapid" in gr.choice, f"카드 3장 {gr.choice}, 첫 선택에 연사 개조")
     g.aim = screen(h.x, h.y)
     g.draw(); shot_png("growth_cards")

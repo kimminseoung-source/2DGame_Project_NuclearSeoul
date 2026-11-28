@@ -202,8 +202,8 @@ AMMO_TICKS = 30          # magazine ticks on the weapon plate; a bigger magazine
 TICK_W, TICK_GAP, TICK_H = 2, 1, 6
 ROUND_LIT, ROUND_SPENT = (217, 160, 70), (52, 58, 66)
 RING_R, RING_X, RING_Y = 6, 12, 10         # canvas px: the reload ring's radius and offset from the cursor
-RING_FLASH = 0.12                          # s of a pale flash when the ring fills (손맛)
-RING_FLASH_C = (250, 236, 200)
+RING_FLASH = 0.15                          # s of a white flash when the ring fills (손맛 ⑤, 2026-11-28 + "철컥")
+RING_FLASH_C = (255, 255, 255)
 
 
 def magazine(game):

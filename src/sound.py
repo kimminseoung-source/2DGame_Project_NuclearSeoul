@@ -22,6 +22,8 @@ class Sounds:
     def __init__(self):
         self.wavs = {}
         self.listener = (0.0, 0.0)
+        self.played = []            # the names played lately (checks read it; kept short)
+        self.ambience = None        # (channel, volume) of the area's loop, for the hush after a fight
         try:
             sdlmixer.Mix_AllocateChannels(32)  # many short effects at once + the ambience loop
         except Exception:
@@ -33,6 +35,9 @@ class Sounds:
                 pass
 
     def play(self, name, volume=1.0, at=None):
+        self.played.append(name)
+        if len(self.played) > 64:
+            del self.played[:32]
         wav = self.wavs.get(name)
         if wav is None:
             return
@@ -57,3 +62,11 @@ class Sounds:
         channel = sdlmixer.Mix_PlayChannel(-1, wav.wav, -1)
         if channel >= 0:
             sdlmixer.Mix_Volume(channel, round(128 * MASTER * min(1.0, volume)))
+            self.ambience = (channel, volume)
+
+    def hush(self, share):
+        """The ambience at `share` of its own level (1 = as set; the quiet after a big fight)."""
+        if self.ambience is None:
+            return
+        channel, volume = self.ambience
+        sdlmixer.Mix_Volume(channel, round(128 * MASTER * min(1.0, volume * share)))

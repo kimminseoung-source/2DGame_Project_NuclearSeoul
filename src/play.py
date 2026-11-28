@@ -66,6 +66,8 @@ SPAWN_MIN_DIST = 240         # px: never right next to the hero
 # weight: (hitstop s, shake canvas px, shake s) - 2 frames / 9 frames of stop (play.jolt)
 JOLTS = {"light": (0.035, 1.0, 0.10), "heavy": (0.09, 4.0, 0.25)}   # heavy stop 0.15 -> 0.09 (2026-11-19 "멈추는 틈이 더 짧으면")
 FLASH_TIME = 0.035           # s a struck infected shows white (2 frames)
+LAST_SHOT_PUSH = 2.2        # 손맛 ① (2026-11-28): the magazine's last round throws a body this many times further
+HEAD_BLOOD = 40             # drops a finishing head blow throws (was 26; no shake for it, more blood instead)
 # The hero hit (2026-11-22 "맞을 때 화면 흔들림, 붉은 번쩍임 정도만"): the view is knocked the way the blow
 # pushes him and wobbles out, and the whole screen flushes red and drains. F4 "맞을 때 흔들림·번쩍임".
 HIT_SHAKE = (6.0, 0.30)      # canvas px of the first knock, s it takes to settle
@@ -192,6 +194,8 @@ class Game:
         self.condition = Condition()         # tension, wounds (status icons)
         self.death_cause, self.death_time = "", 0.0
         self.stains = []             # blood on the ground (realistic look)
+        self.kill_times = []         # self.clock of each kill (the hush after a big fight)
+        self._zombie_count = 0
         self.bag_open = False
         bag_screen.reset(self)
         self.message_at = 0.0
@@ -916,25 +920,29 @@ class Game:
                         if z.prone and not was_crawling:              # legs cut: it drops - a heavier jolt
                             self.jolt("heavy", z)
                         continue
-                    z.kill(zx - sx, zy - sy)
+                    # the magazine's last round throws it further along the shot (손맛 ①, 2026-11-28)
+                    z.kill(zx - sx, zy - sy, LAST_SHOT_PUSH if hero.slash.get("last") else 1.0)
                     if SpriteFx.on and not shot:
                         self.effects.append(SpriteFx("hit_big", zx, zy))
                     self.kills += 1
+                    self.kill_times.append(self.clock)
                     if part == "head":                           # a head blow that ends it: felt
-                        self.effects.append(Blood(zx, zy - 4, atan2(zy - sy, zx - sx), 26, infected=True))
+                        self.effects.append(Blood(zx, zy - 4, atan2(zy - sy, zx - sx), HEAD_BLOOD, infected=True,
+                                                  owner=z))
+                        self.sounds.play("head", 0.5, at=(z.x, z.y))
                         self.jolt("heavy", z)
                         self.hitstop = max(self.hitstop, HEAD_HITSTOP)
                         self.message = "머리!"
                     self.sounds.play("slash_hit", 0.9)
                     self.sounds.play("infected_down", 0.6, at=(z.x, z.y))
                     if self.real:
-                        self.effects.append(Blood(zx, zy - 6, atan2(zy - sy, zx - sx), 18, infected=True))
-                        ang = atan2(zy - sy, zx - sx)          # a pool where the body will lie
+                        self.effects.append(Blood(zx, zy - 6, atan2(zy - sy, zx - sx), 18, infected=True, owner=z))
+                        ang = atan2(zy - sy, zx - sx)          # a pool where the body will lie (goes with it)
                         for k in range(9):
                             d = random.uniform(4, 22)
                             self.stains.append((z.x + cos(ang) * d + random.uniform(-6, 6),
                                                 z.y + sin(ang) * d * 0.5 + random.uniform(-4, 3),
-                                                random.randint(3, 6), BLOOD_INFECTED[1]))
+                                                random.randint(3, 6), BLOOD_INFECTED[1], z))
                         self.jolt("heavy", z)
                     else:
                         self.effects.append(Spark(zx, zy + 4, big=True))
@@ -1025,6 +1033,9 @@ class Game:
         for e in self.effects:
             if isinstance(e, Blood):
                 self.stains.extend(e.landed())
+        # bodies fade after 15 s, 30 at most, their blood with them (2026-11-28)
+        infected.tidy_corpses(self.zombies, self.stains, len(self.zombies) < getattr(self, "_zombie_count", 0))
+        self._zombie_count = len(self.zombies)
         if self.message != getattr(self, "_shown", None):
             self._shown, self.message_at = self.message, self.clock
         if hero.dead > DEATH_SUMMARY:

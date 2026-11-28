@@ -1,6 +1,7 @@
-"""Pistol recoil (2026-11-27, docs/plans/2026-11-27_권총_반동.md): a standing shot does not move the
-body, the view is thrown back against the shot and settles, the stop is one frame, a case flies and
-lands at the feet, and a moving shot keeps the legs walking. Prints the per-frame timeline."""
+"""Pistol recoil (2026-11-27, docs/plans/2026-11-27_권총_반동.md; 2026-11-28 손맛 묶음 "멀미"): a standing
+shot does not move the body, the view does NOT move (shake 0 - only a blow on the hero shakes it), the gun
+end kicks back GUN_KICK_PX and is home by GUN_KICK_TIME, the stop is one frame, a case flies and lands at
+the feet, and a moving shot keeps the legs walking. Prints the per-frame timeline."""
 import sys
 from pathlib import Path
 
@@ -17,7 +18,7 @@ def main():
     from settings import DOT, HEIGHT, WIDTH
     pico2d.open_canvas(WIDTH, HEIGHT, sync=False)
     import ui
-    from pistol_hero import RECOIL_HITSTOP, RECOIL_SHAKE, Casing, RedJacketGame
+    from pistol_hero import GUN_KICK_PX, GUN_KICK_TIME, RECOIL_HITSTOP, RECOIL_SHAKE, Casing, RedJacketGame
     ui.enable_blending()
     g = RedJacketGame()
     keys = (sdl2.Uint8 * sdl2.SDL_NUM_SCANCODES)()
@@ -37,9 +38,11 @@ def main():
     g.aim = (sx, sy)
     x0, y0 = hero.x, hero.y
     g.release(sx, sy)
-    rows, moved, max_stop = [], 0., 0.
+    rows, moved, max_stop, shifts, cams = [], 0., 0., [], set()
     for f in range(70):
         tick()
+        shifts.append((round(f / 60, 3), g.pistol_look.gun_shift()))
+        cams.add((round(g.cam[0], 3), round(g.cam[1], 3), round(g.shake, 3)))
         moved = max(moved, abs(hero.x - x0) + abs(hero.y - y0))
         max_stop = max(max_stop, g.hitstop)
         cases = [e for e in g.effects if isinstance(e, Casing)]
@@ -48,12 +51,16 @@ def main():
     for r in rows[::5]:
         print("frame %2d sprite %-7s shake %-5s dir_x %-5s dx %-5s case_y %s" % r)
     assert moved < .01, f"body moved {moved}"
-    assert g.shake_amp == RECOIL_SHAKE and rows[1][3] < -.9, (g.shake_amp, rows[1])
+    assert RECOIL_SHAKE == 0 and all(r[2] == 0 for r in rows) and len(cams) == 1, (RECOIL_SHAKE, cams)
+    kicked = [s for _, s in shifts if s]
+    home = max((t for t, s in shifts if s), default=0)
+    assert kicked and min(kicked) == -GUN_KICK_PX and home <= GUN_KICK_TIME + RECOIL_HITSTOP + 1 / 60, shifts[:8]   # + the one-frame stop
+    print(f"gun end kick: {min(kicked)} art px back, home after {home:.3f}s")
     assert max_stop <= RECOIL_HITSTOP + 1e-6, max_stop
     assert any(r[1] == "recoil" for r in rows), [r[1] for r in rows]
     landed = [r[5] for r in rows if r[5] != []]
     assert landed and min(landed) >= 1.9 and landed[-1] < 2.1, landed     # lands at the feet, never below
-    print(f"standing shot: body moved {moved:.3f}, shake {RECOIL_SHAKE}px back, stop {max_stop:.3f}s, case lands {landed[-1]}")
+    print(f"standing shot: body moved {moved:.3f}, view still (shake {RECOIL_SHAKE}), stop {max_stop:.3f}s, case lands {landed[-1]}")
     # moving shot keeps the legs
     keys[sdl2.SDL_SCANCODE_D] = 1
     for _ in range(40):

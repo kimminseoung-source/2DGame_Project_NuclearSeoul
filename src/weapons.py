@@ -128,7 +128,7 @@ WEAPONS = {
                  "spread_aim": 1.5,             # ...after aiming `aim_time` (right button held)
                  "aim_time": 0.35,              # s of aiming for the steadiest shot
                  "aim_speed": 0.5,              # share of the walking speed while aiming
-                 "recoil": {"shake": 3.5,       # canvas px the view is thrown back, against the shot
+                 "recoil": {"shake": 0.,        # canvas px the view is thrown back (2026-11-28 멀미: 0, shake only when hit)
                             "shake_time": .14,  # s it takes to settle
                             "hitstop": .017}},  # s: one frame
         "good": "멀리서 한 방", "bad": "소리가 모두를 부름·탄 적음",

@@ -9,7 +9,7 @@ up/down are the side view, backwards replays the walk, a roll shows `settle` + t
 BUSAN_HERO=sword keeps the old 3D sword hero.
 """
 import json
-from math import atan2, cos, hypot, sin
+from math import atan2, ceil, cos, hypot, sin
 
 import pico2d
 
@@ -32,15 +32,45 @@ K = 32 / 54                                # art px -> world, as in the trials
 RECOIL_SHAKE = weapons.WEAPONS["pistol"]["shot"]["recoil"]["shake"]            # canvas px thrown back
 RECOIL_SHAKE_TIME = weapons.WEAPONS["pistol"]["shot"]["recoil"]["shake_time"]  # s to settle
 RECOIL_HITSTOP = weapons.WEAPONS["pistol"]["shot"]["recoil"]["hitstop"]        # s: one frame
-CASE_LIFE = 1.4          # s a spent case flies, falls to the feet, bounces once, lies, fades (last .2 s)
+# 2026-11-28 "총쏠때 화면 흔들림이 심해서 멀미남" (docs/plans/2026-11-28_손맛_묶음.md): the view no
+# longer moves for a shot (weapons.py shake 0, `jolt` below keeps the stop but not the shake while a
+# gun is in hand). The kick is local: the gun end of the drawing and a sight that opens.
+CASE_LIFE = 20.0         # s a spent case lies at the feet (손맛 ⑨: they pile up), the last CASE_FADE fading
+CASE_FADE = 1.0
+CASE_MAX = 50            # cases on the ground at once; past this the oldest goes
 CASE_SPEED = (55., 70.)  # world px/s: out sideways (behind the gun), up
 CASE_GRAVITY = 420.      # world px/s^2
+GUN_COLS = 8             # art px from the muzzle back: the hand and gun (muzzle x 43.5, body middle 32)
+GUN_KICK_PX = 1          # art px the gun end jumps back on a shot (1.5 canvas px at the default zoom)...
+GUN_KICK_TIME = .08      # ...and is home again after this many s
+DRY_SHAKE_TIME = .12     # s the gun end shakes 1 art px either way on an empty click (손맛 ④)
+DRY_SHAKE_HZ = 40        # flips per s
+SIGHT_GAP = 3            # canvas px from the cursor to the sight's four ticks at rest
+SIGHT_TICK = 3           # canvas px each tick is long
+SIGHT_KICK = 3           # canvas px it opens per shot...
+SIGHT_MAX = 12           # ...up to this much open, rapid fire adding up
+SIGHT_SETTLE = 30.       # canvas px/s it closes again
+SIGHT_C = (236, 228, 206)
+LEVEL_SLOW = .25         # 손맛 ②: the world runs at this share while the level-up light spreads
+# 손맛 ⑦ the hush after a big fight: this many put down within HUSH_WINDOW s, then HUSH_CALM s with
+# none - the wind drops to HUSH_LEVEL for HUSH_TIME s (HUSH_DIP to get there) and comes back over HUSH_BACK
+HUSH_KILLS, HUSH_WINDOW, HUSH_CALM = 5, 4.0, 0.8
+HUSH_LEVEL, HUSH_DIP, HUSH_TIME, HUSH_BACK = .25, .3, 2.5, 1.5
 
 
-def _blit(im, x, feet_y, facing, alpha):
+def _blit(im, x, feet_y, facing, alpha, split=None, shift=0):
+    """The 64 px art at the feet. split/shift: the columns from `split` on (the gun end, facing right)
+    are drawn `shift` art px further forward (negative: back), the rest where they are."""
     im.opacify(alpha)
     try:
-        im.composite_draw(0, "" if facing > 0 else "h", x, feet_y + 26 / K, 64 / K, 64 / K)
+        flip = "" if facing > 0 else "h"
+        if not shift or split is None:
+            im.composite_draw(0, flip, x, feet_y + 26 / K, 64 / K, 64 / K)
+            return
+        y = feet_y + 26 / K
+        for left, right, move in ((0, split, 0), (split, 64, shift)):
+            mid = ((left + right) / 2 - 32 + move) / K * facing
+            im.clip_composite_draw(left, 0, right - left, 64, 0, flip, x + mid, y, (right - left) / K, 64 / K)
     finally:
         im.opacify(1.)
 
@@ -85,12 +115,14 @@ class PistolLook:
     def reset(self):
         self.phase = 0.; self.raise_amount = 0.; self.settling = 0.; self.recoil = 0.; self.linger = 0.
         self.was_moving = False; self.seen_shot = None; self.sprite = "low"; self.contacts = []
+        self.kick = 0.; self.dry = 0.          # s left of the gun end's kick / empty-click shake
         self.last_state = ("D", "low")
 
     def advance(self, hero, dt, dx=0., dy=0.):
         self.contacts = []
         if dt <= 0:
             return
+        self.kick = max(0., self.kick - dt); self.dry = max(0., self.dry - dt)
         old = self.phase
         self.recoil = max(0., self.recoil - dt); self.linger = max(0., self.linger - dt)
         self.settling = max(0., self.settling - dt)
@@ -142,8 +174,22 @@ class PistolLook:
 
     def draw(self, pose, time, x, feet_y, facing, contact=None, distance=None, alpha=1., held=None,
              tint=None, angle=None, **kwargs):
-        _blit(self.images[self.sprite], x, feet_y, facing, alpha)
+        shift = self.gun_shift()
+        split = None
+        if shift:
+            split = max(1, min(63, round(self.muzzles.get(self.sprite, self.muzzles["aim"])[0]) - GUN_COLS))
+        _blit(self.images[self.sprite], x, feet_y, facing, alpha, split, shift)
         return None
+
+    def gun_shift(self):
+        """Art px the gun end is drawn forward (negative = back toward the hero) just now."""
+        if self.sprite in ("fall", "down", "hurt", "low"):
+            return 0
+        if self.kick > 0:
+            return -ceil(GUN_KICK_PX * self.kick / GUN_KICK_TIME)
+        if self.dry > 0:
+            return 1 if int(self.dry * DRY_SHAKE_HZ) % 2 else -1
+        return 0
 
 
 class MeleeLook:
@@ -203,6 +249,8 @@ class Casing:
 
     def update(self, dt):
         self.age += dt
+        if self.bounced and self.vx == self.vy == 0.:
+            return self.age < CASE_LIFE                  # lying still: nothing to move
         self.x += self.vx * dt; self.y += self.vy * dt; self.vy -= CASE_GRAVITY * dt
         if self.y <= self.ground and self.vy < 0:
             self.y = self.ground
@@ -213,7 +261,9 @@ class Casing:
         return self.age < CASE_LIFE
 
     def draw(self, cam_x, cam_y):
-        fade = max(0., 1 - max(0., self.age - (CASE_LIFE - .2)) / .2)
+        fade = max(0., 1 - max(0., self.age - (CASE_LIFE - CASE_FADE)) / CASE_FADE)
+        if fade <= 0:
+            return
         x = round((self.x - cam_x) * DOT) / DOT
         y = round((self.y - cam_y) * DOT) / DOT
         pico2d.draw_rectangle(x, y, x + 1.99 / DOT, y + .99 / DOT,
@@ -252,6 +302,9 @@ class RedJacketGame(Game):
         hero.walk_while_shooting = True
         hero.distance_step_audio = False             # D plays its own contact steps
         self.pistol_look.reset(); self.melee_look.reset()
+        self.sight_bloom = 0.                        # canvas px the sight is open beyond SIGHT_GAP
+        self.dry_clicks = 0                          # empty-gun clicks (checks)
+        self.hush_at, self.hush_share = -99., 1.     # when the last hush began, the wind's share now
         self._wear()
 
     def _wear(self):
@@ -264,9 +317,13 @@ class RedJacketGame(Game):
     def update(self, dt, keys):
         hero = self.hero
         grow = self.growth
+        self.sight_bloom = max(0., self.sight_bloom - SIGHT_SETTLE * dt)
+        self.hush_step()
         if grow is not None and not (self.left or self.bag_open):
             grow.update(self, dt * self.dev.speed)
-            if grow.paused:                          # level up: the world stands while choosing
+            if grow.paused and grow.freeze > 0 and LEVEL_SLOW > 0:
+                dt *= LEVEL_SLOW                     # the light spreading: the world slows, then stands
+            elif grow.paused:                        # level up: the world stands while choosing
                 self.ease_zoom(dt)
                 return
         self._wear()
@@ -352,15 +409,81 @@ class RedJacketGame(Game):
             self.growth.shots += 1
         self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at))
         self.effects.append(Spark(ox, oy, big=True))
+        cases = [e for e in self.effects if isinstance(e, Casing)]
+        if len(cases) >= CASE_MAX:                   # 손맛 ⑨: they pile up, the oldest goes past 50
+            drop = {id(e) for e in cases[:len(cases) - CASE_MAX + 1]}
+            self.effects = [e for e in self.effects if id(e) not in drop]
         self.effects.append(Casing(ox - 10 * hero.facing, oy - 4, -hero.facing, hero.y + 2))
         self.sounds.play("shot", 1.)
         self.hitstop = max(self.hitstop, RECOIL_HITSTOP)
-        if RECOIL_SHAKE >= self.shake_amp or self.shake <= 0:
+        if RECOIL_SHAKE > 0 and (RECOIL_SHAKE >= self.shake_amp or self.shake <= 0):   # 0 since 2026-11-28
             self.shake, self.shake_amp, self.shake_len = RECOIL_SHAKE_TIME, RECOIL_SHAKE, RECOIL_SHAKE_TIME
             self.shake_dir = (-ux, -uy)              # the scene jumps back toward the shooter
+        self.pistol_look.kick = GUN_KICK_TIME        # the gun end jumps back...
+        self.sight_bloom = min(SIGHT_MAX, self.sight_bloom + SIGHT_KICK)   # ...and the sight opens
+        slash["last"] = self.ammo <= 0               # the magazine's last round (손맛 ①)
         if self.senses:
             self.make_noise(shot["noise"])
         return struck
+
+    def jolt(self, weight, z=None):
+        """A gun in hand: the stop and the white flash, but the view stays still (2026-11-28 멀미:
+        the screen shakes only when the hero is hit - play.hero_hit_fx)."""
+        if not gun_in_hand(self.hero):
+            return super().jolt(weight, z)
+        from play import FLASH_TIME, JOLTS
+        self.hitstop = max(self.hitstop, JOLTS[weight][0])
+        if z is not None:
+            z.flash = FLASH_TIME
+
+    def click(self, sx, sy):
+        hero = self.hero
+        if gun_in_hand(hero) and self.ammo <= 0 and hero.free:
+            self.pistol_look.dry = DRY_SHAKE_TIME    # 손맛 ④: "틱" (play.click) and the gun shakes
+            self.dry_clicks += 1
+        return super().click(sx, sy)
+
+    def hush_step(self):
+        """손맛 ⑦: after a big fight (HUSH_KILLS within HUSH_WINDOW s, then HUSH_CALM s of none) the
+        wind drops for a moment - the quiet after."""
+        kills = getattr(self, "kill_times", None)
+        if kills:
+            last = kills[-1]
+            if self.clock - last >= HUSH_CALM:
+                if sum(1 for t in kills if last - t <= HUSH_WINDOW) >= HUSH_KILLS:
+                    self.hush_at = self.clock
+                kills.clear()
+        t = self.clock - self.hush_at
+        if t < HUSH_DIP:
+            share = 1 - (1 - HUSH_LEVEL) * t / HUSH_DIP
+        elif t < HUSH_TIME:
+            share = HUSH_LEVEL
+        elif t < HUSH_TIME + HUSH_BACK:
+            share = HUSH_LEVEL + (1 - HUSH_LEVEL) * (t - HUSH_TIME) / HUSH_BACK
+        else:
+            share = 1.
+        if share != self.hush_share:
+            self.sounds.hush(share)
+            self.hush_share = share
+
+    def sight_size(self):
+        """Canvas px from the cursor to the sight's ticks."""
+        return SIGHT_GAP + self.sight_bloom
+
+    def draw_sight(self):
+        """Four short ticks round the cursor; they open with each shot and close again (손맛 A)."""
+        hero = self.hero
+        if (not gun_in_hand(hero) or self.aim[0] is None or hero.dead or self.left or self.bag_open
+                or (self.growth is not None and self.growth.paused)):
+            return
+        import pixel_ui as px
+        cx, cy = (round(v) for v in px.to_canvas(*self.aim))
+        g = round(self.sight_size())
+        n = SIGHT_TICK - 1
+        px.rect(cx - g - n, cy, cx - g, cy, SIGHT_C)
+        px.rect(cx + g, cy, cx + g + n, cy, SIGHT_C)
+        px.rect(cx, cy - g - n, cx, cy - g, SIGHT_C)
+        px.rect(cx, cy + g, cx, cy + g + n, SIGHT_C)
 
     def draw_aim(self, cx, cy):
         hero = self.hero
@@ -436,5 +559,6 @@ class RedJacketGame(Game):
 
     def draw_screen(self):
         super().draw_screen()
+        self.draw_sight()
         if self.growth is not None and not self.bag_open:
             self.growth.draw_screen(self)

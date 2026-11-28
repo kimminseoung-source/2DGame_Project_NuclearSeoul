@@ -69,6 +69,13 @@ CRAWL_REACH = ZOMBIE_REACH - 6  # px: close enough to bite at the ankles
 # hero it breaks into a run for a moment - faster than the hero walks - then settles to its pace.
 RUSH_TIME = 1.4                 # s of running after the "!"
 RUSH_SPEED = 1.8                # times its own pace (a normal one: 126 px/s, the hero walks 110)
+# Bodies (2026-11-28 손맛 묶음, docs/plans/2026-11-28_손맛_묶음.md): they no longer stay for ever.
+CORPSE_STAY = 15.0              # s a body lies as it fell
+CORPSE_FADE = 1.0               # s it then takes to fade out (its pool of blood with it), then gone from the list
+CORPSE_MAX = 30                 # bodies at once; past this the oldest start fading at once
+DEATH_PUSH = 160                # px/s it slides as it falls
+TWITCH_AT, TWITCH_TIME = 0.55, 0.5   # s after the blow: it twitches once on the ground for this long
+TWITCH_PX, TWITCH_HZ = 1.0, 14       # world px either way, flips per s
 
 
 class Zombie:
@@ -117,11 +124,18 @@ class Zombie:
     def reach(self):
         return CRAWL_REACH if self.prone else ZOMBIE_REACH
 
-    def kill(self, dx, dy):
+    def kill(self, dx, dy, push=1.0):
+        """Down for good, sliding along (dx, dy); push > 1 throws it further (the last round)."""
         self.on_ground = self.prone                  # killed lying down: no fall
         self.state, self.timer = "dead", 0.0
         length = hypot(dx, dy) or 1
-        self.death = (dx / length * 160, dy / length * 160)
+        self.death = (dx / length * DEATH_PUSH * push, dy / length * DEATH_PUSH * push)
+
+    def corpse_alpha(self):
+        """1 while the body lies, down to 0 over CORPSE_FADE after CORPSE_STAY."""
+        if self.state != "dead":
+            return 1.0
+        return max(0.0, min(1.0, 1 - (self.timer - CORPSE_STAY) / CORPSE_FADE))
 
     def reel(self, from_x, from_y, push, state, time):
         """Knocked back from (from_x, from_y) into `state` (stagger or flinch) for `time` s;
@@ -325,11 +339,17 @@ class Zombie:
     def draw_body(self, cx, cy):
         x, y = self.x - cx, self.y - cy
         if self.state == "dead":
+            alpha = self.corpse_alpha()
+            if alpha <= 0:
+                return
+            if TWITCH_AT <= self.timer < TWITCH_AT + TWITCH_TIME:      # one twitch on the ground
+                x += TWITCH_PX if int(self.timer * TWITCH_HZ) % 2 else -TWITCH_PX
             if not self.blink_corpse or self.timer < 1.2 or int(self.timer * 12) % 2 == 0:
                 if self.on_ground:                   # already lying there: stays as it lay
-                    self.look.draw("down", 1.0, x, y, self.facing)
+                    self.look.draw("down", 1.0, x, y, self.facing, alpha=alpha)
                 else:
-                    self.look.draw("down", min(1.0, self.timer * 2), x, y, 1 if self.death[0] < 0 else -1)
+                    self.look.draw("down", min(1.0, self.timer * 2), x, y, 1 if self.death[0] < 0 else -1,
+                                   alpha=alpha)
         elif self.prone:                                     # a crawler: drags itself, claws from the ground
             moving = self.state in ("chase", "search")
             self.look.draw("crawl", self.time * (1.6 if self.state in ("windup", "strike") else 1.0)
@@ -353,3 +373,21 @@ class Zombie:
         if self.spotted > 0 and self.state != "dead" and self.show_marks:
             pop = 1 + 0.4 * max(0.0, self.spotted - SPOTTED_TIME + 0.15) / 0.15   # pops in, then settles
             ui.world_text_center(x, y + top, "!", (255, 220, 90), round(22 * pop))
+
+
+def tidy_corpses(zombies, stains, check_all=False):
+    """Bodies go (2026-11-28): past CORPSE_MAX the oldest start fading now; a faded one leaves the
+    list, and the blood tied to a body (a stain's 5th value) goes with it - also when it left the
+    list some other way (culled far off screen). Works in place on both lists."""
+    dead = [z for z in zombies if z.state == "dead"]
+    if len(dead) > CORPSE_MAX:
+        dead.sort(key=lambda z: -z.timer)                 # oldest first
+        for z in dead[:len(dead) - CORPSE_MAX]:
+            if z.timer < CORPSE_STAY:
+                z.timer = CORPSE_STAY                     # its 15 s are up: it starts fading
+    gone = [z for z in dead if z.timer >= CORPSE_STAY + CORPSE_FADE]
+    if gone:
+        zombies[:] = [z for z in zombies if not (z.state == "dead" and z.timer >= CORPSE_STAY + CORPSE_FADE)]
+    if stains and (gone or check_all):                  # check_all: the list lost some (culled)
+        here = {id(z) for z in zombies}
+        stains[:] = [s for s in stains if len(s) < 5 or id(s[4]) in here]

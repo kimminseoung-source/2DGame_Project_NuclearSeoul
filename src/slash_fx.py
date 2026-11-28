@@ -114,8 +114,9 @@ class Blood:
     (handed back by `landed()` so the play loop can keep them on the ground).
     `infected=True` gives the infected's murky green; people stay red."""
 
-    def __init__(self, x, y, angle, amount=14, infected=False):
+    def __init__(self, x, y, angle, amount=14, infected=False, owner=None):
         self.colors = BLOOD_INFECTED if infected else BLOOD_RED
+        self.owner = owner           # a body: its stains fade and go with it (infected.tidy_corpses)
         rng = random.Random()
         self.drops = []
         for _ in range(amount):
@@ -135,7 +136,7 @@ class Blood:
                 d[2] *= 0.9
                 d[3] *= 0.9
                 if d[4] <= 0:
-                    self.stains.append((d[0], d[1], d[5], self.colors[1]))
+                    self.stains.append((d[0], d[1], d[5], self.colors[1]) + ((self.owner,) if self.owner is not None else ()))
         return any(d[4] > 0 for d in self.drops)
 
     def landed(self):
@@ -154,7 +155,10 @@ def draw_stains(stains, cam_x, cam_y):
     for st in stains:
         x, y, size = st[0], st[1], st[2]
         r, g, b = st[3] if len(st) > 3 else BLOOD_RED[1]
-        pico2d.draw_rectangle(x - cam_x, y - cam_y, x - cam_x + size + 1, y - cam_y + size, r, g, b, 220,
+        a = round(220 * st[4].corpse_alpha()) if len(st) > 4 else 220   # tied to a body: fades with it
+        if a <= 0:
+            continue
+        pico2d.draw_rectangle(x - cam_x, y - cam_y, x - cam_x + size + 1, y - cam_y + size, r, g, b, a,
                               filled=True)
 
 
