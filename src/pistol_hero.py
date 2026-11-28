@@ -35,10 +35,11 @@ RECOIL_HITSTOP = weapons.WEAPONS["pistol"]["shot"]["recoil"]["hitstop"]        #
 # 2026-11-28 "총쏠때 화면 흔들림이 심해서 멀미남" (docs/plans/2026-11-28_손맛_묶음.md): the view no
 # longer moves for a shot (weapons.py shake 0, `jolt` below keeps the stop but not the shake while a
 # gun is in hand). The kick is local: the gun end of the drawing and a sight that opens.
-CASE_LIFE = 20.0         # s a spent case lies at the feet (손맛 ⑨: they pile up), the last CASE_FADE fading
+CASE_LIFE = 15.0         # s a spent case lies (손맛 ⑨: they pile up; 15 s like the bodies), the last CASE_FADE fading
 CASE_FADE = 1.0
 CASE_MAX = 50            # cases on the ground at once; past this the oldest goes
 CASE_SPEED = (55., 70.)  # world px/s: out sideways (behind the gun), up
+CASE_SCATTER = (.45, .3, 5.)   # 2026-11-28 "살짝 다른위치로": +-share of the sideways / up speed, +-px of the floor
 CASE_GRAVITY = 420.      # world px/s^2
 GUN_COLS = 8             # art px from the muzzle back: the hand and gun (muzzle x 43.5, body middle 32)
 GUN_KICK_PX = 1          # art px the gun end jumps back on a shot (1.5 canvas px at the default zoom)...
@@ -47,9 +48,9 @@ DRY_SHAKE_TIME = .12     # s the gun end shakes 1 art px either way on an empty 
 DRY_SHAKE_HZ = 40        # flips per s
 SIGHT_GAP = 3            # canvas px from the cursor to the sight's four ticks at rest
 SIGHT_TICK = 3           # canvas px each tick is long
-SIGHT_KICK = 3           # canvas px it opens per shot...
-SIGHT_MAX = 12           # ...up to this much open, rapid fire adding up
-SIGHT_SETTLE = 30.       # canvas px/s it closes again
+SIGHT_KICK = 5           # canvas px it opens per shot... (2026-11-28 "점점 더 벌어지면": 3 -> 5)
+SIGHT_MAX = 30           # ...up to this much open, rapid fire adding up (12 -> 30)
+SIGHT_SETTLE = 40.       # canvas px/s it closes again
 SIGHT_C = (236, 228, 206)
 LEVEL_SLOW = .25         # 손맛 ②: the world runs at this share while the level-up light spreads
 # 손맛 ⑦ the hush after a big fight: this many put down within HUSH_WINDOW s, then HUSH_CALM s with
@@ -244,7 +245,11 @@ class Casing:
 
     def __init__(self, x, y, side, ground):
         self.x, self.y, self.ground = x, y, ground
-        self.vx, self.vy = CASE_SPEED[0] * side, CASE_SPEED[1]
+        import random
+        sx, sy, floor = CASE_SCATTER
+        self.vx = CASE_SPEED[0] * side * (1 + random.uniform(-sx, sx))
+        self.vy = CASE_SPEED[1] * (1 + random.uniform(-sy, sy))
+        self.ground = ground + random.uniform(-floor, floor)   # each lands a little apart
         self.age, self.bounced = 0., False
 
     def update(self, dt):
@@ -473,8 +478,13 @@ class RedJacketGame(Game):
     def draw_sight(self):
         """Four short ticks round the cursor; they open with each shot and close again (손맛 A)."""
         hero = self.hero
-        if (not gun_in_hand(hero) or self.aim[0] is None or hero.dead or self.left or self.bag_open
-                or (self.growth is not None and self.growth.paused)):
+        hidden = not (not gun_in_hand(hero) or self.aim[0] is None or hero.dead or self.left or self.bag_open
+                      or (self.growth is not None and self.growth.paused))
+        if hidden != getattr(self, "cursor_hidden", None):   # the sight stands in for the OS cursor
+            self.cursor_hidden = hidden
+            import sdl2
+            sdl2.SDL_ShowCursor(sdl2.SDL_DISABLE if hidden else sdl2.SDL_ENABLE)
+        if not hidden:
             return
         import pixel_ui as px
         cx, cy = (round(v) for v in px.to_canvas(*self.aim))

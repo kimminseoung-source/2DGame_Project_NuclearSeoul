@@ -132,6 +132,9 @@ def main():
     cx, cy = (round(v) for v in px.to_canvas(*g.aim))
     tick_at = img.getpixel(((cx + ph.SIGHT_GAP) * px.K, cy * px.K))
     ok(tick_at == ph.SIGHT_C, f"조준점 눈금 그림 {tick_at} == {ph.SIGHT_C}")
+    ok(getattr(g, "cursor_hidden", False) and sdl2.SDL_ShowCursor(sdl2.SDL_QUERY) == 0, "총 든 채 OS 커서 숨김, 조준점만")
+    g.bag_open = True; pico2d.clear_canvas(); g.draw()
+    ok(sdl2.SDL_ShowCursor(sdl2.SDL_QUERY) == 1, "가방 열면 커서 다시 보임"); g.bag_open = False
     # ⑨ cases pile up, 50 at most
     cases = [e for e in g.effects if isinstance(e, Casing)]
     for _ in range(60):
@@ -139,6 +142,8 @@ def main():
     n = sum(isinstance(e, Casing) for e in g.effects)
     tick(g, 120)
     lying = sum(isinstance(e, Casing) for e in g.effects)
+    spots = {(round(e.x), round(e.ground)) for e in g.effects if isinstance(e, Casing)}
+    ok(len(spots) > 40, f"탄피 떨어진 자리 서로 다름: {len(spots)}/50곳")
     ok(n == ph.CASE_MAX and lying == ph.CASE_MAX, f"탄피 {n}개 쌓임, 2초 뒤에도 {lying}개 (상한 {ph.CASE_MAX})")
 
     # ---- ① last round throws it further; B bodies go after 15 s with their blood ----

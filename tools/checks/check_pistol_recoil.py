@@ -59,7 +59,8 @@ def main():
     assert max_stop <= RECOIL_HITSTOP + 1e-6, max_stop
     assert any(r[1] == "recoil" for r in rows), [r[1] for r in rows]
     landed = [r[5] for r in rows if r[5] != []]
-    assert landed and min(landed) >= 1.9 and landed[-1] < 2.1, landed     # lands at the feet, never below
+    from pistol_hero import CASE_SCATTER
+    assert landed and min(landed) >= 1.9 - CASE_SCATTER[2] and abs(landed[-1] - 2) <= CASE_SCATTER[2] + .1, landed   # at the feet, a little apart
     print(f"standing shot: body moved {moved:.3f}, view still (shake {RECOIL_SHAKE}), stop {max_stop:.3f}s, case lands {landed[-1]}")
     # moving shot keeps the legs
     keys[sdl2.SDL_SCANCODE_D] = 1
