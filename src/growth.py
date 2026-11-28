@@ -265,7 +265,7 @@ class Growth:
                 x, y = round(x0 + cos(a) * r), round(y0 + sin(a) * r * 0.6)
                 px.rect(x - 1, y - 1, x + 1, y + 1, (*GREEN_LIGHT, alpha))
         self.draw_bar(game)
-        self.draw_reload(game)
+        # the reload is shown by hud.draw_cursor_ammo's red ring now (2026-11-28); draw_reload kept unused
         if self.choice is not None and self.freeze <= 0:
             self.draw_cards(game)
 

@@ -198,25 +198,82 @@ def tick_bar(l, t, ticks, shown, trail, colour=BIBLE_RED, width=4, gap=1, height
         px.rect(x, t, x + width - 1, t, top)
 
 
-AMMO_TICKS = 12          # rounds shown as ticks by the cursor; more than this shows the number only
+AMMO_TICKS = 30          # magazine ticks on the weapon plate; a bigger magazine shows the number only
+TICK_W, TICK_GAP, TICK_H = 2, 1, 6
+ROUND_LIT, ROUND_SPENT = (217, 160, 70), (52, 58, 66)
+RING_R, RING_X, RING_Y = 6, 12, 10         # canvas px: the reload ring's radius and offset from the cursor
+RING_FLASH = 0.12                          # s of a pale flash when the ring fills (손맛)
+RING_FLASH_C = (250, 236, 200)
+
+
+def magazine(game):
+    """(rounds, magazine size): the magazine size from growth (확장 탄창), else the rounds themselves."""
+    rounds = max(0, game.ammo)
+    grow = getattr(game, "growth", None)
+    return rounds, (grow.mag() if grow is not None else rounds)
+
+
+def magazine_width(game):
+    rounds, size = magazine(game)
+    w = px.width(str(rounds), True) + 4
+    return w + (size * (TICK_W + TICK_GAP) if size <= AMMO_TICKS else 0)
+
+
+def draw_magazine(game, x, y):
+    """On the weapon plate (2026-11-28 "커서 옆 숫자가 조준 방해"): a magazine strip - one tick per
+    round, lit while loaded, dark once spent - then the count (ART_BIBLE: a thing the hero carries)."""
+    rounds, size = magazine(game)
+    if size <= AMMO_TICKS:
+        for i in range(size):
+            l = x + i * (TICK_W + TICK_GAP)
+            px.rect(l, y, l + TICK_W - 1, y + TICK_H - 1, ROUND_LIT if i < rounds else ROUND_SPENT)
+        x += size * (TICK_W + TICK_GAP) + 3
+    px.text(x, y - 3, str(rounds), BIBLE_RED if rounds <= 0 else PAPER, bold=True)
+
+
+def reload_share(game):
+    """0..1 of the reload done, or None when there is no ring (rounds left / not a gun)."""
+    if game.ammo > 0:
+        return None
+    grow = getattr(game, "growth", None)
+    if grow is None or grow.reload is None:
+        return 0.0                                      # empty, the reload not begun: the empty ring
+    whole = grow.reload_time()
+    return max(0.0, min(1.0, 1 - grow.reload / whole)) if whole > 0 else 1.0
+
+
+def draw_ring(cx, cy, share, colour=BIBLE_RED):
+    """A red ring at (cx, cy): the 1 px rim always, the inside filling clockwise from the top by share."""
+    import math
+    for dy in range(-RING_R, RING_R + 1):
+        for dx in range(-RING_R, RING_R + 1):
+            d = math.hypot(dx, dy)
+            if d > RING_R + 0.5:
+                continue
+            if d > RING_R - 1.5:                         # a 2 px rim (reads over the street)
+                px.rect(cx + dx, cy + dy, cx + dx, cy + dy, colour)
+            elif share > 0:
+                turn = (math.atan2(dx, -dy) / (2 * math.pi)) % 1.0     # 0 at the top, clockwise
+                if turn < share:
+                    px.rect(cx + dx, cy + dy, cx + dx, cy + dy, colour)
 
 
 def draw_cursor_ammo(game):
-    """A gun's rounds right by the cursor (ART_BIBLE 7, MOOD_UI 3: ammo beside the sight beats a corner
-    count): one tick per round, dimmer than the sight, red and blinking when empty."""
+    """No count by the cursor any more (it covered the aim). Only when the magazine is empty: a red
+    ring by the cursor that fills over the reload time and is gone once loaded, with a short flash."""
     hero = game.hero
+    share = reload_share(game)
+    was = getattr(game, "ring_share", None)
+    if was is not None and share is None:               # the ring just filled: flash it
+        game.ring_flash = game.clock
+    game.ring_share = share
     if not BIBLE_HUD or "shot" not in hero.weapon or game.aim[0] is None or hero.dead or game.bag_open:
         return
-    x, y = round(game.aim[0] / px.K) + 9, round(game.aim[1] / px.K) + 6
-    rounds = max(0, game.ammo)
-    if rounds <= 0:
-        if int(game.clock * 4) % 2 == 0:                # empty: a blinking red mark
-            px.text(x, y - 2, "0", BIBLE_RED, bold=True)
-        return
-    ticks = min(rounds, AMMO_TICKS)
-    for i in range(ticks):                              # one 2 x 4 tick per round, dim amber
-        px.rect(x + i * 3, y, x + i * 3 + 1, y + 3, (170, 104, 40))
-    px.text(x + ticks * 3 + 2, y - 3, str(rounds), (190, 160, 120))
+    cx, cy = round(game.aim[0] / px.K) + RING_X, round(game.aim[1] / px.K) + RING_Y
+    if share is not None:
+        draw_ring(cx, cy, share)
+    elif game.clock - getattr(game, "ring_flash", -9) < RING_FLASH:
+        draw_ring(cx, cy, 1.0, RING_FLASH_C)
 
 
 def draw_status(game):
@@ -228,9 +285,12 @@ def draw_status(game):
     img = px.image(f"../weapons/{w['sprite']}.png")
     wx = 160                                            # between the health bar and the quick slots
     if BIBLE_HUD:                                       # the weapon on its own plate (ART_BIBLE 6)
-        metal_plate(wx - 6, y - 5, wx + img.w * 2 + 12 + max(px.width(w["name"]), px.width("Q 바꾸기")), y + 29)
+        gun = magazine_width(game) + 4 if "shot" in w else 0
+        metal_plate(wx - 6, y - 5, wx + img.w * 2 + 12 + max(px.width(w["name"]) + gun, px.width("Q 바꾸기")), y + 29)
     px.blit(f"../weapons/{w['sprite']}.png", wx, y + 6, 2)
     px.text(wx + img.w * 2 + 4, y + 2, w["name"], LIGHT)
+    if "shot" in w and BIBLE_HUD:                       # the rounds on the plate (not by the cursor)
+        draw_magazine(game, wx + img.w * 2 + 8 + px.width(w["name"]), y + 5)
     if "shot" in w and not BIBLE_HUD:                   # a gun: its rounds (bible: by the cursor instead)
         px.text(wx + img.w * 2 + 8 + px.width(w["name"]), y + 2, f"{game.ammo}발", BLOOD if game.ammo <= 0 else ORANGE, bold=True)
     px.text(wx + img.w * 2 + 4, y + 16, "Q 바꾸기", GREY_C)
