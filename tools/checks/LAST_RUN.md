@@ -1,4 +1,4 @@
-# 점검 결과 (2026-11-28 17:20, 92개 중 92개 통과, 500초)
+# 점검 결과 (2026-11-28 21:00, 93개 중 91개 통과, 10781초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -38,6 +38,7 @@
 | check_fence | PASS | ok |  |
 | check_gap | PASS | shove early in the warning: {'windup': 40} / |  |
 | check_growth | PASS | FAILS: none |  |
+| check_head_rate | PASS | 좀비 dy -40 / 우클릭 한발씩 / 커서 머리    (발+41.5) / 머리 100 몸통   0 빗나감   0 / 총구 높이 발+88.9 |  |
 | check_hit_fx | PASS | ok |  |
 | check_hud_bible | PASS | ok |  |
 | check_identity | PASS | axe      noise - / torso -> health 23, flinch / quick head -> 23 |  |
@@ -51,7 +52,7 @@
 | check_muffled | PASS | where the infected goes vs the real spot (min / avg / max px): {'behind the car': (0, 0, 0), 'in the open': (0, 0, 0)} |  |
 | check_nolegs | PASS | ok |  |
 | check_paperdoll | PASS | ok |  |
-| check_perf_corpses | PASS | alive 120 bodies 32 stains 607 cases 50 / frame avg 8.5 ms, p95 16.6 ms, max 20.4 ms (update avg 1.8) over 600 frames |  |
+| check_perf_corpses | PASS | alive 120 bodies 31 stains 676 cases 50 / frame avg 8.7 ms, p95 13.6 ms, max 28.7 ms (update avg 1.5) over 600 frames |  |
 | check_perf_hud | PASS | PASS |  |
 | check_perf_zombies | PASS | 저장 C:\Users\doboh\Desktop\Universitiy\2026 - 2\2D 겜플\2D_Game_Project\docs\plans\2026-11-28_좀비_성능측정.json |  |
 | check_pick | PASS | ok |  |
@@ -78,10 +79,10 @@
 | check_shadow_match | PASS | ok |  |
 | check_shadow_match_13 | PASS | ok |  |
 | check_shadow_match_22 | PASS | ok |  |
-| check_shove_crawler | PASS | draw ok |  |
+| check_shove_crawler | TIMEOUT |  |  |
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
-| check_spawn | PASS | after a slash: next arrival 5.02s later, target (294, 464) (hero at 120,120) |  |
+| check_spawn | FAIL | IndexError: list index out of range | IndexError: list index out of range |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
 | check_spot | PASS | 살금 {30: True, 95: True, 135: True, 145: True, 240: True, 260: False} / 등 돌림 80: True 150: False 30: True |  |

@@ -55,6 +55,7 @@ SIGHT_KICK = 5.6         # world px of stray at the cursor added per shot, hip-f
 SIGHT_MAX = 34.          # ...up to this much, rapid fire adding up (~30 canvas px)
 SIGHT_SETTLE = 45.       # world px/s it closes again
 SIGHT_C = (236, 228, 206)
+GUN_HIT_STOP = 1 / 60    # s: the most a gun hit stops the world (head kills: play.HEAD_HITSTOP)
 LEVEL_SLOW = .25         # 손맛 ②: the world runs at this share while the level-up light spreads
 # 손맛 ⑦ the hush after a big fight: this many put down within HUSH_WINDOW s, then HUSH_CALM s with
 # none - the wind drops to HUSH_LEVEL for HUSH_TIME s (HUSH_DIP to get there) and comes back over HUSH_BACK
@@ -440,7 +441,9 @@ class RedJacketGame(Game):
         if not gun_in_hand(self.hero):
             return super().jolt(weight, z)
         from play import FLASH_TIME, JOLTS
-        self.hitstop = max(self.hitstop, JOLTS[weight][0])
+        # a hit with the gun stops the world for one frame at most (2026-11-28 "잠깐 느려지는거같음");
+        # a finishing head shot still adds play.HEAD_HITSTOP after this
+        self.hitstop = max(self.hitstop, min(GUN_HIT_STOP, JOLTS[weight][0]))
         if z is not None:
             z.flash = FLASH_TIME
 

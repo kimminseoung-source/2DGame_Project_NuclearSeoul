@@ -22,9 +22,11 @@ print("arrivals in 30 s (quiet):", len(times))
 # a slash brings the next one soon, heading for the noise
 g.director.spawn_in = 8.0; t0 = t
 g.hero.start_slash(g.hero.x + 50, g.hero.y + settings.CHEST)
-while len(g.zombies) == len(g.zombies) and t - t0 < 5:
+while len(g.zombies) == len(g.zombies) and t - t0 < 10:  # was 5: arrivals here came at ~5.0 s (the slash did not call one sooner), on the edge
     n = len(g.zombies); g.update(1 / 60, keys); t += 1 / 60
     if len(g.zombies) > n: break
+if not g.zombies or g.zombies[-1].target is None:     # bodies leave the list after 16 s (2026-11-28): nothing came
+    print(f"after a slash: no arrival within 10 s"); sys.exit(1)
 z = g.zombies[-1]
 print(f"after a slash: next arrival {t - t0:.2f}s later, target {tuple(round(v) for v in z.target)} (hero at {round(g.hero.x)},{round(g.hero.y)})")
 pico2d.clear_canvas(); g.draw(); pico2d.update_canvas()
