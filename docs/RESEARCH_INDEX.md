@@ -182,3 +182,4 @@
 | [DEVELOPMENT_RETROSPECTIVE.md](DEVELOPMENT_RETROSPECTIVE.md) | 반복해서 막힌 부분과 교훈 |
 | [TODO.md](TODO.md) | 할 일 |
 - 2026-11-29 성장·업그레이드 손맛 설계(카드=몸·기술, 상자=총 부품 5종, 희귀도·시너지·연출 안): [GROWTH_DESIGN_2026-11-29.md](research/GROWTH_DESIGN_2026-11-29.md)
+- 2026-11-29 성장 다시 조사 v2(작은 팀 2D 게임: Nuclear Throne 변이·Crimsonland 퍽·Death Road 특성·Darkwood·Synthetik, 후보 5개, 추천 「방사능 변이」=규칙 카드+대가+위험한 곳의 결정): [GROWTH_DESIGN_v2_2026-11-29.md](research/GROWTH_DESIGN_v2_2026-11-29.md)
