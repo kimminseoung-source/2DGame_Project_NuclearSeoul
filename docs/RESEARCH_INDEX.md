@@ -102,6 +102,7 @@
 | [research/GAME_JUICE_2026-11-20.md](research/GAME_JUICE_2026-11-20.md) | 11-20 | **전투 손맛(게임 쥬스)**: 지금 있는 것(히트스톱·흔들림·번쩍·궤적·피·소리)과 더할 후보 12개 | ○ 다음 계획 |
 | [research/BG3_COMBAT_RESEARCH.md](research/BG3_COMBAT_RESEARCH.md) | 11-08 | 발더스 게이트 3 전투·UI | ✗ 턴제는 버림 |
 | [research/MOOD_UI_2026-11-25.md](research/MOOD_UI_2026-11-25.md) | 11-25 | **분위기(어둠·색·공기·화면 효과)와 총 중심 UI**: Darkwood·Zero Sievert·Fallout·The Long Dark, 탄약 표시 연구, 지금 화면 점검, 후보 A~H | ★ 사용자 선택 대기 |
+| [research/UI_STYLE_2026-11-29.md](research/UI_STYLE_2026-11-29.md) | 게임 전체 UI 풍 조사·제안: "생존 키트"(금속판·종이·무전기) 테마, 화면별 2~3안+손맛, Galmuri OFL, GPT 요청서·Claude 작업 목록 [제안] |
 | [research/UI_NOT_AI_RESEARCH.md](research/UI_NOT_AI_RESEARCH.md) | 11-16 | UI에서 "AI 티" 없애기 | ★ UI 원칙 |
 | [research/GROUND_INVENTORY_UI_RESEARCH.md](research/GROUND_INVENTORY_UI_RESEARCH.md) | 11-16 | 바닥에 늘어놓는 인벤토리 UI | ✓ |
 | [planning/ui_redesign/UI_REDESIGN_PROPOSAL.md](planning/ui_redesign/UI_REDESIGN_PROPOSAL.md) | 11-16 | UI 전면 개편 제안 | ✓ |
