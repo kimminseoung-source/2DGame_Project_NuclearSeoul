@@ -152,9 +152,8 @@ class Game:
                         for s in ZOMBIE_STARTS]
         # the alley (2026-11-27): nobody placed beforehand, they come in from off screen (zombie_spawn.py)
         self.trickle = zombie_spawn.ON and not area.TEST_ARENA
-        if self.trickle:
-            self.zombies = []
         self.spawner = zombie_spawn.Spawner()
+
         self.effects = []
         # the station (2026-11-18 "역에서 기차가 도착할 때까지 디펜스", "군인, 민간인들이 있다"): people
         # wait by the exit; E there starts the defense, the train comes after DEFENSE_TIME
@@ -169,6 +168,8 @@ class Game:
         self.station_zone = (EXIT[0] - STATION_PAD[0], EXIT[1], EXIT[2] + STATION_PAD[1], EXIT[3] + STATION_PAD[2])
         self.station_open = False
         Zombie.keep_out = [self.station_zone]
+        if self.trickle:                     # 2026-11-29: placed beforehand by zone (zombie_places.py)
+            self.zombies = self.spawner.place(self)
         # the camera starts on the hero (a real-map area is big: from the corner it slid across it)
         self.cam = [self.hero.x - getattr(self, "view_w", 0) / 2, self.hero.y - getattr(self, "view_h", 0) / 2]
         if hasattr(self, "view_w"):
@@ -190,6 +191,8 @@ class Game:
         self.hero_steps = 0
         self.siren_in = random.uniform(15, 30)
         self.supplies = [Supply(x, y, kind) for x, y, kind in SUPPLIES if EXPOSURE_ON or kind != "pill"]
+        if self.trickle:                     # rewards beside the dangerous zones (zombie_places.py)
+            self.supplies += [Supply(x, y, kind) for x, y, kind in zombie_spawn.rewards()]
         self.ground_weapons = [[x, y, name] for x, y, name in WEAPONS_LYING]    # [x, y, weapon key]
         self.condition = Condition()         # tension, wounds (status icons)
         self.death_cause, self.death_time = "", 0.0
@@ -635,7 +638,7 @@ class Game:
         self.sounds.play("shot", 1.0)
         self.jolt("light")                               # the gun kicks
         if self.senses:
-            self.make_noise(shot["noise"])
+            self.make_noise(shot["noise"], far=shot.get("noise_far", infected.HEAR_FAR))   # 2026-11-29 B안
             if self.trickle and self.defense is None and not self.dev.no_spawn:
                 self.spawner.on_gunshot(self, self.hero.x, self.hero.y)   # a pack answers from off screen
         return struck
@@ -646,8 +649,9 @@ class Game:
         off = abs((atan2(zombie.y - self.hero.y, zombie.x - self.hero.x) - self.look + pi) % (2 * pi) - pi)
         return off <= CONE_HALF
 
-    def make_noise(self, radius, at=None):
-        """A noise of `radius` px at `at` (default: the hero) - heard by the infected inside it."""
+    def make_noise(self, radius, at=None, far=0):
+        """A noise of `radius` px at `at` (default: the hero) - heard by the infected inside it.
+        `far`: a gunshot's outer ring - out there they walk over to look (infected.HEAR_FAR)."""
         hx, hy = at or (self.hero.x, self.hero.y)
         dev_tools.heard(self, hx, hy, radius)              # F6 rings
         if radius >= NOISE_ROLL and self.defense is None:  # loud: pulls the next arrivals here...
@@ -664,9 +668,9 @@ class Game:
             if dist > 1 and ray_hit(z.x, z.y, (hx - z.x) / dist, (hy - z.y) / dist,
                                     area.blocks_between(z.x, z.y, hx, hy)) < dist:
                 ox, oy = random.uniform(-1, 1) * MUFFLED_OFFSET, random.uniform(-1, 1) * MUFFLED_OFFSET
-                z.hear(hx + ox, hy + oy, radius, origin=(hx, hy))
+                z.hear(hx + ox, hy + oy, radius, origin=(hx, hy), far=far)
             else:
-                z.hear(hx, hy, radius)
+                z.hear(hx, hy, radius, far=far)
 
     def start_defense(self):
         """At the station: hold out with the people there until the train comes."""
@@ -961,7 +965,7 @@ class Game:
             if self.dev.freeze:                            # dev panel: they stand still
                 break
             state, steps = z.state, int(z.walk)
-            if self.defense is not None and z.state in ("idle", "search"):   # the station calls them all in
+            if self.defense is not None and z.state in ("search",) + infected.CALM:   # the station calls them all in
                 z.state, z.target, z.memory = "search", self.station, infected.MEMORY
             prey = self.prey_for(z)
             z.prey = prey
@@ -980,7 +984,7 @@ class Game:
                                      at=(z.x, z.y))
                     z.groan_in = random.uniform(3.0, 7.0)
             if z.state != state:
-                if z.state == "chase" and state in ("idle", "alert", "search"):
+                if z.state == "chase" and state in ("alert", "search", "rise") + infected.CALM:
                     z.rush = infected.RUSH_TIME                               # ... and runs at him
                     self.sounds.play("ai_infected_scream", 0.6, at=(z.x, z.y))
                 elif z.state == "windup":

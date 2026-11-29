@@ -120,7 +120,7 @@ WEAPONS = {
         "stagger": True,
         # The gun's table (2026-11-27 "총 정보 표 한 곳에"): every gun number lives here, so parts
         # (silencer, magazine, laser, grip) can change these later. Head = one shot, torso = four.
-        "shot": {"range": 420.0, "noise": 400, "width": 12.0,
+        "shot": {"range": 420.0, "noise": 400, "noise_far": 800, "width": 12.0,
                  "start": 3,                    # rounds in hand at the start (was 6)
                  "rounds": 3,                   # rounds a gun found on the ground comes with
                  "head_damage": (20, 24),       # a head shot ends any infected (health 8-12, crawlers 5-8)
