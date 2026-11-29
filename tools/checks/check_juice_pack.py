@@ -421,7 +421,7 @@ def main():
         tick(g, draw=True); frames += 1
         if g.bullets:
             heads.append(round(g.bullets[-1].segment()[1][0] - b.x0))
-    ok(b is not None and not g.bullets and 3 <= frames <= 15 and heads == sorted(heads)
+    ok(b is not None and not g.bullets and 3 <= frames <= 22 and heads == sorted(heads)   # 2026-11-29 range 630: ~16 frames
        and abs(max(heads) - b.length * b.ux) < 2,
        f"총알 빛줄기: 생김 → {frames}프레임({frames / 60:.2f}초)에 사라짐, 머리 위치 {heads[:4]}… 끝 {b.length:.0f}px")
     g = fresh(); h = g.hero

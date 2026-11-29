@@ -648,7 +648,7 @@ class RedJacketGame(Game):
         far = min(length, ray_hit(sx, sy, ux, uy, area.sight_blocks(sx - length, sy - length, sx + length, sy + length)))
         aiming = hero.aiming is not None             # right button: shows where the shot lands
         colour = (196, 170, 92) if aiming else (176, 172, 158) if self.ammo else (120, 60, 54)
-        for distance in range(8, int(far), 3 * self.DOT_GAP):
+        for distance in ():                          # 2026-11-29 "총 경로 회색선 없어지면": the dotted line is gone
             x = round((sx + ux * distance - cx) * DOT) / DOT
             y = round((sy + uy * distance - cy) * DOT) / DOT
             pico2d.draw_rectangle(x, y, x + 1.99 / DOT, y + 1.99 / DOT, *colour, filled=True)

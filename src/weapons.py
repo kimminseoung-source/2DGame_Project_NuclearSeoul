@@ -120,7 +120,8 @@ WEAPONS = {
         "stagger": True,
         # The gun's table (2026-11-27 "총 정보 표 한 곳에"): every gun number lives here, so parts
         # (silencer, magazine, laser, grip) can change these later. Head = one shot, torso = four.
-        "shot": {"range": 420.0, "noise": 400, "noise_far": 800, "width": 12.0,
+        # 2026-11-29 "더 멀리": range 420 -> 630
+        "shot": {"range": 630.0, "noise": 400, "noise_far": 800, "width": 12.0,
                  "start": 3,                    # rounds in hand at the start (was 6)
                  "rounds": 3,                   # rounds a gun found on the ground comes with
                  "head_damage": (20, 24),       # a head shot ends any infected (health 8-12, crawlers 5-8)
@@ -129,8 +130,8 @@ WEAPONS = {
                  # damage cannot (3 x d < 8 and 4 x d >= 12 has no answer). Infected health stays as
                  # it is, so blades and the 날 세운 칼 card are untouched.
                  "torso_hits": 4,
-                 "spread_hip": 4.0,             # px the bullet strays at the cursor, not aiming
-                 "spread_aim": 1.5,             # ...after aiming `aim_time` (right button held)
+                 "spread_hip": 6.0,             # 2026-11-29 "더 퍼져야" 4.0 -> 6.0; px the bullet strays at the cursor, not aiming
+                 "spread_aim": 2.25,            # 1.5 -> 2.25; ...after aiming `aim_time` (right button held)
                  "aim_time": 0.35,              # s of aiming for the steadiest shot
                  "aim_speed": 0.5,              # share of the walking speed while aiming
                  "recoil": {"shake": 0.,        # canvas px the view is thrown back (2026-11-28 멀미: 0, shake only when hit)
