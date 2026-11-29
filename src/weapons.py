@@ -130,6 +130,11 @@ WEAPONS = {
                  # damage cannot (3 x d < 8 and 4 x d >= 12 has no answer). Infected health stays as
                  # it is, so blades and the 날 세운 칼 card are untouched.
                  "torso_hits": 4,
+                 # 2026-11-30: what the gun cards scale (growth.py reads the gun in hand, not "pistol")
+                 "mag": 7,                      # rounds in a magazine
+                 "reload": 1.2,                 # s of a reload
+                 # the drawing's muzzle points (per frame, canvas px of the art): bullets, flash, laser start
+                 "muzzles": ("hero_pistol_flow_v3/muzzles.json", "hero_pistol_gait_v4/muzzles.json"),
                  "spread_hip": 6.0,             # 2026-11-29 "더 퍼져야" 4.0 -> 6.0; px the bullet strays at the cursor, not aiming
                  "spread_aim": 2.25,            # 1.5 -> 2.25; ...after aiming `aim_time` (right button held)
                  "aim_time": 0.35,              # s of aiming for the steadiest shot
@@ -173,6 +178,7 @@ for _w in WEAPONS.values():
 # Arcs are narrow (2026-11-16 "공격 범위가 너무 넓어, 세로로 말고 가로로"): a blow covers a long,
 # thin strip toward the aim, its end a short arc; the bat is still the widest, the knife the narrowest.
 DEFAULT = "machete"
+MAIN_GUN = "pistol"           # the gun the hero starts with (2026-11-30: a rifle later - change it here)
 # Carried weapons are bag items "w:<key>" that take cells on the bag's sheet (2026-11-16 "무기를
 # 인벤토리나 어디를 통해서 바꿀 수 있게"); the weapon in hand takes none. They lie flat, wide and low.
 SHAPE = {"knife": (2, 1), "machete": (4, 1), "bat": (3, 2), "pipe": (3, 2), "axe": (4, 2), "pistol": (2, 1)}

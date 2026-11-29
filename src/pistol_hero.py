@@ -29,9 +29,10 @@ K = 32 / 54                                # art px -> world, as in the trials
 # docs/plans/2026-11-27_권총_반동.md). The body no longer steps back (weapons.py lunge 0);
 # the kick is the view thrown back along the shot, a bigger flash and a spent case instead.
 # The numbers live in the gun table (weapons.py pistol "shot" "recoil", 2026-11-27).
-RECOIL_SHAKE = weapons.WEAPONS["pistol"]["shot"]["recoil"]["shake"]            # canvas px thrown back
-RECOIL_SHAKE_TIME = weapons.WEAPONS["pistol"]["shot"]["recoil"]["shake_time"]  # s to settle
-RECOIL_HITSTOP = weapons.WEAPONS["pistol"]["shot"]["recoil"]["hitstop"]        # s: one frame
+# the kick is read from the gun in hand's shot["recoil"] (fire); these are the main gun's, for checks
+RECOIL_SHAKE = weapons.WEAPONS[weapons.MAIN_GUN]["shot"]["recoil"]["shake"]            # canvas px thrown back
+RECOIL_SHAKE_TIME = weapons.WEAPONS[weapons.MAIN_GUN]["shot"]["recoil"]["shake_time"]  # s to settle
+RECOIL_HITSTOP = weapons.WEAPONS[weapons.MAIN_GUN]["shot"]["recoil"]["hitstop"]        # s: one frame
 # 2026-11-28 "총쏠때 화면 흔들림이 심해서 멀미남" (docs/plans/2026-11-28_손맛_묶음.md): the view no
 # longer moves for a shot (weapons.py shake 0, `jolt` below keeps the stop but not the shake while a
 # gun is in hand). The kick is local: the gun end of the drawing and a sight that opens.
@@ -101,8 +102,9 @@ class PistolLook:
             for i in range(8):
                 folder = IDENTITY / "refinement" if i in (2, 6) else IDENTITY
                 self._load(f"{gait}_{i}", folder / f"{gait}_{i}.png")
-        self.muzzles = json.loads((FLOW / "muzzles.json").read_text(encoding="utf-8"))["points"]
-        self.muzzles.update(json.loads((GAIT / "muzzles.json").read_text(encoding="utf-8"))["points"])
+        self.muzzles = {}                    # the gun table's muzzle points (shot["muzzles"]), later files win
+        for name in weapons.WEAPONS[weapons.MAIN_GUN]["shot"]["muzzles"]:
+            self.muzzles.update(json.loads((PREV / name).read_text(encoding="utf-8"))["points"])
         self.STRIDES = json.loads((GAIT / "gait_meta.json").read_text(encoding="utf-8"))["cycle_distance_world"]
         self.reset()
 
@@ -330,7 +332,7 @@ class RedJacketGame(Game):
         if not hasattr(self, "pistol_look"):
             return                                   # Game.__init__'s own reset, looks not loaded yet
         hero = self.hero
-        hero.weapon = weapons.WEAPONS["pistol"]
+        hero.weapon = weapons.WEAPONS[weapons.MAIN_GUN]
         self.ammo = hero.weapon["shot"]["start"]     # the gun table's starting rounds (2026-11-27: 3)
         if self.growth is not None:
             self.ammo = self.growth.mag()            # endless rounds: a full magazine, reloads after
@@ -501,9 +503,10 @@ class RedJacketGame(Game):
             self.effects = [e for e in self.effects if id(e) not in drop]
         self.effects.append(Casing(ox - 10 * hero.facing, oy - 4, -hero.facing, hero.y + 2))
         self.sounds.play("shot", .35 if silenced else 1.)     # 소음기: "퍽" (the shot, quiet)
-        self.hitstop = max(self.hitstop, RECOIL_HITSTOP)
-        if RECOIL_SHAKE > 0 and (RECOIL_SHAKE >= self.shake_amp or self.shake <= 0):   # 0 since 2026-11-28
-            self.shake, self.shake_amp, self.shake_len = RECOIL_SHAKE_TIME, RECOIL_SHAKE, RECOIL_SHAKE_TIME
+        kick = shot["recoil"]                       # the gun in hand's kick (its table)
+        self.hitstop = max(self.hitstop, kick["hitstop"])
+        if kick["shake"] > 0 and (kick["shake"] >= self.shake_amp or self.shake <= 0):   # 0 since 2026-11-28
+            self.shake, self.shake_amp, self.shake_len = kick["shake_time"], kick["shake"], kick["shake_time"]
             self.shake_dir = (-ux, -uy)              # the scene jumps back toward the shooter
         self.pistol_look.kick = GUN_KICK_TIME        # the gun end jumps back...
         self.sight_bloom = min(SIGHT_MAX, self.sight_bloom + SIGHT_KICK * (grow.bloom_k() if grow else 1.))   # ...and the sight opens
@@ -645,9 +648,9 @@ class RedJacketGame(Game):
     def spread_now(self):
         """World px the next bullet may stray at the cursor: the gun table's spread (aim, laser) and
         the bloom, scaled by the same share."""
-        shot = self.hero.weapon.get("shot") or weapons.WEAPONS["pistol"]["shot"]
+        shot = self.hero.weapon.get("shot") or (self.growth.gun()[0] if self.growth else weapons.WEAPONS[weapons.MAIN_GUN])["shot"]
         s = weapons.spread_at(shot, self.hero.aiming)
-        base = growth._BASE["pistol"]["shot"]["spread_hip"]
+        base = (self.growth.base_shot() if self.growth else growth._BASE[weapons.MAIN_GUN]["shot"])["spread_hip"]
         return s * (1 + self.sight_bloom / base)
 
     def spread_angle(self):

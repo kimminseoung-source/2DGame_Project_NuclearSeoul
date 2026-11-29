@@ -212,6 +212,21 @@ def main():
     hits = [kk for kk in fired[-3:]]
     ok(hits[-1] == "ap", f"철갑 빛줄기 {hits[-1]}")
 
+    print("== 다른 총에도 (라이플 대비: 가짜 총 표)")
+    import copy
+    fake = copy.deepcopy(growth._BASE[weapons.MAIN_GUN])
+    fake["name"] = "시험 총"
+    fake["shot"].update(mag=20, range=900.0, reload=2.0, spread_hip=10.0)
+    weapons.WEAPONS["testgun"] = fake
+    growth._BASE["testgun"] = copy.deepcopy(fake)
+    fresh(); h.weapon = weapons.WEAPONS["testgun"]
+    take("barrel"); take("bigmag")
+    sh = weapons.WEAPONS["testgun"]["shot"]
+    ok(gr.gun_key == "testgun" and abs(sh["range"] - 1260) < .01 and gr.mag() == 25 and abs(gr.reload_time() - 2.2) < 1e-9
+       and abs(sh["spread_hip"] - 8.5) < 1e-9 and weapons.WEAPONS[weapons.MAIN_GUN]["shot"]["range"] == base["range"],
+       f"시험 총(탄창 20·사거리 900·장전 2.0): 긴 총열 사거리 {sh['range']:.0f}, 퍼짐 {sh['spread_hip']:.2f}, 확장 탄창 {gr.mag()}발·장전 {gr.reload_time():.1f}초, 권총 표는 그대로")
+    del weapons.WEAPONS["testgun"], growth._BASE["testgun"]
+
     print("FAILS:", bad if bad else "none")
     assert not bad, bad
 

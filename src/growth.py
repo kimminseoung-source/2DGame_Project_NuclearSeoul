@@ -134,7 +134,8 @@ GREEN_DARK, GREEN, GREEN_LIGHT = (78, 122, 42), (155, 209, 58), (216, 246, 89)
 PLATE, PLATE_EDGE, PLATE_LIT, RIVET = (38, 45, 53), (82, 92, 102), (110, 119, 128), (140, 148, 155)
 PAPER, ORANGE, DIM = (230, 224, 210), (242, 181, 68), (140, 148, 155)
 
-_BASE = {k: copy.deepcopy(weapons.WEAPONS[k]) for k in ("pistol", "machete")}
+# every gun's own table and the blade, as they are before any card (a run's cards are laid over a copy)
+_BASE = {k: copy.deepcopy(w) for k, w in weapons.WEAPONS.items() if "shot" in w or k == "machete"}
 
 
 class Crystal:
@@ -182,6 +183,14 @@ class Growth:
         self.reloads_begun = 0         # 쌍탄창: every second one is at once
         self.burst_left = 0            # 점사: shots still to go
         self.fitted_at = -9.0          # the slot row's "딸깍" flash
+        self.gun_key = weapons.MAIN_GUN  # the gun the cards are laid over (the one last in hand)
+
+    def gun(self):
+        """(this run's table, its plain table) of the gun the cards are on."""
+        return weapons.WEAPONS[self.gun_key], _BASE[self.gun_key]
+
+    def base_shot(self):
+        return self.gun()[1]["shot"]
 
     def has(self, key):
         return self.taken.get(key, 0) > 0
@@ -194,14 +203,14 @@ class Growth:
 
     def mag(self):
         if GUN:
-            return int(MAG[0] + BIGMAG_UP * gun_k(self.taken["bigmag"]) + 0.5)
+            return int(self.base_shot().get("mag", MAG[0]) + BIGMAG_UP * gun_k(self.taken["bigmag"]) + 0.5)
         return MAG[self.taken["mag"]]
 
     def reload_time(self, left=0):
         if GUN:
             if self.has("tactical") and left > 0:
                 return TACTICAL_RELOAD
-            return RELOAD_TIME + (BIGMAG_RELOAD if self.has("bigmag") else 0.0)
+            return self.base_shot().get("reload", RELOAD_TIME) + (BIGMAG_RELOAD if self.has("bigmag") else 0.0)
         return RELOAD_TIME * (1 - RELOAD_CUT * self.taken["reload"])
 
     def pierce(self):
@@ -281,7 +290,10 @@ class Growth:
 
     def apply(self, game):
         """Write the cards into this run's gun table and the hero."""
-        gun, base = weapons.WEAPONS["pistol"], _BASE["pistol"]
+        key = next((k for k, v in weapons.WEAPONS.items() if v is game.hero.weapon), None)
+        if key in _BASE and "shot" in _BASE[key]:
+            self.gun_key = key                             # the gun in hand (a rifle later: the same cards)
+        gun, base = self.gun()
         if GUN:
             return self.apply_gun(game, gun, base)
         pace = RAPID_PACE[self.taken["rapid"]]
