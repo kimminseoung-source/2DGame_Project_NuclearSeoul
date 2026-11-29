@@ -376,9 +376,34 @@ def main():
     for f in range(90):
         g.clock += 1 / 60
         s, t = hud.health_shares(g); shakes.append(hud.health_shake(g)); trails.append(round(t, 3))
+        if f == 0:
+            ok(abs(s - .6) < 1e-9, f"맞으면 빨간 바 바로 새 값 {s:.2f}")
     held = sum(1 for t in trails if t >= .999)
     ok(any(shakes[:12]) and not any(shakes[14:]) and 28 <= held <= 31 and .6 < trails[40] < 1 and abs(trails[-1] - .6) < 1e-6,
        f"체력바: 흔들림 {sum(1 for s in shakes if s)}프레임(0.2초), 하얀 부분 {held}프레임 유지(0.5초) → 0.7초 {trails[40]:.2f} → 1.5초 {trails[-1]:.2f} (실제 0.60)")
+    # bleeding is not merged into the blow's white: a blow 100 -> 60, then bleeding 1.5 %/s
+    g = fresh(); h = g.hero
+    h.hp = 100.; hud.health_shares(g)
+    h.hp = 60.; g.clock += 1 / 60; hud.health_shares(g)
+    log = []
+    for f in range(int(6 * 60)):
+        g.clock += 1 / 60; h.hp -= 1.5 / 60
+        hud.health_shares(g)
+        blow = [p for p in g.hp_ghosts if p[3] == "blow"]
+        bleed = [p for p in g.hp_ghosts if p[3] == "bleed"]
+        log.append((f / 60, round(blow[0][1], 3) if blow else None, len(bleed), sum(hud.health_shake(g) != 0 for _ in [0])))
+    first = next((t for t, _, n, _ in log if n), None)
+    during = next((b for t, b, n, _ in log if n), None)
+    spans, run = [], 0
+    for _, _, n, _ in log:
+        if n:
+            run += 1
+        elif run:
+            spans.append(run); run = 0
+    shook = sum(s for t, _, _, s in log if t > .3)
+    ok(first is not None and during is not None and during > .9 and spans and all(18 <= s <= 22 for s in spans)
+       and len(spans) >= 1 and shook == 0,
+       f"출혈 따로: 첫 칸 {first:.2f}초에 하얗게(그때 맞은 잔상 위끝 {during}), 출혈 잔상 {len(spans)}번 각 {spans}프레임(0.35초), 출혈로 흔들림 {shook}")
     h.hp = 100.; g.clock += 2; hud.health_shares(g); g.clock += 1; hud.health_shares(g)
     h.hp = 60.; g.clock += .1
     pico2d.clear_canvas(); g.draw(); img = grab()

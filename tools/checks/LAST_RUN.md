@@ -1,4 +1,4 @@
-# 점검 결과 (2026-11-29 16:42, 94개 중 94개 통과, 587초)
+# 점검 결과 (2026-11-29 16:42, 94개 중 94개 통과, 584초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -53,7 +53,7 @@
 | check_muffled | PASS | where the infected goes vs the real spot (min / avg / max px): {'behind the car': (0, 0, 0), 'in the open': (0, 0, 0)} |  |
 | check_nolegs | PASS | ok |  |
 | check_paperdoll | PASS | ok |  |
-| check_perf_corpses | PASS | alive 120 bodies 30 stains 690 cases 50 / frame avg 18.3 ms, p95 39.1 ms, max 46.0 ms (update avg 5.2) over 600 frames |  |
+| check_perf_corpses | PASS | alive 120 bodies 30 stains 677 cases 50 / frame avg 18.3 ms, p95 40.1 ms, max 46.4 ms (update avg 5.2) over 600 frames |  |
 | check_perf_hud | PASS | PASS |  |
 | check_perf_zombies | PASS | 저장 C:\Users\doboh\Desktop\Universitiy\2026 - 2\2D 겜플\2D_Game_Project\docs\plans\2026-11-28_좀비_성능측정.json |  |
 | check_pick | PASS | ok |  |
@@ -83,7 +83,7 @@
 | check_shove_crawler | PASS | draw ok |  |
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
-| check_spawn | PASS | after a slash: next arrival 8.02s later, target (772, 871) (hero at 120,120) |  |
+| check_spawn | PASS | after a slash: next arrival 8.02s later, target (432, 302) (hero at 120,120) |  |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
 | check_spot | PASS | 살금 {30: True, 95: True, 135: True, 145: True, 240: True, 260: False} / 등 돌림 80: True 150: False 30: True |  |
@@ -99,4 +99,4 @@
 | check_walk | PASS | ok |  |
 | check_zombie_spawn | PASS | OK |  |
 
-되돌린 그림 14개(점검이 바꾼 docs/planning 그림): docs/planning/ammo_ui_done0.png, docs/planning/ammo_ui_done2.png, docs/planning/ammo_ui_empty.png, docs/planning/ammo_ui_half0.png, docs/planning/ammo_ui_half2.png, docs/planning/ammo_ui_normal.png, docs/planning/attack_tells.png, docs/planning/attack_variants_game.png, docs/planning/dev_sliders.png, docs/planning/hero_walk_south.gif, docs/planning/hero_walk_south_strip.png, docs/planning/sneak_8dirs_game.png, docs/planning/tool_vs_pixellab.gif, docs/planning/tool_vs_pixellab_strip.png
+되돌린 그림 3개(점검이 바꾼 docs/planning 그림): docs/planning/attack_variants_game.png, docs/planning/hero_walk_south.gif, docs/planning/hero_walk_south_strip.png

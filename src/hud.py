@@ -155,30 +155,58 @@ def draw_hud(game):
             px.text(320, 286, game.message, (236, 214, 150), bold=True, anchor="m")
 
 
-# 체력바 손맛 (2026-11-28 "ㅇㅇ"): a loss shakes the bar, the lost part stays white HP_TRAIL_HOLD s,
-# then drains slowly at HP_TRAIL_DRAIN of the bar per s
+# 체력바 손맛 (2026-11-28 "ㅇㅇ"; 11-29 "출혈까지 합쳐서 같이 흰색으로 되니까 별로임"): the red bar
+# drops to the new health at once. Each loss leaves its own white piece (game.hp_ghosts):
+# - a blow (more than HP_BLOW_STEP of the bar in one frame): the whole lost part, held HP_TRAIL_HOLD s,
+#   then draining at HP_TRAIL_DRAIN of the bar per s; the bar shakes
+# - bleeding (a little every frame): nothing until a tick of the bar runs out, then that tick alone
+#   shows white for HP_BLEED_GHOST s - on its own, whatever a blow's piece is doing
 HP_TRAIL_HOLD, HP_TRAIL_DRAIN = 0.5, 0.5
+HP_BLOW_STEP = 0.01          # share of the bar lost in one frame that counts as a blow (bleeding: ~0.0003)
+HP_BLEED_GHOST = 0.35        # s a tick lost to bleeding stays white
+HP_TICKS = 16                # ticks on the health bar (tick_bar)
 HP_SHAKE_TIME, HP_SHAKE_PX, HP_SHAKE_HZ = 0.2, 1, 30
 HP_TRAIL_C, HP_TRAIL_TOP = (236, 232, 222), (255, 252, 244)
 
 
+def _ticks_left(share):
+    return sum(1 for i in range(HP_TICKS) if share >= (i + 1) / HP_TICKS - 0.5 / HP_TICKS)
+
+
 def health_shares(game):
-    """(shown, trail) health shares: the red part follows the real health quickly; the white part
-    shows what was just lost, waits HP_TRAIL_HOLD s, then drains (damage trail). Real time."""
+    """(shown, trail): the red share (the real health, at once) and the top of the white (the
+    highest piece left, for the old plain bar). Keeps game.hp_ghosts: [lo, hi, born, kind] pieces
+    of the bar just lost, kind "blow" or "bleed" (see HP_* above). Real time (game.clock)."""
     share = max(0.0, min(1.0, game.hero.hp / HERO_HP))
-    shown = getattr(game, "hud_health", share)
-    trail = getattr(game, "hud_trail", share)
+    was = getattr(game, "hud_share", share)
     last = getattr(game, "hud_clock", game.clock)
     dt = max(0.0, game.clock - last)
-    if share < getattr(game, "hud_share", share) - 1e-9:     # just lost some: shake, hold the white
-        game.hud_hit_at = game.clock
-    shown += (share - shown) * 0.35
-    if share >= trail:
-        trail = share
-    elif game.clock - getattr(game, "hud_hit_at", -9) >= HP_TRAIL_HOLD:
-        trail = max(share, trail - HP_TRAIL_DRAIN * dt)
-    game.hud_health, game.hud_trail, game.hud_share, game.hud_clock = shown, trail, share, game.clock
-    return shown, trail
+    ghosts = getattr(game, "hp_ghosts", None)
+    if ghosts is None:
+        ghosts = game.hp_ghosts = []
+    if share < was - 1e-9:
+        if was - share > HP_BLOW_STEP:                   # a blow: one piece, the bar shakes
+            ghosts.append([share, was, game.clock, "blow"])
+            game.hud_hit_at = game.clock
+        else:                                            # bleeding: only when a tick runs out
+            for i in range(_ticks_left(share), _ticks_left(was)):
+                edge = (i + 1) / HP_TICKS - 0.5 / HP_TICKS
+                ghosts.append([edge - 1e-6, edge, game.clock, "bleed"])
+    keep = []
+    for g in ghosts:
+        age = game.clock - g[2]
+        if g[3] == "blow":
+            if age >= HP_TRAIL_HOLD:
+                g[1] -= HP_TRAIL_DRAIN * dt              # drains down to where the blow left the bar
+            g[0] = max(g[0], share) if share > g[0] else g[0]   # healed back over part of it
+            if g[1] > g[0]:
+                keep.append(g)
+        elif age < HP_BLEED_GHOST and g[1] > share:
+            keep.append(g)
+    game.hp_ghosts = keep
+    trail = max([share] + [g[1] for g in keep])
+    game.hud_health, game.hud_trail, game.hud_share, game.hud_clock = share, trail, share, game.clock
+    return share, trail
 
 
 def health_shake(game):
@@ -205,14 +233,18 @@ def metal_plate(l, t, r, b):
         px.rect(cx, cy, cx + 1, cy + 1, RIVET)
 
 
-def tick_bar(l, t, ticks, shown, trail, colour=BIBLE_RED, width=4, gap=1, height=6):
-    """A bar of separate ticks (ART_BIBLE 6): full ticks in colour, the just-lost part pale, the rest dark."""
+def tick_bar(l, t, ticks, shown, trail, colour=BIBLE_RED, width=4, gap=1, height=6, ghosts=None):
+    """A bar of separate ticks (ART_BIBLE 6): full ticks in colour, the just-lost part white, the rest
+    dark. ghosts: [lo, hi, ...] pieces (health_shares) - a tick is white when one covers it; without
+    them everything up to `trail` is."""
     for i in range(ticks):
         x = l + i * (width + gap)
         edge = (i + 1) / ticks
-        if shown >= edge - 0.5 / ticks:
+        at = edge - 0.5 / ticks
+        lost = (any(g[0] < at <= g[1] for g in ghosts) if ghosts is not None else trail >= at)
+        if shown >= at:
             fill, top = colour, (220, 96, 76)
-        elif trail >= edge - 0.5 / ticks:
+        elif lost:
             fill, top = HP_TRAIL_C, HP_TRAIL_TOP
         else:
             fill, top = (26, 32, 38), (26, 32, 38)
@@ -321,7 +353,8 @@ def draw_status(game):
     if BIBLE_HUD:                                       # ART_BIBLE 6: a metal plate, a ticked bar
         metal_plate(x - 6, y - 5, x + 134, y + 25)
         px.text(x, y, f"{pct}", PAPER if pct > 50 else BIBLE_AMBER if pct > 25 else BIBLE_RED, bold=True, scale=2)
-        tick_bar(x + px.width(f"{pct}", True) * 2 + 6 + health_shake(game), y + 8, 16, shown, trail)
+        tick_bar(x + px.width(f"{pct}", True) * 2 + 6 + health_shake(game), y + 8, HP_TICKS, shown, trail,
+                 ghosts=game.hp_ghosts)
     else:
         px.text(x, y, f"{pct}", LIGHT if pct > 50 else ORANGE if pct > 25 else BLOOD, bold=True, scale=2)
         bx, by, bw = x + px.width(f"{pct}", True) * 2 + 6, y + 11, 96          # the bar right after the number
