@@ -35,6 +35,7 @@ def main():
     import zombie_spawn
     from infected import Zombie
     growth.ON = True
+    growth.MUTATION = False                          # the old 8 cards (변이 시험판: check_mutation_trial)
     from pistol_hero import RedJacketGame
     ui.enable_blending()
     random.seed(11)

@@ -9,7 +9,7 @@ up/down are the side view, backwards replays the walk, a roll shows `settle` + t
 BUSAN_HERO=sword keeps the old 3D sword hero.
 """
 import json
-from math import atan2, ceil, cos, hypot, sin
+from math import atan2, ceil, cos, hypot, pi, sin
 
 import pico2d
 
@@ -257,8 +257,9 @@ class Bullet:
     and a hit decided later would let a body that stepped aside still bleed where it was.
     Drawn over the night dark (draw_screen) so it shows at night too."""
 
-    def __init__(self, x, y, ux, uy, length):
+    def __init__(self, x, y, ux, uy, length, kind=None):
         self.x0, self.y0, self.ux, self.uy, self.length = x, y, ux, uy, length
+        self.kind = kind                                  # None / "last" (thick) / "echo" (green)
         self.dist = 0.
 
     def update(self, dt):
@@ -368,6 +369,7 @@ class RedJacketGame(Game):
                 return
         self._wear()
         x, y, t = hero.x, hero.y, hero.time
+        hurt0 = hero.hurt
         standing = [z for z in self.zombies if z.alive] if grow is not None else ()
         hp = hero.hp
         super().update(dt, keys)
@@ -380,6 +382,17 @@ class RedJacketGame(Game):
                     grow.drop(z)
             if 0 < hero.hp < hp and grow.vest_cut():  # 방탄 조끼: part of the blow given back
                 hero.hp += (hp - hero.hp) * grow.vest_cut()
+            if hero.hurt > hurt0 and hero.hp < hp:   # a blow landed this frame (변이 카드)
+                scale = grow.blow_scale()            # 피의 대가: 17% -> 21%
+                if scale != 1.0 and hero.hp > 0:
+                    hero.hp = max(0.0, hp - (hp - hero.hp) * scale)
+                    if hero.hp <= 0 and not hero.dead:
+                        hero.dead = 0.001
+                        self.deaths += 1
+                        self.death_cause = "피폭체에게 당했다"
+                        self.death_time = self.clock
+                if hero.hp > 0:
+                    grow.struck(self)                # 아드레날린
             if (grow.trigger and grow.taken["rapid"] and gun_in_hand(hero) and self.ammo > 0
                     and hero.slash is None and hero.free and self.aim[0] is not None):
                 self.click(*self.aim)                # 연사 개조: held = it keeps firing
@@ -404,7 +417,19 @@ class RedJacketGame(Game):
         from slash_fx import Spark, Tracer
         from vision_cone import ray_hit
         hero = self.hero
+        grow = self.growth
+        last = self.ammo == 1
         self.ammo -= 1
+        kind = None                                  # 변이 카드 (growth.py): how this bullet looks
+        if grow is not None and last and grow.has("last"):   # 마지막 한 발: one to the body, thrown far
+            slash["torso_hits"], slash["push_k"], kind = 1, growth.LAST_PUSH, "last"
+            self.sounds.play("boom" if self.sounds.has("boom") else "head", 1.0)   # 쾅 (stand-in)
+        pierce = grow.pierce() if grow is not None else 0
+        if grow is not None and grow.echo > 0 and grow.has("echo"):   # 메아리 탄
+            grow.echo -= 1
+            pierce = max(pierce, growth.ECHO_PIERCE)
+            kind = kind or "echo"
+        slash["kind"] = kind
         if self.aim[0] is not None:
             hero.face_toward(self.mouse_world(*self.aim)[0], force=True)
         ox, oy = self.pistol_look.firing_muzzle(hero)
@@ -437,7 +462,7 @@ class RedJacketGame(Game):
             part = aimed if aimed in ("head", "torso") else weapons.bullet_part(struck, ox, oy, ux, uy, at)
             slash["aim"] = (struck, part)
             self.bullet_hit_fx(struck, part, ox, oy, ux, uy, at, aimed is not None)
-        if struck is not None and self.growth is not None and self.growth.pierce():
+        if struck is not None and pierce:
             behind = []                              # 관통탄: the next ones on the line behind it
             for z in self.zombies:
                 if not z.alive or z is struck:
@@ -449,13 +474,13 @@ class RedJacketGame(Game):
                         behind.append((tz, id(z), z))
                         break
             behind.sort()
-            slash["pierce"] = [z for _, _, z in behind[:self.growth.pierce()]]
+            slash["pierce"] = [z for _, _, z in behind[:pierce]]
             if slash["pierce"]:
-                at = max(at, behind[min(len(behind), self.growth.pierce()) - 1][0])
+                at = max(at, behind[min(len(behind), pierce) - 1][0])
         if self.growth is not None:
             self.growth.shots += 1
         self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at, line=False))   # the muzzle flash
-        self.bullets.append(Bullet(ox, oy, ux, uy, at))   # the bullet seen flying (손맛, 2026-11-29)
+        self.bullets.append(Bullet(ox, oy, ux, uy, at, kind))   # the bullet seen flying (손맛, 2026-11-29)
         self.effects.append(Spark(ox, oy, big=True))
         cases = [e for e in self.effects if isinstance(e, Casing)]
         if len(cases) >= CASE_MAX:                   # 손맛 ⑨: they pile up, the oldest goes past 50
@@ -473,6 +498,20 @@ class RedJacketGame(Game):
         if self.senses:
             self.make_noise(shot["noise"])
         return struck
+
+    def on_kill(self, z, shot, zx, zy, sx, sy):
+        """처형 (growth.py): a kill with the blade bursts - the near ones reel, a short stop, blood all round."""
+        grow = self.growth
+        if grow is None or shot or not grow.has("exec"):
+            return
+        from slash_fx import Blood
+        self.exec_count = getattr(self, "exec_count", 0) + 1
+        for o in self.zombies:
+            if o is not z and o.alive and hypot(o.x - z.x, o.y - z.y) <= growth.EXEC_RADIUS:
+                o.reel(z.x, z.y, growth.EXEC_PUSH, "stagger", growth.EXEC_REEL)
+        self.hitstop = max(self.hitstop, growth.EXEC_STOP)
+        for k in range(8):
+            self.effects.append(Blood(zx, zy - 4, k * pi / 4, 10, infected=True, owner=z, speed=(80, 200)))
 
     def bullet_hit_fx(self, z, part, ox, oy, ux, uy, at, on_body):
         """손맛 (2026-11-28 "ㅇㅇ"): where the bullet went in - at the cursor's height on the body, else
@@ -582,10 +621,14 @@ class RedJacketGame(Game):
         cx, cy = (round(v) for v in px.to_canvas(*self.aim))
         g = round(self.sight_size())
         n = SIGHT_TICK - 1
-        px.rect(cx - g - n, cy, cx - g, cy, SIGHT_C)
-        px.rect(cx + g, cy, cx + g + n, cy, SIGHT_C)
-        px.rect(cx, cy - g - n, cx, cy - g, SIGHT_C)
-        px.rect(cx, cy + g, cx, cy + g + n, SIGHT_C)
+        c = SIGHT_C
+        grow = self.growth                           # 마지막 한 발: the last round blinks red
+        if grow is not None and grow.has("last") and self.ammo == 1 and int(self.clock * 6) % 2 == 0:
+            c = growth.LAST_RED
+        px.rect(cx - g - n, cy, cx - g, cy, c)
+        px.rect(cx + g, cy, cx + g + n, cy, c)
+        px.rect(cx, cy - g - n, cx, cy - g, c)
+        px.rect(cx, cy + g, cx, cy + g + n, c)
 
     def draw_aim(self, cx, cy):
         hero = self.hero
@@ -673,8 +716,12 @@ class RedJacketGame(Game):
                 f = i / n
                 x = round((tx + (hx - tx) * f - self.cam[0]) * kx)
                 y = round(HEIGHT / px.K - (ty + (hy - ty) * f - self.cam[1]) * ky)
-                c = BULLET_HEAD if f > .6 else BULLET_TAIL
-                px.rect(x, y, x, y, c)
+                if b.kind == "echo":
+                    c = growth.ECHO_GREEN[0] if f > .6 else growth.ECHO_GREEN[1]
+                else:
+                    c = BULLET_HEAD if f > .6 else BULLET_TAIL
+                w = 1 if b.kind == "last" else 0             # 마지막 한 발: a thicker streak
+                px.rect(x - w, y - w, x + w, y + w, c)
 
     def draw_screen(self):
         super().draw_screen()

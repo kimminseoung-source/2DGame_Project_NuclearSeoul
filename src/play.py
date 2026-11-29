@@ -654,6 +654,9 @@ class Game:
                 self.spawner.on_gunshot(self, self.hero.x, self.hero.y)   # a pack answers from off screen
         return struck
 
+    def on_kill(self, z, shot, zx, zy, sx, sy):
+        """One put down by the hero's blow or shot (growth cards hook in: pistol_hero)."""
+
     def hero_sees(self, zombie):
         """Is the infected inside the hero's view cone? (The small lit circle around the body
         does not count: what comes from the side or behind is still a blind-side attack.)"""
@@ -920,7 +923,7 @@ class Game:
                     part = "ground" if stomp else "torso" if part == "ground" else part
                     damage = weapons.roll_damage(weapon, part)
                     if shot and part == "torso" and shot.get("torso_hits"):    # B안: always 4 to the body
-                        damage = getattr(z, "full_health", z.health) / shot["torso_hits"]
+                        damage = getattr(z, "full_health", z.health) / (hero.slash.get("torso_hits") or shot["torso_hits"])
                     part = "torso" if part == "ground" else part
                     was_crawling = z.prone
                     push = weapon["push"]
@@ -938,12 +941,13 @@ class Game:
                             self.jolt("heavy", z)
                         continue
                     # the magazine's last round throws it further along the shot (손맛 ①, 2026-11-28)
-                    z.kill(zx - sx, zy - sy, (LAST_SHOT_PUSH if hero.slash.get("last") else 1.0)
+                    z.kill(zx - sx, zy - sy, hero.slash.get("push_k", 1.0) * (LAST_SHOT_PUSH if hero.slash.get("last") else 1.0)
                            * (infected.HEAD_KILL_PUSH if shot and part == "head" else 1.0))
                     if SpriteFx.on and not shot:
                         self.effects.append(SpriteFx("hit_big", zx, zy))
                     self.kills += 1
                     self.kill_times.append(self.clock)
+                    self.on_kill(z, shot, zx, zy, sx, sy)
                     if part == "head":                           # a head blow that ends it: felt
                         self.effects.append(Blood(zx, zy - 4, atan2(zy - sy, zx - sx), HEAD_BLOOD, infected=True,
                                                   owner=z))

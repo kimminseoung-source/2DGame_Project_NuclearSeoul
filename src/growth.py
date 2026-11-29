@@ -32,7 +32,8 @@ MAGNET = 72                  # world px: a crystal this near flies to the hero
 PULL = 140.0                 # px/s it starts flying at...
 PULL_GAIN = 900.0            # ...speeding up by this per s
 GRAB = 12                    # px: taken
-CRYSTAL_LIFE = 60.0          # s a crystal lies before it fades away
+CRYSTAL_LIFE = 30.0          # s a crystal lies before it fades away (2026-11-29 "30초 지나면 사라지자")
+CRYSTAL_BLINK = 5.0          # s before that it blinks
 LEVEL_FREEZE = 0.35          # s the world stands while the light spreads, before the cards
 WAVE_RADIUS = 130            # px the light pushes the infected back from
 WAVE_PUSH = 260              # px/s of that push
@@ -46,7 +47,7 @@ CHAIN_GAP = 0.6              # s: crystals taken this close one after another cl
 CHAIN_STEPS = 6              # crystal_0..5 (tools/sounds/make_sfx.py)
 
 # the cards: name, what one more level does, the most levels (2026-11-27 기획 8장)
-CARDS = {
+CARDS_OLD = {
     "rapid":  {"name": "연사 개조", "max": 3,
                "text": ("누르고 있으면 자동 사격", "연사 빨라짐", "연사 더 빨라짐")},
     "mag":    {"name": "확장 탄창", "max": 3, "text": tuple(f"탄창 {a}→{b}발" for a, b in zip(MAG, MAG[1:]))},
@@ -63,6 +64,31 @@ VEST_CUT = 0.2
 SHOES_UP = 0.1
 BLADE_UP = 2
 FIRST_CARD = "rapid"                  # the core card is always in the first choice
+
+# 「방사능 변이」 시험판 (2026-11-29 [확정] "ㄱㄱ", docs/plans/2026-11-29_방사능_변이_설계.md):
+# five cards of one rule each, taken once. MUTATION = False puts the old 8 cards back.
+MUTATION = True
+MUTATIONS = {
+    "last":   {"name": "마지막 한 발", "max": 1, "text": ("탄창 마지막 탄은 몸통 한 발에 처치",)},
+    "adren":  {"name": "아드레날린", "max": 1, "text": ("맞으면 3초간 즉시 장전·이동 +20%",)},
+    "exec":   {"name": "처형", "max": 1, "text": ("칼로 처치하면 주변 좀비가 비틀",)},
+    "price":  {"name": "피의 대가", "max": 1, "cost": True, "text": ("좀비 몸통 3발 / 받는 피해 21%",)},
+    "echo":   {"name": "메아리 탄", "max": 1, "text": ("장전 직후 3발 관통",)},
+}
+CARDS = {**CARDS_OLD, **MUTATIONS}    # every key known (taken, names); pool() is what is dealt
+TRIAL_XP_FIRST, TRIAL_XP_STEP = 4, 1  # trial: 4,5,6,7,8 crystals -> all five in ~30 kills (<6 min)
+LAST_PUSH = 2.0                       # 마지막 한 발: the kill push x this on top of play.LAST_SHOT_PUSH
+ADREN_TIME, ADREN_SPEED = 3.0, 1.2    # 아드레날린
+EXEC_RADIUS, EXEC_PUSH, EXEC_REEL, EXEC_STOP = 60, 180, 0.5, 0.05   # 처형
+PRICE_TORSO, PRICE_BLOW = 3, 21       # 피의 대가: torso hits, health % a blow takes
+ECHO_SHOTS, ECHO_PIERCE = 3, 3        # 메아리 탄: shots after a reload, bodies each passes through
+ECHO_GREEN = ((155, 209, 58), (78, 122, 42))
+LAST_RED = (222, 64, 52)
+COST_RED = (150, 44, 38)
+
+
+def pool():
+    return MUTATIONS if MUTATION else CARDS_OLD
 
 # colours (ART_BIBLE 2: 피폭 초록 for the crystals only, orange is the one UI accent)
 GREEN_DARK, GREEN, GREEN_LIGHT = (78, 122, 42), (155, 209, 58), (216, 246, 89)
@@ -107,9 +133,18 @@ class Growth:
         self.level_at = -9.0           # when the last level-up light began
         self.cards_at = None           # when the cards were dealt
         self.reloaded = 0              # reloads finished (checks)
+        self.adren = 0.0               # s of 아드레날린 left
+        self.adren_at = -9.0
+        self.echo = 0                  # 메아리 탄 shots left
+        self.instant_reloads = 0       # checks
+
+    def has(self, key):
+        return self.taken.get(key, 0) > 0
 
     # ---- numbers ----
     def need(self):
+        if MUTATION:
+            return int(round(TRIAL_XP_FIRST + TRIAL_XP_STEP * self.level))
         return int(round(XP_FIRST + XP_STEP * self.level))
 
     def mag(self):
@@ -132,7 +167,20 @@ class Growth:
         gun["shot"]["spread_aim"] = base["shot"]["spread_aim"] * k
         blade, bb = weapons.WEAPONS["machete"], _BASE["machete"]
         blade["damage"] = (bb["damage"][0] + BLADE_UP * self.taken["blade"], bb["damage"][1] + BLADE_UP * self.taken["blade"])
-        game.hero.speed_up = 1 + SHOES_UP * self.taken["shoes"]
+        gun["shot"]["torso_hits"] = PRICE_TORSO if self.has("price") else base["shot"]["torso_hits"]
+        game.hero.speed_up = (1 + SHOES_UP * self.taken["shoes"]) * (ADREN_SPEED if self.adren > 0 else 1.0)
+
+    def blow_scale(self):
+        """Share a blow is multiplied by (피의 대가: 17% -> 21%)."""
+        import condition
+        return PRICE_BLOW / condition.BLOW_DAMAGE if self.has("price") else 1.0
+
+    def struck(self, game):
+        """The hero took a blow (pistol_hero): 아드레날린 starts."""
+        if self.has("adren"):
+            self.adren, self.adren_at = ADREN_TIME, self.clock
+            self.apply(game)
+            game.sounds.play("heart" if game.sounds.has("heart") else "slow_in", 1.0)   # 쿵 (stand-in)
 
     def vest_cut(self):
         return VEST_CUT * self.taken["vest"]
@@ -157,6 +205,11 @@ class Growth:
             return
         if self.choice is not None:
             return
+        if self.adren > 0:
+            self.adren -= dt
+            if self.adren <= 0:
+                self.adren = 0.0
+                self.apply(game)
         for c in self.crystals:
             c.age += dt
             dx, dy = hero.x - c.x, hero.y + 6 - c.y
@@ -190,12 +243,17 @@ class Growth:
             if self.reload is None and game.ammo <= 0:
                 self.reload = self.reload_time()
                 game.sounds.play("grab", 0.5)              # the empty magazine comes out
-            elif self.reload is not None:
+                if self.adren > 0:                         # 아드레날린: done at once
+                    self.reload = 0.0
+                    self.instant_reloads += 1
+            if self.reload is not None:
                 self.reload -= dt
                 if self.reload <= 0:
                     self.reload = None
                     game.ammo = self.mag()
                     self.reloaded += 1                     # 손맛 ⑤: the ring flashes white (hud)
+                    if self.has("echo"):
+                        self.echo = ECHO_SHOTS
                     game.sounds.play("reload" if game.sounds.has("reload") else "dry", 0.8)   # 철컥
 
     def level_up(self, game):
@@ -214,12 +272,12 @@ class Growth:
         game.message = f"레벨 {self.level + 1}!"
 
     def deal(self):
-        open_ = [k for k, c in CARDS.items() if self.taken[k] < c["max"]]
+        open_ = [k for k, c in pool().items() if self.taken[k] < c["max"]]
         if not open_:
             return []
         random.shuffle(open_)
         hand = open_[:3]
-        if self.level == 1 and FIRST_CARD in open_ and FIRST_CARD not in hand:
+        if self.level == 1 and not MUTATION and FIRST_CARD in open_ and FIRST_CARD not in hand:
             hand[0] = FIRST_CARD
         return hand
 
@@ -238,7 +296,7 @@ class Growth:
                 game.ammo = self.mag()                     # the bigger magazine comes full
                 self.reload = None
             self.apply(game)
-            game.message = f"{CARDS[key]['name']} {self.taken[key]}단계"
+            game.message = CARDS[key]["name"] if MUTATION else f"{CARDS[key]['name']} {self.taken[key]}단계"
         self.choice = None
         game.sounds.play("dry", 1.0)                       # 철컥
         game.sounds.play("pickup", 0.5)
@@ -254,7 +312,7 @@ class Growth:
         from settings import DOT
         u = 1 / DOT
         for c in self.crystals:
-            if c.age > CRYSTAL_LIFE - 3 and int(c.age * 8) % 2:
+            if c.age > CRYSTAL_LIFE - CRYSTAL_BLINK and int(c.age * 8) % 2:
                 continue                                   # fading: blinks
             bob = 1 if int(c.age * 3) % 2 else 0
             x = round((c.x - cx) * DOT) / DOT
@@ -291,6 +349,14 @@ class Growth:
         if 0 <= flash < LEVEL_FLASH:
             px.rect(0, 0, 639, 359, (255, 250, 230, round(LEVEL_FLASH_A * (1 - flash / LEVEL_FLASH))))
         self.draw_bar(game)
+        if self.adren > 0:                                 # 아드레날린: the screen edge beats
+            beat = abs(sin((self.clock - self.adren_at) * pi * 2.2))
+            a = round(150 * beat * min(1.0, self.adren / 0.5))
+            for k in range(4):
+                px.frame(k, k, 639 - k, 359 - k, (200, 40, 36, a * (4 - k) // 4))
+        if MUTATION and self.picked:                       # 임시: the cards taken, small, top right
+            for i, key in enumerate(self.picked):
+                px.text(634, 22 + i * 11, CARDS[key]["name"], DIM, anchor="r")
         # the reload is shown by hud.draw_cursor_ammo's red ring now (2026-11-28); draw_reload kept unused
         if self.choice is not None and self.freeze <= 0:
             self.draw_cards(game)
@@ -360,14 +426,19 @@ class Growth:
                 continue
             card, lv = CARDS[key], self.taken[key]
             px.rect(l, t, r, b, PLATE)
-            px.frame(l, t, r, b, ORANGE if i == self.hover else PLATE_EDGE)
+            px.frame(l, t, r, b, ORANGE if i == self.hover else COST_RED if card.get("cost") else PLATE_EDGE)
+            if card.get("cost"):                           # 대가 카드: a torn edge (임시)
+                for x in range(l, r, 6):
+                    d = 2 + (x * 7 % 5)
+                    px.rect(x, t, x + 2, t + d // 2, (12, 14, 18))
+                    px.rect(x + 3, b - d // 2, x + 5, b, (12, 14, 18))
             if i == self.hover:
                 px.frame(l + 1, t + 1, r - 1, b - 1, ORANGE)
             px.rect(l + 2, t + 2, r - 2, t + 2, PLATE_LIT)
             for cx, cy in ((l + 3, t + 4), (r - 4, t + 4), (l + 3, b - 4), (r - 4, b - 4)):
                 px.rect(cx, cy, cx + 1, cy + 1, RIVET)
             px.text((l + r) // 2, t + 10, card["name"], ORANGE if i == self.hover else PAPER, bold=True, anchor="m")
-            for k in range(card["max"]):                   # level marks: taken filled, next orange
+            for k in range(card["max"] if card["max"] > 1 else 0):   # level marks: taken filled, next orange
                 x = (l + r) // 2 - card["max"] * 5 + k * 10
                 col = PAPER if k < lv else ORANGE if k == lv else (60, 66, 74)
                 px.rect(x, t + 30, x + 6, t + 34, col)
