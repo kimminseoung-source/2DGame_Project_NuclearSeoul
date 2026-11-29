@@ -39,6 +39,7 @@ def main():
     import ui
     import growth
     growth.ON = True
+    growth.GUN = False
     growth.MUTATION = False                          # old 8 cards + old XP (변이 시험판: check_mutation_trial)
     import hud
     import infected

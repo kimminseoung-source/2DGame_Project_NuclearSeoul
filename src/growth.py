@@ -67,7 +67,7 @@ FIRST_CARD = "rapid"                  # the core card is always in the first cho
 
 # 「방사능 변이」 시험판 (2026-11-29 [확정] "ㄱㄱ", docs/plans/2026-11-29_방사능_변이_설계.md):
 # five cards of one rule each, taken once. MUTATION = False puts the old 8 cards back.
-MUTATION = True
+MUTATION = False                      # 2026-11-30 [확정] 총 카드만: the trial is kept, switched off
 MUTATIONS = {
     "last":   {"name": "마지막 한 발", "max": 1, "text": ("탄창 마지막 탄은 몸통 한 발에 처치",)},
     "adren":  {"name": "아드레날린", "max": 1, "text": ("맞으면 3초간 즉시 장전·이동 +20%",)},
@@ -75,7 +75,41 @@ MUTATIONS = {
     "price":  {"name": "피의 대가", "max": 1, "cost": True, "text": ("좀비 몸통 3발 / 받는 피해 21%",)},
     "echo":   {"name": "메아리 탄", "max": 1, "text": ("장전 직후 3발 관통",)},
 }
-CARDS = {**CARDS_OLD, **MUTATIONS}    # every key known (taken, names); pool() is what is dealt
+# 총 카드 (2026-11-30 [확정] "그냥 총으로 메인으로", docs/research/GUN_UPGRADE_REAL_2026-11-29.md):
+# one part per slot (another card for that slot swaps it), number cards tuned +1 (half the effect
+# again, at most 2) when drawn again, rule cards never again; two kinds of rounds come by card.
+GUN = True
+SLOTS = (("muzzle", "총구"), ("mag", "탄창"), ("sight", "조준"), ("trigger", "방아쇠"))
+GUN_CARDS = {
+    "silencer": {"name": "자작 소음기", "slot": "muzzle", "tune": True, "text": ("총소리 범위 절반 / 사거리 -20%",)},
+    "barrel":   {"name": "긴 총열", "slot": "muzzle", "tune": True, "text": ("사거리 +40%·퍼짐 -15% / 조준 안정 느림",)},
+    "bigmag":   {"name": "확장 탄창", "slot": "mag", "tune": True, "text": ("탄창 7→12발 / 장전 +0.2초",)},
+    "tactical": {"name": "전술 장전", "slot": "mag", "text": ("탄 남았을 때 장전 0.6초",)},
+    "dualmag":  {"name": "쌍탄창 테이프", "slot": "mag", "text": ("두 번에 한 번 장전 즉시 / 이동 -5%",)},
+    "laser2":   {"name": "레이저 조준기", "slot": "sight", "tune": True, "text": ("허리 사격 퍼짐 절반 / 빛에 좀비가 알아챔",)},
+    "reflex":   {"name": "반사식 조준경", "slot": "sight", "text": ("우클릭 조준 즉시 안정",)},
+    "rapid":    {"name": "연사 개조", "slot": "trigger", "text": ("누르고 있으면 자동 / 퍼짐 빨리 쌓임",)},
+    "burst":    {"name": "점사 개조", "slot": "trigger", "text": ("한 번에 3발 점사 / 탄 빨리 씀",)},
+    "hollow":   {"name": "할로포인트탄 보급", "ammo": "hollow", "text": ("몸통 맞으면 멈칫 / 관통 못 함",)},
+    "ap":       {"name": "철갑탄 보급", "ammo": "ap", "text": ("한 마리 관통 (뚫고 맞으면 몸통 6발)",)},
+}
+for _c in GUN_CARDS.values():
+    _c["max"] = 3 if _c.get("tune") else 1
+TUNE_MAX = 2                          # 손질 +1, +2
+AMMO = {"normal": ("일반탄", (242, 181, 68)), "hollow": ("할로포인트탄", (232, 120, 44)), "ap": ("철갑탄", (236, 236, 228))}
+SILENCER_NOISE, SILENCER_RANGE = 0.5, 0.8      # share of the noise cut / range kept
+BARREL_RANGE, BARREL_SPREAD, BARREL_AIM = 0.4, 0.15, 1.3
+BIGMAG_UP, BIGMAG_RELOAD = 5, 0.2
+TACTICAL_RELOAD = 0.6
+DUALMAG_SPEED = 0.95
+LASER_CUT = 0.5
+REFLEX_AIM_TIME, REFLEX_SPREAD = 0.01, 0.15
+RAPID_BLOOM = 1.5
+BURST_SHOTS, BURST_PACE = 3, 0.5
+HOLLOW_FLINCH, HOLLOW_GAP = 1.0, 3.0
+AP_PIERCE, AP_TORSO = 1, 6
+LASER_RED = (230, 40, 36)
+CARDS = {**CARDS_OLD, **MUTATIONS, **GUN_CARDS}   # every key known (taken, names); pool() is what is dealt
 TRIAL_XP_FIRST, TRIAL_XP_STEP = 4, 1  # trial: 4,5,6,7,8 crystals -> all five in ~30 kills (<6 min)
 LAST_PUSH = 2.0                       # 마지막 한 발: the kill push x this on top of play.LAST_SHOT_PUSH
 ADREN_TIME, ADREN_SPEED = 3.0, 1.2    # 아드레날린
@@ -88,7 +122,12 @@ COST_RED = (150, 44, 38)
 
 
 def pool():
-    return MUTATIONS if MUTATION else CARDS_OLD
+    return GUN_CARDS if GUN else MUTATIONS if MUTATION else CARDS_OLD
+
+
+def gun_k(level):
+    """A number card's effect share: 1 when fitted, +0.5 per 손질."""
+    return 0.0 if level <= 0 else 1 + 0.5 * (level - 1)
 
 # colours (ART_BIBLE 2: 피폭 초록 for the crystals only, orange is the one UI accent)
 GREEN_DARK, GREEN, GREEN_LIGHT = (78, 122, 42), (155, 209, 58), (216, 246, 89)
@@ -137,28 +176,114 @@ class Growth:
         self.adren_at = -9.0
         self.echo = 0                  # 메아리 탄 shots left
         self.instant_reloads = 0       # checks
+        self.slots = {k: None for k, _ in SLOTS}   # 총 카드: the part in each slot
+        self.kinds = ["normal"]        # rounds owned
+        self.kind = "normal"           # rounds loaded
+        self.reloads_begun = 0         # 쌍탄창: every second one is at once
+        self.burst_left = 0            # 점사: shots still to go
+        self.fitted_at = -9.0          # the slot row's "딸깍" flash
 
     def has(self, key):
         return self.taken.get(key, 0) > 0
 
     # ---- numbers ----
     def need(self):
-        if MUTATION:
+        if MUTATION or GUN:
             return int(round(TRIAL_XP_FIRST + TRIAL_XP_STEP * self.level))
         return int(round(XP_FIRST + XP_STEP * self.level))
 
     def mag(self):
+        if GUN:
+            return int(MAG[0] + BIGMAG_UP * gun_k(self.taken["bigmag"]) + 0.5)
         return MAG[self.taken["mag"]]
 
-    def reload_time(self):
+    def reload_time(self, left=0):
+        if GUN:
+            if self.has("tactical") and left > 0:
+                return TACTICAL_RELOAD
+            return RELOAD_TIME + (BIGMAG_RELOAD if self.has("bigmag") else 0.0)
         return RELOAD_TIME * (1 - RELOAD_CUT * self.taken["reload"])
 
     def pierce(self):
+        if GUN:
+            return AP_PIERCE if self.kind == "ap" else 0
         return self.taken["pierce"]
+
+    def bloom_k(self):
+        return RAPID_BLOOM if GUN and self.has("rapid") else 1.0
+
+    def start_reload(self, game, left=0):
+        """A reload begins (empty, or the rounds changed): 쌍탄창 makes every second one at once."""
+        self.reload = self.reload_whole = self.reload_time(left)
+        self.reloads_begun += 1
+        game.ammo = 0
+        self.burst_left = 0
+        game.sounds.play("grab", 0.5)
+        if (GUN and self.has("dualmag") and self.reloads_begun % 2 == 0) or self.adren > 0:
+            self.reload = 0.0
+            self.instant_reloads += 1
+
+    def switch_rounds(self, game, step):
+        """Mouse wheel (총 카드): the next kind of rounds owned; a reload follows ("착-철컥")."""
+        if len(self.kinds) < 2:
+            return False
+        i = (self.kinds.index(self.kind) + (1 if step > 0 else -1)) % len(self.kinds)
+        self.kind = self.kinds[i]
+        self.start_reload(game, left=game.ammo)
+        game.message = AMMO[self.kind][0]
+        return True
+
+    def fit(self, game, key):
+        """A gun card taken: a part into its slot (the old one comes off), a tune, or new rounds."""
+        card = GUN_CARDS[key]
+        if "ammo" in card:
+            self.kinds.append(card["ammo"])
+            self.taken[key] = 1
+            return f"{card['name']}: 휠로 바꾸기"
+        slot = card["slot"]
+        old = self.slots[slot]
+        if old == key:
+            self.taken[key] += 1
+            return f"{card['name']} 손질 +{self.taken[key] - 1}"
+        if old is not None:
+            self.taken[old] = 0
+        self.slots[slot], self.taken[key] = key, 1
+        self.fitted_at = self.clock
+        if slot == "mag":                                  # a new magazine comes full
+            game.ammo = self.mag()
+            self.reload = None
+        return f"{card['name']} 장착" + (f" ({GUN_CARDS[old]['name']} 뺌)" if old else "")
+
+    def open_cards(self):
+        """총 카드 one could be dealt now: a free or other part, a tune not at the most, rounds not owned."""
+        out = []
+        for key, card in GUN_CARDS.items():
+            if "ammo" in card:
+                if card["ammo"] not in self.kinds:
+                    out.append(key)
+            elif self.slots[card["slot"]] != key:
+                out.append(key)
+            elif card.get("tune") and self.taken[key] - 1 < TUNE_MAX:
+                out.append(key)
+        return out
+
+    def card_line(self, key):
+        """What the card says now (a swap or a tune says so)."""
+        card = GUN_CARDS[key]
+        if "ammo" in card:
+            return card["text"][0]
+        old = self.slots[card["slot"]]
+        if old == key:
+            return f"손질 +{self.taken[key]}: 효과 절반만큼 더"
+        if old is not None:
+            return f"{GUN_CARDS[old]['name']} → 교체: " + card["text"][0]
+        return card["text"][0]
 
     def apply(self, game):
         """Write the cards into this run's gun table and the hero."""
         gun, base = weapons.WEAPONS["pistol"], _BASE["pistol"]
+        if GUN:
+            return self.apply_gun(game, gun, base)
         pace = RAPID_PACE[self.taken["rapid"]]
         for key in ("time", "hit", "cooldown"):
             gun[key] = base[key] * pace
@@ -169,6 +294,22 @@ class Growth:
         blade["damage"] = (bb["damage"][0] + BLADE_UP * self.taken["blade"], bb["damage"][1] + BLADE_UP * self.taken["blade"])
         gun["shot"]["torso_hits"] = PRICE_TORSO if self.has("price") else base["shot"]["torso_hits"]
         game.hero.speed_up = (1 + SHOES_UP * self.taken["shoes"]) * (ADREN_SPEED if self.adren > 0 else 1.0)
+
+    def apply_gun(self, game, gun, base):
+        shot, bs = gun["shot"], base["shot"]
+        pace = BURST_PACE if self.has("burst") else RAPID_PACE[1] if self.has("rapid") else 1.0
+        for key in ("time", "hit", "cooldown"):
+            gun[key] = base[key] * pace
+        sil, bar, las = (gun_k(self.taken[k]) for k in ("silencer", "barrel", "laser2"))
+        shot["noise"] = bs["noise"] * (1 - min(0.85, SILENCER_NOISE * sil))
+        shot["noise_far"] = bs["noise_far"] * (1 - min(0.85, SILENCER_NOISE * sil))
+        shot["range"] = bs["range"] * (SILENCER_RANGE if sil else 1.0) * (1 + BARREL_RANGE * bar)
+        spread = 1 - min(0.6, BARREL_SPREAD * bar)
+        shot["spread_hip"] = bs["spread_hip"] * spread * (1 - min(0.85, LASER_CUT * las))
+        shot["spread_aim"] = REFLEX_SPREAD if self.has("reflex") else bs["spread_aim"] * spread
+        shot["aim_time"] = REFLEX_AIM_TIME if self.has("reflex") else bs["aim_time"] * (BARREL_AIM if bar else 1.0)
+        shot["torso_hits"] = bs["torso_hits"]
+        game.hero.speed_up = (DUALMAG_SPEED if self.has("dualmag") else 1.0) * (ADREN_SPEED if self.adren > 0 else 1.0)
 
     def blow_scale(self):
         """Share a blow is multiplied by (피의 대가: 17% -> 21%)."""
@@ -241,11 +382,7 @@ class Growth:
         # the magazine
         if INFINITE_AMMO and "shot" in hero.weapon:
             if self.reload is None and game.ammo <= 0:
-                self.reload = self.reload_time()
-                game.sounds.play("grab", 0.5)              # the empty magazine comes out
-                if self.adren > 0:                         # 아드레날린: done at once
-                    self.reload = 0.0
-                    self.instant_reloads += 1
+                self.start_reload(game)                    # the empty magazine comes out
             if self.reload is not None:
                 self.reload -= dt
                 if self.reload <= 0:
@@ -272,12 +409,12 @@ class Growth:
         game.message = f"레벨 {self.level + 1}!"
 
     def deal(self):
-        open_ = [k for k, c in pool().items() if self.taken[k] < c["max"]]
+        open_ = self.open_cards() if GUN else [k for k, c in pool().items() if self.taken[k] < c["max"]]
         if not open_:
             return []
         random.shuffle(open_)
         hand = open_[:3]
-        if self.level == 1 and not MUTATION and FIRST_CARD in open_ and FIRST_CARD not in hand:
+        if self.level == 1 and not (MUTATION or GUN) and FIRST_CARD in open_ and FIRST_CARD not in hand:
             hand[0] = FIRST_CARD
         return hand
 
@@ -290,8 +427,15 @@ class Growth:
             return False
         else:
             key = self.choice[i]
-            self.taken[key] += 1
             self.picked.append(key)
+            if GUN:
+                game.message = self.fit(game, key)
+                self.apply(game)
+                self.choice = None
+                game.sounds.play("dry", 1.0)               # 딸깍
+                game.sounds.play("pickup", 0.5)
+                return True
+            self.taken[key] += 1
             if key == "mag":
                 game.ammo = self.mag()                     # the bigger magazine comes full
                 self.reload = None
@@ -354,12 +498,32 @@ class Growth:
             a = round(150 * beat * min(1.0, self.adren / 0.5))
             for k in range(4):
                 px.frame(k, k, 639 - k, 359 - k, (200, 40, 36, a * (4 - k) // 4))
-        if MUTATION and self.picked:                       # 임시: the cards taken, small, top right
+        if GUN:
+            self.draw_slots(game)
+        elif MUTATION and self.picked:                     # 임시: the cards taken, small, top right
             for i, key in enumerate(self.picked):
                 px.text(634, 22 + i * 11, CARDS[key]["name"], DIM, anchor="r")
         # the reload is shown by hud.draw_cursor_ammo's red ring now (2026-11-28); draw_reload kept unused
         if self.choice is not None and self.freeze <= 0:
             self.draw_cards(game)
+
+    def draw_slots(self, game):
+        """The four part slots and the rounds above the weapon plate (hud.draw_status): a short
+        initial in each fitted slot; it flashes orange the moment a part goes in ("딸깍")."""
+        if "shot" not in game.hero.weapon:
+            return
+        x, y = 154, 292
+        lit = self.clock - self.fitted_at < 0.25
+        for i, (slot, label) in enumerate(SLOTS):
+            l = x + i * 22
+            key = self.slots[slot]
+            px.rect(l, y, l + 19, y + 11, PLATE)
+            px.frame(l, y, l + 19, y + 11, ORANGE if lit and key and GUN_CARDS[key]["slot"] == slot else PLATE_EDGE)
+            px.text(l + 10, y, GUN_CARDS[key]["name"][:2] if key else label[:1], PAPER if key else DIM, anchor="m")
+        name, colour = AMMO[self.kind]
+        l = x + 4 * 22 + 2
+        px.rect(l, y + 2, l + 3, y + 9, colour)
+        px.text(l + 6, y, name, colour)
 
     def draw_bar(self, game):
         """Experience: a ticked bar at the top (ART_BIBLE 6 막대), the level beside it."""
@@ -424,7 +588,10 @@ class Growth:
                 px.rect(mid - half, t, mid + half, b, PLATE_EDGE if turn < .5 else PLATE)
                 px.frame(mid - half, t, mid + half, b, ORANGE if turn < .5 else PLATE_EDGE)
                 continue
-            card, lv = CARDS[key], self.taken[key]
+            card, lv = pool().get(key) or CARDS[key], self.taken[key]
+            if GUN:
+                card = dict(card, max=1, text=(self.card_line(key),))
+                lv = 0
             px.rect(l, t, r, b, PLATE)
             px.frame(l, t, r, b, ORANGE if i == self.hover else COST_RED if card.get("cost") else PLATE_EDGE)
             if card.get("cost"):                           # 대가 카드: a torn edge (임시)

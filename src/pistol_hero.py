@@ -396,6 +396,12 @@ class RedJacketGame(Game):
             if (grow.trigger and grow.taken["rapid"] and gun_in_hand(hero) and self.ammo > 0
                     and hero.slash is None and hero.free and self.aim[0] is not None):
                 self.click(*self.aim)                # 연사 개조: held = it keeps firing
+            if (grow.burst_left > 0 and gun_in_hand(hero) and self.ammo > 0
+                    and hero.slash is None and hero.free and self.aim[0] is not None):
+                self.click(*self.aim)                # 점사 개조: the rest of the three
+            elif grow.burst_left > 0 and (self.ammo <= 0 or not gun_in_hand(hero)):
+                grow.burst_left = 0
+            self.laser_notice()
         self._wear()
         if gun_in_hand(hero):
             if self.aim[0] is not None and (hero.ready is not None or hero.slash):
@@ -429,6 +435,13 @@ class RedJacketGame(Game):
             grow.echo -= 1
             pierce = max(pierce, growth.ECHO_PIERCE)
             kind = kind or "echo"
+        if grow is not None and growth.GUN:
+            if grow.has("burst"):                    # 점사: the first of three starts the rest
+                grow.burst_left = growth.BURST_SHOTS - 1 if grow.burst_left <= 0 else grow.burst_left - 1
+            if grow.kind == "ap":
+                slash["pierce_hits"] = growth.AP_TORSO
+            kind = kind or (grow.kind if grow.kind != "normal" else None)
+        silenced = grow is not None and growth.GUN and grow.has("silencer")
         slash["kind"] = kind
         if self.aim[0] is not None:
             hero.face_toward(self.mouse_world(*self.aim)[0], force=True)
@@ -481,23 +494,76 @@ class RedJacketGame(Game):
             self.growth.shots += 1
         self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at, line=False))   # the muzzle flash
         self.bullets.append(Bullet(ox, oy, ux, uy, at, kind))   # the bullet seen flying (손맛, 2026-11-29)
-        self.effects.append(Spark(ox, oy, big=True))
+        self.effects.append(Spark(ox, oy, big=not silenced))   # 소음기: a small flash
         cases = [e for e in self.effects if isinstance(e, Casing)]
         if len(cases) >= CASE_MAX:                   # 손맛 ⑨: they pile up, the oldest goes past 50
             drop = {id(e) for e in cases[:len(cases) - CASE_MAX + 1]}
             self.effects = [e for e in self.effects if id(e) not in drop]
         self.effects.append(Casing(ox - 10 * hero.facing, oy - 4, -hero.facing, hero.y + 2))
-        self.sounds.play("shot", 1.)
+        self.sounds.play("shot", .35 if silenced else 1.)     # 소음기: "퍽" (the shot, quiet)
         self.hitstop = max(self.hitstop, RECOIL_HITSTOP)
         if RECOIL_SHAKE > 0 and (RECOIL_SHAKE >= self.shake_amp or self.shake <= 0):   # 0 since 2026-11-28
             self.shake, self.shake_amp, self.shake_len = RECOIL_SHAKE_TIME, RECOIL_SHAKE, RECOIL_SHAKE_TIME
             self.shake_dir = (-ux, -uy)              # the scene jumps back toward the shooter
         self.pistol_look.kick = GUN_KICK_TIME        # the gun end jumps back...
-        self.sight_bloom = min(SIGHT_MAX, self.sight_bloom + SIGHT_KICK)   # ...and the sight opens
+        self.sight_bloom = min(SIGHT_MAX, self.sight_bloom + SIGHT_KICK * (grow.bloom_k() if grow else 1.))   # ...and the sight opens
         slash["last"] = self.ammo <= 0               # the magazine's last round (손맛 ①)
         if self.senses:
             self.make_noise(shot["noise"])
         return struck
+
+    def laser_point(self):
+        """레이저 조준기: (x, y, zombie or None) where the red dot is - the first body on the line from
+        the muzzle to the cursor, else the cursor (a wall stops it)."""
+        grow = self.growth
+        hero = self.hero
+        if (grow is None or not growth.GUN or not grow.has("laser2") or not gun_in_hand(hero)
+                or self.aim[0] is None or hero.dead):
+            return None
+        import area
+        from settings import CHEST
+        from vision_cone import ray_hit
+        ox, oy = self.pistol_look.firing_muzzle(hero)
+        ax, ay = self.mouse_world(*self.aim)
+        d = hypot(ax - ox, ay - oy) or 1.
+        ux, uy = (ax - ox) / d, (ay - oy) / d
+        at = min(d, ray_hit(ox, oy, ux, uy, area.sight_blocks(ox - d, oy - d, ox + d, oy + d)))
+        hit = None
+        for z in self.zombies:
+            if not z.alive:
+                continue
+            for up in ((6,) if z.prone else (8, CHEST, 40)):
+                dx, dy = z.x - ox, z.y + up - oy
+                t = dx * ux + dy * uy
+                if 0 < t <= at + 2 and abs(dx * uy - dy * ux) <= 6:
+                    hit, at = z, t
+        return ox + ux * at, oy + uy * at, hit
+
+    def laser_notice(self):
+        """레이저의 대가: a wandering one the red dot touches turns to look where it came from."""
+        import infected
+        p = self.laser_point()
+        if p is not None and p[2] is not None and p[2].state in ("idle", "wander"):
+            p[2].investigate(self.hero.x, self.hero.y)
+            self.laser_noticed = getattr(self, "laser_noticed", 0) + 1
+
+    def on_wound(self, z, part, shot):
+        """할로포인트탄: a torso hit makes it falter a second, the same one once in 3 s."""
+        grow = self.growth
+        if (grow is None or not growth.GUN or not shot or grow.kind != "hollow" or part != "torso"
+                or self.clock - getattr(z, "hollow_at", -99.) < growth.HOLLOW_GAP):
+            return
+        z.hollow_at = self.clock
+        z.reel(self.hero.x, self.hero.y, 0, "flinch", growth.HOLLOW_FLINCH)
+
+    def wheel(self, steps):
+        """총 카드: the wheel changes the rounds (and reloads) once there is more than one kind."""
+        grow = self.growth
+        if (grow is not None and growth.GUN and len(grow.kinds) > 1 and gun_in_hand(self.hero)
+                and not grow.paused and not self.bag_open):
+            grow.switch_rounds(self, steps)
+            return
+        return super().wheel(steps)
 
     def on_kill(self, z, shot, zx, zy, sx, sy):
         """처형 (growth.py): a kill with the blade bursts - the near ones reel, a short stop, blood all round."""
@@ -623,6 +689,21 @@ class RedJacketGame(Game):
         n = SIGHT_TICK - 1
         c = SIGHT_C
         grow = self.growth                           # 마지막 한 발: the last round blinks red
+        if grow is not None and growth.GUN and grow.kind != "normal":
+            c = growth.AMMO[grow.kind][1]            # the rounds' colour
+        p = self.laser_point()
+        if p is not None:                            # 레이저: the red dot
+            from settings import HEIGHT, WIDTH
+            lx = round((p[0] - self.cam[0]) * WIDTH / self.view_w / px.K)
+            ly = round(HEIGHT / px.K - (p[1] - self.cam[1]) * HEIGHT / self.view_h / px.K)
+            px.rect(lx - 1, ly - 1, lx + 1, ly + 1, (*growth.LASER_RED, 120))
+            px.rect(lx, ly, lx, ly, growth.LASER_RED)
+        if grow is not None and growth.GUN and grow.has("reflex") and self.hero.aiming is not None:
+            for k in range(8):                       # 반사경: a small ring and a dot
+                a = k * pi / 4
+                px.rect(round(cx + cos(a) * 3), round(cy + sin(a) * 3), round(cx + cos(a) * 3), round(cy + sin(a) * 3), c)
+            px.rect(cx, cy, cx, cy, c)
+            return
         if grow is not None and grow.has("last") and self.ammo == 1 and int(self.clock * 6) % 2 == 0:
             c = growth.LAST_RED
         px.rect(cx - g - n, cy, cx - g, cy, c)
@@ -718,6 +799,8 @@ class RedJacketGame(Game):
                 y = round(HEIGHT / px.K - (ty + (hy - ty) * f - self.cam[1]) * ky)
                 if b.kind == "echo":
                     c = growth.ECHO_GREEN[0] if f > .6 else growth.ECHO_GREEN[1]
+                elif b.kind in growth.AMMO:
+                    c = growth.AMMO[b.kind][1]
                 else:
                     c = BULLET_HEAD if f > .6 else BULLET_TAIL
                 w = 1 if b.kind == "last" else 0             # 마지막 한 발: a thicker streak

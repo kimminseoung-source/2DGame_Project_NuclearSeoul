@@ -36,6 +36,8 @@ def main():
     import ui
     import growth
     growth.ON = True
+    growth.GUN = False                               # the old 빠른 장전 card (총 카드: check_gun_cards)
+    growth.MUTATION = False
     import hud
     import pixel_ui as px
     from pistol_hero import RedJacketGame

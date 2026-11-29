@@ -19,6 +19,7 @@ def main():
     import condition
     from infected import Zombie
     growth.ON = True
+    growth.GUN = False
     growth.MUTATION = True
     from pistol_hero import RedJacketGame
     import play
@@ -142,6 +143,7 @@ def main():
     ok(all(k not in growth.CARDS_OLD for k in seen), "옛 카드 8장은 나오지 않음 (MUTATION=False면 되돌림)")
     growth.MUTATION = False
     old = gr.deal()
+    growth.GUN = False
     growth.MUTATION = True
     ok(old and all(k in growth.CARDS_OLD for k in old), f"스위치 끄면 옛 카드 {old}")
     gr.level = 0; gr.picked = []

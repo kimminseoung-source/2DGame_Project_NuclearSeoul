@@ -654,6 +654,9 @@ class Game:
                 self.spawner.on_gunshot(self, self.hero.x, self.hero.y)   # a pack answers from off screen
         return struck
 
+    def on_wound(self, z, part, shot):
+        """One hit that keeps standing (growth cards hook in: pistol_hero)."""
+
     def on_kill(self, z, shot, zx, zy, sx, sy):
         """One put down by the hero's blow or shot (growth cards hook in: pistol_hero)."""
 
@@ -923,7 +926,8 @@ class Game:
                     part = "ground" if stomp else "torso" if part == "ground" else part
                     damage = weapons.roll_damage(weapon, part)
                     if shot and part == "torso" and shot.get("torso_hits"):    # B안: always 4 to the body
-                        damage = getattr(z, "full_health", z.health) / (hero.slash.get("torso_hits") or shot["torso_hits"])
+                        hits = (hero.slash.get("pierce_hits") if z in hero.slash.get("pierce", ()) else None)
+                        damage = getattr(z, "full_health", z.health) / (hits or hero.slash.get("torso_hits") or shot["torso_hits"])
                     part = "torso" if part == "ground" else part
                     was_crawling = z.prone
                     push = weapon["push"]
@@ -932,6 +936,7 @@ class Game:
                     counter = z.counter_ready()                  # landed at the end of its wind-up
                     if not z.hurt(hero.x, hero.y, damage, part, push, weapon.get("stagger", False), shot=bool(shot)):
                         self.wound_fx(z, zx, zy, sx, sy)          # it takes the blow and keeps coming
+                        self.on_wound(z, part, shot)
                         if counter:                              # a counter (was the shove's, 2026-11-20)
                             z.countered(hero.x, hero.y)
                             self.jolt("heavy", z)

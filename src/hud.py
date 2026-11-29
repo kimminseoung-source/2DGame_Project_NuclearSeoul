@@ -292,7 +292,7 @@ def reload_share(game):
     grow = getattr(game, "growth", None)
     if grow is None or grow.reload is None:
         return 0.0                                      # empty, the reload not begun: the empty ring
-    whole = grow.reload_time()
+    whole = getattr(grow, "reload_whole", None) or grow.reload_time()
     return max(0.0, min(1.0, 1 - grow.reload / whole)) if whole > 0 else 1.0
 
 
