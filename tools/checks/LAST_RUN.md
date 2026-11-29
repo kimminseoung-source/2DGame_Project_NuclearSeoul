@@ -1,4 +1,4 @@
-# 점검 결과 (2026-11-29 16:26, 94개 중 94개 통과, 343초)
+# 점검 결과 (2026-11-29 17:10, 95개 중 94개 통과, 650초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -51,11 +51,12 @@
 | check_mixed | PASS | crawl speed 12.6 px/s |  |
 | check_mood | PASS | ok |  |
 | check_muffled | PASS | where the infected goes vs the real spot (min / avg / max px): {'behind the car': (0, 0, 0), 'in the open': (0, 0, 0)} |  |
+| check_music | PASS | 모두 통과 |  |
 | check_nolegs | PASS | ok |  |
 | check_paperdoll | PASS | ok |  |
-| check_perf_corpses | PASS | alive 120 bodies 30 stains 683 cases 50 / frame avg 11.6 ms, p95 22.9 ms, max 45.8 ms (update avg 3.4) over 600 frames |  |
+| check_perf_corpses | PASS | alive 120 bodies 30 stains 689 cases 50 / frame avg 21.3 ms, p95 31.7 ms, max 68.5 ms (update avg 3.4) over 600 frames |  |
 | check_perf_hud | PASS | PASS |  |
-| check_perf_zombies | PASS | 저장 C:\Users\doboh\Desktop\Universitiy\2026 - 2\2D 겜플\2D_Game_Project\docs\plans\2026-11-28_좀비_성능측정.json |  |
+| check_perf_zombies | TIMEOUT |  |  |
 | check_pick | PASS | ok |  |
 | check_pistol | PASS | fire frame caught: False |  |
 | check_pistol_flow | PASS | {"checks": ["normal walk uses all four full-body keys", "stationary raise reaches planted A-like aim", "aimed movement uses short-step keys, then sett |  |
@@ -83,7 +84,7 @@
 | check_shove_crawler | PASS | draw ok |  |
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
-| check_spawn | PASS | after a slash: next arrival 8.02s later, target (780, 845) (hero at 120,120) |  |
+| check_spawn | PASS | after a slash: next arrival 8.02s later, target (596, 695) (hero at 120,120) |  |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
 | check_spot | PASS | 살금 {30: True, 95: True, 135: True, 145: True, 240: True, 260: False} / 등 돌림 80: True 150: False 30: True |  |
@@ -93,10 +94,10 @@
 | check_tells | PASS | ok |  |
 | check_toolcmp | PASS | ok |  |
 | check_top2 | PASS | ok |  |
-| check_tough2 | PASS | staggered (shoved): [(3, 7), (4, 3)] |  |
+| check_tough2 | PASS | staggered (shoved): [(3, 8), (4, 2)] |  |
 | check_ui | PASS | ok |  |
 | check_variants | PASS | ok 18 rows |  |
 | check_walk | PASS | ok |  |
 | check_zombie_spawn | PASS | OK |  |
 
-되돌린 그림 14개(점검이 바꾼 docs/planning 그림): docs/planning/ammo_ui_done0.png, docs/planning/ammo_ui_done2.png, docs/planning/ammo_ui_empty.png, docs/planning/ammo_ui_half0.png, docs/planning/ammo_ui_half2.png, docs/planning/ammo_ui_normal.png, docs/planning/attack_tells.png, docs/planning/attack_variants_game.png, docs/planning/dev_sliders.png, docs/planning/hero_walk_south.gif, docs/planning/hero_walk_south_strip.png, docs/planning/sneak_8dirs_game.png, docs/planning/tool_vs_pixellab.gif, docs/planning/tool_vs_pixellab_strip.png
+되돌린 그림 48개(점검이 바꾼 docs/planning 그림): docs/planning/aim_stand_weapons.png, docs/planning/ammo_ui_done0.png, docs/planning/ammo_ui_done2.png, docs/planning/ammo_ui_empty.png, docs/planning/ammo_ui_half0.png, docs/planning/ammo_ui_half2.png, docs/planning/ammo_ui_normal.png, docs/planning/arena_8dirs.png, docs/planning/arena_view.png, docs/planning/attack_tells.png, docs/planning/attack_variants_game.png, docs/planning/bag_drag.png, docs/planning/bag_step2.png, docs/planning/carry_compare.png, docs/planning/daylight.png, docs/planning/dev_senses.png, docs/planning/dev_sliders.png, docs/planning/dev_sounds.png, docs/planning/dev_sounds_walk.png, docs/planning/dev_tools.png, docs/planning/director_f7.png, docs/planning/dodge_styles_east.png, docs/planning/f6_live.png, docs/planning/feel_flash.png, docs/planning/growth_cards.png, docs/planning/growth_crystals.png, docs/planning/hero3d_8dirs_attack.png, docs/planning/hero3d_aim_game.png, docs/planning/hero3d_body_motions.png, docs/planning/hero_dirlook_ingame.png, docs/planning/hero_walk_south.gif, docs/planning/hero_walk_south_strip.png, docs/planning/hit_fx.png, docs/planning/hud_bible_states.png, docs/planning/keypose_fx.gif, docs/planning/keypose_fx_strip.png, docs/planning/paper_doll_ingame.png, docs/planning/pistol_ingame.png, docs/planning/roll_8dirs_game.png, docs/planning/roll_dots.png, docs/planning/samurai_game.png, docs/planning/sneak_8dirs_game.png, docs/planning/station_before.png, docs/planning/station_defense.png, docs/planning/station_fence.png, docs/planning/station_train.png, docs/planning/tool_vs_pixellab.gif, docs/planning/tool_vs_pixellab_strip.png

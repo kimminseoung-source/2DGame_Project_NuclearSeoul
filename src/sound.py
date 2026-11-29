@@ -1,9 +1,16 @@
-"""Sound effects (assets/sounds/, made by tools/sounds/make_sfx.py).
+"""Sound effects (assets/sounds/, made by tools/sounds/make_sfx.py) and the music channels.
 
 `play(name, volume, at)` plays one effect; with `at` (a position on the ground) it gets quieter
-with distance from the listener (the hero), so an infected growling behind a wreck is still
-heard - the sound is the clue for what the facing vision hides. Missing audio never stops the
-game: if the device or a file is unavailable the call does nothing.
+with distance from the listener (the hero) and leans left/right, so an infected growling behind a
+wreck is still heard - the sound is the clue for what the facing vision hides. Missing audio never
+stops the game: if the device or a file is unavailable the call does nothing.
+
+2026-11-29 소리 정리 (docs/plans/2026-11-29_상황별_배경음.md, 사용자 "좀비 소리가 마구 겹쳐"):
+- 같은 무리(GROUP)의 소리는 동시에 LIMIT개까지, 같은 이름이 MERGE초 안에 또 오면 하나로 합침.
+- 거리로 작아지고 RANGE(무리별) 밖은 안 들림, 좌우 팬(PAN_RANGE).
+- 중요한 소리(DUCK_BY)가 나면 DUCK_TIME초 동안 다른 효과음·음악을 DUCK_LEVEL로 줄임(덕킹).
+- 음악 층은 앞쪽 MUSIC_CHANNELS개 채널을 따로 잡아(Mix_ReserveChannels) 효과음이 뺏지 않음.
+`log`에 실제로 낸 소리(시각, 이름, 볼륨), `dropped`에 막은 소리(이름, 이유)를 남긴다 (점검용).
 """
 
 from math import hypot
@@ -16,6 +23,21 @@ from settings import ROOT
 SOUNDS = ROOT / "assets" / "sounds"
 HEAR_RANGE = 420           # px: beyond this an effect at a position is silent
 MASTER = 0.8
+TIDY = True                # 2026-11-29 정리 켬 (False = 예전처럼 다 냄: 전후 비교용)
+
+# 좀비 쪽 소리 무리: 이름 -> 무리
+GROUP = {"ai_infected_groan_1": "groan", "ai_infected_groan_2": "groan", "alert": "growl",
+         "ai_infected_scream": "scream", "warn": "warn", "infected_step": "zstep",
+         "infected_down": "down", "slash_hit": "hit", "head": "hit", "hurt": "hurt"}
+LIMIT = {"groan": 2, "growl": 2, "scream": 1, "warn": 3, "zstep": 2, "down": 3, "hit": 3, "hurt": 2}
+MERGE = 0.07               # s: 같은 이름이 이 안에 또 오면 하나로
+RANGE = {"groan": 300, "growl": 380, "zstep": 160, "warn": 380}   # 무리별 들리는 거리(나머지 HEAR_RANGE)
+PAN_RANGE = 360            # px: 이만큼 옆이면 한쪽으로 끝까지(반대쪽 PAN_MIN 남김)
+PAN_MIN = 70               # 0..255
+DUCK_BY = {"hurt": 1.0, "ugh": 1.0, "reload": 0.6, "ai_infected_scream": 0.8}  # 이름 -> 길이 배수
+DUCK_TIME, DUCK_LEVEL = 0.45, 0.55
+MUSIC_CHANNELS = 7         # 0..6: music.py 층
+WAV_BYTES_PER_S = 44100 * 2 * 2   # mixer: 16-bit stereo 44.1 kHz (pico2d open_canvas)
 
 
 class Sounds:
@@ -24,10 +46,18 @@ class Sounds:
     def __init__(self):
         self.wavs = {}
         self.listener = (0.0, 0.0)
-        self.played = []            # the names played lately (checks read it; kept short)
-        self.ambience = None        # (channel, volume) of the area's loop, for the hush after a fight
+        self.now = 0.0              # game clock (play.py sets it each frame)
+        self.played = []            # the names asked for lately (checks read it; kept short)
+        self.log = []               # (now, name, level 0..1) actually started
+        self.dropped = []           # (now, name, why) held back by the tidy rules
+        self.active = []            # (group, ends_at)
+        self.last = {}              # name -> now it last started
+        self.duck_until = -1.0
+        self.hush_share = 1.0       # 손맛 ⑦ 큰 싸움 뒤 정적: music.py reads it
+        self.ambience = None
         try:
-            sdlmixer.Mix_AllocateChannels(32)  # many short effects at once + the ambience loop
+            sdlmixer.Mix_AllocateChannels(32 + MUSIC_CHANNELS)
+            sdlmixer.Mix_ReserveChannels(MUSIC_CHANNELS)
         except Exception:
             pass
         if Sounds._loaded is None:         # once per run: a new game (R, checks) reuses them
@@ -39,28 +69,88 @@ class Sounds:
                     pass
         self.wavs = dict(Sounds._loaded)
 
+    def length(self, name):
+        try:
+            return self.wavs[name].wav.contents.alen / WAV_BYTES_PER_S
+        except Exception:
+            return 0.3
+
+    def duck(self):
+        """1, or DUCK_LEVEL while an important sound is on."""
+        return DUCK_LEVEL if self.now < self.duck_until else 1.0
+
+    def _drop(self, name, why):
+        self.dropped.append((self.now, name, why))
+        if len(self.dropped) > 400:
+            del self.dropped[:200]
+
     def play(self, name, volume=1.0, at=None):
         self.played.append(name)
         if len(self.played) > 64:
             del self.played[:32]
         wav = self.wavs.get(name)
-        if wav is None:
-            return
+        group = GROUP.get(name)
+        pan = None
         if at is not None:
-            dist = hypot(at[0] - self.listener[0], at[1] - self.listener[1])
-            volume *= max(0.0, 1 - dist / HEAR_RANGE) ** 1.5
-        level = round(128 * MASTER * min(1.0, volume))
-        if level <= 0:
+            dx, dy = at[0] - self.listener[0], at[1] - self.listener[1]
+            reach = RANGE.get(group, HEAR_RANGE) if TIDY else HEAR_RANGE
+            volume *= max(0.0, 1 - hypot(dx, dy) / reach) ** 1.5
+            if TIDY:
+                side = max(-1.0, min(1.0, dx / PAN_RANGE))
+                pan = (round(255 - (255 - PAN_MIN) * max(0.0, side)), round(255 - (255 - PAN_MIN) * max(0.0, -side)))
+        if volume <= 0.004:
+            return self._drop(name, "far")
+        if TIDY:
+            if self.now - self.last.get(name, -9.0) < MERGE:
+                return self._drop(name, "merge")
+            if group is not None:
+                self.active = [a for a in self.active if a[1] > self.now]
+                if sum(1 for g, _ in self.active if g == group) >= LIMIT.get(group, 99):
+                    return self._drop(name, "limit")
+            if name in DUCK_BY and volume >= 0.3:
+                self.duck_until = max(self.duck_until, self.now + DUCK_TIME * DUCK_BY[name])
+            else:
+                volume *= self.duck()
+        level = min(1.0, volume)
+        self.last[name] = self.now
+        if group is not None:
+            self.active.append((group, self.now + self.length(name)))
+        self.log.append((self.now, name, level))
+        if len(self.log) > 2000:
+            del self.log[:1000]
+        if wav is None or round(128 * MASTER * level) <= 0:
             return
         channel = sdlmixer.Mix_PlayChannel(-1, wav.wav, 0)
         if channel >= 0:
-            sdlmixer.Mix_Volume(channel, level)
+            sdlmixer.Mix_Volume(channel, round(128 * MASTER * level))
+            if pan is not None:
+                sdlmixer.Mix_SetPanning(channel, *pan)
+            else:
+                sdlmixer.Mix_SetPanning(channel, 255, 255)      # the channel may still lean from before
 
     def has(self, name):
         return name in self.wavs
 
+    def loop_on(self, channel, name):
+        """music.py: `name` over and over on its own reserved channel, silent until set."""
+        wav = self.wavs.get(name)
+        if wav is None:
+            return False
+        try:
+            sdlmixer.Mix_PlayChannel(channel, wav.wav, -1)
+            sdlmixer.Mix_Volume(channel, 0)
+        except Exception:
+            return False
+        return True
+
+    def set_channel(self, channel, share):
+        try:
+            sdlmixer.Mix_Volume(channel, round(128 * MASTER * max(0.0, min(1.0, share))))
+        except Exception:
+            pass
+
     def loop(self, name, volume=1.0):
-        """Play a background sound over and over (the area's ambience)."""
+        """Play a background sound over and over (older games; the alley uses music.py)."""
         wav = self.wavs.get(name)
         if wav is None:
             return
@@ -70,8 +160,8 @@ class Sounds:
             self.ambience = (channel, volume)
 
     def hush(self, share):
-        """The ambience at `share` of its own level (1 = as set; the quiet after a big fight)."""
-        if self.ambience is None:
-            return
-        channel, volume = self.ambience
-        sdlmixer.Mix_Volume(channel, round(128 * MASTER * min(1.0, volume * share)))
+        """The quiet after a big fight: music.py turns the wind (and the rest) down by `share`."""
+        self.hush_share = share
+        if self.ambience is not None:
+            channel, volume = self.ambience
+            sdlmixer.Mix_Volume(channel, round(128 * MASTER * min(1.0, volume * share)))

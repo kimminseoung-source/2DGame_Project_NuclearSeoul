@@ -7,6 +7,7 @@
   STAY_AFTER s, or fires SHOTS_CALL rounds inside SHOT_WINDOW s (then a pack from the side of the
   shot, after a scream). At most CAP of these extras alive; the far-off ones among them are cleared.
 The station defense keeps its own arrivals (play.spawn through the entrances)."""
+import sound
 import random
 from math import atan2, cos, hypot, pi, sin
 
@@ -176,7 +177,8 @@ class Spawner:
                 self.add(game, z, "pack")
                 extra += 1
             self.packs += 1
-            game.sounds.play("ai_infected_groan_1", 0.9, at=(x, y))
+            if not sound.TIDY:                                 # 2026-11-29: 생길 때 소리 없음
+                game.sounds.play("ai_infected_groan_1", 0.9, at=(x, y))
         # the weak top-up: only while the hero lingers in one place
         if self.lingering(dt, game):
             self.next_in -= dt
@@ -212,5 +214,5 @@ class Spawner:
         game.zombies.append(z)
         self.made += 1
         self.log.append((kind, z.x, z.y, outside(tuple(game.cam), (game.view_w, game.view_h), z.x, z.y)))
-        if kind == "trickle":
+        if kind == "trickle" and not sound.TIDY:          # 2026-11-29: 생길 때 소리 없음
             game.sounds.play("alert", 0.5, at=(z.x, z.y))
