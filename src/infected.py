@@ -5,10 +5,10 @@ are ours. Spotting is a chance, not instant: the nearer, the likelier, and a her
 sneaking is spotted far less (Zomboid's spot chance)."""
 
 import random
-from math import atan2, cos, hypot, pi
+from math import atan2, cos, hypot, pi, sin
 
 import ui
-from area import BLOCKS, blocks_between, move_body, waypoint
+from area import BLOCKS, blocked, blocks_between, move_body, waypoint
 from settings import LEGS_AND_CRAWLERS, TEMPO, ZOMBIE_ARC, ZOMBIE_REACH, ZOMBIE_RECOVER, ZOMBIE_SPEED, ZOMBIE_STRIKE, ZOMBIE_WINDUP
 from vision_cone import ray_hit
 
@@ -81,7 +81,23 @@ TWITCH_PX, TWITCH_HZ = 1.0, 14       # world px either way, flips per s
 GUN_TORSO_PUSH, GUN_TORSO_STOP = 38., 0.15   # ~2.5 px (measured, the stop cuts the slide short), s it stands
 GUN_HEAD_PUSH, GUN_HEAD_STOP = 72., 0.25     # ~7 px, a little longer
 HEAD_KILL_PUSH = 1.4                         # a finishing head shot throws the body this much further
-
+# Gunshots carry two rings (2026-11-29 사용자 B안, docs/plans/2026-11-29_총소리_좀비배치.md): inside the
+# gun's "noise" (pistol 400) it comes for the hero as before; out to HEAR_FAR it walks (no run) to where
+# the shot was, looks round there for LOOK_AROUND s and goes back to what it was doing - unless it sees
+# the hero or hears another shot (then it comes). A wall between only misplaces the sound (MUFFLED_OFFSET
+# in play.py), it does not shorten it - the same rule as every other noise. The gun table may set its own
+# "noise_far" (a silencer part can cut both).
+HEAR_FAR = 800                  # px a gunshot is still heard from (the near ring is the gun's "noise")
+LOOK_AROUND = (2.0, 3.0)        # s it looks round where the shot was
+INVESTIGATE_MAX = 20.0          # s it keeps walking there before it gives up
+# Placed beforehand (2026-11-29 가안, src/zombie_places.py): some wander about where they stand, some lie
+# on the ground and get up when the hero comes near or a sound reaches them.
+WANDER_R = 110                  # px round its own spot it wanders
+WANDER_PACE = 0.45              # times its pace while wandering
+WANDER_PAUSE = (1.5, 4.0)       # s it stands between strolls
+WAKE_NEAR = 120                 # px: a lying one gets up when the hero is this close (any way it lies)
+RISE_TIME = 0.7                 # s getting up (the fall played backwards)
+CALM = ("idle", "wander", "investigate", "lookaround")   # not after anyone: sight and sound work as idle
 
 class Zombie:
     def __init__(self, look, x, y, crawler=False):
@@ -114,7 +130,40 @@ class Zombie:
                 break
             roll -= share
         self.on_ground = False       # it was lying down when it died
+        self.home = "idle"           # what it goes back to when it gives up (idle or wander)
+        self.home_xy = (self.x, self.y)
+        self.after_rise = None       # what it does once it is up: ("chase"|"alert"|"investigate", spot)
 
+    def lie_down(self):
+        """Placed lying on the ground: gets up when the hero comes near or a sound reaches it."""
+        self.state, self.home = "lying", "wander"
+
+    def wander(self):
+        self.state = self.home = "wander"
+        self.target, self.timer = None, random.uniform(*WANDER_PAUSE)
+
+    def go_home(self):
+        """Gives up: back to what it was doing (standing or wandering), where it is now."""
+        self.state, self.target, self.turn_in = self.home, None, 0.6
+        self.timer = random.uniform(*WANDER_PAUSE) if self.home == "wander" else 0.0
+
+    def wake(self, then, spot=None):
+        """A lying one gets up (RISE_TIME), then does `then` toward `spot`."""
+        if self.state == "rise":
+            if then == "chase" or self.after_rise[0] == "investigate":
+                self.after_rise = (then, spot)
+            return
+        self.state, self.timer, self.after_rise = "rise", RISE_TIME, (then, spot)
+
+    def investigate(self, x, y):
+        """A far gunshot: walk over to look. A second shot while it is on its way or looking round
+        brings it for real (search at its pace, toward the newest shot)."""
+        if self.state in ("investigate", "lookaround"):
+            self.state, self.target, self.memory = "search", (x, y), MEMORY
+            self.heard = HEARD_TIME
+        elif self.state in ("idle", "wander"):
+            self.state, self.target, self.timer = "investigate", (x, y), INVESTIGATE_MAX
+            self.heard = HEARD_TIME
     @property
     def alive(self):
         return self.state != "dead"
@@ -124,7 +173,8 @@ class Zombie:
         if self.prone:
             return ZOMBIE_SPEED * CRAWL_SPEED
         rushing = self.rush > 0 and self.state == "chase"
-        return ZOMBIE_SPEED * self.pace * (RUSH_SPEED if rushing else 1.0)
+        stroll = WANDER_PACE if self.state == "wander" else 1.0
+        return ZOMBIE_SPEED * self.pace * stroll * (RUSH_SPEED if rushing else 1.0)
 
     @property
     def reach(self):
@@ -132,7 +182,7 @@ class Zombie:
 
     def kill(self, dx, dy, push=1.0):
         """Down for good, sliding along (dx, dy); push > 1 throws it further (the last round)."""
-        self.on_ground = self.prone                  # killed lying down: no fall
+        self.on_ground = self.prone or self.state in ("lying", "rise")   # killed lying down: no fall
         self.state, self.timer = "dead", 0.0
         length = hypot(dx, dy) or 1
         self.death = (dx / length * DEATH_PUSH * push, dy / length * DEATH_PUSH * push)
@@ -214,19 +264,30 @@ class Zombie:
         return dist < 1 or ray_hit(self.x, self.y, dx / dist, dy / dist,
                                    blocks_between(self.x, self.y, hero.x, hero.y, sight=True)) >= dist
 
-    def hear(self, x, y, radius, origin=None):
+    def hear(self, x, y, radius, origin=None, far=0):
         """A noise of `radius` px; (x, y) is where it seems to come from (a muffled sound is
-        misplaced), `origin` where it really is - the distance check uses the real spot."""
+        misplaced), `origin` where it really is - the distance check uses the real spot. `far`: a
+        gunshot's outer ring (HEAR_FAR): from there it only walks over to look (investigate)."""
         ox, oy = origin or (x, y)
-        if hypot(ox - self.x, oy - self.y) > radius:
+        d = hypot(ox - self.x, oy - self.y)
+        if self.state in ("lying", "rise"):
+            if d <= radius:
+                self.wake("alert", (x, y))
+            elif d <= far:
+                self.wake("investigate", (x, y))
+            return
+        if d > radius:
+            if d <= far:
+                self.investigate(x, y)
             return
         toward = atan2(y - self.y, x - self.x)
         ahead = abs((toward - self.heading + pi) % (2 * pi) - pi) <= FRONT_SOUND
-        if self.state == "idle":
+        calm = self.state in CALM
+        if calm:
             self.heard = HEARD_TIME                          # "?": it heard that
-        if self.state == "idle" and ahead:                   # in front: no need to turn, just go
+        if calm and ahead:                                   # in front: no need to turn, just go
             self.state, self.target, self.memory = "search", (x, y), MEMORY
-        elif self.state == "idle":
+        elif calm:
             # Zomboid's alerted turn: first look toward the noise, then go.
             self.state, self.timer = "alert", random.uniform(*ALERT_TURN)
             self.turn_from, self.turn_to = self.heading, atan2(y - self.y, x - self.x)
@@ -268,11 +329,13 @@ class Zombie:
         dx, dy = hero.x - self.x, hero.y - self.y
         dist = hypot(dx, dy)
         event = None
+        if self.state == "lying" and not hero.dead and dist < (WAKE_NEAR if game.senses else 300):
+            self.wake("chase")                                           # the hero is right there: up
         if not game.senses:
-            if self.state in ("idle", "search") and dist < 300:          # the old rule
+            if self.state in ("search",) + CALM and dist < 300:          # the old rule
                 self.state = "chase"
                 self.spotted = SPOTTED_TIME
-        elif self.state in ("idle", "alert", "search") and self.sees(hero):
+        elif self.state in ("alert", "search") + CALM and self.sees(hero):
             self.state, self.seen_time = "chase", 0.0             # in its sight = spotted: "!"
             self.target, self.memory = (hero.x, hero.y), MEMORY
             self.spotted = SPOTTED_TIME    # also when this update goes straight to poised/windup
@@ -300,7 +363,51 @@ class Zombie:
         elif self.state == "search":
             self.memory -= dt
             if self.target is None or self.walk_to(*self.target, dt) < 6 or self.memory <= 0:
-                self.state, self.turn_in = "idle", 0.6                   # nothing here: give up
+                self.go_home()                                           # nothing here: give up
+        elif self.state == "wander":
+            if self.target is None:
+                self.timer -= dt                                         # standing a moment
+                if self.timer <= 0:
+                    hx, hy = self.home_xy
+                    for _ in range(6):
+                        a, r = random.uniform(-pi, pi), random.uniform(0.3, 1.0) * WANDER_R
+                        tx, ty = hx + cos(a) * r, hy + sin(a) * r
+                        if not blocked(tx, ty):
+                            self.target, self.memory = (tx, ty), 8.0
+                            break
+                    else:
+                        self.timer = random.uniform(*WANDER_PAUSE)
+            else:
+                self.memory -= dt
+                if self.walk_to(*self.target, dt) < 6 or self.memory <= 0:   # there (or stuck)
+                    self.target, self.timer = None, random.uniform(*WANDER_PAUSE)
+        elif self.state == "investigate":
+            self.timer -= dt
+            if self.walk_to(*self.target, dt) < 12 or self.timer <= 0:
+                self.state, self.timer = "lookaround", random.uniform(*LOOK_AROUND)
+                self.turn_from = self.heading
+        elif self.state == "lookaround":                                 # looks this way and that
+            self.timer -= dt
+            self.heading = self.turn_from + 1.3 * sin(self.time * 3.2)
+            self.facing = 1 if cos(self.heading) >= 0 else -1
+            if self.timer <= 0:
+                self.heading = self.turn_from
+                self.go_home()
+        elif self.state == "rise":
+            self.timer -= dt
+            if self.timer <= 0:
+                then, spot = self.after_rise or ("alert", None)
+                self.state, self.after_rise = "idle", None
+                if then == "chase":
+                    self.state, self.seen_time = "chase", 0.0
+                    self.target, self.memory, self.spotted = (hero.x, hero.y), MEMORY, SPOTTED_TIME
+                    self.heading = atan2(dy, dx)
+                elif then == "investigate" and spot:
+                    self.investigate(*spot)
+                elif spot:
+                    self.state, self.timer = "alert", random.uniform(*ALERT_TURN)
+                    self.turn_from, self.turn_to = self.heading, atan2(spot[1] - self.y, spot[0] - self.x)
+                    self.target, self.memory = spot, MEMORY
         elif self.state in ("chase", "poised"):
             if dist <= self.reach and game.senses and self.seen_time < SEEN_BEFORE_STRIKE:
                 self.state = "poised"            # just spotted: hang back, poised (Zomboid 0.5 s)
@@ -362,8 +469,12 @@ class Zombie:
                 else:
                     self.look.draw("down", min(1.0, self.timer * 2), x, y, 1 if self.death[0] < 0 else -1,
                                    alpha=alpha)
+        elif self.state == "lying":                          # placed on the ground, not yet up
+            self.look.draw("down", 1.0, x, y, self.facing)
+        elif self.state == "rise":                           # getting up: the fall played backwards
+            self.look.draw("down", max(0.0, self.timer / RISE_TIME), x, y, self.facing)
         elif self.prone:                                     # a crawler: drags itself, claws from the ground
-            moving = self.state in ("chase", "search")
+            moving = self.state in ("chase", "search", "investigate") or (self.state == "wander" and self.target)
             self.look.draw("crawl", self.time * (1.6 if self.state in ("windup", "strike") else 1.0)
                            if moving or self.state in ("windup", "strike") else 0.0, x, y, self.facing)
         elif self.state == "windup":
@@ -378,7 +489,7 @@ class Zombie:
             whole = (getattr(self, "stagger_time", STAGGER_TIME) if self.state == "stagger"
                      else getattr(self, "flinch_time", FLINCH_TIME))
             self.look.draw("hurt", 1 - self.timer / whole, x, y, self.facing)
-        elif self.state in ("chase", "search"):
+        elif self.state in ("chase", "search", "investigate") or (self.state == "wander" and self.target):
             self.look.draw("walk", self.time, x, y, self.facing, distance=self.walk)
         else:
             self.look.draw("idle", self.time, x, y, self.facing)

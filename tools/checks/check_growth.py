@@ -265,11 +265,9 @@ def main():
     for lv in range(12):
         n = int(round(growth.XP_FIRST + growth.XP_STEP * lv))
         total += n; need.append(total)
-    # arrivals per second from zombie_spawn (CAP etc. aside): gap from EVERY to EVERY_MIN over RAMP_TIME
+    # arrivals per second from zombie_spawn's top-up (2026-11-29: no ramp, EVERY only; placed ones aside)
     def gap(t):
-        k = min(1., t / zombie_spawn.RAMP_TIME)
-        a = sum(zombie_spawn.EVERY) / 2; b = sum(zombie_spawn.EVERY_MIN) / 2
-        return a + (b - a) * k
+        return sum(zombie_spawn.EVERY) / 2
     for share in (0.8, 1.0):
         t, kills, lv, firsts = zombie_spawn.FIRST_IN, 0, 0, []
         while t < 360:

@@ -68,7 +68,8 @@ def cap_now(game):
     sp = getattr(game, "spawner", None)
     if sp is None or not getattr(game, "trickle", False):
         return None
-    return sp.ramp()[0]
+    import zombie_spawn                  # 2026-11-29: no ramp; CAP is the extras' cap
+    return zombie_spawn.CAP + len(sp.placed)
 
 
 def text_lines(game):

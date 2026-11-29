@@ -1,11 +1,12 @@
-"""Alley arrivals from off screen (2026-11-27, src/zombie_spawn.py).
-Hidden window, seeded runs of the real Game.update: no infected at the start; every arrival appears
-outside the screen, in the open, never in the fenced station; the alive count stays at CAP for the
-trickle (CAP + PACK_OVER with packs); a gunshot calls one pack of PACK size after PACK_DELAY, and no
-second one inside PACK_COOLDOWN; those far off screen are cleared away."""
+"""Alley infected (2026-11-29 가+나+다, src/zombie_spawn.py + zombie_places.py; was the 2026-11-27 trickle).
+Hidden window, seeded runs: the placed ones are in the open, outside the station and START_CLEAR of the
+hero, none chasing; the top-up extras appear outside the screen, in the open, never in the station, and
+stay at most CAP alive; a pack only past SHOTS_CALL shots and not inside PACK_COOLDOWN; far-off extras
+are cleared, far-off placed ones stay; the whole Game.update path runs."""
 import os
 import random
 import sys
+from math import hypot
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,108 +22,78 @@ from settings import WIDTH, HEIGHT
 pico2d.open_canvas(WIDTH, HEIGHT, sync=False)
 import area
 import play
+import zombie_places as zp
 import zombie_spawn as zs
 zs.ON = True                                 # as src/main.py does
-zs.PACK_ON = True                            # packs are off in the game; their check still runs
-zs.RAMP_TIME = 10 ** 9                       # the cap part: no ramp
 
 fails = []
 game = play.Game()
 game.sounds.play = lambda *a, **k: None
 DT = 1 / 60
-peak, all_log = 0, []
+want = sum(z['count'] for z in zp.PLACES.get(area.AREA, []))
+in_station = lambda x, y: (lambda l, b, r, t: l <= x <= r and b <= y <= t)(*game.station_zone)
+
+# placed at the start
+counts = []
 for seed in range(6):
     random.seed(seed)
     game.reset()
-    if game.zombies:
-        fails.append(f'seed {seed}: {len(game.zombies)} infected at the start')
-    game.hero.dead = 0
-    for step in range(int(120 / DT)):        # two minutes, the hero standing still
-        game.hero.hp = 10 ** 6
+    counts.append(len(game.zombies))
+    for z in game.zombies:
+        if area.blocked(z.x, z.y) or in_station(z.x, z.y):
+            fails.append(f'seed {seed}: placed one in a wall / the station at {z.x:.0f},{z.y:.0f}')
+        if hypot(z.x - game.hero.x, z.y - game.hero.y) <= zp.START_CLEAR:
+            fails.append(f'seed {seed}: placed {hypot(z.x - game.hero.x, z.y - game.hero.y):.0f}px from the hero')
+        if z.state not in ('idle', 'wander', 'lying') or getattr(z, 'extra', False):
+            fails.append(f'seed {seed}: placed one starts {z.state}')
+if min(counts) < want - 2:
+    fails.append(f'placed {counts}, want ~{want}')
+
+# the top-up: the hero standing still for 10 min, extras only (placed cleared)
+peak, all_log = 0, []
+for seed in range(3):
+    random.seed(seed)
+    game.reset()
+    game.zombies[:] = []
+    for _ in range(int(600 / DT)):
         game.spawner.update(DT, game)
         game.clock += DT
-        peak = max(peak, sum(z.alive for z in game.zombies))
+        peak = max(peak, game.spawner.extras(game))
     all_log += game.spawner.log
-    alive = sum(z.alive for z in game.zombies)
-    if alive != zs.CAP:
-        fails.append(f'seed {seed}: {alive} alive after 2 min, want CAP {zs.CAP}')
-if peak > zs.CAP:
-    fails.append(f'trickle peak {peak} > CAP {zs.CAP}')
+if peak > zs.CAP or peak == 0:
+    fails.append(f'extras peak {peak}, want 1..CAP {zs.CAP}')
 inside = [e for e in all_log if e[3] < zs.OUT_MARGIN[0] * 0.5]
 walled = [e for e in all_log if area.blocked(e[1], e[2])]
-fenced = [e for e in all_log if (lambda l, b, r, t: l <= e[1] <= r and b <= e[2] <= t)(*game.station_zone)]
+fenced = [e for e in all_log if in_station(e[1], e[2])]
 if inside or walled or fenced:
     fails.append(f'{len(inside)} on screen, {len(walled)} in walls, {len(fenced)} in the station of {len(all_log)}')
-outs = [e[3] for e in all_log]
+outs = [e[3] for e in all_log] or [0]
 
-# gunshot pack
+# packs: none below SHOTS_CALL, one at it, none inside the cooldown
 random.seed(11)
 game.reset()
-game.spawner.next_in = 10 ** 6               # no trickle: only the pack
+below = [game.spawner.on_gunshot(game, game.hero.x, game.hero.y) for _ in range(zs.SHOTS_CALL - 1)]
 called = game.spawner.on_gunshot(game, game.hero.x, game.hero.y)
 again = game.spawner.on_gunshot(game, game.hero.x, game.hero.y)
-before = len(game.zombies)
-for _ in range(int((zs.PACK_DELAY - 0.1) / DT)):
-    game.spawner.update(DT, game); game.clock += DT
-early = len(game.zombies)
-for _ in range(int(0.3 / DT)):
-    game.spawner.update(DT, game); game.clock += DT
-pack = len(game.zombies) - before
-if not called or again:
-    fails.append(f'gunshot called {called}, second inside cooldown {again}')
-if early != before or not zs.PACK[0] <= pack <= zs.PACK[1]:
-    fails.append(f'pack: {early - before} before the delay, {pack} after (want {zs.PACK})')
-if any(e[3] < zs.OUT_MARGIN[0] * 0.5 - zs.PACK_SPREAD for e in game.spawner.log):
-    fails.append('pack member on screen')
-if not all(z.state == 'search' and z.target == (game.hero.x, game.hero.y) for z in game.zombies):
-    fails.append('pack not heading for the shot')
-game.clock += zs.PACK_COOLDOWN
-if not game.spawner.on_gunshot(game, game.hero.x, game.hero.y):
-    fails.append('no pack after the cooldown')
-
-# a real shot through Game.fire calls it too
-random.seed(12)
+if any(below) or not called or again:
+    fails.append(f'pack: below {below}, at SHOTS_CALL {called}, inside cooldown {again}')
+zs.PACK_ON = False
 game.reset()
-from weapons import WEAPONS
-gun = next(w for w in WEAPONS.values() if w.get('shot'))
-game.fire({'angle': 0.0, 'weapon': gun, 'from': (game.hero.x, game.hero.y)}, gun['shot'])
-real_shot = len(game.spawner.pending)
-if real_shot != 1:
-    fails.append(f'Game.fire made {real_shot} pending packs')
+if any(game.spawner.on_gunshot(game, game.hero.x, game.hero.y) for _ in range(zs.SHOTS_CALL + 2)):
+    fails.append('pack called with PACK_ON off')
+zs.PACK_ON = True
 
-# clean-up: one far away and idle goes, one far away hunting stays
+# clean-up: a far-off extra goes, a far-off placed one stays
 game.reset()
 game.spawner.next_in = 10 ** 6
 far_x = game.cam[0] + game.view_w + zs.CULL_DIST + 200
-idle = play.Zombie(game.zombie_look, far_x, game.hero.y)
-hunter = play.Zombie(game.zombie_look, far_x, game.hero.y)
-hunter.state = 'chase'                       # far off: cleared even chasing (2026-11-27)
-near = play.Zombie(game.zombie_look, game.cam[0] + game.view_w + 60, game.hero.y)
-game.zombies += [idle, hunter, near]
+extra = play.Zombie(game.zombie_look, far_x, game.hero.y); extra.extra = True
+placed = play.Zombie(game.zombie_look, far_x, game.hero.y + 40)
+game.zombies += [extra, placed]
 game.spawner.cull_in = 0
 game.spawner.update(DT, game)
-if idle in game.zombies or hunter in game.zombies or near not in game.zombies:
-    fails.append(f'cull: idle kept {idle in game.zombies}, hunter kept {hunter in game.zombies}, near kept {near in game.zombies}')
-
-# arrivals chase from the start
-random.seed(5)
-game.reset()
-for _ in range(int(20 / DT)):
-    game.spawner.update(DT, game); game.clock += DT
-if not game.zombies or not all(z.state == 'chase' for z in game.zombies):
-    fails.append(f'arrivals not chasing: {[z.state for z in game.zombies]}')
-# the ramp: cap and gap at start / end
-zs.RAMP_TIME = 300.0
-sp = zs.Spawner()
-c0, g0 = sp.ramp(); sp.age = 300.0; c1, g1 = sp.ramp()
-if (c0, g0, c1, g1) != (zs.CAP, zs.EVERY, zs.CAP_MAX, zs.EVERY_MIN):
-    fails.append(f'ramp {c0}{g0} -> {c1}{g1}')
-zs.PACK_ON = False
-random.seed(13)
-game.reset()
-if game.spawner.on_gunshot(game, game.hero.x, game.hero.y):
-    fails.append('pack called with PACK_ON off')
-zs.PACK_ON = True
+if extra in game.zombies or placed not in game.zombies:
+    fails.append(f'cull: extra kept {extra in game.zombies}, placed kept {placed in game.zombies}')
 
 # the whole Game.update path runs with it on
 random.seed(3)
@@ -133,9 +104,8 @@ for _ in range(240):
 game.draw()
 pico2d.close_canvas()
 
-print(f'arrivals {len(all_log)} in 6x2min, trickle peak {peak} (CAP {zs.CAP}), '
-      f'off screen by {min(outs):.0f}~{max(outs):.0f}px, pack {pack} after {zs.PACK_DELAY}s, '
-      f'ramp cap {c0}->{c1} gap {g0}->{g1}, view {game.view_w:.0f}x{game.view_h:.0f}')
+print(f'placed {counts} (table {want}), extras {len(all_log)} in 3x10min standing, peak {peak} (CAP {zs.CAP}), '
+      f'off screen by {min(outs):.0f}~{max(outs):.0f}px, pack at {zs.SHOTS_CALL} shots')
 if fails:
     print('FAIL'); [print(' ', f) for f in fails]; sys.exit(1)
 print('OK')
