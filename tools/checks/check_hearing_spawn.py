@@ -5,9 +5,7 @@ real Game.update and Game.fire (pistol). One infected on an open row, its back t
   a second shot while it looks round brings it (search)
 - 600 px behind a wall: still goes, to a misplaced spot (MUFFLED_OFFSET)
 - 900 px: nothing
-- lying: stays down with the hero 200 px off; gets up (RISE_TIME) and chases at WAKE_NEAR;
-  a shot 600 px off gets it up and over to look
-- placed count = the table (zombie_places.py)
+- placed count (no lying ones: 2026-11-29 사용자 "없앰") = the table (zombie_places.py)
 - top-up: none before STAY_AFTER s standing, some after; none while moving on; at most CAP;
   SHOTS_CALL shots call a pack from the side of the shot, heading for it."""
 import os
@@ -136,27 +134,6 @@ out['900'] = z.state
 if any(s != 'idle' for s, _ in log):
     fails.append(f'900 px: {sorted(set(s for s, _ in log))}')
 
-# lying
-z = setup(200, 'lying'); run(2)
-stays = z.state
-game.hero.x = z.x - (infected.WAKE_NEAR - 20)
-t, rise = 0.0, None
-while t < 3:
-    run(DT); t += DT
-    if rise is None and z.state == 'rise':
-        rise = t
-    if rise is not None and z.state != 'rise':
-        break
-rise_len = t - rise if rise is not None else -1
-out['lying'] = f'200px: {stays}; {infected.WAKE_NEAR - 20}px: up in {rise_len:.2f}s -> {z.state}'
-if stays != 'lying' or not abs(rise_len - infected.RISE_TIME) < 0.05 or z.state not in ('chase', 'poised', 'windup'):
-    fails.append(f'lying: {out["lying"]}')
-z = setup(600, 'lying')
-shoot(); run(0.05); first = z.state
-run(infected.RISE_TIME + 0.1)
-out['lying 600 shot'] = f'{first} -> {z.state}'
-if first != 'rise' or z.state != 'investigate':
-    fails.append(f'lying, shot 600 px: {out["lying 600 shot"]}')
 play.blocks_between = infected.blocks_between = area.blocks_between = real_between
 
 # placed count
@@ -167,7 +144,7 @@ kinds = {}
 for _, k, _, _ in game.spawner.placed:
     kinds[k] = kinds.get(k, 0) + 1
 out['placed'] = f'{len(game.zombies)} of {want} {kinds}'
-if len(game.zombies) != want or any(z.state == 'chase' for z in game.zombies):
+if len(game.zombies) != want or any(z.state in ('chase', 'lying') for z in game.zombies):
     fails.append(f'placed: {out["placed"]}')
 
 

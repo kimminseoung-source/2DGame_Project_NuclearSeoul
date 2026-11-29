@@ -1,4 +1,4 @@
-# 점검 결과 (2026-11-29 16:26, 94개 중 94개 통과, 343초)
+# 점검 결과 (2026-11-29 16:42, 94개 중 94개 통과, 587초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -53,7 +53,7 @@
 | check_muffled | PASS | where the infected goes vs the real spot (min / avg / max px): {'behind the car': (0, 0, 0), 'in the open': (0, 0, 0)} |  |
 | check_nolegs | PASS | ok |  |
 | check_paperdoll | PASS | ok |  |
-| check_perf_corpses | PASS | alive 120 bodies 30 stains 683 cases 50 / frame avg 11.6 ms, p95 22.9 ms, max 45.8 ms (update avg 3.4) over 600 frames |  |
+| check_perf_corpses | PASS | alive 120 bodies 30 stains 690 cases 50 / frame avg 18.3 ms, p95 39.1 ms, max 46.0 ms (update avg 5.2) over 600 frames |  |
 | check_perf_hud | PASS | PASS |  |
 | check_perf_zombies | PASS | 저장 C:\Users\doboh\Desktop\Universitiy\2026 - 2\2D 겜플\2D_Game_Project\docs\plans\2026-11-28_좀비_성능측정.json |  |
 | check_pick | PASS | ok |  |
@@ -83,7 +83,7 @@
 | check_shove_crawler | PASS | draw ok |  |
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
-| check_spawn | PASS | after a slash: next arrival 8.02s later, target (780, 845) (hero at 120,120) |  |
+| check_spawn | PASS | after a slash: next arrival 8.02s later, target (772, 871) (hero at 120,120) |  |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
 | check_spot | PASS | 살금 {30: True, 95: True, 135: True, 145: True, 240: True, 260: False} / 등 돌림 80: True 150: False 30: True |  |
