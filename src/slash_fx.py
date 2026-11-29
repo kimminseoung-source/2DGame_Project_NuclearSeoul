@@ -171,8 +171,9 @@ def draw_stains(stains, cam_x, cam_y):
 class Tracer:
     """A bullet's line and the flash at the muzzle, gone in a blink."""
 
-    def __init__(self, x0, y0, x1, y1):
+    def __init__(self, x0, y0, x1, y1, line=True):
         self.a, self.b = (x0, y0), (x1, y1)
+        self.line = line             # False: the flash only (the pistol draws its own flying bullet)
         self.age = 0.0
 
     def update(self, dt):
@@ -182,7 +183,8 @@ class Tracer:
     def draw(self, cam_x, cam_y):
         (x0, y0), (x1, y1) = self.a, self.b
         fade = 1 - self.age / 0.09
-        pico2d.draw_line(x0 - cam_x, y0 - cam_y, x1 - cam_x, y1 - cam_y, 255, round(200 + 40 * fade), round(140 * fade))
+        if self.line:
+            pico2d.draw_line(x0 - cam_x, y0 - cam_y, x1 - cam_x, y1 - cam_y, 255, round(200 + 40 * fade), round(140 * fade))
         if self.age < 0.05:                              # the muzzle flash
             pico2d.draw_circle(x0 - cam_x, y0 - cam_y, 5, 255, 236, 170, filled=True)
             pico2d.draw_circle(x0 - cam_x, y0 - cam_y, 2, 255, 255, 240, filled=True)

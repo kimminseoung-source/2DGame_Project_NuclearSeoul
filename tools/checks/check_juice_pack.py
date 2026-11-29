@@ -410,6 +410,54 @@ def main():
     whites = sum(1 for x in range(0, WIDTH // 3) for y in range(HEIGHT - 120, HEIGHT) if img.getpixel((x, y)) == hud.HP_TRAIL_C)
     ok(whites > 0, f"하얀 깎인 칸 그림 {whites}점")
 
+    # ---- 2026-11-29: the bullet seen flying, the spread an angle (farther = more) ----
+    g = fresh(); h = g.hero
+    g.aim = to_screen(g, h.x + 200, h.y + 22); g.ammo = 99; g.sight_bloom = 0.
+    g.fire({"angle": 0.0}, h.weapon["shot"])
+    b = g.bullets[-1] if g.bullets else None
+    frames, heads = 0, []
+    while g.bullets and frames < 60:
+        tick(g, draw=True); frames += 1
+        if g.bullets:
+            heads.append(round(g.bullets[-1].segment()[1][0] - b.x0))
+    ok(b is not None and not g.bullets and 3 <= frames <= 15 and heads == sorted(heads)
+       and abs(max(heads) - b.length * b.ux) < 2,
+       f"총알 빛줄기: 생김 → {frames}프레임({frames / 60:.2f}초)에 사라짐, 머리 위치 {heads[:4]}… 끝 {b.length:.0f}px")
+    g = fresh(); h = g.hero
+    g.aim = to_screen(g, h.x + 200, h.y + 22); g.ammo = 99
+    pico2d.clear_canvas(); g.draw(); a = grab()
+    g.fire({"angle": 0.0}, h.weapon["shot"])
+    g.bullets[-1].dist = 120.
+    pico2d.clear_canvas(); g.draw(); bimg = grab()
+    lit = sum(1 for x in range(0, WIDTH, 2) for y in range(0, HEIGHT, 2) if bimg.getpixel((x, y)) == ph.BULLET_HEAD)
+    ok(lit > 0, f"총알 그림 {lit}점 (색 {ph.BULLET_HEAD}, 바이블 불빛)")
+    # distance: the real widest stray and the sight's radius, at 100 / 200 / 300 px
+    import pixel_ui as px
+    from settings import WIDTH as W
+    real_uniform = random.uniform
+    from slash_fx import Tracer
+    rows = []
+    for d in (100, 150, 200, 300):
+        g = fresh(); h = g.hero; g.ammo = 99; g.sight_bloom = 0.
+        ox, oy = g.pistol_look.firing_muzzle(h)
+        g.aim = to_screen(g, ox + d, oy)
+        reach = g.cursor_reach()
+        want = g.sight_size() / (W / g.view_w / px.K)
+        base = g.spread_now()                                   # before the shot adds its bloom
+        random.uniform = lambda lo, hi: hi
+        g.fire({"angle": 0.0}, h.weapon["shot"])
+        random.uniform = real_uniform
+        tr = [e for e in g.effects if isinstance(e, Tracer)][-1]
+        (x0, y0), (x1, y1) = tr.a, tr.b
+        ax, ay = g.mouse_world(*g.aim)
+        ux, uy = x1 - x0, y1 - y0; L = hypot(ux, uy); ux, uy = ux / L, uy / L
+        off = abs((ax - x0) * uy - (ay - y0) * ux) / max(1e-9, (ax - x0) * ux + (ay - y0) * uy) * hypot(ax - x0, ay - y0)
+        rows.append((d, round(reach), round(want, 2), round(off, 2), round(base, 2)))
+    print("       거리별 (커서 거리, 눈금 반경, 가장 멀리 빗나간 탄, 기준 퍼짐 at 150):", rows)
+    ok(all(abs(r[2] - r[3]) < .05 * max(1, r[3]) or r[2] * (W / g.view_w / px.K) <= ph.SIGHT_GAP + 1e-6 for r in rows)
+       and rows[0][3] < rows[2][3] < rows[3][3] and abs(rows[1][3] - rows[1][4]) < .1,
+       f"거리 100/200/300 퍼짐 = 눈금: {[(r[0], r[3]) for r in rows if r[0] != 150]}, 150px에서 {rows[1][3]} (예전 커서 퍼짐 {rows[1][4]})")
+
     print("check_juice_pack:", "OK" if not bad else f"{len(bad)} BAD: {bad}")
     if bad:
         raise SystemExit(1)

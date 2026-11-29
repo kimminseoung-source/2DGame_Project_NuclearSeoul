@@ -56,6 +56,10 @@ SIGHT_MAX = 34.          # ...up to this much, rapid fire adding up (~30 canvas 
 SIGHT_SETTLE = 45.       # world px/s it closes again
 SIGHT_C = (236, 228, 206)
 GUN_HIT_STOP = 1 / 60    # s: the most a gun hit stops the world (head kills: play.HEAD_HITSTOP)
+SPREAD_REF = 150.        # world px: spread_now() is the stray this far out (about mid-screen: as before)
+BULLET_SPEED = 2600.     # world px/s the drawn bullet flies (the hit is settled at once - see Bullet)
+BULLET_LEN = 26.         # world px of its streak
+BULLET_HEAD, BULLET_TAIL = (242, 181, 68), (217, 130, 43)   # ART_BIBLE 불빛 #F2B544 -> #D9822B
 HIT_SPRAY, HIT_BITS = 10, 4   # drops of blood / bits of flesh a bullet's hit throws on along the shot
 LEVEL_SLOW = .25         # 손맛 ②: the world runs at this share while the level-up light spreads
 # 손맛 ⑦ the hush after a big fight: this many put down within HUSH_WINDOW s, then HUSH_CALM s with
@@ -245,6 +249,30 @@ class MeleeLook:
         return None
 
 
+class Bullet:
+    """The bullet seen flying (2026-11-29 "총알이 나가는게 보이면 좋겠음"): a short bright streak from
+    the muzzle to where the shot stopped (the body it hit, a wall, the range's end), then gone.
+    Only the drawing flies: the hit is settled the moment the trigger goes (Game.fire), so the
+    blood, the stop and the kill land with the shot - at BULLET_SPEED the whole range takes ~0.16 s,
+    and a hit decided later would let a body that stepped aside still bleed where it was.
+    Drawn over the night dark (draw_screen) so it shows at night too."""
+
+    def __init__(self, x, y, ux, uy, length):
+        self.x0, self.y0, self.ux, self.uy, self.length = x, y, ux, uy, length
+        self.dist = 0.
+
+    def update(self, dt):
+        self.dist += BULLET_SPEED * dt
+        return self.dist - BULLET_LEN < self.length       # until its tail reaches the end
+
+    def segment(self):
+        """(tail, head) world points of the streak now, kept within the line."""
+        head = min(self.dist, self.length)
+        tail = max(0., min(self.dist - BULLET_LEN, self.length))
+        return ((self.x0 + self.ux * tail, self.y0 + self.uy * tail),
+                (self.x0 + self.ux * head, self.y0 + self.uy * head))
+
+
 class Casing:
     """A spent brass case: out behind the gun, falls to the feet, one small bounce, lies, fades."""
 
@@ -313,6 +341,7 @@ class RedJacketGame(Game):
         hero.distance_step_audio = False             # D plays its own contact steps
         self.pistol_look.reset(); self.melee_look.reset()
         self.sight_bloom = 0.                        # world px of stray added by rapid fire (hip, no laser)
+        self.bullets = []                            # Bullet: drawn flying, over the dark
         self.dry_clicks = 0                          # empty-gun clicks (checks)
         self.hush_at, self.hush_share = -99., 1.     # when the last hush began, the wind's share now
         self._wear()
@@ -329,6 +358,7 @@ class RedJacketGame(Game):
         grow = self.growth
         self.sight_bloom = max(0., self.sight_bloom - SIGHT_SETTLE * dt)
         self.hush_step()
+        self.bullets = [b for b in getattr(self, "bullets", []) if b.update(dt)]
         if grow is not None and not (self.left or self.bag_open):
             grow.update(self, dt * self.dev.speed)
             if grow.paused and grow.freeze > 0 and LEVEL_SLOW > 0:
@@ -382,10 +412,10 @@ class RedJacketGame(Game):
         if self.aim[0] is not None:
             ax, ay = self.mouse_world(*self.aim)
             angle = atan2(ay - oy, ax - ox)
-            # a small stray at the cursor: less once aimed (right button, the gun table's spread)
+            # 2026-11-29 "멀어질수록 퍼지는게 커지는방식": an angle, so the farther the more it strays;
+            # spread_now() is the stray at SPREAD_REF px (bloom, right-button aim, laser all in it)
             import random
-            stray = random.uniform(-1, 1) * self.spread_now()     # what the sight shows
-            angle += atan2(stray, max(40., hypot(ax - ox, ay - oy)))
+            angle += random.uniform(-1, 1) * self.spread_angle()     # what the sight shows
         ux, uy = cos(angle), sin(angle)
         reach = shot["range"]
         limit = min(reach, ray_hit(ox, oy, ux, uy, area.sight_blocks(ox - reach, oy - reach, ox + reach, oy + reach)))
@@ -424,7 +454,8 @@ class RedJacketGame(Game):
                 at = max(at, behind[min(len(behind), self.growth.pierce()) - 1][0])
         if self.growth is not None:
             self.growth.shots += 1
-        self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at))
+        self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at, line=False))   # the muzzle flash
+        self.bullets.append(Bullet(ox, oy, ux, uy, at))   # the bullet seen flying (손맛, 2026-11-29)
         self.effects.append(Spark(ox, oy, big=True))
         cases = [e for e in self.effects if isinstance(e, Casing)]
         if len(cases) >= CASE_MAX:                   # 손맛 ⑨: they pile up, the oldest goes past 50
@@ -514,11 +545,27 @@ class RedJacketGame(Game):
         base = growth._BASE["pistol"]["shot"]["spread_hip"]
         return s * (1 + self.sight_bloom / base)
 
+    def spread_angle(self):
+        """Radians either way the next bullet may stray."""
+        return atan2(self.spread_now(), SPREAD_REF)
+
+    def cursor_reach(self):
+        """World px from the muzzle to the cursor (where the sight is drawn)."""
+        if self.aim[0] is None:
+            return SPREAD_REF
+        ox, oy = self.pistol_look.firing_muzzle(self.hero)
+        ax, ay = self.mouse_world(*self.aim)
+        return hypot(ax - ox, ay - oy)
+
+    def spread_at_cursor(self):
+        """World px the bullet may stray at the cursor's distance (the angle, so farther = more)."""
+        return self.cursor_reach() * self.spread_now() / SPREAD_REF
+
     def sight_size(self):
         """Canvas px from the cursor to the sight's ticks = the real spread there."""
         import pixel_ui as px
         from settings import WIDTH
-        return max(SIGHT_GAP, self.spread_now() * WIDTH / self.view_w / px.K)
+        return max(SIGHT_GAP, self.spread_at_cursor() * WIDTH / self.view_w / px.K)
 
     def draw_sight(self):
         """Four short ticks round the cursor; they open with each shot and close again (손맛 A)."""
@@ -612,8 +659,26 @@ class RedJacketGame(Game):
             self.growth.draw_ground(cx, cy)          # on the floor, under everyone
         super().draw_world(cx, cy)
 
+    def draw_bullets(self):
+        """Each flying bullet as a streak of canvas pixels, bright head, darker tail."""
+        if not getattr(self, "bullets", None):
+            return
+        import pixel_ui as px
+        from settings import HEIGHT, WIDTH
+        kx, ky = WIDTH / self.view_w / px.K, HEIGHT / self.view_h / px.K
+        for b in self.bullets:
+            (tx, ty), (hx, hy) = b.segment()
+            n = max(1, round(hypot(hx - tx, hy - ty) * kx))
+            for i in range(n + 1):
+                f = i / n
+                x = round((tx + (hx - tx) * f - self.cam[0]) * kx)
+                y = round(HEIGHT / px.K - (ty + (hy - ty) * f - self.cam[1]) * ky)
+                c = BULLET_HEAD if f > .6 else BULLET_TAIL
+                px.rect(x, y, x, y, c)
+
     def draw_screen(self):
         super().draw_screen()
+        self.draw_bullets()
         self.draw_sight()
         if self.growth is not None and not self.bag_open:
             self.growth.draw_screen(self)
