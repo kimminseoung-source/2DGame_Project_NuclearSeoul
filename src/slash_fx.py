@@ -114,15 +114,21 @@ class Blood:
     (handed back by `landed()` so the play loop can keep them on the ground).
     `infected=True` gives the infected's murky green; people stay red."""
 
-    def __init__(self, x, y, angle, amount=14, infected=False, owner=None):
+    def __init__(self, x, y, angle, amount=14, infected=False, owner=None, height=None, size=(1, 2),
+                 speed=(40, 150), spread=0.7, dark=False):
+        """height: the drops start this high (world px over the ground, e.g. where a bullet went in);
+        default 14-26. size/speed/spread/dark: bits of flesh are bigger, faster, tighter, darker
+        (2026-11-28 손맛: a bullet's hit)."""
         self.colors = BLOOD_INFECTED if infected else BLOOD_RED
+        self.colour = self.colors[1] if dark else self.colors[0]
         self.owner = owner           # a body: its stains fade and go with it (infected.tidy_corpses)
         rng = random.Random()
         self.drops = []
         for _ in range(amount):
-            a = angle + rng.uniform(-0.7, 0.7)
-            speed = rng.uniform(40, 150)
-            self.drops.append([x, y, cos(a) * speed, sin(a) * speed, rng.uniform(14, 26), rng.randint(1, 2)])
+            a = angle + rng.uniform(-spread, spread)
+            v = rng.uniform(*speed)
+            h = rng.uniform(14, 26) if height is None else max(1., height + rng.uniform(-3, 3))
+            self.drops.append([x, y, cos(a) * v, sin(a) * v, h, rng.randint(*size)])
         self.age = 0.0
         self.stains = []
 
@@ -147,7 +153,7 @@ class Blood:
         for x, y, vx, vy, h, size in self.drops:
             if h > 0:
                 pico2d.draw_rectangle(x - cam_x, y + h - cam_y, x - cam_x + size, y + h - cam_y + size,
-                                      *self.colors[0], filled=True)
+                                      *self.colour, filled=True)
 
 
 def draw_stains(stains, cam_x, cam_y):

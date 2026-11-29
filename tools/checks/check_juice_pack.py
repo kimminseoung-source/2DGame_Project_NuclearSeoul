@@ -333,6 +333,58 @@ def main():
     ok(not zt.alive and not zh.alive and vh > vt * 1.3,
        f"처치 밀림 속도: 몸통 {vt:.0f}, 머리 {vh:.0f} ({vh / max(1, vt):.2f}배, 설정 {infected.HEAD_KILL_PUSH})")
 
+    # ---- 2026-11-28 손맛 3개: bullet hit spray, the hero struck, the health bar ----
+    from slash_fx import BLOOD_INFECTED, Blood
+    for part, up in (("torso", 17.5), ("head", 41.5)):
+        g = fresh(); h = g.hero
+        z = zombie_at(g, h.x + 110, h.y, 999)
+        g.aim = to_screen(g, z.x, z.y + up)
+        g.sight_bloom = 0.; g.ammo = 99
+        n0 = len(g.effects)
+        g.fire({"angle": 0.0}, h.weapon["shot"])
+        spray = [e for e in g.effects[n0:] if isinstance(e, Blood)]
+        lo, hi = next((lo, hi) for p, lo, hi in __import__("weapons").PARTS if p == part)
+        hz, hup = g.last_hit_fx
+        heights = [d[4] for e in spray for d in e.drops]
+        ahead = sum(1 for e in spray for d in e.drops if d[2] > 0) / max(1, len(heights))
+        bits = [e for e in spray if e.colour == BLOOD_INFECTED[1]]
+        ok(hz is z and lo <= hup < hi and len(spray) == 2 and abs(sum(heights) / len(heights) - hup) < 3
+           and ahead > .9 and bits and max(d[5] for d in bits[0].drops) >= 2
+           and all(e.colors is BLOOD_INFECTED and e.owner is z for e in spray),
+           f"총 맞은 자리 피 [{part}]: 높이 발+{hup:.1f} (부위 {lo}~{hi}), 방울 {len(heights)}개 평균 높이 {sum(heights) / len(heights):.1f},"
+           f" 쏜 방향 {ahead:.2f}, 살점 {len(bits[0].drops) if bits else 0}개(검녹색·2~3px)")
+    # the hero struck: "윽", the drawing sways off the blow 0.1 s, the red edge
+    g = fresh(); h = g.hero
+    g.sounds.played.clear()
+    g.hero_struck(h.x + 30, h.y)
+    ok("ugh" in g.sounds.played and h.sway[0] < 0 and abs(hypot(*h.sway) - play.HERO_SWAY_PX) < 1.5
+       and h.sway_t == play.HERO_SWAY_TIME and g.sounds.has("ugh"),
+       f"주인공 맞음: '윽' {'ugh' in g.sounds.played}, 휘청 {h.sway[0]:+.1f},{h.sway[1]:+.1f} 월드px(맞은 반대쪽) {h.sway_t}s")
+    tick(g, 7)
+    ok(h.sway_t == 0, f"0.1초 뒤 휘청 끝 ({h.sway_t:.3f})")
+    pico2d.clear_canvas(); g.draw(); a = grab()
+    g.hurt_flash = .25
+    pico2d.clear_canvas(); g.draw(); b = grab()
+    edge = sum(a.getpixel((x, y)) != b.getpixel((x, y)) for x in range(0, WIDTH, 4) for y in (2, 6, HEIGHT - 3))
+    mid = sum(a.getpixel((x, HEIGHT // 2)) != b.getpixel((x, HEIGHT // 2)) for x in range(WIDTH // 3, 2 * WIDTH // 3, 4))
+    ok(edge > 50 and mid == 0, f"맞을 때 화면 가장자리 붉은 번쩍(기존 hurt_flash 0.25s): 가장자리 바뀐 점 {edge}, 가운데 {mid}")
+    # the health bar: shakes, white held 0.5 s, then drains slowly
+    g = fresh(); h = g.hero
+    h.hp = 100.; hud.health_shares(g)
+    h.hp = 60.
+    shakes, trails = [], []
+    for f in range(90):
+        g.clock += 1 / 60
+        s, t = hud.health_shares(g); shakes.append(hud.health_shake(g)); trails.append(round(t, 3))
+    held = sum(1 for t in trails if t >= .999)
+    ok(any(shakes[:12]) and not any(shakes[14:]) and 28 <= held <= 31 and .6 < trails[40] < 1 and abs(trails[-1] - .6) < 1e-6,
+       f"체력바: 흔들림 {sum(1 for s in shakes if s)}프레임(0.2초), 하얀 부분 {held}프레임 유지(0.5초) → 0.7초 {trails[40]:.2f} → 1.5초 {trails[-1]:.2f} (실제 0.60)")
+    h.hp = 100.; g.clock += 2; hud.health_shares(g); g.clock += 1; hud.health_shares(g)
+    h.hp = 60.; g.clock += .1
+    pico2d.clear_canvas(); g.draw(); img = grab()
+    whites = sum(1 for x in range(0, WIDTH // 3) for y in range(HEIGHT - 120, HEIGHT) if img.getpixel((x, y)) == hud.HP_TRAIL_C)
+    ok(whites > 0, f"하얀 깎인 칸 그림 {whites}점")
+
     print("check_juice_pack:", "OK" if not bad else f"{len(bad)} BAD: {bad}")
     if bad:
         raise SystemExit(1)

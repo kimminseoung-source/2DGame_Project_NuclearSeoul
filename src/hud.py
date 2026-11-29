@@ -155,16 +155,38 @@ def draw_hud(game):
             px.text(320, 286, game.message, (236, 214, 150), bold=True, anchor="m")
 
 
+# 체력바 손맛 (2026-11-28 "ㅇㅇ"): a loss shakes the bar, the lost part stays white HP_TRAIL_HOLD s,
+# then drains slowly at HP_TRAIL_DRAIN of the bar per s
+HP_TRAIL_HOLD, HP_TRAIL_DRAIN = 0.5, 0.5
+HP_SHAKE_TIME, HP_SHAKE_PX, HP_SHAKE_HZ = 0.2, 1, 30
+HP_TRAIL_C, HP_TRAIL_TOP = (236, 232, 222), (255, 252, 244)
+
+
 def health_shares(game):
-    """(shown, trail) health shares: the red part follows the real health quickly; a pale part
-    shows what was just lost and drains after it (damage trail)."""
+    """(shown, trail) health shares: the red part follows the real health quickly; the white part
+    shows what was just lost, waits HP_TRAIL_HOLD s, then drains (damage trail). Real time."""
     share = max(0.0, min(1.0, game.hero.hp / HERO_HP))
     shown = getattr(game, "hud_health", share)
     trail = getattr(game, "hud_trail", share)
+    last = getattr(game, "hud_clock", game.clock)
+    dt = max(0.0, game.clock - last)
+    if share < getattr(game, "hud_share", share) - 1e-9:     # just lost some: shake, hold the white
+        game.hud_hit_at = game.clock
     shown += (share - shown) * 0.35
-    trail = share if share > trail else max(share, trail - 0.012)
-    game.hud_health, game.hud_trail = shown, trail
+    if share >= trail:
+        trail = share
+    elif game.clock - getattr(game, "hud_hit_at", -9) >= HP_TRAIL_HOLD:
+        trail = max(share, trail - HP_TRAIL_DRAIN * dt)
+    game.hud_health, game.hud_trail, game.hud_share, game.hud_clock = shown, trail, share, game.clock
     return shown, trail
+
+
+def health_shake(game):
+    """Canvas px the health bar is pushed sideways just now (a loss shakes it)."""
+    t = game.clock - getattr(game, "hud_hit_at", -9)
+    if not 0 <= t < HP_SHAKE_TIME:
+        return 0
+    return HP_SHAKE_PX if int(t * HP_SHAKE_HZ) % 2 == 0 else -HP_SHAKE_PX
 
 
 # ART_BIBLE.md (2026-11-25) UI pieces: things the hero carries - a dark blue-grey metal plate with a
@@ -191,7 +213,7 @@ def tick_bar(l, t, ticks, shown, trail, colour=BIBLE_RED, width=4, gap=1, height
         if shown >= edge - 0.5 / ticks:
             fill, top = colour, (220, 96, 76)
         elif trail >= edge - 0.5 / ticks:
-            fill, top = (150, 120, 112), (170, 140, 132)
+            fill, top = HP_TRAIL_C, HP_TRAIL_TOP
         else:
             fill, top = (26, 32, 38), (26, 32, 38)
         px.rect(x, t, x + width - 1, t + height - 1, fill)
@@ -299,7 +321,7 @@ def draw_status(game):
     if BIBLE_HUD:                                       # ART_BIBLE 6: a metal plate, a ticked bar
         metal_plate(x - 6, y - 5, x + 134, y + 25)
         px.text(x, y, f"{pct}", PAPER if pct > 50 else BIBLE_AMBER if pct > 25 else BIBLE_RED, bold=True, scale=2)
-        tick_bar(x + px.width(f"{pct}", True) * 2 + 6, y + 8, 16, shown, trail)
+        tick_bar(x + px.width(f"{pct}", True) * 2 + 6 + health_shake(game), y + 8, 16, shown, trail)
     else:
         px.text(x, y, f"{pct}", LIGHT if pct > 50 else ORANGE if pct > 25 else BLOOD, bold=True, scale=2)
         bx, by, bw = x + px.width(f"{pct}", True) * 2 + 6, y + 11, 96          # the bar right after the number

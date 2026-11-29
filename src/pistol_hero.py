@@ -56,6 +56,7 @@ SIGHT_MAX = 34.          # ...up to this much, rapid fire adding up (~30 canvas 
 SIGHT_SETTLE = 45.       # world px/s it closes again
 SIGHT_C = (236, 228, 206)
 GUN_HIT_STOP = 1 / 60    # s: the most a gun hit stops the world (head kills: play.HEAD_HITSTOP)
+HIT_SPRAY, HIT_BITS = 10, 4   # drops of blood / bits of flesh a bullet's hit throws on along the shot
 LEVEL_SLOW = .25         # 손맛 ②: the world runs at this share while the level-up light spreads
 # 손맛 ⑦ the hush after a big fight: this many put down within HUSH_WINDOW s, then HUSH_CALM s with
 # none - the wind drops to HUSH_LEVEL for HUSH_TIME s (HUSH_DIP to get there) and comes back over HUSH_BACK
@@ -405,6 +406,7 @@ class RedJacketGame(Game):
             aimed = weapons.part_at(struck, *self.mouse_world(*self.aim)) if self.aim[0] is not None else None
             part = aimed if aimed in ("head", "torso") else weapons.bullet_part(struck, ox, oy, ux, uy, at)
             slash["aim"] = (struck, part)
+            self.bullet_hit_fx(struck, part, ox, oy, ux, uy, at, aimed is not None)
         if struck is not None and self.growth is not None and self.growth.pierce():
             behind = []                              # 관통탄: the next ones on the line behind it
             for z in self.zombies:
@@ -440,6 +442,27 @@ class RedJacketGame(Game):
         if self.senses:
             self.make_noise(shot["noise"])
         return struck
+
+    def bullet_hit_fx(self, z, part, ox, oy, ux, uy, at, on_body):
+        """손맛 (2026-11-28 "ㅇㅇ"): where the bullet went in - at the cursor's height on the body, else
+        where the line crosses it, kept inside the part - a small spray of the infected's murky blood
+        and a few dark bits of flesh fly on along the shot. The white flash stays (jolt)."""
+        from slash_fx import Blood
+        lo, hi = next(((lo, hi) for p, lo, hi in weapons.PARTS if p == part), (0, 14)) if not z.prone else (0, 14)
+        up = (self.mouse_world(*self.aim)[1] - z.y) if on_body else (oy + uy * ((z.x - ox) / ux if abs(ux) > .25 else at) - z.y)
+        up = max(lo + 1, min(hi - 1, up))
+        ang = atan2(uy, ux)
+        self.last_hit_fx = (z, up)                   # checks
+        self.effects.append(Blood(z.x, z.y, ang, HIT_SPRAY, infected=True, owner=z, height=up))
+        self.effects.append(Blood(z.x, z.y, ang, HIT_BITS, infected=True, owner=z, height=up, size=(2, 3),
+                                  speed=(90, 190), spread=.35, dark=True))
+
+    def wound_fx(self, z, zx, zy, sx, sy):
+        """A gun's hit that does not drop it: its blood came from bullet_hit_fx; the sound and flash stay."""
+        if not gun_in_hand(self.hero):
+            return super().wound_fx(z, zx, zy, sx, sy)
+        self.sounds.play("slash_hit", 0.8)
+        self.jolt("light", z)
 
     def jolt(self, weight, z=None):
         """A gun in hand: the stop and the white flash, but the view stays still (2026-11-28 멀미:

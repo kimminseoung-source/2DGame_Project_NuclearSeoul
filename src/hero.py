@@ -212,6 +212,7 @@ class Hero:
             self.face_until = self.time + FACE_HOLD
 
     def update(self, dt, keys, aim_x):
+        self.sway_t = max(0.0, getattr(self, "sway_t", 0.0) - dt)
         adt = dt * self.action_speed               # the hero's action clock
         self.time += dt
         self.aim_x = aim_x
@@ -313,6 +314,9 @@ class Hero:
 
     def draw(self, cx, cy):
         x, y = self.x - cx, self.y - cy
+        if getattr(self, "sway_t", 0) > 0:     # struck: the drawing sways off the blow (play.hero_struck)
+            k = self.sway_t / 0.1
+            x, y = x + self.sway[0] * min(1., k), y + self.sway[1] * min(1., k)
         stride = getattr(self.look, "FRAME_TIME", 0.1) * self.DODGE_STRIDE
         face = 1 if self.roll_dir[0] >= 0 else -1
         self.trail.draw(self.look, "run", stride, self.x, self.y, cx, cy, face)   # under the body

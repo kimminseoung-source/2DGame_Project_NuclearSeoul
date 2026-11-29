@@ -115,6 +115,11 @@ RECIPES.update({
     "head": lambda: mix(layer(0.05, "noise", 5000, 1800, attack=0.001, lowpass=0.45, gain=0.6, seed=23),
                         layer(0.10, "sine", 200, 90, attack=0.002, gain=0.5)),
 })
+# 주인공이 맞는 순간 "윽" (2026-11-28 손맛): a short, low, choked grunt - a falling buzzy voice
+# with a little tremble and a breath of noise, under the "hurt" thud
+RECIPES["ugh"] = lambda: mix(layer(0.16, "saw", 190, 120, attack=0.01, lowpass=0.12, gain=0.9, vibrato=0.06, vib_rate=28),
+                             layer(0.12, "square", 95, 70, attack=0.01, lowpass=0.08, gain=0.5),
+                             layer(0.10, "noise", 1800, 700, attack=0.005, lowpass=0.2, gain=0.25, seed=24))
 # 결정 연속 먹기: the same short glint, one step higher each time (a major-scale stair)
 for _i, _semi in enumerate((0, 2, 4, 5, 7, 9)):
     RECIPES[f"crystal_{_i}"] = (lambda f: lambda: mix(

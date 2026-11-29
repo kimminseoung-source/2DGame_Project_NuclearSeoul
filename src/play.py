@@ -67,6 +67,7 @@ SPAWN_MIN_DIST = 240         # px: never right next to the hero
 JOLTS = {"light": (0.035, 1.0, 0.10), "heavy": (0.09, 4.0, 0.25)}   # heavy stop 0.15 -> 0.09 (2026-11-19 "멈추는 틈이 더 짧으면")
 FLASH_TIME = 0.035           # s a struck infected shows white (2 frames)
 LAST_SHOT_PUSH = 2.2        # 손맛 ① (2026-11-28): the magazine's last round throws a body this many times further
+HERO_SWAY_PX, HERO_SWAY_TIME = 2.5, 0.1   # world px (~1.5 canvas px) the hero's drawing sways off a blow, s
 HEAD_BLOOD = 40             # drops a finishing head blow throws (was 26; no shake for it, more blood instead)
 # The hero hit (2026-11-22 "맞을 때 화면 흔들림, 붉은 번쩍임 정도만"): the view is knocked the way the blow
 # pushes him and wobbles out, and the whole screen flushes red and drains. F4 "맞을 때 흔들림·번쩍임".
@@ -236,6 +237,16 @@ class Game:
             self.zoom = ZOOM_STEPS[i]
             self.cam = [self.hero.x - self.view_w / 2, self.hero.y - self.view_h / 2]
             self.clamp_camera()
+
+    def hero_struck(self, from_x, from_y):
+        """손맛 (2026-11-28 "ㅇㅇ"): a short "윽" and the hero's drawing sways away from the blow for
+        HERO_SWAY_TIME (the picture only - the body stays where it is). The red screen edge is
+        hurt_flash (hud.bleed_edge), the view's knock hero_hit_fx."""
+        hero = self.hero
+        self.sounds.play("ugh", 0.7)
+        dx, dy = hero.x - from_x, hero.y - from_y
+        d = hypot(dx, dy) or 1.0
+        hero.sway, hero.sway_t = (dx / d * HERO_SWAY_PX, dy / d * HERO_SWAY_PX * .5), HERO_SWAY_TIME
 
     def hero_hit_fx(self, z):
         """The hero takes a blow from z: hit-stop, the view knocked the way he is pushed, red flush."""
@@ -991,6 +1002,7 @@ class Game:
                 self.sounds.play("infected_step", 0.35, at=(z.x, z.y))
             if event == "hit" and not hero.invulnerable and not hero.dead and not self.dev.god:
                 self.sounds.play("hurt", 1.0)
+                self.hero_struck(z.x, z.y)
                 hero.take_blow()                              # slowed, more with every blow
                 self.director.hero_hit()
                 _, damage = self.condition.wound()            # a fixed share, and maybe bleeding
@@ -1084,6 +1096,7 @@ class Game:
         self.director.hero_hit()
         self.hurt_flash = .25
         self.sounds.play('hurt', 1.)
+        self.hero_struck(shot.x, shot.y)
         if self.hit_fx:
             self.hero_hit_fx(shot)
         if hero.hp <= 0:
