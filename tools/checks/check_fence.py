@@ -36,7 +36,7 @@ keys[sdl2.SDL_SCANCODE_S] = 0
 print("hero walked in:", round(g.hero.y), "near exit", g.near_exit())
 g.aim = (560, 250)
 grab(g, "docs/planning/station_fence.png")
-g.key_down(sdl2.SDLK_e, keys)
+g.key_down(sdl2.SDLK_f, keys)
 print("after E: open", g.station_open, "| keep_out", infected.Zombie.keep_out, "|", g.message)
 for _ in range(60 * 15): g.update(1 / 60, keys)
 print("15 s into the defense: infected inside", sum(1 for z in g.zombies if z.alive and inside(z)))

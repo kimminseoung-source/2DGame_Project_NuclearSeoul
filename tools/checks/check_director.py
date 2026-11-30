@@ -24,7 +24,7 @@ print("arrivals:", arrivals)
 # the defense
 l, b, r, t = area.EXIT
 g.hero.x, g.hero.y = (l + r) / 2, t + 10
-g.key_down(sdl2.SDLK_e, keys)
+g.key_down(sdl2.SDLK_f, keys)
 log, last, msgs, n0, arrivals = [], None, [], len(g.zombies), []
 for f in range(62 * 60):
     g.hero.hp = 100; g.condition.bleeding = False

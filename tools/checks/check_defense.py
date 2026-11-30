@@ -25,7 +25,7 @@ h.x, h.y = (l + r) / 2, t + 10
 g.dev.god = True; g.aim = (560, 250)                                   # the hero stands by; see what the people do
 for _ in range(30): g.update(1 / 60, keys)
 grab("docs/planning/station_before.png")
-g.key_down(sdl2.SDLK_e, keys)
+g.key_down(sdl2.SDLK_f, keys)
 print("after E:", g.message, "| defense", g.defense)
 shots = falls = 0
 for f in range(int(62 * 60)):

@@ -19,10 +19,10 @@ item = g.supplies[2]                       # bandage at (700, 500)
 g.hero.x, g.hero.y = item.x - 15, item.y
 for _ in range(20): g.update(1 / 60, keys)
 shot(g, "s1_near_item")
-g.key_down(sdl2.SDLK_e, keys); print("picked:", item.taken, g.bag, "|", g.message)
+g.key_down(sdl2.SDLK_f, keys); print("picked:", item.taken, g.bag, "|", g.message)
 g.hero.hp = 1; g.key_down(sdl2.SDLK_1, keys); print("bandage used: hp", g.hero.hp, g.bag["bandage"])
 g.exposure = 50; g.supplies[1].taken = False
-g.hero.x, g.hero.y = g.supplies[1].x, g.supplies[1].y; g.key_down(sdl2.SDLK_e, keys)
+g.hero.x, g.hero.y = g.supplies[1].x, g.supplies[1].y; g.key_down(sdl2.SDLK_f, keys)
 g.key_down(sdl2.SDLK_2, keys); print("pill used: exposure", g.exposure, g.bag["pill"])
 g.hero.x, g.hero.y = 880.0, 540.0
 for _ in range(30): g.update(1 / 60, keys)
@@ -31,7 +31,7 @@ g.hero.x, g.hero.y = 940.0, 552.0
 for _ in range(30): g.update(1 / 60, keys)
 print("near exit:", g.near_exit())
 shot(g, "s2_exit")
-g.key_down(sdl2.SDLK_e, keys); g.update(1 / 60, keys); print("left:", g.left, "|", g.message)
+g.key_down(sdl2.SDLK_f, keys); g.update(1 / 60, keys); print("left:", g.left, "|", g.message)
 shot(g, "s3_summary")
 pico2d.close_canvas()
 ims = [Image.open(f"{out}/{n}.png") for n in ("s1_near_item", "s2_exit", "s3_summary")]

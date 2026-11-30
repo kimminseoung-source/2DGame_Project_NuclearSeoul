@@ -511,7 +511,7 @@ class Game:
                 self.used.add("roll")             # dust and sound: when a roll begins (update), chained ones too
         elif key == sdl2.SDLK_r:
             self.reset()
-        elif key == sdl2.SDLK_e and not self.left and not self.hero.dead:
+        elif key == sdl2.SDLK_f and not self.left and not self.hero.dead:   # 2026-11-30 "f를 상호작용으로"
             self.interact()
         elif sdl2.SDLK_1 <= key <= sdl2.SDLK_9 and chr(key) in supply_rules.QUICK_KEYS.values():
             self.use(next(k for k, v in supply_rules.QUICK_KEYS.items() if v == chr(key)))
@@ -537,7 +537,7 @@ class Game:
         return l - 14 <= self.hero.x <= r + 14 and b - 14 <= self.hero.y <= t + 14
 
     def interact(self):
-        """E: leave through the exit, or pick up the nearest supply (rummaging is heard)."""
+        """F: leave through the exit, or pick up the nearest supply (rummaging is heard)."""
         if self.near_exit() and self.defense is None:
             self.start_defense()
             return
@@ -609,7 +609,7 @@ class Game:
         return min(near, key=lambda w: hypot(w[0] - hero.x, w[1] - hero.y)) if near else None
 
     def take_weapon(self, lying):
-        """E on a weapon on the ground: into the bag if there is room (Enter in the bag or Q takes
+        """F on a weapon on the ground: into the bag if there is room (Enter in the bag or Q takes
         it in hand), otherwise swap it for the one in hand, which is left in its place."""
         hero = self.hero
         key = lying[2]
@@ -1255,8 +1255,8 @@ class Game:
              ("charge", "[누르고 있기] 조준"), ("sneak", "[Ctrl] 살금"))
 
     def key_mark(self, x, y, name):
-        """Over a thing E picks up: "[E]" until something has been picked up once, then its name."""
-        ui.world_text_center(x, y, name if "pick" in self.used else "[E]", (240, 230, 190), 12)
+        """Over a thing F picks up: "[F]" until something has been picked up once, then its name."""
+        ui.world_text_center(x, y, name if "pick" in self.used else "[F]", (240, 230, 190), 12)
 
     def marks_now(self):
         """Key marks for what is happening right now (2026-11-16 C "결과를 글 대신 화면으로"): they
@@ -1274,7 +1274,7 @@ class Game:
         return marks
 
     def draw_teach(self, cx, cy):
-        if self.left or self.hero.dead or self.near_exit() or self.bag_open:   # the exit's [E] / the bag covers it
+        if self.left or self.hero.dead or self.near_exit() or self.bag_open:   # the exit's [F] / the bag covers it
             return
         left = self.marks_now() + [text for action, text in self.TEACH if action not in self.used]
         for i, text in enumerate(left[:2]):
@@ -1387,7 +1387,7 @@ class Game:
         pico2d.draw_rectangle(ex - 34, ey - 7, ex + 34, ey + 9, 30, 120, 70, filled=True)
         ui.world_text_center(ex, ey + 1, EXIT_NAME, (220, 255, 225), 11)
         if self.near_exit() and not self.left:
-            ui.world_text_center(self.hero.x - cx, self.hero.y - cy + 74, "[E]", (220, 255, 225), 12)
+            ui.world_text_center(self.hero.x - cx, self.hero.y - cy + 74, "[F]", (220, 255, 225), 12)
         self.draw_teach(cx, cy)
         dev_tools.draw_sight(self, cx, cy)                  # F5
         dev_tools.draw_sounds(self, cx, cy)                 # F6

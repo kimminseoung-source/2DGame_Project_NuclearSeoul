@@ -22,7 +22,7 @@ z = g.zombies[0]
 item = next(s for s in g.supplies if s.kind == "bandage")
 g.hero.x, g.hero.y = item.x - 10, item.y
 for _ in range(5): aim(g, item.x + 100, item.y); g.update(1 / 60, keys)
-g.key_down(sdl2.SDLK_e, keys); print("pickup motion:", round(g.hero.pickup, 2), "bag", dict(g.bag))
+g.key_down(sdl2.SDLK_f, keys); print("pickup motion:", round(g.hero.pickup, 2), "bag", dict(g.bag))
 x0 = g.hero.x; keys[sdl2.SDL_SCANCODE_D] = 1
 for _ in range(10): g.update(1 / 60, keys)
 print("moved during pickup:", round(g.hero.x - x0, 1)); keys[sdl2.SDL_SCANCODE_D] = 0

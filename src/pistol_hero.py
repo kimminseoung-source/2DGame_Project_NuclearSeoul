@@ -251,6 +251,11 @@ class MeleeLook:
         return None
 
 
+def dev_tools_open(game):
+    """The F4 panel takes typed keys while it is being edited."""
+    return getattr(getattr(game, "dev", None), "editing", None) is not None
+
+
 class Bullet:
     """The bullet seen flying (2026-11-29 "총알이 나가는게 보이면 좋겠음"): a short bright streak from
     the muzzle to where the shot stopped (the body it hit, a wall, the range's end), then gone.
@@ -559,14 +564,13 @@ class RedJacketGame(Game):
         z.hollow_at = self.clock
         z.reel(self.hero.x, self.hero.y, 0, "flinch", growth.HOLLOW_FLINCH)
 
-    def wheel(self, steps):
-        """총 카드: the wheel changes the rounds (and reloads) once there is more than one kind."""
+    def switch_rounds(self):
+        """E (2026-11-30 "e를 탄교체로"): the next kind of rounds owned, then a reload; one kind: nothing."""
         grow = self.growth
-        if (grow is not None and growth.GUN and len(grow.kinds) > 1 and gun_in_hand(self.hero)
-                and not grow.paused and not self.bag_open):
-            grow.switch_rounds(self, steps)
-            return
-        return super().wheel(steps)
+        if (grow is not None and growth.GUN and len(grow.kinds) > 1 and not grow.paused
+                and not self.bag_open and not self.left and not self.hero.dead):
+            return grow.switch_rounds(self, 1)
+        return False
 
     def on_kill(self, z, shot, zx, zy, sx, sy):
         """처형 (growth.py): a kill with the blade bursts - the near ones reel, a short stop, blood all round."""
@@ -778,6 +782,10 @@ class RedJacketGame(Game):
             import sdl2
             if sdl2.SDLK_1 <= key <= sdl2.SDLK_3:
                 grow.pick(self, key - sdl2.SDLK_1)
+            return
+        import sdl2
+        if key == sdl2.SDLK_e and not self.bag_open and not dev_tools_open(self):
+            self.switch_rounds()
             return
         super().key_down(key, keys)
 

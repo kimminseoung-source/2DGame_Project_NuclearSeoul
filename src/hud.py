@@ -110,7 +110,7 @@ def draw_hud(game):
         goal = "기차가 올 때까지 버티기" if defending else f"{EXIT_NAME}로"
         px.text(20, 15, goal, INK_C, bold=True, outline=False)
         px.rect(20, 29, 20 + px.width(goal, True), 29, BLOOD)             # a pen underline
-        px.text(20, 32, "군인·시민을 지키기" if defending else "E로 기차 기다리기", PENCIL, outline=False)
+        px.text(20, 32, "군인·시민을 지키기" if defending else "F로 기차 기다리기", PENCIL, outline=False)
         fold_mark(162, 12, right=False)
     day = game.daylight                             # the hour, under the goal note
     px.text(22, 50 if not game.note_folded else 30, f"{day.clock} {day.name}", LIGHT if day.light > 0.5 else (150, 170, 220))

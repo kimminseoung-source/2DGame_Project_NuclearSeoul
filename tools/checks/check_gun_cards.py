@@ -174,14 +174,19 @@ def main():
 
     print("== 탄 바꾸기")
     fresh(); place(); settle()
-    g.wheel(1)
-    ok(gr.kind == "normal", "탄 한 종류면 휠은 확대 그대로")
+    g.ammo = 7
+    g.key_down(sdl2.SDLK_e, keys)
+    ok(gr.kind == "normal" and gr.reload is None and g.ammo == 7, "탄 한 종류면 E는 아무 일 없음")
     take("hollow"); take("ap")
     ok(gr.kinds == ["normal", "hollow", "ap"] and "hollow" not in gr.open_cards(), f"보급 카드로 탄 {gr.kinds}")
+    z0 = g.zoom
+    g.wheel(-1 if z0 != min(__import__("settings").ZOOM_STEPS) else 1)
+    ok(g.zoom != z0 and gr.kind == "normal" and gr.reload is None, f"휠: 줌 {z0}→{g.zoom}, 탄 그대로 {gr.kind}")
+    g.wheel(1 if g.zoom < z0 else -1)
     g.ammo = 5
-    g.wheel(1)
+    g.key_down(sdl2.SDLK_e, keys)
     ok(gr.kind == "hollow" and g.ammo == 0 and gr.reload is not None and abs(gr.reload - 1.2) < .01,
-       f"휠: {gr.kind}, 장전 {gr.reload:.2f}초 시작")
+       f"E: {gr.kind}, 장전 {gr.reload:.2f}초 시작")
     settle()
     z = dummy(150)
     k = fire_once(z.x, z.y + 28, wait=5)
@@ -199,8 +204,8 @@ def main():
         q.health = q.full_health = 999
     tick(40); settle(); fire_once(zs[0].x, zs[0].y + 28)
     ok(sum(q.health < 999 for q in zs) == 1, f"할로: 관통 못 함 {[q.health for q in zs]} {gr.kind}")
-    g.wheel(1); settle()
-    ok(gr.kind == "ap", "휠: 철갑탄")
+    g.key_down(sdl2.SDLK_e, keys); settle()
+    ok(gr.kind == "ap", "E: 철갑탄")
     g.zombies[:] = []
     a, b = dummy(120), dummy(160)
     n = 0
@@ -211,6 +216,9 @@ def main():
     ok(n == growth.AP_TORSO, f"철갑: 뒤 좀비 관통, 몸통 {n}발에 처치 ({growth.AP_TORSO})")
     hits = [kk for kk in fired[-3:]]
     ok(hits[-1] == "ap", f"철갑 빛줄기 {hits[-1]}")
+
+    g.key_down(sdl2.SDLK_e, keys); settle()
+    ok(gr.kind == "normal", f"E 한 번 더: {gr.kind} (일반→할로→철갑→일반)")
 
     print("== 다른 총에도 (라이플 대비: 가짜 총 표)")
     import copy
