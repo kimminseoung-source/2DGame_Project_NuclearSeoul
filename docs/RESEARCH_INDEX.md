@@ -184,3 +184,4 @@
 - 2026-11-29 성장·업그레이드 손맛 설계(카드=몸·기술, 상자=총 부품 5종, 희귀도·시너지·연출 안): [GROWTH_DESIGN_2026-11-29.md](research/GROWTH_DESIGN_2026-11-29.md)
 - 2026-11-29 성장 다시 조사 v2(작은 팀 2D 게임: Nuclear Throne 변이·Crimsonland 퍽·Death Road 특성·Darkwood·Synthetik, 후보 5개, 추천 「방사능 변이」=규칙 카드+대가+위험한 곳의 결정): [GROWTH_DESIGN_v2_2026-11-29.md](research/GROWTH_DESIGN_v2_2026-11-29.md)
 - 2026-11-29 현실적인 총 강화(TLOU2 작업대·RE4 튜닝·Tarkov 부품 장단점·실제 탄종, 총 카드 10장·단계 3안, 추천 부위 칸 B안): [GUN_UPGRADE_REAL_2026-11-29.md](research/GUN_UPGRADE_REAL_2026-11-29.md)
+- 2026-11-30 UI 풍 실제 게임 사례 20개(최소·강한 대비 / 만화·과장 / 도트 장식 프레임 / 세상 안 물건 4방향, 스팀 링크, 추천 A 최소형 + "총 들여다보기" 레벨업): [UI_REFERENCE_GAMES_2026-11-30.md](research/UI_REFERENCE_GAMES_2026-11-30.md)
