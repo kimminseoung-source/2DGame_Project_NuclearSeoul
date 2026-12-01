@@ -19,8 +19,8 @@ let s = pres.addSlide(); s.background = { color: BG };
 T(s, "부산까지", { x: 0.5, y: 1.4, w: 9, h: 1.2, fontSize: 66, bold: true, color: ACC, align: "center" });
 T(s, "2D 탑뷰 도트 좀비 생존 슈터", { x: 0.5, y: 2.6, w: 9, h: 0.6, fontSize: 24, align: "center" });
 T(s, "2D 게임 프로그래밍 3차 발표", { x: 0.5, y: 3.5, w: 9, h: 0.4, fontSize: 18, color: MUT, align: "center" });
-T(s, "학번 ________   이름 ________", { x: 0.5, y: 4.2, w: 9, h: 0.5, fontSize: 20, align: "center" });
-s.addNotes("학번·이름 채우기");
+T(s, "2022180045  김민성", { x: 0.5, y: 4.2, w: 9, h: 0.5, fontSize: 20, align: "center" });
+
 
 // 2 게임 소개
 s = pres.addSlide(); s.background = { color: BG };
