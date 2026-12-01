@@ -267,12 +267,12 @@ def main():
     while gr.freeze > 0:
         tick(g)
     turns = []
-    for _ in range(int((2 * growth.CARD_STAGGER + growth.CARD_FLIP) * 60) + 3):
+    for _ in range(int(growth.BENCH_INTRO * 60) + 3):
         turns.append(tuple(round(gr.card_turn(i), 2) for i in range(len(gr.choice))))
         tick(g, draw=True)
     first_face = [next((k for k, t in enumerate(turns) if t[i] >= 1), None) for i in range(len(gr.choice))]
     ok(len(gr.choice) == 3 and first_face == sorted(first_face) and len(set(first_face)) == 3,
-       f"카드 3장이 하나씩 뒤집힘: 앞면 되는 프레임 {first_face}")
+       f"부품 3개가 하나씩 놓임: 앞면 되는 프레임 {first_face}")
     gr.pick(g, 0)
 
     # ---- ③ crystals: the stair ----

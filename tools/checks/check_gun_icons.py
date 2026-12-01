@@ -72,19 +72,6 @@ def main():
               and max(abs(a - b) for a, b in zip(img.getpixel(((l + xx) * K, (y + 1 + yy) * K)), ref.getpixel((xx, yy))[:3])) <= 3)
     tot = sum(1 for yy in range(11) for xx in range(11) if ref.getpixel((xx, yy))[3] == 255)
     ok(hit == tot, f"HUD 탄 칸 ammo_ap {hit}/{tot}")
-    # 레벨업 카드
-    gr.choice = ["barrel", "laser2", "hollow"]
-    gr.cards_at = -99
-    gr.hover = None
-    pico2d.clear_canvas(); g.draw(); gr.draw_cards(g)
-    img = grab()
-    img.save(ROOT / "docs/planning/gun_icons_cards.png")
-    for (l, t, r, b), key in zip(gr.card_rects(), gr.choice):
-        ref = Image.open(ROOT / "assets/ui/icons/24" / f"{growth.ICONS[key]}.png").convert("RGBA")
-        ix, iy = (l + r) // 2 - 12, t + 23
-        pts = [(xx, yy) for yy in range(24) for xx in range(24) if ref.getpixel((xx, yy))[3] == 255]
-        hit = sum(1 for xx, yy in pts if max(abs(a - c) for a, c in zip(img.getpixel(((ix + xx) * K, (iy + yy) * K)), ref.getpixel((xx, yy))[:3])) <= 3)
-        ok(hit >= len(pts) * .98, f"카드 {key}: 24px 아이콘 {hit}/{len(pts)}")
     # 레벨업 간격
     gr.level = 0
     need, total = [], 0

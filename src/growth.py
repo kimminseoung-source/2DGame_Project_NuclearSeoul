@@ -34,7 +34,7 @@ PULL_GAIN = 900.0            # ...speeding up by this per s
 GRAB = 12                    # px: taken
 CRYSTAL_LIFE = 30.0          # s a crystal lies before it fades away (2026-11-29 "30초 지나면 사라지자")
 CRYSTAL_BLINK = 5.0          # s before that it blinks
-LEVEL_FREEZE = 0.35          # s the world stands while the light spreads, before the cards
+LEVEL_FREEZE = 0.25          # s the world stands while the light spreads, before the cards
 WAVE_RADIUS = 130            # px the light pushes the infected back from
 WAVE_PUSH = 260              # px/s of that push
 WAVE_REEL = 0.5              # s they reel
@@ -117,12 +117,45 @@ ICONS = {"silencer": "muzzle_suppressor", "barrel": "muzzle_long_barrel", "bigma
          "ap": "ammo_ap"}
 
 
-def icon(key, size, x, y):
+# 레벨업 작업대 (2026-12-01, docs/planning/UI_DESIGN_SPEC.md 5-2): 순서와 시간
+BENCH_RISE = 0.2             # s 작업대가 아래에서 올라옴
+PLACE_GAP, PLACE_TIME = 0.1, 0.1   # 부품이 하나씩 "탁" 놓임
+BENCH_INTRO = BENCH_RISE + 2 * PLACE_GAP + PLACE_TIME   # 이 동안 클릭/키 = 건너뛰기
+FLY_TIME = 0.3               # 고른 부품이 HUD 총 틀 칸으로 날아감
+BENCH_DROP = 0.2             # 작업대가 내려감 (게임은 바로 이어짐)
+BENCH_COL, BENCH_GAP = 156, 10     # 칸 하나 폭 / 칸 사이
+TAG_PAD, LINE_H = 5, 14            # 꼬리표 안 여백 / 한 줄 높이 (Galmuri11 12px + 2)
+BENCH_TOP = 112
+DOWN_C = (222, 128, 104)           # 단점 줄
+BENCH_C = (58, 48, 40)             # 작업대 판 (나무, 그림 전 임시)
+
+
+def wrap(text, w, bold=False):
+    """Lines of `text` each at most w canvas px wide (Galmuri11): by words, a too-long word by letters."""
+    lines, cur = [], ""
+    for word in text.split(" "):
+        trial = f"{cur} {word}" if cur else word
+        if px.width(trial, bold) <= w:
+            cur = trial
+            continue
+        if cur:
+            lines.append(cur)
+        cur = ""
+        for ch in word:
+            if px.width(cur + ch, bold) > w and cur:
+                lines.append(cur); cur = ""
+            cur += ch
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def icon(key, size, x, y, scale=1):
     """Draws the card/ammo key's icon (size 11 or 24) top-left at canvas (x, y); False if there is none."""
     name = ICONS.get(key)
     if name is None or not (px.ROOT / "assets/ui/icons" / str(size) / f"{name}.png").exists():
         return False
-    px.blit(f"icons/{size}/{name}.png", x, y)
+    px.blit(f"icons/{size}/{name}.png", x, y, scale)
     return True
 CARDS = {**CARDS_OLD, **MUTATIONS, **GUN_CARDS}   # every key known (taken, names); pool() is what is dealt
 GUN_XP_FIRST, GUN_XP_STEP = 6, 3   # 2026-12-01 마무리: 시험판(4,1) -> 실제. 첫 ~25초, 6분 6~7번 (처치 0.25~0.3/초 가정: 6,15,27,42,60,81,105)
@@ -194,6 +227,9 @@ class Growth:
         self.chain_log = []            # steps played (checks)
         self.level_at = -9.0           # when the last level-up light began
         self.cards_at = None           # when the cards were dealt
+        self.placed = 0                # 작업대: parts set down so far ("탁" each)
+        self.fly = None                # (key, start, (x0, y0), (x1, y1)) the part flying to the HUD
+        self.closed_at = -9.0          # the bench going down
         self.reloaded = 0              # reloads finished (checks)
         self.adren = 0.0               # s of 아드레날린 left
         self.adren_at = -9.0
@@ -377,8 +413,13 @@ class Growth:
             if self.freeze <= 0:
                 self.choice = self.deal()
                 self.cards_at = self.clock
+                self.placed = 0
             return
         if self.choice is not None:
+            n = sum(self.card_turn(i) > 0 for i in range(len(self.choice)))
+            while self.placed < n:
+                self.placed += 1
+                game.sounds.play("dry", 0.35)              # 탁 (금속 놓는 소리 자리)
             return
         if self.adren > 0:
             self.adren -= dt
@@ -463,6 +504,8 @@ class Growth:
             key = self.choice[i]
             self.picked.append(key)
             if GUN:
+                self.fly = (key, self.clock, self.part_at(i), self.slot_at(game, key))
+                self.closed_at = self.clock
                 game.message = self.fit(game, key)
                 self.apply(game)
                 self.choice = None
@@ -479,6 +522,13 @@ class Growth:
         game.sounds.play("dry", 1.0)                       # 철컥
         game.sounds.play("pickup", 0.5)
         return True
+
+    def skip_intro(self):
+        """A click or key during the bench coming up: straight to choosing. True if it skipped."""
+        if self.choice and self.freeze <= 0 and self.cards_at is not None and self.clock - self.cards_at < BENCH_INTRO:
+            self.cards_at = self.clock - BENCH_INTRO - 1e-6
+            return True
+        return False
 
     @property
     def paused(self):
@@ -540,6 +590,8 @@ class Growth:
         # the reload is shown by hud.draw_cursor_ammo's red ring now (2026-11-28); draw_reload kept unused
         if self.choice is not None and self.freeze <= 0:
             self.draw_cards(game)
+        else:
+            self.draw_fly(game)
 
     def draw_slots(self, game):
         """The four part slots and the rounds above the weapon plate (hud.draw_status): a short
@@ -558,7 +610,9 @@ class Growth:
                 y_slot = y
             key = self.slots[slot]
             px.rect(l, y_slot, l + 19, y_slot + 12, PLATE)   # 12: the 11px icon inside the frame
-            px.frame(l, y_slot, l + 19, y_slot + 12, ORANGE if lit and key and GUN_CARDS[key]["slot"] == slot else PLATE_EDGE)
+            hov = self.choice[self.hover] if self.choice and self.hover is not None and self.hover < len(self.choice) else None
+            blink = hov is not None and GUN_CARDS[hov].get("slot") == slot and key and int(self.clock * 6) % 2 == 0
+            px.frame(l, y_slot, l + 19, y_slot + 12, ORANGE if blink or (lit and key and GUN_CARDS[key]["slot"] == slot) else PLATE_EDGE)
             if not (key and icon(key, 11, l + 4, y_slot + 1)):
                 px.text(l + 10, y_slot, GUN_CARDS[key]["name"][:2] if key else label[:1], PAPER if key else DIM, anchor="m")
         name, colour = AMMO[self.kind]
@@ -596,18 +650,19 @@ class Growth:
     CARD_W, CARD_H, CARD_GAP = 150, 96, 14
 
     def card_rects(self):
+        """Canvas rects of the bench columns (where a click picks), in order."""
         n = len(self.choice or ())
-        total = n * self.CARD_W + (n - 1) * self.CARD_GAP
-        l0, t = 320 - total // 2, 132
-        return [(l0 + i * (self.CARD_W + self.CARD_GAP), t, l0 + i * (self.CARD_W + self.CARD_GAP) + self.CARD_W, t + self.CARD_H)
-                for i in range(n)]
+        total = n * BENCH_COL + (n - 1) * BENCH_GAP
+        l0 = 320 - total // 2
+        t, b = BENCH_TOP + 22, BENCH_TOP + 22 + 66 + self.tag_height()
+        return [(l0 + i * (BENCH_COL + BENCH_GAP), t, l0 + i * (BENCH_COL + BENCH_GAP) + BENCH_COL - 1, b) for i in range(n)]
 
     def card_turn(self, i):
-        """0 before card i is dealt, 0..1 while it turns over, 1 once face up."""
+        """0 before part i is set on the bench, 0..1 while it drops, 1 once down."""
         if self.cards_at is None:
             return 1.0
-        t = self.clock - self.cards_at - i * CARD_STAGGER
-        return max(0.0, min(1.0, t / CARD_FLIP)) if t > 0 else 0.0
+        t = self.clock - self.cards_at - BENCH_RISE - i * PLACE_GAP
+        return max(0.0, min(1.0, t / PLACE_TIME)) if t > 0 else 0.0
 
     def card_at(self, sx, sy):
         cx, cy = px.to_canvas(sx, sy)
@@ -616,45 +671,91 @@ class Growth:
                 return i
         return None
 
+    def tag_lines(self, key):
+        """[(text, colour, bold)] on a part's tag: name (+n), one effect, one downside (wrapped)."""
+        card = CARDS[key]
+        w = BENCH_COL - 8 - 2 * TAG_PAD
+        name = card["name"]
+        effect, down = (card["text"][0].split(" / ") + [""])[:2] if GUN else (card["text"][min(self.taken[key], len(card["text"]) - 1)], "")
+        if GUN and "slot" in card and self.slots[card["slot"]] == key:
+            name, effect, down = f"{name} +{self.taken[key]}", "효과 절반만큼 더", ""
+        out = [(ln, PAPER, True) for ln in wrap(name, w, True)]
+        out += [(ln, PAPER, False) for ln in wrap(effect, w)]
+        out += [(ln, DOWN_C, False) for ln in wrap(down, w)] if down else []
+        return out
+
+    def tag_height(self):
+        return 2 * TAG_PAD + LINE_H * max((len(self.tag_lines(k)) for k in self.choice or ()), default=1)
+
+    def part_at(self, i):
+        """Canvas top-left of part i's 48px picture on the bench."""
+        l, t, r, b = self.card_rects()[i]
+        return (l + r) // 2 - 24, t + 6
+
+    def slot_at(self, game, key):
+        """Canvas top-left of the HUD gun-plate cell the part goes into."""
+        import hud
+        gl, gt, _, _ = hud.gun_rect(game)
+        card = GUN_CARDS[key]
+        i = [s for s, _ in SLOTS].index(card["slot"]) if "slot" in card else 4
+        return gl + 6 + i * 22 + (4 if i < 4 else 2), gt + 5
+
     def draw_cards(self, game):
+        """레벨업 작업대 (UI_DESIGN_SPEC 5-2): the bench rises, three parts set down one by one, each
+        with a tag (name / effect / downside). Hover lifts the part 2 px, edges it orange, sways the tag."""
         px.rect(0, 0, 639, 359, (12, 14, 18, 150))
-        px.text(320, 104, f"레벨 {self.level + 1} — 하나 고르기", PAPER, bold=True, anchor="m")
         if not self.choice:
             px.text(320, 140, "다 골랐다: 체력 +20 (클릭)", PAPER, anchor="m")
             return
+        rects = self.card_rects()
+        rise = 1 - min(1.0, (self.clock - self.cards_at) / BENCH_RISE) if self.cards_at is not None else 0
+        dy = round(rise * 240)
+        bl, bt, br, bb = rects[0][0] - 12, BENCH_TOP - 4, rects[-1][2] + 12, rects[0][3] + 24
+        import ui
+        self.bench_rect = (bl, bt + dy, br, bb + dy)
+        px.rect(bl, bt + dy, br, bb + dy, BENCH_C)
+        ui.frame9(bl, bt + dy, br, bb + dy)
+        px.text(320, bt + dy + 6, "── 부품을 하나 고르세요 ──", PAPER, bold=True, anchor="m")
         if game.aim[0] is not None:
             self.hover = self.card_at(*game.aim)
-        for i, ((l, t, r, b), key) in enumerate(zip(self.card_rects(), self.choice)):
-            turn = self.card_turn(i)
-            if turn <= 0:
-                continue                                   # not dealt yet (손맛 ②: one after another)
-            if turn < 1:                                   # turning over: narrows, back -> face
-                half = max(1, round((r - l) / 2 * abs(cos(pi * turn))))
-                mid = (l + r) // 2
-                px.rect(mid - half, t, mid + half, b, PLATE_EDGE if turn < .5 else PLATE)
-                px.frame(mid - half, t, mid + half, b, ORANGE if turn < .5 else PLATE_EDGE)
+        self.drawn_text = []                               # checks: every text box on the bench
+        th = self.tag_height()
+        for i, ((l, t, r, b), key) in enumerate(zip(rects, self.choice)):
+            p = self.card_turn(i)
+            if p <= 0:
                 continue
-            card, lv = pool().get(key) or CARDS[key], self.taken[key]
-            if GUN:
-                card = dict(card, max=1, text=(self.card_line(key),))
-                lv = 0
-            px.rect(l, t, r, b, PLATE)
-            px.frame(l, t, r, b, ORANGE if i == self.hover else COST_RED if card.get("cost") else PLATE_EDGE)
-            if card.get("cost"):                           # 대가 카드: a torn edge (임시)
-                for x in range(l, r, 6):
-                    d = 2 + (x * 7 % 5)
-                    px.rect(x, t, x + 2, t + d // 2, (12, 14, 18))
-                    px.rect(x + 3, b - d // 2, x + 5, b, (12, 14, 18))
-            if i == self.hover:
-                px.frame(l + 1, t + 1, r - 1, b - 1, ORANGE)
-            px.rect(l + 2, t + 2, r - 2, t + 2, PLATE_LIT)
-            for cx, cy in ((l + 3, t + 4), (r - 4, t + 4), (l + 3, b - 4), (r - 4, b - 4)):
-                px.rect(cx, cy, cx + 1, cy + 1, RIVET)
-            px.text((l + r) // 2, t + 10, card["name"], ORANGE if i == self.hover else PAPER, bold=True, anchor="m")
-            for k in range(card["max"] if card["max"] > 1 else 0):   # level marks: taken filled, next orange
-                x = (l + r) // 2 - card["max"] * 5 + k * 10
-                col = PAPER if k < lv else ORANGE if k == lv else (60, 66, 74)
-                px.rect(x, t + 30, x + 6, t + 34, col)
-            pic = GUN and icon(key, 24, (l + r) // 2 - 12, t + 23)   # 24px, under the name
-            px.text((l + r) // 2, t + (52 if pic else 44), card["text"][lv], PAPER, anchor="m")
-            px.text((l + r) // 2, b - 18, f"[{i + 1}]", DIM, anchor="m")
+            hot = i == self.hover and self.clock - self.cards_at >= BENCH_INTRO
+            ix, iy = self.part_at(i)
+            iy += dy - round((1 - p) * 14) - (2 if hot else 0)
+            if not icon(key, 24, ix, iy, 2):
+                px.rect(ix, iy, ix + 47, iy + 47, PLATE)
+            if hot:
+                px.frame(ix - 2, iy - 2, ix + 49, iy + 49, ORANGE)
+            sway = round(sin((self.clock - self.cards_at) * 18)) if hot else 0
+            tl, tt, tr, tb = l + 4 + sway, t + 60 + dy, r - 4 + sway, t + 60 + dy + th
+            px.rect(tl, tt, tr, tb, PLATE)
+            px.frame(tl, tt, tr, tb, ORANGE if hot else PLATE_EDGE)
+            for k, (line, colour, bold) in enumerate(self.tag_lines(key)):
+                y = tt + TAG_PAD + k * LINE_H
+                c = ORANGE if (hot and k == 0) else colour
+                px.text((tl + tr) // 2, y, line, c, bold=bold, anchor="m")
+                w = px.width(line, bold)
+                self.drawn_text.append(((tl + tr) // 2 - w // 2, y, (tl + tr) // 2 - w // 2 + w - 1, y + 12, (tl, tt, tr, tb), line))
+            px.text((l + r) // 2, tb + 4, f"[{i + 1}]", DIM, anchor="m")
+
+    def draw_fly(self, game):
+        """The picked part flying into its HUD cell, then the bench going down."""
+        if self.fly is not None:
+            key, at, (x0, y0), (x1, y1) = self.fly
+            t = (self.clock - at) / FLY_TIME
+            if t >= 1:
+                self.fly = None
+            else:
+                e = 1 - (1 - t) ** 2
+                size = 24 if t < .5 else 11
+                icon(key, size, round(x0 + (x1 - x0) * e), round(y0 + (y1 - y0) * e))
+        t = (self.clock - self.closed_at) / BENCH_DROP
+        if 0 <= t < 1 and getattr(self, "bench_rect", None):
+            l, tp, r, b = self.bench_rect
+            d = round(t * 240)
+            px.rect(l, tp + d, r, b + d, BENCH_C)

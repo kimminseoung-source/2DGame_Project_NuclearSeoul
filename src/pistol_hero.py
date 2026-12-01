@@ -816,6 +816,8 @@ class RedJacketGame(Game):
     def press(self, sx, sy):
         grow = self.growth
         if grow is not None and grow.paused:
+            if grow.skip_intro():                    # 작업대 연출 중 클릭: 바로 고르기
+                return
             i = grow.card_at(sx, sy)
             if grow.choice == [] or i is not None:
                 grow.pick(self, i if i is not None else 0)
@@ -836,6 +838,8 @@ class RedJacketGame(Game):
         grow = self.growth
         if grow is not None and grow.paused:
             import sdl2
+            if grow.skip_intro():                    # 작업대 연출 중 키: 바로 고르기
+                return
             if sdl2.SDLK_1 <= key <= sdl2.SDLK_3:
                 grow.pick(self, key - sdl2.SDLK_1)
             return

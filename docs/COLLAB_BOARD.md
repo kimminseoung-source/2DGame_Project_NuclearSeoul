@@ -57,6 +57,25 @@
 
 ## 진행 중
 
+- 끝남 · 2026-12-01 좌우라이플 그림패키지 내보내기: `assets/characters/previews/hero_rifle_lr_v1/` — 조준1/걷기8/제자리사격3키×좌우=24PNG, strip6개·preview.gif·manifest/validation/README. 사용자좌우반전허용, 시간순서유지해셀별반전. 검증=24장96RGBA/이진알파/잘림없음/우원본동일·좌정확반전/사격0=2=조준/원본SHA보존. 그림내보내기만끝남, 자연스러움최종/Claude재검수/게임연결은미완료. 남은일=실제이동접지·전환·총구/피벗·움직이며쏘기연결, 원본발겹침·반동총/옷변화. 다음첫단계=Claude가해당README/manifest읽고좌우만연결해사용자플레이확인. 실패=없음(원본시도실패는이전기록유지). 고치던파일=새패키지·`tools/sprites/build_rifle_lr_v1.py`·작업판, src수정/커밋/푸시없음. 상하보류.
+
+- GPT · 2026-12-01 범위축소: 사용자 토큰절약/좌우먼저 및 "게임적 허용으로 좌우 반전 사용" 확정. 승인된 조준1/걷기8/제자리사격3키를 좌우패키지로 제작·반전/규격/복귀검수. 새 `hero_rifle_lr_v1/`, `tools/sprites/build_rifle_lr_v1.py`. 왼방향왼어깨견착허용, 상하/새동작/게임코드 제외. 기존보정한계 유지, 원본새로그리기없음.
+
+- 끝남 · 2026-12-01 한 방향 라이플 시연안 사용자 확인: 사용자 "좋아"로 `hero_rifle_mocap_motion_v1/redraw/walk/comparison.gif` 및 `redraw/fire_v2/preview.gif`의 현재 외형·동작 느낌 승인. 라이플 전체/접지/게임 연결 완료를 뜻하지 않음. 남은 일=발겹침·7→0/실제이동·반동의총길이/옷깜빡임 보정, Claude검수/연결. 다음 첫 단계=승인된 외형/동작을 기준으로 미달키만 보정. 실패=기존3셀복귀밀림HOLD/AI보호영역불완전보존. 고치던 파일=동작폴더와 제작스크립트(위 시연후보 항목 참조); 이번 승인기록은 이 작업판·동작README만. 다음 보정은 새 대화에서 이어갈 것.
+
+- GPT · 2026-12-01 라이플 한방향 모션 시연후보: `hero_rifle_mocap_motion_v1/`에 기성XBot 걷기8키/사격3키누끼·원본검증, 도트raw/프롬프트/96PNG·GIF 보존. 걷기공통배율보정후키64~68px, 칼잔여·허리절단없음. 독립GPT검수=시연후보가능/최종자연스러움유보. 최초사격3셀복귀밀림HOLD, `redraw/fire_v2/preview.gif`는승인중립0/2동일재사용해복귀횡이동제거. 남은일=걷기0/4/5발겹침·7→0/실제이동접지, peak총길이·얼굴/하체질감변화, 사용자평가·Claude검수/게임연결. 다음첫단계=사용자걷기/사격후보평가후미달키보정. 실패=AI3셀위치/알파매트(재생성보정), 보호영역픽셀완전보존지시미달. 고치던파일=새preview폴더·`tools/blender/render_rifle_mocap_motion_v1.py`·`tools/sprites/build_rifle_mocap_motion_preview_v1.py`/`build_rifle_mocap_fire_v2.py`·계획추가. src미수정/커밋·푸시없음. 라이플완성아님.
+
+- GPT · 사용자 정지외형승인 "어괜찮네"·"진행해": `hero_rifle_mocap_reference_v1/redraw/aim_96.png` 외형을기준으로기성3D보행/사격누끼→연속도트재작화 착수. 새범위 `hero_rifle_mocap_motion_v1/`. Mixamo공식 Walking("Walking While Aiming Rifle") XBot WithoutSkin30fps/none/InPlaceON/42frames, Stance100 Speed50 Overdrive50 ArmSpace50/MirrorOFF를다운로드해 `source3d/mixamo/rifle_reference_v1/Rifle_Walking_Aimed_XBot_InPlace.fbx`에보존. 옛자유보행/직접IK금지, 고정카메라·원본골격사용. src미수정.
+
+- GPT · 2026-12-01 기성3D누끼→도트재작화 첫정지후보 제작: `hero_rifle_mocap_reference_v1/pose_to_pixel_comparison.png`(왼Mixamo XBot RifleAimingIdle f45 원본본변경없이투명render/오른새도트), `redraw/aim_96.png`·raw/prompt·validation. 옛수동IK/Thug색변환아님. 원본모션/SHA보존,전체캔버스96최근접/알파이진. 아직한장후보이며자세정확일치/연속모션자연스러움미통과. 남은일=사용자외형평가/독립시각검수→보행·사격재작화/Claude연결. src/기본게임미교체.
+
+- GPT · 2026-12-01 사용자Mixamo로그인후 기성FBX원본확보: `assets/source3d/mixamo/rifle_reference_v1/Rifle_Aiming_Idle_XBot.fbx`(WithSkin/30fps/none/94frames UI), `Firing_Rifle_XBot.fbx`(WithoutSkin/30fps/none/36frames UI, stance0/recoil0/position100 초기설정). 다음=조준원본XBot에자세변경없이고정3/4카메라/투명PNG출력→기존캐릭터풍도트재작화한장. 이전직접IK/팔수정금지. 원본FBX비공개/원격업로드없음.
+- Claude(vfx 세션) · 2026-12-01 작은 효과 전체 조사·다듬기: ① 조사 `docs/research/VFX_2026-12-01.md` ② GPT 요청서 `docs/collab/requests/2026-12-01_효과_스프라이트.md` ③ 코드(`src/pistol_hero.py`·`src/slash_fx.py`·`src/dodge_fx.py` 등 효과 부분)는 shot-feel 세션(`src/growth.py` 수정 중) 끝난 뒤. — 12-01 ①② 끝남. GPT 효과 42장 `assets/effects/vfx_v1/` Claude 재검수(스크립트): 42장·팔레트 밖 0·연기 외 반투명 0·화염 픽셀 48→17→3 PASS(모양 육안은 연결 때). ③은 `src/pistol_hero.py`·`growth.py`·`sound.py`가 다른 세션 미커밋이라 대기. 다음 첫 단계=그 세션 커밋 후 pistol_hero.py:551-553 기본 섬광(Spark)을 `flash_e`/`flash_ne` 스프라이트(pivots.json, 소음기 flash_s_*)로 교체 → 탄피 바닥층·알파 → 주인공 피격 Spark 제거.
+
+- [최신 사용자 정정] 2026-12-01 RGB색변경방식은원하지않음. **3D모델+기성라이플모션→투명배경자세참고→기존캐릭터풍 도트재작화** 요청. palette_v1은비교시험으로보존/추가작업중단. 앞서거절한직접IK자세재사용금지. 다음첫단계=적법한기성라이플모션원본확보후3D조준1자세누끼와도트재작화비교. 현재로컬기성라이플FBX확보미확인,모션확보전새자세제작하지않음. 게임기본/src미변경.
+
+- GPT · 사용자 Thug동작유지/외형화풍변경 승인("좀비도비슷한방식...해보자"). 첫단계=원본픽셀위RGB색·명암편집 E4동작32키(`hero_thug_redjacket_palette_v1/`, `tools/sprites/restyle_thug_palette_v1.py`). 알파/좌표/몸·총실루엣불변검사. 붉은재킷/갈색하의/피부/회청윤곽시안이며얼굴·체형전면재드로잉아님. 원본Thugvs색수정 같은게임배경비교제작중. 사용자추가설명=3D자세/누끼를도트참고로이용, 현재완성원본PNG를자세기준으로사용(새3D제작없음).
+
 - GPT · Thug기존게임배경 비교 **끝남**: `tools/run_thug_context_preview.py`·`hero_thug_rifle_original_v1/context_preview/context_comparison_all.gif`. 실제g.draw동일골목/낮/좀비3마리64쌍, 좌우조준/이동/사격/이동사격,1280전체원본16장. srcSHA일치/실행exit0. root정지+이동키육안,독립정지검수=제시가능·굵은윤곽/단순명암차이·발/그림자겹침/총손가독성유보. 남은일=사용자화풍판단→Claude실제입력/발피벗/총구/B효과연결·플레이검수. 다음첫단계=같은화면오른쪽후보평가. 실패없음,고치던파일없음. 그림비교만완료/기본게임미교체. 다음연결작업은새대화에서.
 
 - GPT · 사용자 "ㅇㅋ 일단보자": Thug원본을기존배경/좀비와같은화면에서비교하는그림전용시험착수. tools/run_thug_context_preview.py + hero_thug_rifle_original_v1/context_preview/만추가, src/기본게임미교체. 원본동작보존·표시크기/임시발피벗만적용, 걷기/조준/사격/이동사격을기존캐릭터와같은조건비교. 게임연결완료아님.
@@ -184,6 +203,7 @@
 
 | 요청 | 상태 | 요청서 |
 |---|---|---|
+| 효과 스프라이트 13종(총구 화염 일반·소음기, 연기, 명중 불꽃, 피 튐·웅덩이, 먼지, 탄피, 결정 반짝임) | GPT 끝남·Claude 숫자 재검수 PASS, 게임 미연결 | [requests/2026-12-01_효과_스프라이트.md](collab/requests/2026-12-01_효과_스프라이트.md) |
 | 총 부품·탄 아이콘 12종(11×11·24×24) | **GPT 진행 중**(12-01 Claude가 codex exec로 부탁, 사용자 "gpt한테 시킬수있는 작업이 있다면 시켜") | [requests/2026-12-01_총부품_탄_아이콘.md](collab/requests/2026-12-01_총부품_탄_아이콘.md) |
 | UI 풍 시안 2판: 손으로 그린 도트 틀 + 세상 안 물건(싸우는 중 HUD·레벨업 작업대·틀 확대). 사용자가 참고 게임 보고 C·D 방향 선택(Darkwood·Barotrauma·Blasphemous·Children of Morta·Hyper Light Drifter, Inscryption 제외). 1판(재난문자 등)은 "별로"로 폐기 | **사용자 직접 GPT에 전달 대기**(11-30) | [requests/2026-11-30_UI풍_비교시안.md](collab/requests/2026-11-30_UI풍_비교시안.md) |
 | ② 권총 22키를 칼 도트 기준으로 다시 + 상하체 분리·걷기 무게·반동 | **사용자 직접 진행**(GPT와) | [requests/2026-11-27_권총주인공_도트기준_다시.md](collab/requests/2026-11-27_권총주인공_도트기준_다시.md) |
@@ -192,6 +212,7 @@
 | 배경 비교 시안: 지금 골목 한 조각을 도트 타일·소품으로(같은 구도) — 차이를 보고 결정 | GPT 대기(11-27 이후) | [requests/2026-11-25_기준장면.md](collab/requests/2026-11-25_기준장면.md) |
 
 ## 끝남 (최근 것 위로, 오래된 건 DEVLOG로)
+- 2026-12-01 GPT — 효과 스프라이트 자체 제작·검수 끝남: `assets/effects/vfx_v1/` 42장+sheet/pivots/README/검수JSON, `tools/sprites/build_vfx_v1.py`; 검수1~6 통과(색·알파·규격 오류0, pivot13/13, 시트1×/4× 각42/42). 대각 pivot 아래왼쪽·세로 탄피1×2 제약은 요청서 결과/README 참조. 게임 미연결·src수정/커밋 없음; 남음/다음: Claude 독립 재검수→게임 연결→사용자 확인, 실패: 시스템 Pillow 부재는 .venv로 해결, 고치던 파일: 위 산출물·요청서 결과. 새 대화로 시작.
 - 2026-12-01 GPT — 끝남(제작·자체검증): 총부품·탄 12종×11/24px, `assets/ui/icons/{11,24}/` 24장·`sheet.png`·`README.md`·검증JSON·재생성 스크립트, 요청서 결과 기록; 크기 24/24·반투명 0·팔레트 밖 0색·검정/흰색 0·11px 실루엣 66쌍 중 중복 0(눈 확인 및 .NET 재측정); 게임 미연결; 남음/다음 첫 단계: Claude 독립검수·실제 HUD 확인→사용자 판단; 시도 실패: Pillow 없음→설치 없이 대체; 고치던 파일 없음, 캐릭터/src 미수정·커밋 없음.
 - **[시험] 사격 손맛 A/B (Claude, 12-01)**: 요청서 `collab/requests/2026-12-01_사격손맛_Claude연결요청.md`. `src/pistol_hero.py` `SHOT_FEEL` 스위치(기본 꺼짐=지금 게임 그대로). A=총 끝 1px 반동+탄 빛줄기만, B=작은 반동+**같은 프레임**에 총 끝 앞방향 작은 섬광(#F2B544, 11px, 0.05초)·탄피·발사음·명중 튐·조준점 벌어짐(기존 붉은 Spark 대신). 피해·명중률·탄약·자세·흔들림0·정지0 같음. 실행 `tools\사격손맛_A_플레이.cmd` / `_B_플레이.cmd`. 점검 `tools/checks/check_shot_feel_ab.py` PASS(확대2·3·4×낮밤×좌우): B 섬광 중심-총구 3.3~8.2px, 주인공·좀비 가림 0px(기본은 섬광 416~1692px·손/머리 일부 가림), 모든 신호 시작 프레임 차 0, 소음기 소리 0.35·섬광 작게, 빈 탄창/장전 중 발사·섬광 없음, 이동 사격 보행 위상 정지 0프레임. 서브에이전트 육안: B 통과, z2 낮 약함→9→11px로 키움. 캡처 `docs/planning/shot_feel_ab/`. 계획 [plans/2026-12-01_사격손맛_AB.md](plans/2026-12-01_사격손맛_AB.md). 별도 커밋 2309776: 철갑 6발 소수 오차 수정, run_all 97/97. A/B는 커밋 안 함. **사용자 최종 판단 남음**(그림 요청 없음).
 
