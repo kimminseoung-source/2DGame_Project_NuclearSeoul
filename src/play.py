@@ -84,6 +84,9 @@ MUFFLED_OFFSET = 55          # px a sound heard through a wreck is misplaced by 
 
 
 DEATH_SUMMARY = 2.2          # s the short "how you died" card shows before the area restarts
+RESULT_SCREEN = False        # 2026-12-01 결과 화면(screens.py)이 죽음을 맡으면 True: 자동 재시작 안 함, 짧은 카드 안 그림
+SHAKE_ON = True              # 일시정지 > 설정 "화면 흔들림" (멀미 대비, 2026-12-01)
+KEY_GUIDE = False            # 처음 키 안내(screens.py)가 켜지면 머리 위 TEACH 줄은 끔
 HUD_PAD = 40                 # world px the HUD bar covers at the top of the screen
 GROAN_EVERY = (14.0, 28.0)   # s: 서성이는 좀비 하나가 신음할 수 있는 간격 (2026-11-29 소리 정리)
 GROAN_NEAR = 170             # px: 이 안의 서성이는 좀비만 신음
@@ -214,6 +217,8 @@ class Game:
         self.rummage = None          # [ammo box, s] while rummaging one (E, standing still)
         self.gun_click = False       # the left press already fired the gun: its release does nothing
         self.kills = 0
+        self.shots_fired = 0         # 결과 화면: 쏜 탄 수 (머리 명중률의 분모)
+        self.head_hits = 0           # 결과 화면: 머리에 맞은 탄 수
         self.left = False            # reached the exit: the area is done
 
     def mouse_world(self, sx, sy):
@@ -920,6 +925,9 @@ class Game:
             shot = hero.slash["weapon"].get("shot")
             struck = self.fire(hero.slash, shot) if shot else None
             if shot:
+                self.shots_fired += 1
+                self.shot_at = self.clock
+            if shot:
                 pass                                         # the bullet's line is its trail
             elif hero.slash["stomp"]:                    # the foot comes down on it
                 self.jolt("light")
@@ -961,6 +969,8 @@ class Game:
                         hits = (hero.slash.get("pierce_hits") if z in hero.slash.get("pierce", ()) else None)
                         damage = getattr(z, "full_health", z.health) / (hits or hero.slash.get("torso_hits") or shot["torso_hits"]) + 1e-6   # N hits must kill (8/6 float leftovers)
                     part = "torso" if part == "ground" else part
+                    if shot and part == "head":
+                        self.head_hits += 1
                     was_crawling = z.prone
                     push = weapon["push"]
                     if SpriteFx.on and not shot:             # the drawn burst where it lands
@@ -1101,7 +1111,7 @@ class Game:
         self._zombie_count = len(self.zombies)
         if self.message != getattr(self, "_shown", None):
             self._shown, self.message_at = self.message, self.clock
-        if hero.dead > DEATH_SUMMARY:
+        if hero.dead > DEATH_SUMMARY and not RESULT_SCREEN:
             self.reset()
             return
         if sound.TIDY:                                     # 상황별 배경음 (먼 사이렌도 music.py가 조용할 때만)
@@ -1201,7 +1211,9 @@ class Game:
         sdl2.SDL_RenderSetScale(canvas.renderer, DOT, DOT)  # world units -> canvas px
         canvas.canvas_height = self.view_h
         ui.world_labels = [] if DOT_LOOK else None
-        if self.shake > 0 and self.shake_dir is not None:  # knocked one way, wobbling out (hero hit)
+        if not SHAKE_ON:
+            cx, cy = cam[0], cam[1]
+        elif self.shake > 0 and self.shake_dir is not None:  # knocked one way, wobbling out (hero hit)
             p = 1 - self.shake / self.shake_len
             off = self.shake_amp / DOT * (1 - p) * cos(p * 3 * pi)   # canvas px -> world units
             cx, cy = cam[0] - self.shake_dir[0] * off, cam[1] - self.shake_dir[1] * off
@@ -1294,6 +1306,8 @@ class Game:
 
     def key_mark(self, x, y, name):
         """Over a thing F picks up: "[F]" until something has been picked up once, then its name."""
+        if KEY_GUIDE:                                      # screens.py's tag over the nearest one says it
+            return
         ui.world_text_center(x, y, name if "pick" in self.used else "[F]", (240, 230, 190), 12)
 
     def marks_now(self):
@@ -1314,7 +1328,7 @@ class Game:
     def draw_teach(self, cx, cy):
         if self.left or self.hero.dead or self.near_exit() or self.bag_open:   # the exit's [F] / the bag covers it
             return
-        left = self.marks_now() + [text for action, text in self.TEACH if action not in self.used]
+        left = self.marks_now() + ([] if KEY_GUIDE else [text for action, text in self.TEACH if action not in self.used])
         for i, text in enumerate(left[:2]):
             ui.world_text_center(self.hero.x - cx, self.hero.y - cy + 76 + i * 13, text, (214, 208, 190), 12)   # over the head
 
@@ -1448,7 +1462,7 @@ class Game:
             hud.draw_hud(self)
         if self.left:
             hud.draw_summary(self)
-        if self.hero.dead > 0.4:
+        if self.hero.dead > 0.4 and not RESULT_SCREEN:
             hud.draw_death(self)
         dev_tools.draw_director(self)                      # F7
         perf_hud.draw(self)                                # F8

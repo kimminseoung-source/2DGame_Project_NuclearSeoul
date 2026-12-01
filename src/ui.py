@@ -192,3 +192,64 @@ def ellipse(x, y, rx, ry, color, segments=28, dashed=False):
         if dashed and index % 2:
             continue
         pico2d.draw_line(x1, y1, x2, y2, *color)
+
+# ---- 9칸 늘이기 틀 (2026-12-01, UI_DESIGN_SPEC 7장 "틀·꼬리표 그리기 도구") --------------------------
+# All framed UI (HUD plates, the pause board, the result paper, tags, menu boards) goes through
+# frame9(). When GPT's drawing assets/ui/frames/<name>.png exists it is drawn as a 9-slice (corners
+# kept, edges and middle stretched, whole pixel-canvas units); until then a stand-in is drawn from
+# the shapes we already have (hud.metal_plate, a flat paper sheet, a wooden board).
+FRAMES_DIR = Path(__file__).resolve().parents[1] / "assets" / "ui" / "frames"
+FRAME_CORNER = 6                       # canvas px of a corner (spec: 6 x 6 dots)
+_frame_imgs = {}
+FALLBACK = {"hud": "plate", "gun": "plate", "board": "board", "board_hot": "board_hot", "paper": "paper",
+            "tag": "paper", "cloth": "board", "note": "paper"}
+WOOD, WOOD_EDGE, WOOD_LIT = (58, 46, 36), (122, 96, 72), (90, 74, 60)
+PAPER_C, PAPER_EDGE, PAPER_SHADE = (230, 224, 210), (90, 74, 60), (196, 188, 170)
+HOT = (242, 181, 68)                   # the one accent (spec 3: #F2B544)
+
+
+def frame_image(name):
+    """The drawn frame for `name`, or None while it does not exist yet."""
+    if name not in _frame_imgs:
+        path = FRAMES_DIR / f"{name}.png"
+        _frame_imgs[name] = pico2d.load_image(str(path)) if path.exists() else None
+    return _frame_imgs[name]
+
+
+def frame9(l, t, r, b, name="hud", hot=False):
+    """A frame filling canvas pixels l..r, t..b (pixel_ui canvas, top-left origin). `hot` = the
+    accent edge (a hovered menu board). Returns how it was drawn: "art" or the stand-in's name."""
+    import pixel_ui as px
+    img = frame_image(name)
+    if img is not None:
+        c = FRAME_CORNER
+        w, h = r - l + 1, b - t + 1
+        iw, ih = img.w, img.h
+        cols = ((0, c, l, c), (c, iw - 2 * c, l + c, w - 2 * c), (iw - c, c, r + 1 - c, c))
+        rows = ((ih - c, c, t, c), (c, ih - 2 * c, t + c, h - 2 * c), (0, c, b + 1 - c, c))   # image rows bottom-up
+        for sx, sw, dx, dw in cols:
+            for sy, sh, dy, dh in rows:
+                if dw > 0 and dh > 0:
+                    img.clip_draw(sx, sy, sw, sh, (dx + dw / 2) * px.K, px.HEIGHT - (dy + dh / 2) * px.K,
+                                  dw * px.K, dh * px.K)
+        if hot:
+            px.frame(l, t, r, b, HOT)
+        return "art"
+    kind = FALLBACK.get(name, "plate")
+    if kind == "plate":
+        import hud
+        hud.metal_plate(l, t, r, b)
+    elif kind == "paper":
+        px.rect(l, t, r, b, PAPER_C)
+        px.rect(l, b, r, b, PAPER_SHADE)              # the sheet's lower edge, a little darker
+        px.frame(l, t, r, b, PAPER_EDGE)
+    else:                                             # a wooden board: dark planks, a lit top
+        px.rect(l, t, r, b, WOOD)
+        px.frame(l, t, r, b, WOOD_EDGE)
+        px.rect(l + 1, t + 1, r - 1, t + 1, WOOD_LIT)
+        for y in range(t + 7, b - 2, 7):              # plank seams
+            px.rect(l + 2, y, r - 2, y, (46, 36, 28))
+    if hot:
+        px.frame(l, t, r, b, HOT)
+        px.frame(l - 1, t - 1, r + 1, b + 1, HOT)
+    return kind

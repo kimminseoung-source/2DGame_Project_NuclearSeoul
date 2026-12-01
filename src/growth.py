@@ -148,6 +148,12 @@ class Crystal:
         self.taken = False
 
 
+def key_fitted(grow, slot):
+    """The slot that took a part last (its "딸깍" press)."""
+    key = grow.slots.get(slot)
+    return key is not None and grow.picked and grow.picked[-1] == key
+
+
 class Growth:
     """One run's experience, cards and magazine (kept on the game as game.growth)."""
 
@@ -524,14 +530,20 @@ class Growth:
         initial in each fitted slot; it flashes orange the moment a part goes in ("딸깍")."""
         if "shot" not in game.hero.weapon:
             return
-        x, y = 154, 292
+        import hud                                    # 2026-12-01: inside the gun plate, bottom right
+        gl, gt, gr, gb = hud.gun_rect(game)
+        x, y = gl + 6, gt + 4
         lit = self.clock - self.fitted_at < 0.25
         for i, (slot, label) in enumerate(SLOTS):
             l = x + i * 22
+            if lit and key_fitted(self, slot):
+                y_slot = y + 1                        # 끼울 때 칸이 한 번 눌림
+            else:
+                y_slot = y
             key = self.slots[slot]
-            px.rect(l, y, l + 19, y + 11, PLATE)
-            px.frame(l, y, l + 19, y + 11, ORANGE if lit and key and GUN_CARDS[key]["slot"] == slot else PLATE_EDGE)
-            px.text(l + 10, y, GUN_CARDS[key]["name"][:2] if key else label[:1], PAPER if key else DIM, anchor="m")
+            px.rect(l, y_slot, l + 19, y_slot + 11, PLATE)
+            px.frame(l, y_slot, l + 19, y_slot + 11, ORANGE if lit and key and GUN_CARDS[key]["slot"] == slot else PLATE_EDGE)
+            px.text(l + 10, y_slot, GUN_CARDS[key]["name"][:2] if key else label[:1], PAPER if key else DIM, anchor="m")
         name, colour = AMMO[self.kind]
         l = x + 4 * 22 + 2
         px.rect(l, y + 2, l + 3, y + 9, colour)
@@ -539,15 +551,17 @@ class Growth:
 
     def draw_bar(self, game):
         """Experience: a ticked bar at the top (ART_BIBLE 6 막대), the level beside it."""
+        import hud                                    # 2026-12-01: a thin bar along the body plate's foot
+        bl, bt, br, bb = hud.body_rect(game)
         ticks = 30
-        l, t = 320 - ticks * 3 // 2 - 18, 4
-        px.rect(l - 3, t - 2, l + ticks * 3 + 30, t + 7, PLATE)
-        px.frame(l - 3, t - 2, l + ticks * 3 + 30, t + 7, PLATE_EDGE)
+        l, t = bl + 6, bb - 6
         share = self.xp / self.need()
+        full = share >= 0.97 and int(self.clock * 6) % 2      # 가득: 레벨업 직전 깜빡
         for i in range(ticks):
             x = l + i * 3
-            px.rect(x, t, x + 1, t + 4, GREEN if (i + .5) / ticks <= share else (26, 32, 38))
-        px.text(l + ticks * 3 + 6, t - 3, f"Lv{self.level + 1}", PAPER)
+            on = (i + .5) / ticks <= share
+            px.rect(x, t, x + 1, t + 1, GREEN_LIGHT if on and full else GREEN if on else (26, 32, 38))
+        px.text(br - 4, bb - 12, f"Lv{self.level + 1}", PAPER, anchor="r")
 
     def draw_reload(self, game):
         """The reload beside the sight (ART_BIBLE 7): a filling row of ticks."""

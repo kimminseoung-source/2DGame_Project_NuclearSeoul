@@ -45,7 +45,7 @@ def main():
 
     # the box area in screen pixels (canvas l=4,t=40 → x K)
     K = px.K
-    box = (4 * K, 40 * K, 140 * K, 92 * K)
+    box = (500 * K, 66 * K, 636 * K, 118 * K)   # 2026-12-01: top right (perf_hud.draw)
 
     def region_after_frame():
         perf_hud.step(g, 1 / 60, keys)

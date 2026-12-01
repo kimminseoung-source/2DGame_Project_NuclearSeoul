@@ -84,7 +84,7 @@ def text_lines(game):
 
 
 def draw(game):
-    """The box, top left under the HUD, when F8 turned it on."""
+    """The box, top right under the goal note, when F8 turned it on."""
     if not getattr(game.dev, "perf", False):
         return
     m = meter(game)
@@ -92,8 +92,8 @@ def draw(game):
     if not m.lines or now >= m.refresh_in:
         m.lines = text_lines(game)
         m.refresh_in = now + REFRESH
-    l, t = 4, 40
     w = max(px.width(s) for s, _ in m.lines) + 8
+    l, t = 636 - w, 66                    # 2026-12-01: top right under the goal note (the body plate is top left)
     px.rect(l, t, l + w, t + 4 + 12 * len(m.lines), BG)
     for i, (s, colour) in enumerate(m.lines):
         px.text(l + 4, t + 2 + 12 * i, s, colour)

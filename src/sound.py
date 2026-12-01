@@ -23,6 +23,12 @@ from settings import ROOT
 SOUNDS = ROOT / "assets" / "sounds"
 HEAR_RANGE = 420           # px: beyond this an effect at a position is silent
 MASTER = 0.8
+VOL = {"all": 1.0, "sfx": 1.0, "music": 1.0}   # 일시정지 > 설정 소리 크기 3줄 (2026-12-01, 0..1)
+
+
+def gain(kind):
+    """MASTER x the player's settings for "sfx" or "music" (the music layers and the ambience loop)."""
+    return MASTER * VOL["all"] * VOL[kind]
 TIDY = True                # 2026-11-29 정리 켬 (False = 예전처럼 다 냄: 전후 비교용)
 
 # 좀비 쪽 소리 무리: 이름 -> 무리
@@ -118,11 +124,11 @@ class Sounds:
         self.log.append((self.now, name, level))
         if len(self.log) > 2000:
             del self.log[:1000]
-        if wav is None or round(128 * MASTER * level) <= 0:
+        if wav is None or round(128 * gain("sfx") * level) <= 0:
             return
         channel = sdlmixer.Mix_PlayChannel(-1, wav.wav, 0)
         if channel >= 0:
-            sdlmixer.Mix_Volume(channel, round(128 * MASTER * level))
+            sdlmixer.Mix_Volume(channel, round(128 * gain("sfx") * level))
             if pan is not None:
                 sdlmixer.Mix_SetPanning(channel, *pan)
             else:
@@ -145,7 +151,7 @@ class Sounds:
 
     def set_channel(self, channel, share):
         try:
-            sdlmixer.Mix_Volume(channel, round(128 * MASTER * max(0.0, min(1.0, share))))
+            sdlmixer.Mix_Volume(channel, round(128 * gain("music") * max(0.0, min(1.0, share))))
         except Exception:
             pass
 
@@ -156,7 +162,7 @@ class Sounds:
             return
         channel = sdlmixer.Mix_PlayChannel(-1, wav.wav, -1)
         if channel >= 0:
-            sdlmixer.Mix_Volume(channel, round(128 * MASTER * min(1.0, volume)))
+            sdlmixer.Mix_Volume(channel, round(128 * gain("music") * min(1.0, volume)))
             self.ambience = (channel, volume)
 
     def hush(self, share):
@@ -164,4 +170,4 @@ class Sounds:
         self.hush_share = share
         if self.ambience is not None:
             channel, volume = self.ambience
-            sdlmixer.Mix_Volume(channel, round(128 * MASTER * min(1.0, volume * share)))
+            sdlmixer.Mix_Volume(channel, round(128 * gain("music") * min(1.0, volume * share)))
