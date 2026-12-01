@@ -1,0 +1,473 @@
+"""시작·일시정지·결과 화면, 상호작용 꼬리표, 처음 키 안내 (2026-12-01, UI_DESIGN_SPEC 5-3·5-4·5-5·5-7·5-8).
+
+The game itself (play.Game / pistol_hero.RedJacketGame) knows nothing of these screens: the App
+holds the game and decides each frame whether the world runs (playing), waits (paused, the result
+paper is down, the title) and what is laid over it. Everything is drawn on the 640 x 360 pixel
+canvas (pixel_ui) through ui.frame9, so GPT's drawn frames replace the stand-ins without code changes.
+
+- 시작 화면: dark screen + 「부산까지」 + 시작 / 설정 / 나가기. 시작 -> "치직… 부산까지" -> the game.
+  BUSAN_SKIP_TITLE=1 (or App(skip_title=True)) starts straight in the game (checks, trials).
+- 일시정지 (Esc): the world stops; 이어하기 / 설정 / 처음으로. 설정: 소리 3줄 + 화면 흔들림.
+- 결과 (죽음): the screen goes red-dark over RESULT_FADE s, a sheet of paper is laid down, its lines
+  are written RESULT_LINE_GAP s apart; 다시 (R too) / 처음으로.
+- 꼬리표: over the nearest thing F works on, "F 줍기" and so on; fades out over TAG_FADE s.
+- 처음 키 안내: the first run's first GUIDE_TIME s, bottom left; a line goes once its key is used.
+"""
+
+import os
+from math import hypot, sin
+
+import pico2d
+import sdl2
+
+import hud
+import perf_hud
+import pixel_ui as px
+import play
+import sound
+import supplies as supply_rules
+import ui
+from settings import DOT, HEIGHT
+
+RESULT_FADE = 1.4          # s: the screen goes red-dark after the death
+RESULT_LINE_GAP = 0.2      # s between the paper's lines
+INTRO_TIME = 1.8           # s of "치직… 부산까지" before the game starts
+TAG_FADE = 0.15            # s: the tag fades once nothing is near
+GUIDE_TIME = 30.0          # s: the first-run key guide
+VOL_STEP = 0.1
+
+INK = (34, 32, 30)                     # spec 3: 종이 위 잉크 #22201E
+PAPER = (230, 224, 210)
+DIM = (150, 150, 140)
+HOT = ui.HOT
+BLOOD = (184, 57, 44)
+
+GUIDE = (("move", "WASD 이동"), ("attack", "클릭 쏘기"), ("aim", "우클릭 정밀 조준"), ("reload", "R 장전"),
+         ("swap", "Q 칼"), ("rounds", "E 탄"), ("use", "F 상호작용"), ("roll", "Space 구르기"))
+GUIDE_KEYS = {sdl2.SDLK_w: "move", sdl2.SDLK_a: "move", sdl2.SDLK_s: "move", sdl2.SDLK_d: "move",
+              sdl2.SDLK_r: "reload", sdl2.SDLK_q: "swap", sdl2.SDLK_e: "rounds", sdl2.SDLK_f: "use",
+              sdl2.SDLK_SPACE: "roll"}
+
+BOARD_W, BOARD_H = 120, 22             # a menu board (canvas px)
+
+
+def boards(labels, top, x=320):
+    """[(label, (l, t, r, b))] for a column of menu boards centred on x."""
+    out = []
+    for i, label in enumerate(labels):
+        t = top + i * (BOARD_H + 6)
+        out.append((label, (x - BOARD_W // 2, t, x + BOARD_W // 2, t + BOARD_H)))
+    return out
+
+
+def inside(rect, cx, cy):
+    l, t, r, b = rect
+    return l <= cx <= r and t <= cy <= b
+
+
+def draw_boards(items, hover, pressed=None, clock=0.0):
+    """Wooden boards: the hovered one shakes a little with the accent edge, a pressed one sits 1 px down."""
+    for label, (l, t, r, b) in items:
+        hot = label == hover
+        dx = round(sin(clock * 30)) if hot else 0       # 올리면 판이 살짝 흔들림
+        dy = 1 if label == pressed else 0               # 누르면 "탁"
+        ui.frame9(l + dx, t + dy, r + dx, b + dy, "board", hot=hot)
+        px.text((l + r) // 2 + dx, t + 5 + dy, label, HOT if hot else PAPER, bold=True, anchor="m")
+
+
+def head_rate(game):
+    shots = getattr(game, "shots_fired", 0)
+    return (getattr(game, "head_hits", 0) / shots) if shots else 0.0
+
+
+def fitted_parts(game):
+    """The names of the parts in the gun slots (growth.py 총 카드), in slot order."""
+    grow = getattr(game, "growth", None)
+    if grow is None:
+        return []
+    import growth
+    return [growth.GUN_CARDS[k]["name"] for _, k in sorted(grow.slots.items(), key=lambda kv: [s for s, _ in growth.SLOTS].index(kv[0])) if k]
+
+
+def result_lines(game):
+    """The result paper's lines (label, value), from the run that just ended."""
+    secs = int(game.death_time)
+    parts = fitted_parts(game)
+    return [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"),
+            ("처치", f"{game.kills}"),
+            ("머리 명중률", f"{round(head_rate(game) * 100)}% ({game.head_hits}/{game.shots_fired})"),
+            ("끼운 부품", " · ".join(parts) if parts else "없음")]
+
+
+class App:
+    """The screens round one game. step(dt, keys) is one frame; event(e) takes one SDL event and
+    returns False when the window should close."""
+
+    def __init__(self, game, skip_title=None):
+        play.RESULT_SCREEN = True              # the result paper takes the death (no auto restart)
+        play.KEY_GUIDE = True                  # the key guide replaces the marks over the head
+        self.game = game
+        if skip_title is None:
+            skip_title = os.environ.get("BUSAN_SKIP_TITLE") == "1"
+        self.state = "play" if skip_title else "title"
+        self.paused = False
+        self.settings = False                  # the settings board (from the title or the pause)
+        self.clock = 0.0
+        self.intro = 0.0
+        self.mouse = (0, 0)                    # canvas px
+        self.pressed = None
+        self.result_at = None                  # self.clock when the death began
+        self.result_shown = None               # the lines, frozen when the paper is laid
+        self.tag = None                        # [text, x, y, alpha]
+        self.guide_on = True                   # only the first run
+        self.guide_t = 0.0
+        self.guide_used = set()
+        self.runs = 1 if skip_title else 0
+        self.quit = False
+        self.log = []                          # (clock, what) for the checks
+
+    # ---- menus ----
+    def title_boards(self):
+        return boards(("시작", "설정", "나가기"), 214)
+
+    def pause_boards(self):
+        return boards(("이어하기", "설정", "처음으로"), 150)
+
+    def result_boards(self):
+        return [(label, (x - 50, 288, x + 50, 288 + BOARD_H)) for label, x in (("다시", 270), ("처음으로", 370))]
+
+    def settings_rows(self):
+        """(key, label, (l, t, r, b)) of the settings board's rows."""
+        rows = [("all", "전체 소리"), ("sfx", "효과음"), ("music", "배경음"), ("shake", "화면 흔들림"), ("back", "뒤로")]
+        return [(k, label, (200, 120 + i * 26, 440, 120 + i * 26 + 20)) for i, (k, label) in enumerate(rows)]
+
+    def value_text(self, key):
+        if key == "shake":
+            return "켜기" if play.SHAKE_ON else "끄기"
+        if key == "back":
+            return ""
+        return f"{round(sound.VOL[key] * 100)}%"
+
+    def change(self, key, step):
+        if key == "shake":
+            play.SHAKE_ON = not play.SHAKE_ON
+        elif key in sound.VOL:
+            sound.VOL[key] = round(max(0.0, min(1.0, sound.VOL[key] + step * VOL_STEP)), 2)
+        elif key == "back":
+            self.settings = False
+        self.log.append((self.clock, f"setting {key}"))
+
+    def hover(self):
+        cx, cy = self.mouse
+        if self.settings:
+            items = [(k, r) for k, _, r in self.settings_rows()]
+        elif self.state == "title":
+            items = self.title_boards()
+        elif self.paused:
+            items = self.pause_boards()
+        elif self.result_shown is not None:
+            items = self.result_boards()
+        else:
+            return None
+        return next((label for label, r in items if inside(r, cx, cy)), None)
+
+    def choose(self, label, step=1):
+        """A board or row was clicked (or chosen with the keys)."""
+        self.log.append((self.clock, f"choose {label}"))
+        if self.settings:
+            self.change(label, step)
+            return
+        if label == "시작":
+            self.state, self.intro = "intro", 0.0
+            snd = self.game.sounds
+            snd.play("radio" if snd.has("radio") else "reload", 0.5)
+        elif label == "설정":
+            self.settings = True
+        elif label == "나가기":
+            self.quit = True
+        elif label == "이어하기":
+            self.paused = False
+        elif label == "처음으로":
+            self.paused = False
+            self.new_run()
+            self.state = "title"
+        elif label == "다시":
+            self.new_run()
+
+    def new_run(self):
+        self.game.reset()
+        self.result_at = self.result_shown = None
+        self.tag = None
+        if self.runs:                              # the key guide is the first run's only
+            self.guide_on = False
+        self.runs += 1
+
+    # ---- input ----
+    def key(self, key, keys=None):
+        """One key press. Returns True when the screens took it (the game must not see it)."""
+        g = self.game
+        if self.settings:
+            if key == sdl2.SDLK_ESCAPE:
+                self.settings = False
+            return True
+        if self.state == "title":
+            if key in (sdl2.SDLK_RETURN, sdl2.SDLK_SPACE):
+                self.choose("시작")
+            return True
+        if self.state == "intro":
+            return True
+        if self.result_shown is not None or (g.hero.dead and self.result_at is not None):
+            if key in (sdl2.SDLK_r, sdl2.SDLK_RETURN) and self.result_shown is not None:
+                self.choose("다시")
+            return True
+        if key == sdl2.SDLK_ESCAPE:
+            import dev_tools
+            if dev_tools.cancel_typing(g):
+                return True
+            if g.bag_open:
+                g.bag_open = False
+                return True
+            self.paused = not self.paused
+            self.log.append((self.clock, "pause" if self.paused else "resume"))
+            return True
+        if self.paused:
+            return True
+        if self.guide_on and key in GUIDE_KEYS:
+            self.guide_used.add(GUIDE_KEYS[key])
+        return False
+
+    def mouse_down(self, sx, sy, right=False):
+        """A press on the screens' boards. True when taken."""
+        self.mouse = px.to_canvas(sx, sy)
+        if self.state == "intro":
+            return True
+        label = self.hover()
+        blocking = self.settings or self.state == "title" or self.paused or self.result_shown is not None
+        if label is not None:
+            self.pressed = label
+            self.choose(label, -1 if right else 1)
+            return True
+        if blocking:
+            return True
+        if self.guide_on:
+            self.guide_used.add("aim" if right else "attack")
+        return False
+
+    def event(self, e, keys=None):
+        """One SDL event for the screens. Returns (taken, keep_running)."""
+        if e.type == sdl2.SDL_KEYDOWN:
+            return self.key(e.key, keys), not self.quit
+        if e.type == sdl2.SDL_MOUSEMOTION:
+            self.mouse = px.to_canvas(e.x, e.y)
+            return self.blocking(), True
+        if e.type == sdl2.SDL_MOUSEBUTTONDOWN:
+            return self.mouse_down(e.x, e.y, e.button == sdl2.SDL_BUTTON_RIGHT), not self.quit
+        if e.type == sdl2.SDL_MOUSEBUTTONUP:
+            self.pressed = None
+            return self.blocking(), True
+        if e.type == sdl2.SDL_MOUSEWHEEL:
+            return self.blocking(), True
+        return False, True
+
+    def blocking(self):
+        """The world takes no input (title, intro, pause, settings, the result paper)."""
+        return (self.state != "play" or self.paused or self.settings
+                or self.result_shown is not None)
+
+    # ---- frame ----
+    def world_runs(self):
+        return self.state == "play" and not self.paused and not self.settings and self.result_shown is None
+
+    def update(self, dt, keys):
+        g = self.game
+        self.clock += dt
+        if self.state == "intro":
+            self.intro += dt
+            if self.intro >= INTRO_TIME:
+                self.state = "play"
+                self.new_run()
+            return
+        if self.state != "play":
+            return
+        if g.hero.dead and self.result_at is None:
+            self.result_at = self.clock
+            self.log.append((self.clock, "death"))
+        if (self.result_at is not None and self.result_shown is None
+                and self.clock - self.result_at >= RESULT_FADE):
+            self.result_shown = result_lines(g)
+            self.paper_at = self.clock
+            self.log.append((self.clock, "result"))
+        if self.world_runs():
+            g.update(dt, keys)
+            if self.guide_on and not g.hero.dead:
+                self.guide_t += dt
+                if g.used & {"pick"}:
+                    self.guide_used.add("use")
+                if self.guide_t >= GUIDE_TIME or all(k in self.guide_used for k, _ in GUIDE):
+                    self.guide_on = False
+            self.update_tag(dt)
+
+    def step(self, dt, keys):
+        """One frame: update, clear, draw, show - timed for F8 like perf_hud.step."""
+        import time
+        m = perf_hud.meter(self.game)
+        t0 = time.perf_counter()
+        self.update(dt, keys)
+        t1 = time.perf_counter()
+        pico2d.clear_canvas()
+        self.draw()
+        t2 = time.perf_counter()
+        m.update_ms, m.draw_ms = (t1 - t0) * 1000, (t2 - t1) * 1000
+        m.record(t2, dt * 1000)
+        pico2d.update_canvas()
+
+    # ---- the tag (5-7) ----
+    def tag_target(self):
+        """(text, world x, world y, share or None) of the nearest thing F works on now, or None."""
+        g = self.game
+        hero = g.hero
+        if hero.dead or g.left or g.bag_open:
+            return None
+        if g.near_exit() and g.defense is None:
+            import area
+            l, b, r, t = area.EXIT
+            return "F 기차 기다리기", (l + r) / 2, t + 10, None
+        w = g.nearest_weapon()
+        if w is not None:
+            return "F 줍기", w[0], w[1] + 56, None
+        item = supply_rules.nearest(g.supplies, hero.x, hero.y)
+        if item is not None:
+            if item.kind == "ammo":
+                share = g.rummage[1] / supply_rules.RUMMAGE_TIME if g.rummage and g.rummage[0] is item else None
+                return "F 뒤지기", item.x, item.y + 56, share
+            return "F 줍기", item.x, item.y + 56, None
+        return None
+
+    def update_tag(self, dt):
+        now = self.tag_target()
+        if now is not None:
+            self.tag = [*now, 1.0]
+        elif self.tag is not None:
+            self.tag[4] -= dt / TAG_FADE
+            if self.tag[4] <= 0:
+                self.tag = None
+
+    def draw_tag(self):
+        g = self.game
+        if self.tag is None or not self.world_runs():
+            return
+        text, x, y, share, alpha = self.tag
+        k = g.zoom * DOT
+        cx = round((x - g.cam[0]) * k / px.K)
+        cy = round((HEIGHT - (y - g.cam[1]) * k) / px.K)
+        w = px.width(text, True) + 8
+        l, t = cx - w // 2, cy - 18
+        if alpha < 1:                                  # fading: only the outline is left for a moment
+            px.frame(l, t, l + w, t + 14, (*PAPER, round(255 * alpha)))
+            return
+        ui.frame9(l, t, l + w, t + 14, "tag")
+        px.text(cx, t + 1, text, INK, bold=True, anchor="m", outline=False)
+        if share is not None:                          # rummaging: a small ring fills beside it
+            hud.draw_ring(l + w + 9, t + 7, share, HOT)
+
+    # ---- the key guide (5-8) ----
+    def guide_lines(self):
+        return [label for k, label in GUIDE if k not in self.guide_used]
+
+    def draw_guide(self):
+        if not self.guide_on or not self.world_runs():
+            return
+        lines = self.guide_lines()
+        y = 300 - 12 * len(lines)
+        for label in lines:
+            px.text(8, y, label, (214, 208, 190))
+            y += 12
+
+    # ---- drawing ----
+    def draw(self):
+        g = self.game
+        if self.state in ("title", "intro"):
+            self.draw_title()
+            return
+        g.draw()
+        self.draw_tag()
+        self.draw_guide()
+        if self.result_at is not None:
+            self.draw_result()
+        if self.paused:
+            self.draw_pause()
+        if self.settings:
+            self.draw_settings()
+
+    def draw_title(self):
+        px.rect(0, 0, 639, 359, (18, 20, 24))
+        for i in range(0, 360, 4):                     # a faint ash grain, drifting down
+            y = (i + int(self.clock * 12)) % 360
+            px.rect((i * 53) % 640, y, (i * 53) % 640, y, (60, 62, 66))
+        if self.state == "intro":                      # 치직… 부산까지
+            a = min(1.0, self.intro / 0.4)
+            n = min(len("치직… 부산까지"), int(self.intro / (INTRO_TIME * 0.6) * 9) + 1)
+            px.rect(0, 0, 639, 359, (6, 6, 8, round(200 * a)))
+            jitter = 1 if int(self.clock * 20) % 3 == 0 else 0
+            px.text(320 + jitter, 170, "치직… 부산까지"[:n], PAPER, bold=True, anchor="m")
+            return
+        px.text(320, 90, "부산까지", PAPER, bold=True, anchor="m", scale=4)
+        px.rect(250, 150, 390, 150, (122, 96, 72))
+        if not self.settings:
+            draw_boards(self.title_boards(), self.hover(), self.pressed, self.clock)
+        else:
+            self.draw_settings()
+
+    def draw_pause(self):
+        px.rect(0, 0, 639, 359, (8, 10, 12, 150))     # the game laid dark
+        if self.settings:
+            return
+        ui.frame9(240, 120, 400, 240, "cloth")
+        px.text(320, 128, "멈춤", PAPER, bold=True, anchor="m")
+        draw_boards(self.pause_boards(), self.hover(), self.pressed, self.clock)
+
+    def draw_settings(self):
+        ui.frame9(184, 92, 456, 274, "cloth")
+        px.text(320, 100, "설정", PAPER, bold=True, anchor="m")
+        hover = self.hover()
+        for key, label, (l, t, r, b) in self.settings_rows():
+            hot = key == hover
+            ui.frame9(l, t, r, b, "board", hot=hot)
+            px.text(l + 8, t + 4, label, HOT if hot else PAPER)
+            value = self.value_text(key)
+            if key in sound.VOL:                        # a ticked bar for the level
+                for i in range(10):
+                    x = r - 104 + i * 6
+                    px.rect(x, t + 7, x + 3, t + 12, HOT if i < round(sound.VOL[key] * 10) else (40, 44, 50))
+                px.text(r - 8, t + 4, value, PAPER, anchor="r")
+            elif value:
+                px.text(r - 8, t + 4, value, PAPER, anchor="r")
+        px.text(320, 254, "클릭 올리기 · 우클릭 내리기", DIM, anchor="m")
+
+    def draw_result(self):
+        k = min(1.0, (self.clock - self.result_at) / RESULT_FADE)
+        px.rect(0, 0, 639, 359, (60, 6, 6, round(190 * k)))          # 천천히 붉게 어두워짐
+        if self.result_shown is None:
+            return
+        since = self.clock - self.paper_at
+        drop = max(0, round(30 * (1 - min(1.0, since / 0.25))))       # the paper is laid down
+        l, t, r, b = 200, 70 + drop, 440, 276 + drop
+        ui.frame9(l, t, r, b, "paper")
+        px.text(320, t + 10, "기록", INK, bold=True, anchor="m", outline=False)
+        px.rect(300, t + 25, 340, t + 25, BLOOD)
+        for i, (label, value) in enumerate(self.result_shown):
+            if since < 0.25 + RESULT_LINE_GAP * i:                    # 한 줄씩 0.2초 간격
+                break
+            y = t + 38 + i * 26
+            px.text(l + 14, y, label, (90, 80, 70), outline=False)
+            px.text(r - 14, y, value, INK, bold=True, anchor="r", outline=False)
+        if since >= 0.25 + RESULT_LINE_GAP * len(self.result_shown):
+            draw_boards(self.result_boards(), self.hover(), self.pressed, self.clock)
+            px.text(320, 314, "R 다시", DIM, anchor="m")
+
+    def lines_written(self):
+        """How many of the result lines are on the paper now (checks)."""
+        if self.result_shown is None:
+            return 0
+        since = self.clock - self.paper_at
+        return sum(1 for i in range(len(self.result_shown)) if since >= 0.25 + RESULT_LINE_GAP * i)

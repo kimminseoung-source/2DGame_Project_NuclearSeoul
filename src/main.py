@@ -18,6 +18,7 @@ from pico2d import pico2d as canvas
 import bag_screen
 import dev_tools
 import perf_hud
+import screens
 import ui
 from play import Game
 import growth
@@ -40,13 +41,14 @@ def bag_mouse(game, event):
 
 
 def main(window_x=None):
-    """Open the window and run the game loop (Esc quits)."""
+    """Open the window and run the game loop (Esc pauses; 나가기 on the title quits)."""
     pico2d.open_canvas(WIDTH, HEIGHT, sync=True)
     if window_x is not None:
         sdl2.SDL_SetWindowPosition(canvas.window, window_x, 120)
     sdl2.SDL_SetWindowTitle(canvas.window, "부산까지".encode("utf-8"))
     ui.enable_blending()
     game = Game()
+    app = screens.App(game)              # 시작·일시정지·결과 화면 (2026-12-01, BUSAN_SKIP_TITLE=1 건너뜀)
     last = pico2d.get_time()
     running = True
     while running:
@@ -57,14 +59,13 @@ def main(window_x=None):
         for event in pico2d.get_events():
             if event.type == sdl2.SDL_QUIT:
                 running = False
-            elif event.type == sdl2.SDL_KEYDOWN and event.key == sdl2.SDLK_ESCAPE:
-                if dev_tools.cancel_typing(game):
-                    pass                                 # Esc only cancels a number being typed
-                elif game.bag_open:
-                    game.bag_open = False          # Esc closes the bag first
-                else:
-                    running = False
-            elif event.type == sdl2.SDL_KEYDOWN:
+                continue
+            taken, keep = app.event(event, keys)       # Esc: pause (closes the bag / a typed number first)
+            if not keep:
+                running = False
+            if taken:
+                continue
+            if event.type == sdl2.SDL_KEYDOWN:
                 game.key_down(event.key, keys)
             elif event.type == sdl2.SDL_MOUSEBUTTONDOWN and dev_tools.click(
                     game, event.x, event.y, event.button == sdl2.SDL_BUTTON_RIGHT):
@@ -94,7 +95,7 @@ def main(window_x=None):
                 game.slow = False
                 game.right_release()                     # the gun is no longer aimed
 
-        perf_hud.step(game, dt, keys)                    # update + draw, timed for F8
+        app.step(dt, keys)                               # update + draw (+ the screens), timed for F8
     pico2d.close_canvas()
 
 

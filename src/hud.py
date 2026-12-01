@@ -67,11 +67,54 @@ NOTE_PAPER = (200, 192, 168)       # note.png's paper
 FOLD_SHADE = (150, 142, 120)       # the paper turned over
 
 
+# 2026-12-01 UI_DESIGN_SPEC 5-1: the body plate took the top left, so the goal note moved to the top right
+NOTE_X = 634 - 172                 # canvas x of the open note's left edge
+
+
 def note_rect(game):
     """The goal note on the pixel canvas (l, t, r, b): whole, or folded to a tab."""
     if game.note_folded:
-        return 6, 7, 6 + px.width("목표", True) + 18, 7 + 15
-    return 6, 7, 6 + 172, 7 + 46
+        return 634 - px.width("목표", True) - 18, 7, 634, 7 + 15
+    return NOTE_X, 7, NOTE_X + 172, 7 + 46
+
+
+# ---- HUD 배치 (2026-12-01, UI_DESIGN_SPEC 5-1): 몸 틀 왼쪽 위, 총 틀 오른쪽 아래 ----
+BODY_L, BODY_T = 6, 6              # canvas px (spec: margin 4 dots; the pixel canvas is 640 x 360)
+BODY_W, BODY_H = 146, 32
+GUN_R, GUN_B = 634, 354
+SLOT_W, SLOT_GAP = 20, 2
+
+
+def body_rect(game):
+    return BODY_L, BODY_T, BODY_L + BODY_W, BODY_T + BODY_H
+
+
+def gun_rect(game):
+    """The gun plate (l, t, r, b), bottom right: the part slots on top, the weapon row under them."""
+    w = game.hero.weapon
+    img = px.image(f"../weapons/{w['sprite']}.png")
+    gun = magazine_width(game) + 4 if "shot" in w else 0
+    row = img.w * 2 + 10 + max(px.width(w["name"]) + gun, px.width("Q 바꾸기"))
+    slots = 0
+    grow = getattr(game, "growth", None)
+    if grow is not None and "shot" in w:
+        import growth
+        if growth.GUN:
+            slots = 4 * (SLOT_W + SLOT_GAP) + 8 + px.width(growth.AMMO[grow.kind][0])
+    width = max(row, slots) + 12
+    height = 36 + (16 if slots else 0)
+    return GUN_R - width, GUN_B - height, GUN_R, GUN_B
+
+
+def hud_rects(game):
+    """The fighting HUD's boxes on the pixel canvas (checks: the share of the screen it covers)."""
+    rects = [body_rect(game), gun_rect(game), note_rect(game)]
+    items = bag_items(game)
+    if items:
+        n = len(items)
+        left = 320 - (n * 26 + (n - 1) * 4) // 2
+        rects.append((left, 313, left + n * 30, 351))
+    return rects
 
 
 def fold_mark(x, y, right):
@@ -100,20 +143,21 @@ def draw_hud(game):
     # (2026-11-16 "쪽지를 접고 펼 수 있게": open, it hid what was drawn over the hero in a corner)
     if game.note_folded:
         l, t, r, b = note_rect(game)
-        px.rect(l, t, r, b, NOTE_PAPER)
+        ui.frame9(l, t, r, b, "note") if ui.frame_image("note") else px.rect(l, t, r, b, NOTE_PAPER)
         px.rect(l, b, r, b, FOLD_SHADE)                               # the fold's shadow
         px.text(l + 4, t + 1, "목표", INK_C, bold=True, outline=False)
         fold_mark(r - 10, t + 2, right=True)
     else:
-        px.blit("note.png", 6, 7)
+        px.blit("note.png", NOTE_X, 7)
         defending = game.defense is not None
         goal = "기차가 올 때까지 버티기" if defending else f"{EXIT_NAME}로"
-        px.text(20, 15, goal, INK_C, bold=True, outline=False)
-        px.rect(20, 29, 20 + px.width(goal, True), 29, BLOOD)             # a pen underline
-        px.text(20, 32, "군인·시민을 지키기" if defending else "F로 기차 기다리기", PENCIL, outline=False)
-        fold_mark(162, 12, right=False)
+        nx = NOTE_X + 14
+        px.text(nx, 15, goal, INK_C, bold=True, outline=False)
+        px.rect(nx, 29, nx + px.width(goal, True), 29, BLOOD)             # a pen underline
+        px.text(nx, 32, "군인·시민을 지키기" if defending else "F로 기차 기다리기", PENCIL, outline=False)
+        fold_mark(NOTE_X + 156, 12, right=False)
     day = game.daylight                             # the hour, under the goal note
-    px.text(22, 50 if not game.note_folded else 30, f"{day.clock} {day.name}", LIGHT if day.light > 0.5 else (150, 170, 220))
+    px.text(632, 54 if not game.note_folded else 26, f"{day.clock} {day.name}", anchor="r", colour= LIGHT if day.light > 0.5 else (150, 170, 220))
     if game.defense is not None:                   # the station: time left until the train
         left = max(0, int(game.defense + 0.99))
         people = sum(1 for s in game.people if s.alive)
@@ -334,13 +378,14 @@ def draw_status(game):
     """Bottom left: health (number + a square pixel bar with the pale trail) and only the statuses
     that ask for something - bleeding (bandage), slowed - plus sneaking. Wounds are in the bag."""
     hero, cond = game.hero, game.condition
-    x, y = 14, 312
-    w = hero.weapon                                     # the weapon in hand, by the health
+    w = hero.weapon                                     # the weapon in hand: the gun plate, bottom right
     img = px.image(f"../weapons/{w['sprite']}.png")
-    wx = 160                                            # between the health bar and the quick slots
+    gl, gt, gr, gb = gun_rect(game)
+    kick = 1 if game.clock - getattr(game, "shot_at", -9) < 0.08 else 0   # 쏠 때 틀이 1도트 뒤로
+    gl, gr = gl + kick, gr + kick
     if BIBLE_HUD:                                       # the weapon on its own plate (ART_BIBLE 6)
-        gun = magazine_width(game) + 4 if "shot" in w else 0
-        metal_plate(wx - 6, y - 5, wx + img.w * 2 + 12 + max(px.width(w["name"]) + gun, px.width("Q 바꾸기")), y + 29)
+        ui.frame9(gl, gt, gr, gb, "gun")
+    wx, y = gl + 6, gb - 34
     px.blit(f"../weapons/{w['sprite']}.png", wx, y + 6, 2)
     px.text(wx + img.w * 2 + 4, y + 2, w["name"], LIGHT)
     if "shot" in w and BIBLE_HUD:                       # the rounds on the plate (not by the cursor)
@@ -350,8 +395,11 @@ def draw_status(game):
     px.text(wx + img.w * 2 + 4, y + 16, "Q 바꾸기", GREY_C)
     pct = max(0, round(hero.hp / HERO_HP * 100))
     shown, trail = health_shares(game)
+    bl, bt, br, bb = body_rect(game)
+    jolt = round(health_shake(game) / 2)                # 맞으면 몸 틀이 1~2도트 덜컹
+    x, y = bl + 6 + jolt, bt + 4
     if BIBLE_HUD:                                       # ART_BIBLE 6: a metal plate, a ticked bar
-        metal_plate(x - 6, y - 5, x + 134, y + 25)
+        ui.frame9(bl + jolt, bt, br + jolt, bb, "hud")
         px.text(x, y, f"{pct}", PAPER if pct > 50 else BIBLE_AMBER if pct > 25 else BIBLE_RED, bold=True, scale=2)
         tick_bar(x + px.width(f"{pct}", True) * 2 + 6 + health_shake(game), y + 8, HP_TICKS, shown, trail,
                  ghosts=game.hp_ghosts)
@@ -364,7 +412,7 @@ def draw_status(game):
         if shown > 0.005:
             px.rect(bx, by, bx + max(0, int(bw * shown) - 1), by + 4, BLOOD)
             px.rect(bx, by, bx + max(0, int(bw * shown) - 1), by, (210, 80, 64))    # 1 px highlight
-    ix, sy = x - 2, y + 30                      # the status line under the number
+    ix, sy = bl + 2, bb + 4                     # the status line under the body plate
     shown_states = []
     if cond.bleeding:
         shown_states.append(("drop", "출혈", (226, 120, 100)))

@@ -409,7 +409,7 @@ def main():
     h.hp = 100.; g.clock += 2; hud.health_shares(g); g.clock += 1; hud.health_shares(g)
     h.hp = 60.; g.clock += .1
     pico2d.clear_canvas(); g.draw(); img = grab()
-    whites = sum(1 for x in range(0, WIDTH // 3) for y in range(HEIGHT - 120, HEIGHT) if img.getpixel((x, y)) == hud.HP_TRAIL_C)
+    whites = sum(1 for x in range(0, WIDTH // 3) for y in range(0, 120) if img.getpixel((x, y)) == hud.HP_TRAIL_C)   # 2026-12-01 몸 틀 왼쪽 위
     ok(whites > 0, f"하얀 깎인 칸 그림 {whites}점")
 
     # ---- 2026-11-29: the bullet seen flying, the spread an angle (farther = more) ----
