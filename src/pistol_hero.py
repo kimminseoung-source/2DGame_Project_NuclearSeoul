@@ -61,6 +61,14 @@ SPREAD_REF = 150.        # world px: spread_now() is the stray this far out (abo
 BULLET_SPEED = 2600.     # world px/s the drawn bullet flies (the hit is settled at once - see Bullet)
 BULLET_LEN = 26.         # world px of its streak
 BULLET_HEAD, BULLET_TAIL = (242, 181, 68), (217, 130, 43)   # ART_BIBLE 불빛 #F2B544 -> #D9822B
+# 사격 손맛 A/B 시험 (2026-12-01, docs/plans/2026-12-01_사격손맛_AB.md). 기본(빈 값)은 지금 게임 그대로.
+#  A = 총 끝만 1px 반동 + 탄 빛줄기 (섬광·탄피·발사음·명중 튐·조준점 벌어짐 없음)
+#  B = 작은 반동 + 같은 프레임에 총 끝 작은 섬광(앞으로 향함)·탄피·발사음·명중 튐·조준점 벌어짐
+# 피해·명중률·탄약·자세는 셋 다 같다. 켜기: set SHOT_FEEL=A 또는 B (tools/run_shot_feel_ab.cmd)
+import os
+SHOT_FEEL = os.environ.get("SHOT_FEEL", "").upper()
+FLASH_TIME, FLASH_LEN, FLASH_C, FLASH_CORE = .05, 11., (242, 181, 68), (255, 246, 220)  # B: 3프레임, 불빛 #F2B544
+POP_TIME, POP_R, POP_C = .06, 3, (255, 214, 150)    # B: 맞은 자리의 짧은 튐
 HIT_SPRAY, HIT_BITS = 10, 4   # drops of blood / bits of flesh a bullet's hit throws on along the shot
 LEVEL_SLOW = .25         # 손맛 ②: the world runs at this share while the level-up light spreads
 # 손맛 ⑦ the hush after a big fight: this many put down within HUSH_WINDOW s, then HUSH_CALM s with
@@ -316,6 +324,41 @@ class Casing:
                               int(214 * fade), int(170 * fade), int(70 * fade), filled=True)
 
 
+class MuzzleFlash:
+    """B: a small flash at the gun end, pointing along the shot, gone in FLASH_TIME (no red burst
+    over the hero). Silenced: the core only, shorter."""
+    def __init__(self, x, y, ux, uy, small=False):
+        self.x, self.y, self.ux, self.uy, self.small, self.age = x, y, ux, uy, small, 0.
+
+    def update(self, dt):
+        self.age += dt
+        return self.age < FLASH_TIME * (.67 if self.small else 1)
+
+    def draw(self, cam_x, cam_y):
+        x, y = self.x - cam_x, self.y - cam_y
+        p = self.age / FLASH_TIME
+        if not self.small:
+            n = FLASH_LEN * (1 - .5 * p)
+            nx, ny = -self.uy, self.ux
+            for side, k in ((0, 1.), (1, .55), (-1, .55)):
+                pico2d.draw_line(x, y, x + self.ux * n * k + nx * side * 3, y + self.uy * n * k + ny * side * 3, *FLASH_C)
+        pico2d.draw_circle(x + self.ux * 2, y + self.uy * 2, 1 if self.small else 2, *FLASH_CORE, filled=True)
+
+
+class HitPop:
+    """B: where the bullet went in, a quick bright pop in the same frame as the shot."""
+    def __init__(self, x, y):
+        self.x, self.y, self.age = x, y, 0.
+
+    def update(self, dt):
+        self.age += dt
+        return self.age < POP_TIME
+
+    def draw(self, cam_x, cam_y):
+        r = max(1, round(POP_R * (1 - self.age / POP_TIME) + .5))
+        pico2d.draw_circle(self.x - cam_x, self.y - cam_y, r, *POP_C, filled=True)
+
+
 def gun_in_hand(hero):
     return bool(hero.weapon.get("shot"))
 
@@ -481,7 +524,10 @@ class RedJacketGame(Game):
             aimed = weapons.part_at(struck, *self.mouse_world(*self.aim)) if self.aim[0] is not None else None
             part = aimed if aimed in ("head", "torso") else weapons.bullet_part(struck, ox, oy, ux, uy, at)
             slash["aim"] = (struck, part)
-            self.bullet_hit_fx(struck, part, ox, oy, ux, uy, at, aimed is not None)
+            if SHOT_FEEL != "A":
+                self.bullet_hit_fx(struck, part, ox, oy, ux, uy, at, aimed is not None)
+            if SHOT_FEEL == "B":
+                self.effects.append(HitPop(*self.hit_point(struck, ux)))
         if struck is not None and pierce:
             behind = []                              # 관통탄: the next ones on the line behind it
             for z in self.zombies:
@@ -499,22 +545,27 @@ class RedJacketGame(Game):
                 at = max(at, behind[min(len(behind), pierce) - 1][0])
         if self.growth is not None:
             self.growth.shots += 1
-        self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at, line=False))   # the muzzle flash
         self.bullets.append(Bullet(ox, oy, ux, uy, at, kind))   # the bullet seen flying (손맛, 2026-11-29)
-        self.effects.append(Spark(ox, oy, big=not silenced))   # 소음기: a small flash
+        if SHOT_FEEL == "B":
+            self.effects.append(MuzzleFlash(ox, oy, ux, uy, small=silenced))
+        elif SHOT_FEEL != "A":
+            self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at, line=False))   # the muzzle flash
+            self.effects.append(Spark(ox, oy, big=not silenced))   # 소음기: a small flash
         cases = [e for e in self.effects if isinstance(e, Casing)]
         if len(cases) >= CASE_MAX:                   # 손맛 ⑨: they pile up, the oldest goes past 50
             drop = {id(e) for e in cases[:len(cases) - CASE_MAX + 1]}
             self.effects = [e for e in self.effects if id(e) not in drop]
-        self.effects.append(Casing(ox - 10 * hero.facing, oy - 4, -hero.facing, hero.y + 2))
-        self.sounds.play("shot", .35 if silenced else 1.)     # 소음기: "퍽" (the shot, quiet)
+        if SHOT_FEEL != "A":
+            self.effects.append(Casing(ox - 10 * hero.facing, oy - 4, -hero.facing, hero.y + 2))
+            self.sounds.play("shot", .35 if silenced else 1.)     # 소음기: "퍽" (the shot, quiet)
         kick = shot["recoil"]                       # the gun in hand's kick (its table)
         self.hitstop = max(self.hitstop, kick["hitstop"])
         if kick["shake"] > 0 and (kick["shake"] >= self.shake_amp or self.shake <= 0):   # 0 since 2026-11-28
             self.shake, self.shake_amp, self.shake_len = kick["shake_time"], kick["shake"], kick["shake_time"]
             self.shake_dir = (-ux, -uy)              # the scene jumps back toward the shooter
         self.pistol_look.kick = GUN_KICK_TIME        # the gun end jumps back...
-        self.sight_bloom = min(SIGHT_MAX, self.sight_bloom + SIGHT_KICK * (grow.bloom_k() if grow else 1.))   # ...and the sight opens
+        if SHOT_FEEL != "A":
+            self.sight_bloom = min(SIGHT_MAX, self.sight_bloom + SIGHT_KICK * (grow.bloom_k() if grow else 1.))   # ...and the sight opens
         slash["last"] = self.ammo <= 0               # the magazine's last round (손맛 ①)
         if self.senses:
             self.make_noise(shot["noise"])
@@ -599,6 +650,11 @@ class RedJacketGame(Game):
         self.effects.append(Blood(z.x, z.y, ang, HIT_SPRAY, infected=True, owner=z, height=up))
         self.effects.append(Blood(z.x, z.y, ang, HIT_BITS, infected=True, owner=z, height=up, size=(2, 3),
                                   speed=(90, 190), spread=.35, dark=True))
+
+    def hit_point(self, z, ux):
+        """World point where the bullet went into z (bullet_hit_fx's height)."""
+        hz = getattr(self, "last_hit_fx", None)
+        return z.x - ux * 4, z.y + (hz[1] if hz and hz[0] is z else 20)
 
     def wound_fx(self, z, zx, zy, sx, sy):
         """A gun's hit that does not drop it: its blood came from bullet_hit_fx; the sound and flash stay."""
