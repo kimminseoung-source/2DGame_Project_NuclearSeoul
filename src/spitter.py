@@ -170,9 +170,9 @@ class Spitter(Zombie):
     def speed(self):
         return 46.0  # no discovery sprint for this heavy mutant
 
-    def hurt(self, from_x, from_y, damage=1, part='torso', push=55, stagger=False):
+    def hurt(self, from_x, from_y, damage=1, part='torso', push=55, stagger=False, shot=False):
         # Prototype has no crawler sheet; leg hits interrupt instead of making a fake crawl.
-        return super().hurt(from_x, from_y, damage, 'torso' if part == 'legs' else part, push, stagger)
+        return super().hurt(from_x, from_y, damage, 'torso' if part == 'legs' else part, push, stagger, shot=shot)
 
     def update(self, dt, hero, game):
         if self.state in ('windup', 'strike', 'recover'):
