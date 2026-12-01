@@ -109,7 +109,23 @@ BURST_SHOTS, BURST_PACE = 3, 0.5
 HOLLOW_FLINCH, HOLLOW_GAP = 1.0, 3.0
 AP_PIERCE, AP_TORSO = 1, 6
 LASER_RED = (230, 40, 36)
+# 총 부품·탄 아이콘 (2026-12-01, assets/ui/icons/README.md): 11px = HUD 칸, 24px = 레벨업 카드.
+# 정수 배(1캔버스px = K화면px)로만 그린다. 파일이 없으면 예전 글자 표시로 대신한다.
+ICONS = {"silencer": "muzzle_suppressor", "barrel": "muzzle_long_barrel", "bigmag": "mag_extended",
+         "tactical": "mag_tactical", "dualmag": "mag_taped", "laser2": "sight_laser", "reflex": "sight_reflex",
+         "rapid": "trigger_auto", "burst": "trigger_burst", "normal": "ammo_normal", "hollow": "ammo_hollow",
+         "ap": "ammo_ap"}
+
+
+def icon(key, size, x, y):
+    """Draws the card/ammo key's icon (size 11 or 24) top-left at canvas (x, y); False if there is none."""
+    name = ICONS.get(key)
+    if name is None or not (px.ROOT / "assets/ui/icons" / str(size) / f"{name}.png").exists():
+        return False
+    px.blit(f"icons/{size}/{name}.png", x, y)
+    return True
 CARDS = {**CARDS_OLD, **MUTATIONS, **GUN_CARDS}   # every key known (taken, names); pool() is what is dealt
+GUN_XP_FIRST, GUN_XP_STEP = 6, 3   # 2026-12-01 마무리: 시험판(4,1) -> 실제. 첫 ~25초, 6분 6~7번 (처치 0.25~0.3/초 가정: 6,15,27,42,60,81,105)
 TRIAL_XP_FIRST, TRIAL_XP_STEP = 4, 1  # trial: 4,5,6,7,8 crystals -> all five in ~30 kills (<6 min)
 LAST_PUSH = 2.0                       # 마지막 한 발: the kill push x this on top of play.LAST_SHOT_PUSH
 ADREN_TIME, ADREN_SPEED = 3.0, 1.2    # 아드레날린
@@ -204,7 +220,7 @@ class Growth:
     # ---- numbers ----
     def need(self):
         if MUTATION or GUN:
-            return int(round(TRIAL_XP_FIRST + TRIAL_XP_STEP * self.level))
+            return int(round(GUN_XP_FIRST + GUN_XP_STEP * self.level))
         return int(round(XP_FIRST + XP_STEP * self.level))
 
     def mag(self):
@@ -541,13 +557,17 @@ class Growth:
             else:
                 y_slot = y
             key = self.slots[slot]
-            px.rect(l, y_slot, l + 19, y_slot + 11, PLATE)
-            px.frame(l, y_slot, l + 19, y_slot + 11, ORANGE if lit and key and GUN_CARDS[key]["slot"] == slot else PLATE_EDGE)
-            px.text(l + 10, y_slot, GUN_CARDS[key]["name"][:2] if key else label[:1], PAPER if key else DIM, anchor="m")
+            px.rect(l, y_slot, l + 19, y_slot + 12, PLATE)   # 12: the 11px icon inside the frame
+            px.frame(l, y_slot, l + 19, y_slot + 12, ORANGE if lit and key and GUN_CARDS[key]["slot"] == slot else PLATE_EDGE)
+            if not (key and icon(key, 11, l + 4, y_slot + 1)):
+                px.text(l + 10, y_slot, GUN_CARDS[key]["name"][:2] if key else label[:1], PAPER if key else DIM, anchor="m")
         name, colour = AMMO[self.kind]
         l = x + 4 * 22 + 2
-        px.rect(l, y + 2, l + 3, y + 9, colour)
-        px.text(l + 6, y, name, colour)
+        if icon(self.kind, 11, l, y + 1):
+            px.text(l + 13, y, name, colour)
+        else:
+            px.rect(l, y + 2, l + 3, y + 9, colour)
+            px.text(l + 6, y, name, colour)
 
     def draw_bar(self, game):
         """Experience: a ticked bar at the top (ART_BIBLE 6 막대), the level beside it."""
@@ -635,5 +655,6 @@ class Growth:
                 x = (l + r) // 2 - card["max"] * 5 + k * 10
                 col = PAPER if k < lv else ORANGE if k == lv else (60, 66, 74)
                 px.rect(x, t + 30, x + 6, t + 34, col)
-            px.text((l + r) // 2, t + 44, card["text"][lv], PAPER, anchor="m")
+            pic = GUN and icon(key, 24, (l + r) // 2 - 12, t + 23)   # 24px, under the name
+            px.text((l + r) // 2, t + (52 if pic else 44), card["text"][lv], PAPER, anchor="m")
             px.text((l + r) // 2, b - 18, f"[{i + 1}]", DIM, anchor="m")
