@@ -18,16 +18,16 @@ from infected import CRAWLER_SHARE, SEEN_BEFORE_STRIKE, Zombie  # SEEN_...: the 
 ON = False                   # src/main.py turns it on for the real game; off: the old fixed starts
                              # + director arrivals through entrances (what the older checks expect)
 CHASE = False                # extras come straight for the hero (2026-11-27 안; 2026-11-29 끔: they look about)
-CAP = 6                      # extras alive at once (was 20 rising to 40)
-EVERY = (14.0, 22.0)         # s between extras while the hero lingers (was 3-5 s always)
+CAP = 10                     # extras alive at once (12-01: was 6; 11-27: 20 rising to 40)
+EVERY = (9.0, 15.0)          # s between extras while the hero lingers (12-01: was 14-22; 11-27: 3-5 always)
 FIRST_IN = 4.0               # s from the pressure starting to the first extra
 STAY_CELL = 360              # px: the square the hero "stays" in
-STAY_AFTER = 45.0            # s in one square before extras start coming
+STAY_AFTER = 35.0            # (12-01: was 45) s in one square before extras start coming
 SHOT_WINDOW = 20.0           # s back that shots are counted
 SHOTS_CALL = 6               # shots inside SHOT_WINDOW that call a pack (the pistol starts with 3)
 PACK_ON = True               # gunshot packs (2026-11-29: on again, only past SHOTS_CALL)
 PACK_OVER = 2                # a pack may go this far past CAP
-PACK = (2, 3)                # infected in a gunshot pack (was 3-5)
+PACK = (3, 4)                # infected in a gunshot pack (12-01: was 2-3)
 PACK_COOLDOWN = 25.0         # s before another pack (was 12)
 PACK_DELAY = 1.2             # s from the warning scream to the pack stepping in (the tell)
 PACK_SPREAD = 36             # px the pack stands around its spot
@@ -108,7 +108,12 @@ class Spawner:
                         kind = k
                         break
                     roll -= share
-                z = Zombie(game.zombie_look, x, y, crawler=kind != "lying" and random.random() < CRAWLER_SHARE)
+                far = hypot(x - hx, y - hy) > zombie_places.RANGED_CLEAR
+                if far and random.random() < zombie_places.RANGED_SHARE:     # a ranged spitter (12-01)
+                    from spitter import Spitter
+                    z, kind = Spitter(game.spitter_look, x, y), "ranged"
+                else:
+                    z = Zombie(game.zombie_look, x, y, crawler=kind != "lying" and random.random() < CRAWLER_SHARE)
                 if kind == "lying":
                     z.prone = False                           # lies down, gets up on its legs
                     z.lie_down()
