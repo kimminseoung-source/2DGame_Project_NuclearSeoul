@@ -22,6 +22,7 @@ from director import Director
 from daylight import Daylight
 import daylight as daylight_rules
 import mood_fx
+import music
 import perf_hud
 import survivors
 import weapons
@@ -49,6 +50,7 @@ from settings import (CHEST, EXPOSURE_FALL, EXPOSURE_ON, EXPOSURE_RISE, HEIGHT, 
                       ZOOM_DEFAULT, ZOOM_STEPS, AREA_DIR, DOT, DOT_LOOK, LOOK_SUFFIX)
 import dodge_fx
 from slash_fx import BLOOD_INFECTED, Blood, Crescent, Spark, SpriteFx, Streak, Tracer, draw_stains
+import sound
 from sound import Sounds
 import supplies as supply_rules
 HEAD_HITSTOP = 0.06              # s the game stalls on a head shot/blow that ends one (2026-11-27)
@@ -83,6 +85,9 @@ MUFFLED_OFFSET = 55          # px a sound heard through a wreck is misplaced by 
 
 DEATH_SUMMARY = 2.2          # s the short "how you died" card shows before the area restarts
 HUD_PAD = 40                 # world px the HUD bar covers at the top of the screen
+GROAN_EVERY = (14.0, 28.0)   # s: 서성이는 좀비 하나가 신음할 수 있는 간격 (2026-11-29 소리 정리)
+GROAN_NEAR = 170             # px: 이 안의 서성이는 좀비만 신음
+
 
 
 class Game:
@@ -138,7 +143,7 @@ class Game:
         self.standing = [(b[1], "block", (b, img, area.building_at((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)))
                          for b, look, img in zip(BLOCKS, BLOCK_LOOKS, self.wreck_imgs)
                          if look not in ("building", "wall", "window")]
-        self.sounds.loop("ai_wind_ruins", 0.35)            # the area's ambience (AI-made, if present)
+        self.music = music.Music(self.sounds)              # 상황별 배경음: 바람·긴장·전투 층 (2026-11-29)
         fixed = random.Random(4)            # the same cracks every time, without fixing the game's own luck
         self.cracks = [(fixed.uniform(0, ROOM_W), fixed.uniform(0, ROOM_H), fixed.uniform(-1, 1))
                        for _ in range(70)]
@@ -240,6 +245,32 @@ class Game:
             self.zoom = ZOOM_STEPS[i]
             self.cam = [self.hero.x - self.view_w / 2, self.hero.y - self.view_h / 2]
             self.clamp_camera()
+
+    def zombie_voice(self, z, before, steps, dt):
+        """좀비 소리 정리 (2026-11-29, docs/plans/2026-11-29_상황별_배경음.md): 쫓을 때 신음 없음(배경음이
+        대신), 서성일 때 GROAN_NEAR 안에서만 아주 드물게, 발견하면 으르렁 한 번, 공격 예고는 그대로,
+        발소리는 아주 가까울 때만(sound.RANGE). 상한·합치기·거리·팬은 sound.py."""
+        if not z.alive:
+            return
+        hero = self.hero
+        if z.state in infected.CALM:
+            z.growled = False                                  # 다시 발견하면 또 한 번
+            z.groan_in = getattr(z, "groan_in", random.uniform(*GROAN_EVERY)) - dt
+            if z.groan_in <= 0:
+                z.groan_in = random.uniform(*GROAN_EVERY)
+                if hypot(z.x - hero.x, z.y - hero.y) <= GROAN_NEAR:
+                    self.sounds.play(random.choice(("ai_infected_groan_1", "ai_infected_groan_2")), 0.35,
+                                     at=(z.x, z.y))
+        if z.state != before:
+            if z.state == "chase" and before in ("alert", "search", "rise") + infected.CALM:
+                z.rush = infected.RUSH_TIME                    # ... and runs at him
+            if z.state in ("alert", "chase", "poised") and not getattr(z, "growled", False):
+                z.growled = True
+                self.sounds.play("alert", 0.75, at=(z.x, z.y))  # 발견: 으르렁 한 번
+            elif z.state == "windup":
+                self.sounds.play("warn", 0.8, at=(z.x, z.y))
+        elif int(z.walk) != steps:
+            self.sounds.play("infected_step", 0.3, at=(z.x, z.y))
 
     def hero_struck(self, from_x, from_y):
         """손맛 (2026-11-28 "ㅇㅇ"): a short "윽" and the hero's drawing sways away from the blow for
@@ -842,6 +873,7 @@ class Game:
         if hero.ready is not None and hero.charge >= 1.0:
             self.used.add("charge")
         self.sounds.listener = (hero.x, hero.y)
+        self.sounds.now = self.clock
         if self.slow != self.was_slow and not hero.dead:
             self.sounds.play("slow_in" if self.slow else "slow_out", 0.6)
         self.was_slow = self.slow
@@ -997,22 +1029,25 @@ class Game:
                     self.message = f"{prey.name}이 쓰러졌다"
                     self.director.person_fell()
                 event = None
-            if z.alive and z.state in ("chase", "search", "poised"):   # they groan as they come
-                z.groan_in = getattr(z, "groan_in", random.uniform(0.5, 3.0)) - world_dt
-                if z.groan_in <= 0:
-                    self.sounds.play(random.choice(("ai_infected_groan_1", "ai_infected_groan_2")), 0.55,
-                                     at=(z.x, z.y))
-                    z.groan_in = random.uniform(3.0, 7.0)
-            if z.state != state:
-                if z.state == "chase" and state in ("alert", "search", "rise") + infected.CALM:
-                    z.rush = infected.RUSH_TIME                               # ... and runs at him
-                    self.sounds.play("ai_infected_scream", 0.6, at=(z.x, z.y))
-                elif z.state == "windup":
-                    self.sounds.play("warn", 0.9, at=(z.x, z.y))
-                elif z.state == "alert":
-                    self.sounds.play("alert", 0.8, at=(z.x, z.y))
-            elif z.alive and int(z.walk) != steps:
-                self.sounds.play("infected_step", 0.35, at=(z.x, z.y))
+            if sound.TIDY:
+                self.zombie_voice(z, state, steps, world_dt)
+            else:
+                if z.alive and z.state in ("chase", "search", "poised"):   # they groan as they come
+                    z.groan_in = getattr(z, "groan_in", random.uniform(0.5, 3.0)) - world_dt
+                    if z.groan_in <= 0:
+                        self.sounds.play(random.choice(("ai_infected_groan_1", "ai_infected_groan_2")), 0.55,
+                                         at=(z.x, z.y))
+                        z.groan_in = random.uniform(3.0, 7.0)
+                if z.state != state:
+                    if z.state == "chase" and state in ("alert", "search", "rise") + infected.CALM:
+                        z.rush = infected.RUSH_TIME                               # ... and runs at him
+                        self.sounds.play("ai_infected_scream", 0.6, at=(z.x, z.y))
+                    elif z.state == "windup":
+                        self.sounds.play("warn", 0.9, at=(z.x, z.y))
+                    elif z.state == "alert":
+                        self.sounds.play("alert", 0.8, at=(z.x, z.y))
+                elif z.alive and int(z.walk) != steps:
+                    self.sounds.play("infected_step", 0.35, at=(z.x, z.y))
             if event == "hit" and not hero.invulnerable and not hero.dead and not self.dev.god:
                 self.sounds.play("hurt", 1.0)
                 self.hero_struck(z.x, z.y)
@@ -1069,10 +1104,13 @@ class Game:
         if hero.dead > DEATH_SUMMARY:
             self.reset()
             return
-        self.siren_in -= real_dt
-        if self.siren_in <= 0:                             # a siren far away now and then
-            self.sounds.play("ai_siren_far", 0.25)
-            self.siren_in = random.uniform(30, 50)
+        if sound.TIDY:                                     # 상황별 배경음 (먼 사이렌도 music.py가 조용할 때만)
+            self.music.update(real_dt, self)
+        else:
+            self.siren_in -= real_dt
+            if self.siren_in <= 0:                         # a siren far away now and then
+                self.sounds.play("ai_siren_far", 0.25)
+                self.siren_in = random.uniform(30, 50)
         self.update_people(world_dt)
         if self.defense is not None and not hero.dead:
             self.defense -= world_dt
