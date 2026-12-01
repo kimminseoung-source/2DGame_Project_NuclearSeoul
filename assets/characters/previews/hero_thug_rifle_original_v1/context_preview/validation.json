@@ -1,0 +1,1062 @@
+{
+  "status": "ART_CONTEXT_COMPARISON_ONLY_NOT_INTEGRATED",
+  "actual_game_draw": true,
+  "hidden_window": true,
+  "src_sha_unchanged": true,
+  "src_sha_before": {
+    "src\\area.py": "f5074c48e33d1a290c1d129b2b930d14e9d17be31e4045c6c3ad7ed8aa4fe8a8",
+    "src\\attack_tells.py": "51aa724d75fb03758313d1201549bd5b9fc1fcb9ee428ef37345ecc338ea170d",
+    "src\\bag_grid.py": "e6d2ed0f787446dd9c21ff98bb563e3a4fa8b467c9bf8cd3e9117f0de0c3e5ac",
+    "src\\bag_screen.py": "a84bacad3867f78a59be725c14102afe9558af13b544ce692d1c969e5405f2b0",
+    "src\\character_look.py": "68761ca801e0e0b51286eddc76eed966ef5f2f99ecb9eabe6bd9a4572af27eb6",
+    "src\\condition.py": "7dc383c2134f40eb194daa835175b89b9a6bc49b63be769471c0ee8383354058",
+    "src\\daylight.py": "9d39abe7e17fe6f05fc39765f5ce814a744a97feb211d8c09a666c53aa438b68",
+    "src\\dev_tools.py": "c71b6926c522594af7c693236831d5ad8ef6e5ef2ea435f1fee207efae3a602e",
+    "src\\director.py": "0e79655a10933f8ee627a23d2b067f84e5342adf70c06725c4f8b1be02810e88",
+    "src\\dodge_fx.py": "88e4e36af7f22dbddf3eecf04e2ab399bd2e774b15e81a46efe0c022edf20e10",
+    "src\\ground_marks.py": "941b5c63a6816e7ab44d8b3e8cf756c9a9d1ccf18c14b9d5c4caa77de68adfe4",
+    "src\\growth.py": "c041b0c20748b5f274658a8cb600b22d71d7380c53c4fd5e95be57e4a355d09c",
+    "src\\hero.py": "890f596dba1b437878d94c950b23fb4b999a6b61bf012f973029fbb633ba76e5",
+    "src\\hud.py": "3fe91e2e475b648d6dd5d09df1975fedde51d5c81eb4c089dd0aae44cf9defd3",
+    "src\\infected.py": "a1525a8aa9dc00f56eafd86fe4fb9cf30cab2e44a2b29e67cb54dec4c61059be",
+    "src\\item_ui.py": "141f8e20bb0f5f0550ab81e5a0c4c7d4d2a57e3535087daba18d2d7f6c91a905",
+    "src\\main.py": "4fa94f5b4dfd371e48247fe20ffe3215104c69e85096c15a6b47c5504e5887c8",
+    "src\\mood_fx.py": "a0d10e3cad8428230d9cd9f1f0dda4ce239e33fd85d3e947481fbc48ee03e381",
+    "src\\music.py": "0ca1697f0c132ccb2e5c261461e5453266cb75c13ba6cf7c13df1b2d54d88084",
+    "src\\nav.py": "969d7132e745d24c74ab2f37ec3805f6da16c93818254218b5e411995b460e18",
+    "src\\perf_hud.py": "122437d903e639dffb3bfb6b0348c92e602236328f1a87259c5025f645f3273d",
+    "src\\pistol_hero.py": "b1b86b342b1ead98aabcbbd0cfadf3490e113540480c08451d8afd35a1702a22",
+    "src\\pixel_ui.py": "37dd34fb5d6595ae30e499d3677ac89bc0564f9c35e7f19b854e43b784e0a296",
+    "src\\play.py": "32d75d664e52b5b3738ca63178f94381d378ea24ef79c9be9910209d8ca07273",
+    "src\\settings.py": "dfe89a57ba864814b8b3b3573990ac42f99b23dfb98422d44fea485d550edf8d",
+    "src\\slash_fx.py": "659d1df4bfcd2b572200abac23eee69fd077ac366d60cb7b9366f7c45a6acddb",
+    "src\\sound.py": "cf5df7dc490a9430588de92d7f6dcf5ec102637d1a05a271b6e03390fb5cd446",
+    "src\\spitter.py": "d66dedc4d51d86751610c1dc1d5b73a1e35bf92d2a872a09e73d2eb707dae5cc",
+    "src\\stamina.py": "d8dc0e68039b01717cb3ba83e24824cfee72ad3d1707c9c9bc70081117b08fa2",
+    "src\\supplies.py": "ae950afe120ea47aefa37e142cad94d09ffb3462142d2b210552dc08c3a153d0",
+    "src\\survivors.py": "dd0d5e77c4cadd2185be1aa4401e5ce90f03e6bdcd3b924edbfac7b9bb32b304",
+    "src\\ui.py": "f5f398e733a71d6eda7daa13b7299facfb438af6087da63559050eb2f0fdad9f",
+    "src\\vision_cone.py": "6b6335798ef2057df5275e983d8627d27fa8faffe6cda9a2ea79d186208bd1f5",
+    "src\\weapons.py": "90b4d720a134a751907c3c1d2d37ceac6c52f3aa539eefb352ef7550ff8ab40e",
+    "src\\zombie_places.py": "e9fc6877bd4c803795500fb2480df85592595d3a9d0260ae8b5a09517aa44539",
+    "src\\zombie_spawn.py": "e62be2aa9564659a13e3269c599407465835e991b045ade85b574260662d0be4",
+    "src\\legacy\\background.py": "ed173734f8e983557895603840019cd207ad2dc4357ea8bae2c006cc3a8b067c",
+    "src\\legacy\\bat.py": "83c041625a3691dfe8ab75accfeea27476f0a85b0985c650f55704836c15d0b2",
+    "src\\legacy\\camera.py": "c89f9fbc5fdd8a3475272467b95d417c1a00275e1d13641707546fb34e316142",
+    "src\\legacy\\combat.py": "0ad189770eae586191e8072f9cd89ffe365aaf1c89992b655f378d9491255f51",
+    "src\\legacy\\combat_view.py": "74b62f863e254dbd8ba7c68d15d1a7ac685e7f749be95ec9d8f05faf5afc7d67",
+    "src\\legacy\\dodge.py": "c8353c1d05ca72eb15aa11f80652ab8737dcdd6d7b8b5f7099f8ab81c7d5f79d",
+    "src\\legacy\\effects.py": "47985c19c797fa18fd19ec0bb63c2ab5501ea3b9ee52c10609ff5e8c34377382",
+    "src\\legacy\\exit_door.py": "7c829ce2c81bd1d5ee45927fd6ac6261bf69520387dd336c29fe7dc12353319c",
+    "src\\legacy\\exposure.py": "721f5bc31f84dd62a719c91098e56a8125923984ad2efd2a6447600efbfd3def",
+    "src\\legacy\\flurry.py": "b493de024ada6b393becf76930154ea436074851c614194acbdb1f619edf0666",
+    "src\\legacy\\game_clock.py": "96840d34005afca4d3d52bd540c038bc7b198de501c2bd9abb86f408415bfe83",
+    "src\\legacy\\game_world.py": "cb70bcb48c9ba609659da8946a7f524dd0482e7293fc551565080e416a144192",
+    "src\\legacy\\hit_feel.py": "647d71e4bc68627cab621ef6bcd039d0b5e56c8c6988de86a4e2e05c13fc9ef5",
+    "src\\legacy\\hud.py": "e82cdf097aa82e27b234afec99da31782d3888d3cf0ae5a51082b5e47df53f3c",
+    "src\\legacy\\inventory.py": "8530475fa9b62ef0fd0bf2ddc34033b4579691dee4d08c668f71a13cdaf28c5a",
+    "src\\legacy\\main.py": "ebe372f023e7b4a38dfde7b6ceb29e45b3c8cee00d920b8c9b47eadf7d9f0010",
+    "src\\legacy\\player.py": "7c6307dd5ce8110f681e957df67e55f45421ea0c6c72fd4e3bfd36f115657dd2",
+    "src\\legacy\\proto_side.py": "391104f8622ca1c06c36de57f14f21068b28b739a2d16146e5d1fbbf38f960cd",
+    "src\\legacy\\proto_top.py": "ab57fb9860906d7079dd7ec856df0f0d9b446b301d842f20f4af0d8db35b6859",
+    "src\\legacy\\screen_shake.py": "aa59f5efa79919354c656de2f4e01fd8aa1f4220a3650efacc049f0d63d24b10",
+    "src\\legacy\\shelter.py": "2f5ff741c356de446f38f9678928db3d21aec18d2e3ab5ae0fa07c40f8cb6b48",
+    "src\\legacy\\tile_map.py": "a875466fb9b2e0cb76685397d097c74b4a69eefc5079c92a9034f7308f947438",
+    "src\\legacy\\time_warp.py": "a271c7b153bb9fc622a7e0f11fa09a4c7e85c990d7fda689db817082ba099bd3",
+    "src\\legacy\\vision.py": "7b34f0e9a817a88e9ef5f20db9f7ef0ffdc0778d8c2eb29d6d541720ca341519",
+    "src\\legacy\\weapon.py": "94e9bf7f01fc653f3b02cc91191a5280c0fc89be8b63f1d5e9dda5bc96bb986f",
+    "src\\legacy\\wreck.py": "b5b6dfa8a365f00b41c66b7a157aec7de90c44688219acd0eeef59a74515604d",
+    "src\\legacy\\zombie.py": "b5031a45384da5b5df8b73a43700ec9d058f13197f33c05a8d7cf5a79c0dfcc3"
+  },
+  "src_sha_after": {
+    "src\\area.py": "f5074c48e33d1a290c1d129b2b930d14e9d17be31e4045c6c3ad7ed8aa4fe8a8",
+    "src\\attack_tells.py": "51aa724d75fb03758313d1201549bd5b9fc1fcb9ee428ef37345ecc338ea170d",
+    "src\\bag_grid.py": "e6d2ed0f787446dd9c21ff98bb563e3a4fa8b467c9bf8cd3e9117f0de0c3e5ac",
+    "src\\bag_screen.py": "a84bacad3867f78a59be725c14102afe9558af13b544ce692d1c969e5405f2b0",
+    "src\\character_look.py": "68761ca801e0e0b51286eddc76eed966ef5f2f99ecb9eabe6bd9a4572af27eb6",
+    "src\\condition.py": "7dc383c2134f40eb194daa835175b89b9a6bc49b63be769471c0ee8383354058",
+    "src\\daylight.py": "9d39abe7e17fe6f05fc39765f5ce814a744a97feb211d8c09a666c53aa438b68",
+    "src\\dev_tools.py": "c71b6926c522594af7c693236831d5ad8ef6e5ef2ea435f1fee207efae3a602e",
+    "src\\director.py": "0e79655a10933f8ee627a23d2b067f84e5342adf70c06725c4f8b1be02810e88",
+    "src\\dodge_fx.py": "88e4e36af7f22dbddf3eecf04e2ab399bd2e774b15e81a46efe0c022edf20e10",
+    "src\\ground_marks.py": "941b5c63a6816e7ab44d8b3e8cf756c9a9d1ccf18c14b9d5c4caa77de68adfe4",
+    "src\\growth.py": "c041b0c20748b5f274658a8cb600b22d71d7380c53c4fd5e95be57e4a355d09c",
+    "src\\hero.py": "890f596dba1b437878d94c950b23fb4b999a6b61bf012f973029fbb633ba76e5",
+    "src\\hud.py": "3fe91e2e475b648d6dd5d09df1975fedde51d5c81eb4c089dd0aae44cf9defd3",
+    "src\\infected.py": "a1525a8aa9dc00f56eafd86fe4fb9cf30cab2e44a2b29e67cb54dec4c61059be",
+    "src\\item_ui.py": "141f8e20bb0f5f0550ab81e5a0c4c7d4d2a57e3535087daba18d2d7f6c91a905",
+    "src\\main.py": "4fa94f5b4dfd371e48247fe20ffe3215104c69e85096c15a6b47c5504e5887c8",
+    "src\\mood_fx.py": "a0d10e3cad8428230d9cd9f1f0dda4ce239e33fd85d3e947481fbc48ee03e381",
+    "src\\music.py": "0ca1697f0c132ccb2e5c261461e5453266cb75c13ba6cf7c13df1b2d54d88084",
+    "src\\nav.py": "969d7132e745d24c74ab2f37ec3805f6da16c93818254218b5e411995b460e18",
+    "src\\perf_hud.py": "122437d903e639dffb3bfb6b0348c92e602236328f1a87259c5025f645f3273d",
+    "src\\pistol_hero.py": "b1b86b342b1ead98aabcbbd0cfadf3490e113540480c08451d8afd35a1702a22",
+    "src\\pixel_ui.py": "37dd34fb5d6595ae30e499d3677ac89bc0564f9c35e7f19b854e43b784e0a296",
+    "src\\play.py": "32d75d664e52b5b3738ca63178f94381d378ea24ef79c9be9910209d8ca07273",
+    "src\\settings.py": "dfe89a57ba864814b8b3b3573990ac42f99b23dfb98422d44fea485d550edf8d",
+    "src\\slash_fx.py": "659d1df4bfcd2b572200abac23eee69fd077ac366d60cb7b9366f7c45a6acddb",
+    "src\\sound.py": "cf5df7dc490a9430588de92d7f6dcf5ec102637d1a05a271b6e03390fb5cd446",
+    "src\\spitter.py": "d66dedc4d51d86751610c1dc1d5b73a1e35bf92d2a872a09e73d2eb707dae5cc",
+    "src\\stamina.py": "d8dc0e68039b01717cb3ba83e24824cfee72ad3d1707c9c9bc70081117b08fa2",
+    "src\\supplies.py": "ae950afe120ea47aefa37e142cad94d09ffb3462142d2b210552dc08c3a153d0",
+    "src\\survivors.py": "dd0d5e77c4cadd2185be1aa4401e5ce90f03e6bdcd3b924edbfac7b9bb32b304",
+    "src\\ui.py": "f5f398e733a71d6eda7daa13b7299facfb438af6087da63559050eb2f0fdad9f",
+    "src\\vision_cone.py": "6b6335798ef2057df5275e983d8627d27fa8faffe6cda9a2ea79d186208bd1f5",
+    "src\\weapons.py": "90b4d720a134a751907c3c1d2d37ceac6c52f3aa539eefb352ef7550ff8ab40e",
+    "src\\zombie_places.py": "e9fc6877bd4c803795500fb2480df85592595d3a9d0260ae8b5a09517aa44539",
+    "src\\zombie_spawn.py": "e62be2aa9564659a13e3269c599407465835e991b045ade85b574260662d0be4",
+    "src\\legacy\\background.py": "ed173734f8e983557895603840019cd207ad2dc4357ea8bae2c006cc3a8b067c",
+    "src\\legacy\\bat.py": "83c041625a3691dfe8ab75accfeea27476f0a85b0985c650f55704836c15d0b2",
+    "src\\legacy\\camera.py": "c89f9fbc5fdd8a3475272467b95d417c1a00275e1d13641707546fb34e316142",
+    "src\\legacy\\combat.py": "0ad189770eae586191e8072f9cd89ffe365aaf1c89992b655f378d9491255f51",
+    "src\\legacy\\combat_view.py": "74b62f863e254dbd8ba7c68d15d1a7ac685e7f749be95ec9d8f05faf5afc7d67",
+    "src\\legacy\\dodge.py": "c8353c1d05ca72eb15aa11f80652ab8737dcdd6d7b8b5f7099f8ab81c7d5f79d",
+    "src\\legacy\\effects.py": "47985c19c797fa18fd19ec0bb63c2ab5501ea3b9ee52c10609ff5e8c34377382",
+    "src\\legacy\\exit_door.py": "7c829ce2c81bd1d5ee45927fd6ac6261bf69520387dd336c29fe7dc12353319c",
+    "src\\legacy\\exposure.py": "721f5bc31f84dd62a719c91098e56a8125923984ad2efd2a6447600efbfd3def",
+    "src\\legacy\\flurry.py": "b493de024ada6b393becf76930154ea436074851c614194acbdb1f619edf0666",
+    "src\\legacy\\game_clock.py": "96840d34005afca4d3d52bd540c038bc7b198de501c2bd9abb86f408415bfe83",
+    "src\\legacy\\game_world.py": "cb70bcb48c9ba609659da8946a7f524dd0482e7293fc551565080e416a144192",
+    "src\\legacy\\hit_feel.py": "647d71e4bc68627cab621ef6bcd039d0b5e56c8c6988de86a4e2e05c13fc9ef5",
+    "src\\legacy\\hud.py": "e82cdf097aa82e27b234afec99da31782d3888d3cf0ae5a51082b5e47df53f3c",
+    "src\\legacy\\inventory.py": "8530475fa9b62ef0fd0bf2ddc34033b4579691dee4d08c668f71a13cdaf28c5a",
+    "src\\legacy\\main.py": "ebe372f023e7b4a38dfde7b6ceb29e45b3c8cee00d920b8c9b47eadf7d9f0010",
+    "src\\legacy\\player.py": "7c6307dd5ce8110f681e957df67e55f45421ea0c6c72fd4e3bfd36f115657dd2",
+    "src\\legacy\\proto_side.py": "391104f8622ca1c06c36de57f14f21068b28b739a2d16146e5d1fbbf38f960cd",
+    "src\\legacy\\proto_top.py": "ab57fb9860906d7079dd7ec856df0f0d9b446b301d842f20f4af0d8db35b6859",
+    "src\\legacy\\screen_shake.py": "aa59f5efa79919354c656de2f4e01fd8aa1f4220a3650efacc049f0d63d24b10",
+    "src\\legacy\\shelter.py": "2f5ff741c356de446f38f9678928db3d21aec18d2e3ab5ae0fa07c40f8cb6b48",
+    "src\\legacy\\tile_map.py": "a875466fb9b2e0cb76685397d097c74b4a69eefc5079c92a9034f7308f947438",
+    "src\\legacy\\time_warp.py": "a271c7b153bb9fc622a7e0f11fa09a4c7e85c990d7fda689db817082ba099bd3",
+    "src\\legacy\\vision.py": "7b34f0e9a817a88e9ef5f20db9f7ef0ffdc0778d8c2eb29d6d541720ca341519",
+    "src\\legacy\\weapon.py": "94e9bf7f01fc653f3b02cc91191a5280c0fc89be8b63f1d5e9dda5bc96bb986f",
+    "src\\legacy\\wreck.py": "b5b6dfa8a365f00b41c66b7a157aec7de90c44688219acd0eeef59a74515604d",
+    "src\\legacy\\zombie.py": "b5031a45384da5b5df8b73a43700ec9d058f13197f33c05a8d7cf5a79c0dfcc3"
+  },
+  "world_background_zombies_light": "Same g.draw world/camera/day13/3 existing zombie instances per pair; no image erasing/composite replacement.",
+  "full_capture": [
+    1280,
+    720
+  ],
+  "side_by_side": [
+    1280,
+    384
+  ],
+  "fps_preview_only": 8,
+  "fixed_source_pivot_top_left": [
+    32,
+    46
+  ],
+  "source_person_height_proxy": 23,
+  "target_world_person_height": 62.4375,
+  "source_pixel_to_world_scale": 2.714673913043478,
+  "records": [
+    {
+      "direction": "E",
+      "mode": "aim",
+      "frame": 0,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "aim",
+      "frame": 1,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "aim",
+      "frame": 2,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "aim",
+      "frame": 3,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "aim",
+      "frame": 4,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "aim",
+      "frame": 5,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "aim",
+      "frame": 6,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "aim",
+      "frame": 7,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move",
+      "frame": 0,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move",
+      "frame": 1,
+      "hero_xy": [
+        505.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move",
+      "frame": 2,
+      "hero_xy": [
+        510.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move",
+      "frame": 3,
+      "hero_xy": [
+        515.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move",
+      "frame": 4,
+      "hero_xy": [
+        520.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move",
+      "frame": 5,
+      "hero_xy": [
+        525.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move",
+      "frame": 6,
+      "hero_xy": [
+        530.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move",
+      "frame": 7,
+      "hero_xy": [
+        535.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "fire",
+      "frame": 0,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "fire",
+      "frame": 1,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "fire",
+      "frame": 2,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "fire",
+      "frame": 3,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "fire",
+      "frame": 4,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "fire",
+      "frame": 5,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "fire",
+      "frame": 6,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "fire",
+      "frame": 7,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move_fire",
+      "frame": 0,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move_fire",
+      "frame": 1,
+      "hero_xy": [
+        505.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move_fire",
+      "frame": 2,
+      "hero_xy": [
+        510.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move_fire",
+      "frame": 3,
+      "hero_xy": [
+        515.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move_fire",
+      "frame": 4,
+      "hero_xy": [
+        520.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move_fire",
+      "frame": 5,
+      "hero_xy": [
+        525.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move_fire",
+      "frame": 6,
+      "hero_xy": [
+        530.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "E",
+      "mode": "move_fire",
+      "frame": 7,
+      "hero_xy": [
+        535.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "aim",
+      "frame": 0,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "aim",
+      "frame": 1,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "aim",
+      "frame": 2,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "aim",
+      "frame": 3,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "aim",
+      "frame": 4,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "aim",
+      "frame": 5,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "aim",
+      "frame": 6,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "aim",
+      "frame": 7,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move",
+      "frame": 0,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move",
+      "frame": 1,
+      "hero_xy": [
+        495.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move",
+      "frame": 2,
+      "hero_xy": [
+        490.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move",
+      "frame": 3,
+      "hero_xy": [
+        485.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move",
+      "frame": 4,
+      "hero_xy": [
+        480.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move",
+      "frame": 5,
+      "hero_xy": [
+        475.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move",
+      "frame": 6,
+      "hero_xy": [
+        470.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move",
+      "frame": 7,
+      "hero_xy": [
+        465.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "fire",
+      "frame": 0,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "fire",
+      "frame": 1,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "fire",
+      "frame": 2,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "fire",
+      "frame": 3,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "fire",
+      "frame": 4,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "fire",
+      "frame": 5,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "fire",
+      "frame": 6,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "fire",
+      "frame": 7,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move_fire",
+      "frame": 0,
+      "hero_xy": [
+        500.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move_fire",
+      "frame": 1,
+      "hero_xy": [
+        495.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move_fire",
+      "frame": 2,
+      "hero_xy": [
+        490.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move_fire",
+      "frame": 3,
+      "hero_xy": [
+        485.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move_fire",
+      "frame": 4,
+      "hero_xy": [
+        480.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move_fire",
+      "frame": 5,
+      "hero_xy": [
+        475.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move_fire",
+      "frame": 6,
+      "hero_xy": [
+        470.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    },
+    {
+      "direction": "W",
+      "mode": "move_fire",
+      "frame": 7,
+      "hero_xy": [
+        465.0,
+        560.0
+      ],
+      "camera": [
+        139.71875,
+        357.5
+      ],
+      "actual_game_draw": true
+    }
+  ],
+  "source_pixel_to_canvas_scale": 1.608695652173913,
+  "sdl_texture_scale_quality": "nearest",
+  "limits": [
+    "Visual-only draw override. No gameplay firing/muzzle/hit/animation synchronization implemented.",
+    "Existing hero uses its current game art; poses differ from Thug source and comparison is not exact joint matching.",
+    "Fixed pivot and 23px body-height proxy are provisional; no per-frame registration or recoloring.",
+    "37/23 is noninteger canvas magnification; nearest sampling preserves hard edges but pixel widths can repeat unevenly. Judge full-screen captures.",
+    "Source 8fps loop is demonstration timing, not weapon fire rate.",
+    "Full-screen originals1280x720 retained; side-by-side panels are each640x360 (50%).",
+    "Background/zombies are actual game draw; world simulation is held for comparison; hero x changes manually in moving clips."
+  ]
+}

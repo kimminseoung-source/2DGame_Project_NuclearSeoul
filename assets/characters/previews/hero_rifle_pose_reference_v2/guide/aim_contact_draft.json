@@ -1,0 +1,196 @@
+{
+  "name": "aim",
+  "timeline_frame": 1,
+  "source_walk_frame": null,
+  "joints_world": {
+    "Hips": [
+      -0.0014358,
+      -0.0050687,
+      0.8819658
+    ],
+    "Spine2": [
+      0.0,
+      0.0543077,
+      1.1696599
+    ],
+    "Head": [
+      0.00237,
+      -0.0132175,
+      1.3939936
+    ],
+    "RightArm": [
+      -0.2156076,
+      -0.011394,
+      1.2575978
+    ],
+    "RightForeArm": [
+      -0.1860691,
+      -0.0983327,
+      1.0454433
+    ],
+    "RightHand": [
+      -0.1525403,
+      -0.2710645,
+      1.2033603
+    ],
+    "LeftArm": [
+      0.2156076,
+      -0.0113939,
+      1.2575978
+    ],
+    "LeftForeArm": [
+      0.0890929,
+      -0.2126244,
+      1.2971553
+    ],
+    "LeftHand": [
+      -0.051659,
+      -0.4091299,
+      1.2407416
+    ],
+    "RightFoot": [
+      -0.2124775,
+      -0.0084101,
+      0.064033
+    ],
+    "LeftFoot": [
+      0.2124775,
+      -0.0084101,
+      0.064033
+    ],
+    "RightToeBase": [
+      -0.2093921,
+      -0.1369747,
+      0.0262858
+    ],
+    "LeftToeBase": [
+      0.2093922,
+      -0.1369747,
+      0.0262858
+    ]
+  },
+  "contacts": {
+    "right": {
+      "hand_bone_palm_marker_world": [
+        -0.1277155,
+        -0.2752993,
+        1.2153089
+      ],
+      "actual_skinned_palm_vertex_world": [
+        -0.145894,
+        -0.2885385,
+        1.2071023
+      ],
+      "gun_contact_world": [
+        -0.1279244,
+        -0.2769044,
+        1.2155532
+      ],
+      "bone_marker_error_m": 0.00163701313341509,
+      "actual_vertex_error_m": 0.02301466359501662,
+      "palm_projection_96": [
+        50.8281,
+        36.4681
+      ],
+      "gun_projection_96": [
+        50.8723,
+        35.8736
+      ]
+    },
+    "left": {
+      "hand_bone_palm_marker_world": [
+        -0.0486508,
+        -0.4217895,
+        1.2645388
+      ],
+      "actual_skinned_palm_vertex_world": [
+        -0.0641234,
+        -0.4217896,
+        1.2564826
+      ],
+      "gun_contact_world": [
+        -0.0489758,
+        -0.4215324,
+        1.2627757
+      ],
+      "bone_marker_error_m": 0.0018111478699393293,
+      "actual_vertex_error_m": 0.01640477700986548,
+      "palm_projection_96": [
+        57.336,
+        34.6321
+      ],
+      "gun_projection_96": [
+        57.6967,
+        34.2312
+      ]
+    },
+    "butt": {
+      "world": [
+        -0.1906075,
+        -0.0663939,
+        1.2925978
+      ],
+      "shoulder_proxy_world": [
+        -0.1906075,
+        -0.0663939,
+        1.2925978
+      ],
+      "shoulder_proxy_error_m": 0.0,
+      "note": "Proxy near right upper-arm root; not collision-certified shoulder skin contact."
+    }
+  },
+  "feet": {
+    "Right": {
+      "heel_proxy_world": [
+        -0.2255433,
+        0.0184236,
+        0.0606565
+      ],
+      "toe_joint_world": [
+        -0.2093921,
+        -0.1369747,
+        0.0262858
+      ],
+      "heel_96": [
+        38.488,
+        80.9212
+      ],
+      "toe_96": [
+        44.1456,
+        83.2278
+      ],
+      "note": "Foot-space heel proxy and actual toe joint, not mesh-sole contact segmentation."
+    },
+    "Left": {
+      "heel_proxy_world": [
+        0.2196921,
+        0.0193988,
+        0.0576673
+      ],
+      "toe_joint_world": [
+        0.2093922,
+        -0.1369747,
+        0.0262858
+      ],
+      "heel_96": [
+        49.3135,
+        76.6968
+      ],
+      "toe_96": [
+        54.3591,
+        79.1483
+      ],
+      "note": "Foot-space heel proxy and actual toe joint, not mesh-sole contact segmentation."
+    }
+  },
+  "root_world": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "camera_world": [
+    -5.0,
+    -3.7,
+    2.7
+  ]
+}

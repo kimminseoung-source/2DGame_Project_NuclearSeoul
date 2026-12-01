@@ -1,0 +1,50 @@
+{
+  "stage": "unified_static_pair_user_review_pending",
+  "size": [
+    64,
+    64
+  ],
+  "baseline": "assets\\characters\\previews\\hero_redjacket_motion_v1\\idle.png",
+  "sword_pose": "assets\\characters\\previews\\hero_sword_up_v3\\idle_sword_up.png",
+  "shared_head_identical": true,
+  "shared_lower_identical": true,
+  "sword_preserved_exactly": true,
+  "feet_bottom": [
+    58,
+    58
+  ],
+  "partial_alpha": [
+    0,
+    0
+  ],
+  "rifle_guide_fit": {
+    "crop": [
+      430,
+      401,
+      985,
+      1051
+    ],
+    "native_width": 32,
+    "x": 21,
+    "y": 21
+  },
+  "source_sha256": {
+    "assets\\characters\\previews\\hero_redjacket_motion_v1\\idle.png": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+    "assets\\characters\\previews\\hero_sword_up_v3\\idle_sword_up.png": "838836911c8db94de86f65fa9fb4eb9754c96a9202ac28da018ff15e16e714ed"
+  },
+  "pixelorama_project": "hero_common.pxo",
+  "pixelorama_roundtrip_verified": true,
+  "limits": [
+    "Static pair only; rifle arms/shoulder/waist appearance requires visual review.",
+    "Common layers guarantee head/lower identity, not full-body aesthetic correctness.",
+    "No game integration or animation completion."
+  ],
+  "pixelorama_export_visible_pixel_checks": [
+    true,
+    true
+  ],
+  "pixelorama_export_size": [
+    128,
+    64
+  ]
+}

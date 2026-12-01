@@ -1,0 +1,21 @@
+{
+  "size": [
+    64,
+    64
+  ],
+  "modified_pixels_vs_v2": 9,
+  "changes_outside_hand_grip_patch": 0,
+  "head_identical_to_original": true,
+  "legs_identical_to_v2": true,
+  "partial_alpha_pixels": 0,
+  "source_hashes": {
+    "assets\\characters\\previews\\hero_sword_up_v2\\idle_sword_up.png": "758a3346d747220cbde88559e220ca4f4529759733161841726fdb970e31ab59",
+    "assets\\characters\\previews\\hero_redjacket_motion_v1\\idle.png": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab"
+  },
+  "sources_unchanged": true,
+  "limits": [
+    "Local finger/grip patch is hand authored; visual grasp correctness requires review.",
+    "V2 repairs under the removed original blade are inherited.",
+    "No game integration or independent review."
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "status": "ORIGINAL_MOTION_CONNECTION_CANDIDATE_NOT_IN_GAME",
+  "source_page": "https://smallscaleint.itch.io/character-creator-2d-modern",
+  "author": "SmallScaleInt",
+  "archive_sha256": "b654254568d011618ca54fd320167d59feed1289ac64c0d9681bd917774ceed8",
+  "cell": [
+    64,
+    64
+  ],
+  "directions": {
+    "E": 0,
+    "S": 2,
+    "W": 4,
+    "N": 6
+  },
+  "source_frame_pixels_preserved": true,
+  "frame_png_count": 256,
+  "direction_strip_count": 32,
+  "per_frame_alignment_or_recolor": false,
+  "timing": "Source ZIP has no fps metadata; previously shown GIF 8fps is review timing only. Configure movement/fire playback separately in runtime.",
+  "anchors": "UNSET: derive authored foot pivot and per-frame muzzle for this pack; do not reuse pistol x32/y58 muzzle table or mirror-only drawing.",
+  "direction_status": "Rows0/2/4/6 interpreted visually as E/S/W/N; validate input-to-facing in game before final approval.",
+  "actions": [
+    {
+      "role_candidate": "ready",
+      "source_animation": "Idle",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Idle.png",
+      "direction_candidate": "E",
+      "source_row": 0,
+      "frames": 8,
+      "source_sha256": "f848d6426d34449d3d6ef9372a92923676e85ed06e757960cb4bca53189f9c73"
+    },
+    {
+      "role_candidate": "ready",
+      "source_animation": "Idle",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Idle.png",
+      "direction_candidate": "S",
+      "source_row": 2,
+      "frames": 8,
+      "source_sha256": "f848d6426d34449d3d6ef9372a92923676e85ed06e757960cb4bca53189f9c73"
+    },
+    {
+      "role_candidate": "ready",
+      "source_animation": "Idle",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Idle.png",
+      "direction_candidate": "W",
+      "source_row": 4,
+      "frames": 8,
+      "source_sha256": "f848d6426d34449d3d6ef9372a92923676e85ed06e757960cb4bca53189f9c73"
+    },
+    {
+      "role_candidate": "ready",
+      "source_animation": "Idle",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Idle.png",
+      "direction_candidate": "N",
+      "source_row": 6,
+      "frames": 8,
+      "source_sha256": "f848d6426d34449d3d6ef9372a92923676e85ed06e757960cb4bca53189f9c73"
+    },
+    {
+      "role_candidate": "aim",
+      "source_animation": "Idle2",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Idle2.png",
+      "direction_candidate": "E",
+      "source_row": 0,
+      "frames": 8,
+      "source_sha256": "9fec1020d79ef175bb0fdc1be821976aa91fa067889a72dfd0c70fd132a75d71"
+    },
+    {
+      "role_candidate": "aim",
+      "source_animation": "Idle2",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Idle2.png",
+      "direction_candidate": "S",
+      "source_row": 2,
+      "frames": 8,
+      "source_sha256": "9fec1020d79ef175bb0fdc1be821976aa91fa067889a72dfd0c70fd132a75d71"
+    },
+    {
+      "role_candidate": "aim",
+      "source_animation": "Idle2",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Idle2.png",
+      "direction_candidate": "W",
+      "source_row": 4,
+      "frames": 8,
+      "source_sha256": "9fec1020d79ef175bb0fdc1be821976aa91fa067889a72dfd0c70fd132a75d71"
+    },
+    {
+      "role_candidate": "aim",
+      "source_animation": "Idle2",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Idle2.png",
+      "direction_candidate": "N",
+      "source_row": 6,
+      "frames": 8,
+      "source_sha256": "9fec1020d79ef175bb0fdc1be821976aa91fa067889a72dfd0c70fd132a75d71"
+    },
+    {
+      "role_candidate": "fire",
+      "source_animation": "Attack1",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Attack1.png",
+      "direction_candidate": "E",
+      "source_row": 0,
+      "frames": 8,
+      "source_sha256": "568330ec88c06806e5bdad230109722edd8261d2f09f75829432e1ba893f5d59"
+    },
+    {
+      "role_candidate": "fire",
+      "source_animation": "Attack1",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Attack1.png",
+      "direction_candidate": "S",
+      "source_row": 2,
+      "frames": 8,
+      "source_sha256": "568330ec88c06806e5bdad230109722edd8261d2f09f75829432e1ba893f5d59"
+    },
+    {
+      "role_candidate": "fire",
+      "source_animation": "Attack1",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Attack1.png",
+      "direction_candidate": "W",
+      "source_row": 4,
+      "frames": 8,
+      "source_sha256": "568330ec88c06806e5bdad230109722edd8261d2f09f75829432e1ba893f5d59"
+    },
+    {
+      "role_candidate": "fire",
+      "source_animation": "Attack1",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Attack1.png",
+      "direction_candidate": "N",
+      "source_row": 6,
+      "frames": 8,
+      "source_sha256": "568330ec88c06806e5bdad230109722edd8261d2f09f75829432e1ba893f5d59"
+    },
+    {
+      "role_candidate": "move",
+      "source_animation": "Run",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Run.png",
+      "direction_candidate": "E",
+      "source_row": 0,
+      "frames": 8,
+      "source_sha256": "5592f412cadaef37e0b968b4ddc98e6d510b3358fda7e68336bb0a4e7a7765d4"
+    },
+    {
+      "role_candidate": "move",
+      "source_animation": "Run",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Run.png",
+      "direction_candidate": "S",
+      "source_row": 2,
+      "frames": 8,
+      "source_sha256": "5592f412cadaef37e0b968b4ddc98e6d510b3358fda7e68336bb0a4e7a7765d4"
+    },
+    {
+      "role_candidate": "move",
+      "source_animation": "Run",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Run.png",
+      "direction_candidate": "W",
+      "source_row": 4,
+      "frames": 8,
+      "source_sha256": "5592f412cadaef37e0b968b4ddc98e6d510b3358fda7e68336bb0a4e7a7765d4"
+    },
+    {
+      "role_candidate": "move",
+      "source_animation": "Run",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Run.png",
+      "direction_candidate": "N",
+      "source_row": 6,
+      "frames": 8,
+      "source_sha256": "5592f412cadaef37e0b968b4ddc98e6d510b3358fda7e68336bb0a4e7a7765d4"
+    },
+    {
+      "role_candidate": "move_fire",
+      "source_animation": "RunAttack",
+      "source_entry": "FREE Character 16-bit Thug Outlined/RunAttack.png",
+      "direction_candidate": "E",
+      "source_row": 0,
+      "frames": 8,
+      "source_sha256": "b6929fff58a330a735a6e5cf6e6b14a77507115482a22491494774912e9245f4"
+    },
+    {
+      "role_candidate": "move_fire",
+      "source_animation": "RunAttack",
+      "source_entry": "FREE Character 16-bit Thug Outlined/RunAttack.png",
+      "direction_candidate": "S",
+      "source_row": 2,
+      "frames": 8,
+      "source_sha256": "b6929fff58a330a735a6e5cf6e6b14a77507115482a22491494774912e9245f4"
+    },
+    {
+      "role_candidate": "move_fire",
+      "source_animation": "RunAttack",
+      "source_entry": "FREE Character 16-bit Thug Outlined/RunAttack.png",
+      "direction_candidate": "W",
+      "source_row": 4,
+      "frames": 8,
+      "source_sha256": "b6929fff58a330a735a6e5cf6e6b14a77507115482a22491494774912e9245f4"
+    },
+    {
+      "role_candidate": "move_fire",
+      "source_animation": "RunAttack",
+      "source_entry": "FREE Character 16-bit Thug Outlined/RunAttack.png",
+      "direction_candidate": "N",
+      "source_row": 6,
+      "frames": 8,
+      "source_sha256": "b6929fff58a330a735a6e5cf6e6b14a77507115482a22491494774912e9245f4"
+    },
+    {
+      "role_candidate": "walk",
+      "source_animation": "Walk",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Walk.png",
+      "direction_candidate": "E",
+      "source_row": 0,
+      "frames": 8,
+      "source_sha256": "6fd0b33a1d74b6bba316f95178cdd2cc7a3c30c5feb6e35a89a59955693e3612"
+    },
+    {
+      "role_candidate": "walk",
+      "source_animation": "Walk",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Walk.png",
+      "direction_candidate": "S",
+      "source_row": 2,
+      "frames": 8,
+      "source_sha256": "6fd0b33a1d74b6bba316f95178cdd2cc7a3c30c5feb6e35a89a59955693e3612"
+    },
+    {
+      "role_candidate": "walk",
+      "source_animation": "Walk",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Walk.png",
+      "direction_candidate": "W",
+      "source_row": 4,
+      "frames": 8,
+      "source_sha256": "6fd0b33a1d74b6bba316f95178cdd2cc7a3c30c5feb6e35a89a59955693e3612"
+    },
+    {
+      "role_candidate": "walk",
+      "source_animation": "Walk",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Walk.png",
+      "direction_candidate": "N",
+      "source_row": 6,
+      "frames": 8,
+      "source_sha256": "6fd0b33a1d74b6bba316f95178cdd2cc7a3c30c5feb6e35a89a59955693e3612"
+    },
+    {
+      "role_candidate": "hurt",
+      "source_animation": "TakeDamage",
+      "source_entry": "FREE Character 16-bit Thug Outlined/TakeDamage.png",
+      "direction_candidate": "E",
+      "source_row": 0,
+      "frames": 8,
+      "source_sha256": "f0b55c79919184e60af29c5379e924c1e9fb24cede206070083e61c9cd54aebf"
+    },
+    {
+      "role_candidate": "hurt",
+      "source_animation": "TakeDamage",
+      "source_entry": "FREE Character 16-bit Thug Outlined/TakeDamage.png",
+      "direction_candidate": "S",
+      "source_row": 2,
+      "frames": 8,
+      "source_sha256": "f0b55c79919184e60af29c5379e924c1e9fb24cede206070083e61c9cd54aebf"
+    },
+    {
+      "role_candidate": "hurt",
+      "source_animation": "TakeDamage",
+      "source_entry": "FREE Character 16-bit Thug Outlined/TakeDamage.png",
+      "direction_candidate": "W",
+      "source_row": 4,
+      "frames": 8,
+      "source_sha256": "f0b55c79919184e60af29c5379e924c1e9fb24cede206070083e61c9cd54aebf"
+    },
+    {
+      "role_candidate": "hurt",
+      "source_animation": "TakeDamage",
+      "source_entry": "FREE Character 16-bit Thug Outlined/TakeDamage.png",
+      "direction_candidate": "N",
+      "source_row": 6,
+      "frames": 8,
+      "source_sha256": "f0b55c79919184e60af29c5379e924c1e9fb24cede206070083e61c9cd54aebf"
+    },
+    {
+      "role_candidate": "death",
+      "source_animation": "Die",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Die.png",
+      "direction_candidate": "E",
+      "source_row": 0,
+      "frames": 8,
+      "source_sha256": "68f3a1b456aee7250eb0ba745973545552a22045778b68fb50ad5d4fd77e92da"
+    },
+    {
+      "role_candidate": "death",
+      "source_animation": "Die",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Die.png",
+      "direction_candidate": "S",
+      "source_row": 2,
+      "frames": 8,
+      "source_sha256": "68f3a1b456aee7250eb0ba745973545552a22045778b68fb50ad5d4fd77e92da"
+    },
+    {
+      "role_candidate": "death",
+      "source_animation": "Die",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Die.png",
+      "direction_candidate": "W",
+      "source_row": 4,
+      "frames": 8,
+      "source_sha256": "68f3a1b456aee7250eb0ba745973545552a22045778b68fb50ad5d4fd77e92da"
+    },
+    {
+      "role_candidate": "death",
+      "source_animation": "Die",
+      "source_entry": "FREE Character 16-bit Thug Outlined/Die.png",
+      "direction_candidate": "N",
+      "source_row": 6,
+      "frames": 8,
+      "source_sha256": "68f3a1b456aee7250eb0ba745973545552a22045778b68fb50ad5d4fd77e92da"
+    }
+  ],
+  "game_code_changed": false
+}

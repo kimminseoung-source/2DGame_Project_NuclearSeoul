@@ -1,0 +1,169 @@
+{
+  "stage": "bare_arm_static_pair_user_review",
+  "changed_pixels_sword": 8,
+  "changed_pixels_rifle": 0,
+  "outside_bandage_changes": 0,
+  "alpha_silhouette_unchanged": true,
+  "head_unchanged": true,
+  "lower_unchanged": true,
+  "source_hashes": {
+    "assets\\characters\\previews\\hero_unified_v1\\sword_idle.png": "838836911c8db94de86f65fa9fb4eb9754c96a9202ac28da018ff15e16e714ed",
+    "assets\\characters\\previews\\hero_unified_v1\\rifle_aim.png": "72bdfef95e73bb16b41b9527652d50f05c3548e0a7683b0d8f9fc0a90f147a35",
+    "assets\\characters\\previews\\hero_unified_v1\\hero_common.pxo": "264edbe06a4c965f848c535ba6551c1dd25f13b69be83207a7be93f3c1530d4f"
+  },
+  "sources_unchanged": true,
+  "recolors": [
+    {
+      "xy": [
+        29,
+        36
+      ],
+      "before": [
+        93,
+        76,
+        69,
+        255
+      ],
+      "after": [
+        113,
+        71,
+        56,
+        255
+      ]
+    },
+    {
+      "xy": [
+        30,
+        36
+      ],
+      "before": [
+        224,
+        192,
+        172,
+        255
+      ],
+      "after": [
+        225,
+        164,
+        121,
+        255
+      ]
+    },
+    {
+      "xy": [
+        28,
+        37
+      ],
+      "before": [
+        158,
+        130,
+        114,
+        255
+      ],
+      "after": [
+        175,
+        108,
+        76,
+        255
+      ]
+    },
+    {
+      "xy": [
+        29,
+        37
+      ],
+      "before": [
+        220,
+        191,
+        172,
+        255
+      ],
+      "after": [
+        225,
+        162,
+        119,
+        255
+      ]
+    },
+    {
+      "xy": [
+        30,
+        37
+      ],
+      "before": [
+        193,
+        171,
+        156,
+        255
+      ],
+      "after": [
+        208,
+        139,
+        98,
+        255
+      ]
+    },
+    {
+      "xy": [
+        29,
+        38
+      ],
+      "before": [
+        184,
+        153,
+        136,
+        255
+      ],
+      "after": [
+        208,
+        139,
+        98,
+        255
+      ]
+    },
+    {
+      "xy": [
+        30,
+        38
+      ],
+      "before": [
+        147,
+        121,
+        111,
+        255
+      ],
+      "after": [
+        175,
+        108,
+        76,
+        255
+      ]
+    },
+    {
+      "xy": [
+        30,
+        39
+      ],
+      "before": [
+        109,
+        86,
+        75,
+        255
+      ],
+      "after": [
+        113,
+        71,
+        56,
+        255
+      ]
+    }
+  ],
+  "pixelorama_roundtrip_verified": true,
+  "note": "Rifle already has bare arms and is preserved exactly. No pose or weapon edit.",
+  "game_integrated": false,
+  "pixelorama_frame_matches": [
+    true,
+    true
+  ],
+  "structural_pass": true
+}

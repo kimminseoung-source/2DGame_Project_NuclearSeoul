@@ -1,0 +1,402 @@
+[
+  {
+    "ms": 0,
+    "phase": 0,
+    "state": "fire"
+  },
+  {
+    "ms": 20,
+    "phase": 0,
+    "state": "fire"
+  },
+  {
+    "ms": 40,
+    "phase": 0,
+    "state": "recoil"
+  },
+  {
+    "ms": 60,
+    "phase": 0,
+    "state": "recoil"
+  },
+  {
+    "ms": 80,
+    "phase": 0,
+    "state": "recoil"
+  },
+  {
+    "ms": 100,
+    "phase": 1,
+    "state": "settle"
+  },
+  {
+    "ms": 120,
+    "phase": 1,
+    "state": "settle"
+  },
+  {
+    "ms": 140,
+    "phase": 1,
+    "state": "settle"
+  },
+  {
+    "ms": 160,
+    "phase": 1,
+    "state": "settle"
+  },
+  {
+    "ms": 180,
+    "phase": 1,
+    "state": "aim"
+  },
+  {
+    "ms": 200,
+    "phase": 2,
+    "state": "aim"
+  },
+  {
+    "ms": 220,
+    "phase": 2,
+    "state": "aim"
+  },
+  {
+    "ms": 240,
+    "phase": 2,
+    "state": "aim"
+  },
+  {
+    "ms": 260,
+    "phase": 2,
+    "state": "aim"
+  },
+  {
+    "ms": 280,
+    "phase": 2,
+    "state": "aim"
+  },
+  {
+    "ms": 300,
+    "phase": 3,
+    "state": "aim"
+  },
+  {
+    "ms": 320,
+    "phase": 3,
+    "state": "fire"
+  },
+  {
+    "ms": 340,
+    "phase": 3,
+    "state": "fire"
+  },
+  {
+    "ms": 360,
+    "phase": 3,
+    "state": "recoil"
+  },
+  {
+    "ms": 380,
+    "phase": 3,
+    "state": "recoil"
+  },
+  {
+    "ms": 400,
+    "phase": 4,
+    "state": "recoil"
+  },
+  {
+    "ms": 420,
+    "phase": 4,
+    "state": "settle"
+  },
+  {
+    "ms": 440,
+    "phase": 4,
+    "state": "settle"
+  },
+  {
+    "ms": 460,
+    "phase": 4,
+    "state": "settle"
+  },
+  {
+    "ms": 480,
+    "phase": 4,
+    "state": "settle"
+  },
+  {
+    "ms": 500,
+    "phase": 5,
+    "state": "aim"
+  },
+  {
+    "ms": 520,
+    "phase": 5,
+    "state": "aim"
+  },
+  {
+    "ms": 540,
+    "phase": 5,
+    "state": "aim"
+  },
+  {
+    "ms": 560,
+    "phase": 5,
+    "state": "aim"
+  },
+  {
+    "ms": 580,
+    "phase": 5,
+    "state": "aim"
+  },
+  {
+    "ms": 600,
+    "phase": 6,
+    "state": "aim"
+  },
+  {
+    "ms": 620,
+    "phase": 6,
+    "state": "aim"
+  },
+  {
+    "ms": 640,
+    "phase": 6,
+    "state": "fire"
+  },
+  {
+    "ms": 660,
+    "phase": 6,
+    "state": "fire"
+  },
+  {
+    "ms": 680,
+    "phase": 6,
+    "state": "recoil"
+  },
+  {
+    "ms": 700,
+    "phase": 7,
+    "state": "recoil"
+  },
+  {
+    "ms": 720,
+    "phase": 7,
+    "state": "recoil"
+  },
+  {
+    "ms": 740,
+    "phase": 7,
+    "state": "settle"
+  },
+  {
+    "ms": 760,
+    "phase": 7,
+    "state": "settle"
+  },
+  {
+    "ms": 780,
+    "phase": 7,
+    "state": "settle"
+  },
+  {
+    "ms": 800,
+    "phase": 0,
+    "state": "settle"
+  },
+  {
+    "ms": 820,
+    "phase": 0,
+    "state": "aim"
+  },
+  {
+    "ms": 840,
+    "phase": 0,
+    "state": "aim"
+  },
+  {
+    "ms": 860,
+    "phase": 0,
+    "state": "aim"
+  },
+  {
+    "ms": 880,
+    "phase": 0,
+    "state": "aim"
+  },
+  {
+    "ms": 900,
+    "phase": 1,
+    "state": "aim"
+  },
+  {
+    "ms": 920,
+    "phase": 1,
+    "state": "aim"
+  },
+  {
+    "ms": 940,
+    "phase": 1,
+    "state": "aim"
+  },
+  {
+    "ms": 960,
+    "phase": 1,
+    "state": "fire"
+  },
+  {
+    "ms": 980,
+    "phase": 1,
+    "state": "fire"
+  },
+  {
+    "ms": 1000,
+    "phase": 2,
+    "state": "recoil"
+  },
+  {
+    "ms": 1020,
+    "phase": 2,
+    "state": "recoil"
+  },
+  {
+    "ms": 1040,
+    "phase": 2,
+    "state": "recoil"
+  },
+  {
+    "ms": 1060,
+    "phase": 2,
+    "state": "settle"
+  },
+  {
+    "ms": 1080,
+    "phase": 2,
+    "state": "settle"
+  },
+  {
+    "ms": 1100,
+    "phase": 3,
+    "state": "settle"
+  },
+  {
+    "ms": 1120,
+    "phase": 3,
+    "state": "settle"
+  },
+  {
+    "ms": 1140,
+    "phase": 3,
+    "state": "aim"
+  },
+  {
+    "ms": 1160,
+    "phase": 3,
+    "state": "aim"
+  },
+  {
+    "ms": 1180,
+    "phase": 3,
+    "state": "aim"
+  },
+  {
+    "ms": 1200,
+    "phase": 4,
+    "state": "aim"
+  },
+  {
+    "ms": 1220,
+    "phase": 4,
+    "state": "aim"
+  },
+  {
+    "ms": 1240,
+    "phase": 4,
+    "state": "aim"
+  },
+  {
+    "ms": 1260,
+    "phase": 4,
+    "state": "aim"
+  },
+  {
+    "ms": 1280,
+    "phase": 4,
+    "state": "fire"
+  },
+  {
+    "ms": 1300,
+    "phase": 5,
+    "state": "fire"
+  },
+  {
+    "ms": 1320,
+    "phase": 5,
+    "state": "recoil"
+  },
+  {
+    "ms": 1340,
+    "phase": 5,
+    "state": "recoil"
+  },
+  {
+    "ms": 1360,
+    "phase": 5,
+    "state": "recoil"
+  },
+  {
+    "ms": 1380,
+    "phase": 5,
+    "state": "settle"
+  },
+  {
+    "ms": 1400,
+    "phase": 6,
+    "state": "settle"
+  },
+  {
+    "ms": 1420,
+    "phase": 6,
+    "state": "settle"
+  },
+  {
+    "ms": 1440,
+    "phase": 6,
+    "state": "settle"
+  },
+  {
+    "ms": 1460,
+    "phase": 6,
+    "state": "aim"
+  },
+  {
+    "ms": 1480,
+    "phase": 6,
+    "state": "aim"
+  },
+  {
+    "ms": 1500,
+    "phase": 7,
+    "state": "aim"
+  },
+  {
+    "ms": 1520,
+    "phase": 7,
+    "state": "aim"
+  },
+  {
+    "ms": 1540,
+    "phase": 7,
+    "state": "aim"
+  },
+  {
+    "ms": 1560,
+    "phase": 7,
+    "state": "aim"
+  },
+  {
+    "ms": 1580,
+    "phase": 7,
+    "state": "aim"
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "walk_states": 56,
+  "render_checks": 112,
+  "raising_states": [
+    "low",
+    "raise",
+    "raise",
+    "raise",
+    "raise",
+    "seat",
+    "seat",
+    "seat",
+    "seat",
+    "aim",
+    "aim",
+    "aim",
+    "aim",
+    "aim",
+    "aim",
+    "aim"
+  ],
+  "shot_states": [
+    "fire",
+    "fire",
+    "recoil",
+    "recoil",
+    "recoil",
+    "recoil",
+    "settle",
+    "settle",
+    "aim",
+    "aim",
+    "aim",
+    "aim"
+  ],
+  "gait_continues_during_fire": true,
+  "game_scene_draw": true,
+  "rules": "existing gun rules",
+  "src_modified": false,
+  "naturalness": "user review pending"
+}

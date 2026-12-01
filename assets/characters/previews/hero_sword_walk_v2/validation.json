@@ -1,0 +1,19 @@
+{
+  "stage": "one_frame_waist_redraw_candidate",
+  "size": [
+    64,
+    64
+  ],
+  "method": "built-in image_gen waist design, nearest normalized guide, irregular local patch preserving source head/feet/weapon",
+  "source_sha256": "3536b294c1d2f7f07ac3cab9d04bb30bb826f71cd4e18f0c61ff8fbbea9386f4",
+  "changed_pixels": 114,
+  "outside_mask_changes": 0,
+  "head_unchanged": true,
+  "boots_and_lower_legs_unchanged": true,
+  "partial_alpha": 0,
+  "limits": [
+    "Representative frame only; other five frames not yet redrawn.",
+    "Irregular patch still requires silhouette/shading review; structure is not naturalness proof.",
+    "No game integration."
+  ]
+}

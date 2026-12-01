@@ -1,0 +1,42 @@
+{
+  "source_sha256": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+  "source_size": [
+    64,
+    64
+  ],
+  "source_bbox": [
+    21,
+    21,
+    50,
+    58
+  ],
+  "draft_sha256": "0917ce13b6bdfea6553d611d045de437348be23d66e24daa23fd94abef2e76f3",
+  "draft_size": [
+    1254,
+    1254
+  ],
+  "draft_mode": "RGBA",
+  "draft_alpha_bbox": [
+    33,
+    21,
+    1198,
+    1206
+  ],
+  "draft_alpha128_bbox": [
+    430,
+    403,
+    971,
+    1101
+  ],
+  "draft_semitransparent_pixels": 172931,
+  "border_alpha_pixels": 0,
+  "production_64x64": false,
+  "head_pixels_preserved": false,
+  "leg_pixels_preserved": false,
+  "feet_position_preserved": false,
+  "comparison_only": "37px normalization is diagnostic, not a deliverable sprite",
+  "self_review": "FAIL: exact canvas, alpha and identity constraints unmet",
+  "claude_review": "pending",
+  "user_approval": "pending",
+  "game_integration": false
+}

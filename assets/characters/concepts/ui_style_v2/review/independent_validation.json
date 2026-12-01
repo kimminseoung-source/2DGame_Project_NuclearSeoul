@@ -1,0 +1,496 @@
+{
+  "reviewer": "GPT independent review, not Claude or user approval",
+  "area": {
+    "layout": {
+      "percent": 14.2695,
+      "matches_saved_mask": true
+    },
+    "layout_native_1280": {
+      "percent": 8.0266,
+      "matches_saved_mask": true
+    },
+    "hud": {
+      "percent": 11.3721,
+      "matches_saved_mask": true
+    },
+    "hud_native_1280": {
+      "percent": 6.3968,
+      "matches_saved_mask": true
+    },
+    "hud_day": {
+      "percent": 11.3721,
+      "matches_saved_mask": true
+    },
+    "hud_day_native_1280": {
+      "percent": 6.3968,
+      "matches_saved_mask": true
+    },
+    "hud_worst_aux": {
+      "percent": 14.4101,
+      "matches_saved_mask": true
+    },
+    "hud_worst_aux_native_1280": {
+      "percent": 8.1057,
+      "matches_saved_mask": true
+    },
+    "state_normal": {
+      "percent": 11.3721,
+      "matches_saved_mask": true
+    },
+    "state_hit": {
+      "percent": 11.3721,
+      "matches_saved_mask": true
+    },
+    "state_low": {
+      "percent": 11.3721,
+      "matches_saved_mask": true
+    },
+    "state_empty": {
+      "percent": 11.5127,
+      "matches_saved_mask": true
+    },
+    "state_reload": {
+      "percent": 11.5127,
+      "matches_saved_mask": true
+    },
+    "state_loaded": {
+      "percent": 11.5127,
+      "matches_saved_mask": true
+    },
+    "state_expanded": {
+      "percent": 11.3721,
+      "matches_saved_mask": true
+    },
+    "state_tune1": {
+      "percent": 11.3721,
+      "matches_saved_mask": true
+    },
+    "state_tune2": {
+      "percent": 11.3721,
+      "matches_saved_mask": true
+    },
+    "state_bleed_hit": {
+      "percent": 11.7054,
+      "matches_saved_mask": true
+    },
+    "state_instant": {
+      "percent": 11.5127,
+      "matches_saved_mask": true
+    }
+  },
+  "texts": {
+    "layout": {
+      "count": 10,
+      "issues": []
+    },
+    "layout_native_1280": {
+      "count": 10,
+      "issues": []
+    },
+    "layout_levelup": {
+      "count": 18,
+      "issues": []
+    },
+    "hud": {
+      "count": 8,
+      "issues": []
+    },
+    "hud_native_1280": {
+      "count": 8,
+      "issues": []
+    },
+    "hud_day": {
+      "count": 8,
+      "issues": []
+    },
+    "hud_day_native_1280": {
+      "count": 8,
+      "issues": []
+    },
+    "hud_worst_aux": {
+      "count": 10,
+      "issues": []
+    },
+    "hud_worst_aux_native_1280": {
+      "count": 10,
+      "issues": []
+    },
+    "state_normal": {
+      "count": 8,
+      "issues": []
+    },
+    "state_hit": {
+      "count": 8,
+      "issues": []
+    },
+    "state_low": {
+      "count": 8,
+      "issues": []
+    },
+    "state_empty": {
+      "count": 8,
+      "issues": []
+    },
+    "state_reload": {
+      "count": 8,
+      "issues": []
+    },
+    "state_loaded": {
+      "count": 8,
+      "issues": []
+    },
+    "state_expanded": {
+      "count": 8,
+      "issues": []
+    },
+    "state_tune1": {
+      "count": 9,
+      "issues": []
+    },
+    "state_tune2": {
+      "count": 9,
+      "issues": []
+    },
+    "state_bleed_hit": {
+      "count": 9,
+      "issues": []
+    },
+    "state_instant": {
+      "count": 8,
+      "issues": []
+    },
+    "level_new": {
+      "count": 18,
+      "issues": []
+    },
+    "level_swap": {
+      "count": 19,
+      "issues": []
+    },
+    "level_tune": {
+      "count": 18,
+      "issues": []
+    },
+    "level_tune2": {
+      "count": 18,
+      "issues": []
+    },
+    "level_no_cost": {
+      "count": 17,
+      "issues": []
+    },
+    "level_native_1280": {
+      "count": 18,
+      "issues": []
+    }
+  },
+  "images": {
+    "layout.png": {
+      "size": [
+        960,
+        540
+      ],
+      "sha256": "9079e25b3deb28aa70cadd74b98e530ca09a89ba68a5b917f1b993bf71e44929",
+      "pure_black": 0,
+      "pure_white": 0,
+      "full_outside_palette_pixels": 3861,
+      "ui_outside_palette": {}
+    },
+    "hud.png": {
+      "size": [
+        960,
+        540
+      ],
+      "sha256": "9c6ee697787739b5d353be42de9a22156f5747a193a4b26c176124b7a3f0fef3",
+      "pure_black": 0,
+      "pure_white": 0,
+      "full_outside_palette_pixels": 3861,
+      "ui_outside_palette": {}
+    },
+    "hud_native_1280.png": {
+      "size": [
+        1280,
+        720
+      ],
+      "sha256": "bdb6b77306e03c641086f8d29f42501477932af265e0cd8baebe2a68c6e9db37",
+      "pure_black": 0,
+      "pure_white": 0,
+      "full_outside_palette_pixels": 1716,
+      "ui_outside_palette": {}
+    },
+    "hud_day.png": {
+      "size": [
+        960,
+        540
+      ],
+      "sha256": "6e6b00f696d22ab938a25eef5dfc7c0e02f2511798d5dfdd820ce4a96b4ddb9b",
+      "pure_black": 0,
+      "pure_white": 0,
+      "full_outside_palette_pixels": 3861,
+      "ui_outside_palette": {}
+    },
+    "hud_day_native_1280.png": {
+      "size": [
+        1280,
+        720
+      ],
+      "sha256": "c2d0b0291aa8a0169d778f1856e16f72c899cbc8587edf81c64a0a4081bdf07f",
+      "pure_black": 0,
+      "pure_white": 0,
+      "full_outside_palette_pixels": 1716,
+      "ui_outside_palette": {}
+    },
+    "levelup.png": {
+      "size": [
+        960,
+        540
+      ],
+      "sha256": "d4d88c5ea5bb785150d1588145b7c8c84c9d2166f05b299bf96b030707a4499f",
+      "pure_black": 0,
+      "pure_white": 0,
+      "full_outside_palette_pixels": 85582
+    },
+    "levelup_native_1280.png": {
+      "size": [
+        1280,
+        720
+      ],
+      "sha256": "b76a0e8bc4592f200010fee77cc6e045eac32011fc279b80d7380a506beeeba7",
+      "pure_black": 0,
+      "pure_white": 0,
+      "full_outside_palette_pixels": 114844
+    }
+  },
+  "health_pixels": {
+    "normal": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "hit": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "low": [
+      8,
+      8,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "empty": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "reload": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "loaded": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "expanded": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "tune1": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "tune2": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "bleed_hit": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "instant": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "issues": [],
+  "levelup_palette": {
+    "levelup.png": {
+      "workbench_ui_outside_palette_pixels": 0,
+      "full_outside_palette_pixels_due_to_background_dimming": 85582
+    },
+    "levelup_native_1280.png": {
+      "workbench_ui_outside_palette_pixels": 0,
+      "full_outside_palette_pixels_due_to_background_dimming": 114844
+    },
+    "levelup_no_cost.png": {
+      "workbench_ui_outside_palette_pixels": 0,
+      "full_outside_palette_pixels_due_to_background_dimming": 85582
+    },
+    "levelup_swap.png": {
+      "workbench_ui_outside_palette_pixels": 0,
+      "full_outside_palette_pixels_due_to_background_dimming": 85582
+    },
+    "levelup_tune.png": {
+      "workbench_ui_outside_palette_pixels": 0,
+      "full_outside_palette_pixels_due_to_background_dimming": 85582
+    },
+    "levelup_tune2.png": {
+      "workbench_ui_outside_palette_pixels": 0,
+      "full_outside_palette_pixels_due_to_background_dimming": 85582
+    }
+  },
+  "protected_files": {
+    "checked": 414,
+    "changed": []
+  },
+  "numeric_pass": true
+}

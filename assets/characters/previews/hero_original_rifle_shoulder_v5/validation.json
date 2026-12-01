@@ -1,0 +1,119 @@
+{
+  "status": "REVIEW_CANDIDATE_NOT_FINAL",
+  "sources": {
+    "raise": {
+      "sha256": "3321ed729688797fb9a570c570e53234f248839ce4785a9d9b47bb75fbd2033c",
+      "size": [
+        1254,
+        1254
+      ],
+      "alpha_bbox": [
+        411,
+        412,
+        944,
+        1138
+      ]
+    },
+    "aim": {
+      "sha256": "730a02f1794febf46dc755e318b4fc1d3cbb972b78ad66dbb62dfe3afac70149",
+      "size": [
+        1254,
+        1254
+      ],
+      "alpha_bbox": [
+        410,
+        410,
+        942,
+        1137
+      ]
+    }
+  },
+  "shared_crop": [
+    410,
+    410,
+    942,
+    1137
+  ],
+  "resize": [
+    27,
+    37
+  ],
+  "canvas": [
+    64,
+    64
+  ],
+  "frames": {
+    "idle": {
+      "head_equal": true,
+      "lower_equal": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ],
+      "edge_clipped": false
+    },
+    "raise": {
+      "head_equal": true,
+      "lower_equal": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ],
+      "edge_clipped": false
+    },
+    "aim": {
+      "head_equal": true,
+      "lower_equal": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ],
+      "edge_clipped": false
+    }
+  },
+  "sequence": [
+    0,
+    1,
+    2,
+    2,
+    1,
+    0
+  ],
+  "duration_ms": [
+    550,
+    100,
+    200,
+    500,
+    130,
+    550
+  ],
+  "limits": [
+    "Rifle stock/receiver thickness varies",
+    "Aiming remains a raised ready pose; sight/cheek alignment unapproved",
+    "Firing grip readability needs visual work",
+    "No firing/walking/game integration or final approval"
+  ],
+  "pixelorama_visible_pixels_equal": [
+    true,
+    true,
+    true
+  ]
+}

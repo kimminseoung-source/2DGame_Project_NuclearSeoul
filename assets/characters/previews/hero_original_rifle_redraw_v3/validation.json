@@ -1,0 +1,17 @@
+{
+  "status": "STATIC_CANDIDATE_USER_REVIEW_NOT_FINAL",
+  "canvas": [
+    64,
+    64
+  ],
+  "head_rows_0_27_exact": true,
+  "lower_rows_42_63_exact": true,
+  "method": "imagegen upper-body redraw, full raw nearest resize height37 at21,21; original head rows0:28 and lower-body42:64 restored exactly",
+  "limits": [
+    "Upper jacket pixels changed",
+    "Hands remain only a few pixels at native size",
+    "No game or animation validation",
+    "No user approval"
+  ],
+  "game_applied": false
+}

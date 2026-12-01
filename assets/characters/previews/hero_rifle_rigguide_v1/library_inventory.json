@@ -1,0 +1,509 @@
+{
+  "source": "assets\\source3d\\quaternius_animation_library\\Unreal-Godot\\UAL1_Standard.glb",
+  "sha256": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+  "blender": "5.2.3 LTS",
+  "actions": [
+    {
+      "name": "A_TPose",
+      "range": [
+        0.0,
+        60.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Crouch_Fwd_Loop",
+      "range": [
+        0.0,
+        48.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Crouch_Idle_Loop",
+      "range": [
+        0.0,
+        70.4000015258789
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Dance_Loop",
+      "range": [
+        0.0,
+        24.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Death01",
+      "range": [
+        0.0,
+        57.60000228881836
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Driving_Loop",
+      "range": [
+        0.0,
+        40.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Fixing_Kneeling",
+      "range": [
+        0.0,
+        124.79999542236328
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Hit_Chest",
+      "range": [
+        0.0,
+        8.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Hit_Head",
+      "range": [
+        0.0,
+        10.399999618530273
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Idle_Loop",
+      "range": [
+        0.0,
+        60.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Idle_Talking_Loop",
+      "range": [
+        0.0,
+        70.4000015258789
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Idle_Torch_Loop",
+      "range": [
+        0.0,
+        30.399999618530273
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Interact",
+      "range": [
+        0.0,
+        48.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Jog_Fwd_Loop",
+      "range": [
+        0.0,
+        22.399999618530273
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Jump_Land",
+      "range": [
+        0.0,
+        30.399999618530273
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Jump_Loop",
+      "range": [
+        0.0,
+        60.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Jump_Start",
+      "range": [
+        0.0,
+        32.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "PickUp_Table",
+      "range": [
+        0.0,
+        20.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Pistol_Aim_Down",
+      "range": [
+        0.0,
+        4.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Pistol_Aim_Neutral",
+      "range": [
+        0.0,
+        4.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Pistol_Aim_Up",
+      "range": [
+        0.0,
+        4.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Pistol_Idle_Loop",
+      "range": [
+        0.0,
+        40.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Pistol_Reload",
+      "range": [
+        0.0,
+        40.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Pistol_Shoot",
+      "range": [
+        0.0,
+        15.199999809265137
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Punch_Cross",
+      "range": [
+        0.0,
+        24.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Punch_Jab",
+      "range": [
+        0.0,
+        20.799999237060547
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Push_Loop",
+      "range": [
+        0.0,
+        64.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Roll",
+      "range": [
+        0.0,
+        35.20000076293945
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Sitting_Enter",
+      "range": [
+        0.0,
+        31.19999885559082
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Sitting_Exit",
+      "range": [
+        0.0,
+        24.799999237060547
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Sitting_Idle_Loop",
+      "range": [
+        0.0,
+        40.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Sitting_Talking_Loop",
+      "range": [
+        0.0,
+        70.4000015258789
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Spell_Simple_Enter",
+      "range": [
+        0.0,
+        12.80000114440918
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Spell_Simple_Exit",
+      "range": [
+        0.0,
+        10.399999618530273
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Spell_Simple_Idle_Loop",
+      "range": [
+        0.0,
+        50.39999771118164
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Spell_Simple_Shoot",
+      "range": [
+        0.0,
+        12.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Sprint_Loop",
+      "range": [
+        0.0,
+        16.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Swim_Fwd_Loop",
+      "range": [
+        0.0,
+        32.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Swim_Idle_Loop",
+      "range": [
+        0.0,
+        80.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Sword_Attack",
+      "range": [
+        0.0,
+        36.79999923706055
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Sword_Idle",
+      "range": [
+        0.0,
+        40.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Walk_Formal_Loop",
+      "range": [
+        0.0,
+        32.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    },
+    {
+      "name": "Walk_Loop",
+      "range": [
+        0.0,
+        32.0
+      ],
+      "slots": [
+        "OBArmature"
+      ]
+    }
+  ],
+  "rigs": [
+    {
+      "name": "Armature",
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ]
+    }
+  ]
+}

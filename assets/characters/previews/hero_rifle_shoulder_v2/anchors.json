@@ -1,0 +1,128 @@
+{
+  "low": {
+    "muzzle": [
+      53,
+      37
+    ],
+    "buttstock_contact": [
+      28,
+      35
+    ],
+    "trigger_hand": [
+      35,
+      36
+    ],
+    "support_hand": [
+      43,
+      37
+    ]
+  },
+  "raise": {
+    "muzzle": [
+      53,
+      33
+    ],
+    "buttstock_contact": [
+      28,
+      33
+    ],
+    "trigger_hand": [
+      35,
+      34
+    ],
+    "support_hand": [
+      43,
+      34
+    ]
+  },
+  "seat": {
+    "muzzle": [
+      53,
+      31
+    ],
+    "buttstock_contact": [
+      28,
+      32
+    ],
+    "trigger_hand": [
+      35,
+      33
+    ],
+    "support_hand": [
+      43,
+      32
+    ]
+  },
+  "aim": {
+    "muzzle": [
+      53,
+      29
+    ],
+    "buttstock_contact": [
+      28,
+      31
+    ],
+    "trigger_hand": [
+      35,
+      32
+    ],
+    "support_hand": [
+      43,
+      31
+    ]
+  },
+  "fire": {
+    "muzzle": [
+      53,
+      29
+    ],
+    "buttstock_contact": [
+      28,
+      31
+    ],
+    "trigger_hand": [
+      35,
+      32
+    ],
+    "support_hand": [
+      43,
+      31
+    ]
+  },
+  "recoil": {
+    "muzzle": [
+      53,
+      28
+    ],
+    "buttstock_contact": [
+      28,
+      31
+    ],
+    "trigger_hand": [
+      35,
+      32
+    ],
+    "support_hand": [
+      43,
+      30
+    ]
+  },
+  "settle": {
+    "muzzle": [
+      53,
+      29
+    ],
+    "buttstock_contact": [
+      28,
+      31
+    ],
+    "trigger_hand": [
+      35,
+      32
+    ],
+    "support_hand": [
+      43,
+      31
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "status": "TECHNICAL_PASS_USER_EVALUATION_PENDING",
+  "static_shot_sequence": [
+    "shot_recoil",
+    "shot_recoil",
+    "shot_recoil",
+    "shot_recover",
+    "shot_recover",
+    "shot_recover",
+    "shot_aim",
+    "shot_aim",
+    "shot_aim",
+    "shot_aim"
+  ],
+  "left_right_shot_draws": 6,
+  "moving_phase_preserved": true,
+  "existing_muzzle_flash_casing_sound_hit_effects": true,
+  "screen_shake_added": false,
+  "src_unchanged": true,
+  "limits": [
+    "Head/gun silhouette slightly varies between generated keys",
+    "Recovery toe mask differs1pixel",
+    "Moving shots retain previous simple gun recoil; dedicated coordinated moving shots not made",
+    "Existing pistol gameplay rules"
+  ]
+}

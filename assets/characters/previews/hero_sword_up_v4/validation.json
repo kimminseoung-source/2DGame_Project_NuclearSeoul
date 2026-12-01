@@ -1,0 +1,66 @@
+{
+  "stage": "static_pose_self_review_then_independent_review",
+  "size": [
+    64,
+    64
+  ],
+  "bbox": [
+    21,
+    21,
+    50,
+    58
+  ],
+  "changed_pixels_vs_v3": 116,
+  "changes_outside_declared_arm_weapon_region": 0,
+  "head_pixels_identical_to_original": true,
+  "legs_identical_to_v3": true,
+  "upper_body_above_arms_identical_to_v3": true,
+  "partial_alpha_pixels": 0,
+  "border_pixels": 0,
+  "hands": {
+    "upper_grip": [
+      35,
+      37
+    ],
+    "lower_grip": [
+      32,
+      40
+    ],
+    "visible_handle_between": [
+      [
+        33,
+        39
+      ],
+      [
+        34,
+        38
+      ]
+    ],
+    "visible_handle_end": [
+      [
+        31,
+        41
+      ],
+      [
+        30,
+        42
+      ]
+    ],
+    "guard": [
+      36,
+      36
+    ]
+  },
+  "source_hashes": {
+    "assets\\characters\\previews\\hero_redjacket_motion_v1\\idle.png": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+    "assets\\characters\\previews\\hero_sword_up_v3\\idle_sword_up.png": "838836911c8db94de86f65fa9fb4eb9754c96a9202ac28da018ff15e16e714ed"
+  },
+  "sources_unchanged": true,
+  "game_integrated": false,
+  "limits": [
+    "Static pose only; no walk/attack naturalness verification.",
+    "Clothing under the previous arms is locally reconstructed.",
+    "Independent review and user approval are separate."
+  ],
+  "structural_pass": true
+}

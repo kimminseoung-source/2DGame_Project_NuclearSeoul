@@ -1,0 +1,33 @@
+{
+  "method": "existing sword pixels isolated and rotated, no regeneration",
+  "source_sha256": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+  "source_unchanged": true,
+  "size": [
+    64,
+    64
+  ],
+  "bbox": [
+    21,
+    21,
+    47,
+    58
+  ],
+  "pivot": [
+    32.5,
+    41.5
+  ],
+  "counterclockwise_degrees": 62,
+  "removed_sword_pixels": 25,
+  "raised_sword_pixels": 25,
+  "changed_pixels": 50,
+  "changes_outside_sword_masks": 0,
+  "existing_character_pixels_overwritten_by_raised_blade": 9,
+  "preserved_existing_character_pixels": true,
+  "head_region_identical": true,
+  "arm_hand_region_identical": false,
+  "partial_alpha_pixels": 0,
+  "restored_under_blade_pixels": 13,
+  "note": "Covered trouser/grip area restored from adjacent existing colors; hidden original pixels are unknown.",
+  "game_integrated": false,
+  "independent_review_done": false
+}

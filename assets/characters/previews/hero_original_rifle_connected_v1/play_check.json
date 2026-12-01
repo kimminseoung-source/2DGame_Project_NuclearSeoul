@@ -1,0 +1,40 @@
+{
+  "status": "TECHNICAL_PASS_USER_PLAY_REVIEW_PENDING",
+  "full_rifle_frames": 13,
+  "left_right_draws": 26,
+  "raising_keys": [
+    "raise",
+    "raise",
+    "raise",
+    "raise",
+    "raise",
+    "aim",
+    "aim",
+    "aim",
+    "aim",
+    "aim"
+  ],
+  "shot_keys": [
+    "recoil",
+    "recoil",
+    "recoil",
+    "recover",
+    "recover",
+    "recover",
+    "aim",
+    "aim",
+    "aim"
+  ],
+  "all8_walk_keys_drawn": true,
+  "moving_phase_continues": true,
+  "src_unchanged": true,
+  "sword_body_compositing": false,
+  "rectangular_recoil": false,
+  "head_fixed": true,
+  "actual_game_fire_draw": true,
+  "limits": [
+    "Moving shots keep complete gait frames; no dedicated moving recoil frames yet",
+    "Reload/roll/hurt/death-specific new sprites not included",
+    "Existing pistol damage/ammo rules; stride is an estimate; physical foot plant/user approval pending"
+  ]
+}

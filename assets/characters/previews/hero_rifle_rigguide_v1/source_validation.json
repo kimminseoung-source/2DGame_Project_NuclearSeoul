@@ -1,0 +1,34 @@
+{
+  "blender": "5.2.3 LTS",
+  "source_action": "Walk_Loop",
+  "measured_samples": 32,
+  "source_sha256_unchanged": true,
+  "bone_lengths_world": {
+    "thigh_l": {
+      "min": 0.4003096596001775,
+      "max": 0.40031027518050294,
+      "range": 6.155803254359604e-07
+    },
+    "calf_l": {
+      "min": 0.429479670233691,
+      "max": 0.4294802966568548,
+      "range": 6.264231637853612e-07
+    },
+    "thigh_r": {
+      "min": 0.40030970246674014,
+      "max": 0.4003104021096379,
+      "range": 6.99642897783459e-07
+    },
+    "calf_r": {
+      "min": 0.4294797220298183,
+      "max": 0.4294804755373753,
+      "range": 7.535075569609084e-07
+    }
+  },
+  "key4_source_frame": 28,
+  "key4_forward": {
+    "l": 0.3266464,
+    "r": -0.0250837
+  },
+  "rig_reference_only": true
+}

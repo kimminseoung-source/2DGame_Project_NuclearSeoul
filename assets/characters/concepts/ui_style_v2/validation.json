@@ -1,0 +1,7203 @@
+{
+  "kind": "standalone_art_proposal_not_game_capture",
+  "art_loaded": [
+    "bench",
+    "metal"
+  ],
+  "hud_area_percent": {
+    "layout": 14.2695,
+    "layout_native_1280": 8.0266,
+    "hud": 11.3721,
+    "hud_native_1280": 6.3968,
+    "hud_day": 11.3721,
+    "hud_day_native_1280": 6.3968,
+    "hud_worst_aux": 14.4101,
+    "hud_worst_aux_native_1280": 8.1057,
+    "state_normal": 11.3721,
+    "state_hit": 11.3721,
+    "state_low": 11.3721,
+    "state_empty": 11.5127,
+    "state_reload": 11.5127,
+    "state_loaded": 11.5127,
+    "state_expanded": 11.3721,
+    "state_tune1": 11.3721,
+    "state_tune2": 11.3721,
+    "state_bleed_hit": 11.7054,
+    "state_instant": 11.5127
+  },
+  "max_hud_area_percent": 14.4101,
+  "area_limit_percent": 15,
+  "text_overflows": [],
+  "text_boxes": {
+    "layout": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "4/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표  역으로 이동",
+        "box": [
+          28,
+          116,
+          212,
+          136
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          236,
+          148
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          156,
+          128,
+          176
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          154,
+          172,
+          176
+        ],
+        "fits": true
+      },
+      {
+        "text": "출혈  느림  은신",
+        "box": [
+          18,
+          184,
+          190,
+          204
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          182,
+          216,
+          206
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1] 붕대",
+        "box": [
+          20,
+          498,
+          102,
+          518
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          492,
+          138,
+          522
+        ],
+        "fits": true
+      }
+    ],
+    "layout_native_1280": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          1210,
+          630,
+          1232,
+          650
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          988,
+          670,
+          1032,
+          690
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "4/7",
+        "box": [
+          1202,
+          670,
+          1246,
+          690
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          558,
+          23,
+          722,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          514,
+          18,
+          766,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표  역으로 이동",
+        "box": [
+          28,
+          116,
+          212,
+          136
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          236,
+          148
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          156,
+          128,
+          176
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          154,
+          172,
+          176
+        ],
+        "fits": true
+      },
+      {
+        "text": "출혈  느림  은신",
+        "box": [
+          18,
+          184,
+          190,
+          204
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          182,
+          216,
+          206
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1] 붕대",
+        "box": [
+          20,
+          678,
+          102,
+          698
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          672,
+          138,
+          702
+        ],
+        "fits": true
+      }
+    ],
+    "layout_levelup": [
+      {
+        "text": "부품을 하나 고르세요",
+        "box": [
+          371,
+          28,
+          589,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          20,
+          960,
+          64
+        ],
+        "fits": true
+      },
+      {
+        "text": "자작 소음기",
+        "box": [
+          66,
+          244,
+          186,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "신규 · 총구",
+        "box": [
+          66,
+          276,
+          182,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "총소리 범위 절반",
+        "box": [
+          66,
+          316,
+          240,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "사거리 -20%",
+        "box": [
+          66,
+          372,
+          204,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1]",
+        "box": [
+          170,
+          480,
+          198,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          46,
+          478,
+          322,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "쌍탄창 테이프",
+        "box": [
+          362,
+          244,
+          504,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "교체 · 탄창",
+        "box": [
+          362,
+          276,
+          478,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "두 번에 한 번",
+        "box": [
+          362,
+          316,
+          502,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "즉시 장전",
+        "box": [
+          362,
+          344,
+          460,
+          364
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "이동 -5%",
+        "box": [
+          362,
+          400,
+          462,
+          420
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[2]",
+        "box": [
+          464,
+          480,
+          496,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          342,
+          478,
+          618,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "할로포인트탄 보급",
+        "box": [
+          658,
+          244,
+          844,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "탄종 획득",
+        "box": [
+          658,
+          276,
+          756,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "몸통 맞으면 멈칫",
+        "box": [
+          658,
+          316,
+          832,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "관통 못 함",
+        "box": [
+          658,
+          372,
+          766,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[3]",
+        "box": [
+          761,
+          480,
+          791,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          638,
+          478,
+          914,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "클릭 또는 1 · 2 · 3",
+        "box": [
+          377,
+          516,
+          583,
+          536
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          512,
+          960,
+          540
+        ],
+        "fits": true
+      }
+    ],
+    "hud": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "4/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "hud_native_1280": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          1210,
+          630,
+          1232,
+          650
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          988,
+          670,
+          1032,
+          690
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "4/7",
+        "box": [
+          1202,
+          670,
+          1246,
+          690
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          558,
+          23,
+          722,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          514,
+          18,
+          766,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "hud_day": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "4/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "hud_day_native_1280": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          1210,
+          630,
+          1232,
+          650
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          988,
+          670,
+          1032,
+          690
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "4/7",
+        "box": [
+          1202,
+          670,
+          1246,
+          690
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          558,
+          23,
+          722,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          514,
+          18,
+          766,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "hud_worst_aux": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "0/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표  역으로 이동",
+        "box": [
+          28,
+          116,
+          212,
+          136
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          236,
+          148
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          156,
+          128,
+          176
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          154,
+          172,
+          176
+        ],
+        "fits": true
+      },
+      {
+        "text": "출혈  느림  은신",
+        "box": [
+          18,
+          184,
+          190,
+          204
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          182,
+          216,
+          206
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1] 붕대",
+        "box": [
+          20,
+          498,
+          102,
+          518
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          492,
+          138,
+          522
+        ],
+        "fits": true
+      }
+    ],
+    "hud_worst_aux_native_1280": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          1210,
+          630,
+          1232,
+          650
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          988,
+          670,
+          1032,
+          690
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "0/7",
+        "box": [
+          1202,
+          670,
+          1246,
+          690
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          976,
+          614,
+          1264,
+          704
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          558,
+          23,
+          722,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          514,
+          18,
+          766,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표  역으로 이동",
+        "box": [
+          28,
+          116,
+          212,
+          136
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          236,
+          148
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          156,
+          128,
+          176
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          154,
+          172,
+          176
+        ],
+        "fits": true
+      },
+      {
+        "text": "출혈  느림  은신",
+        "box": [
+          18,
+          184,
+          190,
+          204
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          182,
+          216,
+          206
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1] 붕대",
+        "box": [
+          20,
+          678,
+          102,
+          698
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          672,
+          138,
+          702
+        ],
+        "fits": true
+      }
+    ],
+    "state_normal": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "4/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "state_hit": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "4/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "state_low": [
+      {
+        "text": "18%",
+        "box": [
+          28,
+          28,
+          74,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "2/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "state_empty": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "0/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "state_reload": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "0/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "state_loaded": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "7/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "state_expanded": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "12/12",
+        "box": [
+          858,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "state_tune1": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "잔탄",
+        "box": [
+          728,
+          490,
+          772,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "15/15",
+        "box": [
+          858,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "state_tune2": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "잔탄",
+        "box": [
+          728,
+          490,
+          772,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "17/17",
+        "box": [
+          858,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "state_bleed_hit": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "4/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      },
+      {
+        "text": "출혈",
+        "box": [
+          18,
+          172,
+          62,
+          192
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          170,
+          88,
+          194
+        ],
+        "fits": true
+      }
+    ],
+    "state_instant": [
+      {
+        "text": "60%",
+        "box": [
+          28,
+          28,
+          78,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "Lv2",
+        "box": [
+          218,
+          58,
+          262,
+          78
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          16,
+          272,
+          88
+        ],
+        "fits": true
+      },
+      {
+        "text": "일",
+        "box": [
+          890,
+          450,
+          912,
+          470
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "권총",
+        "box": [
+          668,
+          490,
+          712,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "7/7",
+        "box": [
+          882,
+          490,
+          926,
+          510
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          656,
+          434,
+          944,
+          524
+        ],
+        "fits": true
+      },
+      {
+        "text": "무리가 다가온다",
+        "box": [
+          398,
+          23,
+          562,
+          43
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          354,
+          18,
+          606,
+          48
+        ],
+        "fits": true
+      },
+      {
+        "text": "목표 ▾",
+        "box": [
+          22,
+          110,
+          98,
+          130
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          104,
+          120,
+          134
+        ],
+        "fits": true
+      },
+      {
+        "text": "21:40  밤",
+        "box": [
+          18,
+          142,
+          128,
+          162
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          16,
+          140,
+          172,
+          162
+        ],
+        "fits": true
+      }
+    ],
+    "level_new": [
+      {
+        "text": "부품을 하나 고르세요",
+        "box": [
+          371,
+          28,
+          589,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          20,
+          960,
+          64
+        ],
+        "fits": true
+      },
+      {
+        "text": "자작 소음기",
+        "box": [
+          66,
+          244,
+          186,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "신규 · 총구",
+        "box": [
+          66,
+          276,
+          182,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "총소리 범위 절반",
+        "box": [
+          66,
+          316,
+          240,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "사거리 -20%",
+        "box": [
+          66,
+          372,
+          204,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1]",
+        "box": [
+          170,
+          480,
+          198,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          46,
+          478,
+          322,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "쌍탄창 테이프",
+        "box": [
+          362,
+          244,
+          504,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "교체 · 탄창",
+        "box": [
+          362,
+          276,
+          478,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "두 번에 한 번",
+        "box": [
+          362,
+          316,
+          502,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "즉시 장전",
+        "box": [
+          362,
+          344,
+          460,
+          364
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "이동 -5%",
+        "box": [
+          362,
+          400,
+          462,
+          420
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[2]",
+        "box": [
+          464,
+          480,
+          496,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          342,
+          478,
+          618,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "할로포인트탄 보급",
+        "box": [
+          658,
+          244,
+          844,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "탄종 획득",
+        "box": [
+          658,
+          276,
+          756,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "몸통 맞으면 멈칫",
+        "box": [
+          658,
+          316,
+          832,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "관통 못 함",
+        "box": [
+          658,
+          372,
+          766,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[3]",
+        "box": [
+          761,
+          480,
+          791,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          638,
+          478,
+          914,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "클릭 또는 1 · 2 · 3",
+        "box": [
+          377,
+          516,
+          583,
+          536
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          512,
+          960,
+          540
+        ],
+        "fits": true
+      }
+    ],
+    "level_swap": [
+      {
+        "text": "부품을 하나 고르세요",
+        "box": [
+          371,
+          28,
+          589,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          20,
+          960,
+          64
+        ],
+        "fits": true
+      },
+      {
+        "text": "자작 소음기",
+        "box": [
+          66,
+          244,
+          186,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "신규 · 총구",
+        "box": [
+          66,
+          276,
+          182,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "총소리 범위 절반",
+        "box": [
+          66,
+          316,
+          240,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "사거리 -20%",
+        "box": [
+          66,
+          372,
+          204,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1]",
+        "box": [
+          170,
+          480,
+          198,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          46,
+          478,
+          322,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "쌍탄창 테이프",
+        "box": [
+          362,
+          244,
+          504,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "교체 · 확장 탄창 →",
+        "box": [
+          362,
+          276,
+          564,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "쌍탄창 테이프",
+        "box": [
+          362,
+          300,
+          504,
+          320
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "두 번에 한 번",
+        "box": [
+          362,
+          342,
+          502,
+          362
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "즉시 장전",
+        "box": [
+          362,
+          370,
+          460,
+          390
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "이동 -5%",
+        "box": [
+          362,
+          426,
+          462,
+          446
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[2]",
+        "box": [
+          464,
+          480,
+          496,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          342,
+          478,
+          618,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "할로포인트탄 보급",
+        "box": [
+          658,
+          244,
+          844,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "탄종 획득",
+        "box": [
+          658,
+          276,
+          756,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "몸통 맞으면 멈칫",
+        "box": [
+          658,
+          316,
+          832,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "관통 못 함",
+        "box": [
+          658,
+          372,
+          766,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[3]",
+        "box": [
+          761,
+          480,
+          791,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          638,
+          478,
+          914,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "클릭 또는 1 · 2 · 3",
+        "box": [
+          377,
+          516,
+          583,
+          536
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          512,
+          960,
+          540
+        ],
+        "fits": true
+      }
+    ],
+    "level_tune": [
+      {
+        "text": "부품을 하나 고르세요",
+        "box": [
+          371,
+          28,
+          589,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          20,
+          960,
+          64
+        ],
+        "fits": true
+      },
+      {
+        "text": "자작 소음기 +1",
+        "box": [
+          66,
+          244,
+          224,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "강화 · 손질 +1",
+        "box": [
+          66,
+          276,
+          220,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "총소리 범위 -75%",
+        "box": [
+          66,
+          316,
+          258,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "사거리 -20%",
+        "box": [
+          66,
+          372,
+          204,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1]",
+        "box": [
+          170,
+          480,
+          198,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          46,
+          478,
+          322,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "쌍탄창 테이프",
+        "box": [
+          362,
+          244,
+          504,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "교체 · 탄창",
+        "box": [
+          362,
+          276,
+          478,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "두 번에 한 번",
+        "box": [
+          362,
+          316,
+          502,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "즉시 장전",
+        "box": [
+          362,
+          344,
+          460,
+          364
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "이동 -5%",
+        "box": [
+          362,
+          400,
+          462,
+          420
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[2]",
+        "box": [
+          464,
+          480,
+          496,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          342,
+          478,
+          618,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "할로포인트탄 보급",
+        "box": [
+          658,
+          244,
+          844,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "탄종 획득",
+        "box": [
+          658,
+          276,
+          756,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "몸통 맞으면 멈칫",
+        "box": [
+          658,
+          316,
+          832,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "관통 못 함",
+        "box": [
+          658,
+          372,
+          766,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[3]",
+        "box": [
+          761,
+          480,
+          791,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          638,
+          478,
+          914,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "클릭 또는 1 · 2 · 3",
+        "box": [
+          377,
+          516,
+          583,
+          536
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          512,
+          960,
+          540
+        ],
+        "fits": true
+      }
+    ],
+    "level_tune2": [
+      {
+        "text": "부품을 하나 고르세요",
+        "box": [
+          371,
+          28,
+          589,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          20,
+          960,
+          64
+        ],
+        "fits": true
+      },
+      {
+        "text": "자작 소음기 +2",
+        "box": [
+          66,
+          244,
+          228,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "강화 · 손질 +2",
+        "box": [
+          66,
+          276,
+          224,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "총소리 범위 -85%",
+        "box": [
+          66,
+          316,
+          258,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "사거리 -20%",
+        "box": [
+          66,
+          372,
+          204,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1]",
+        "box": [
+          170,
+          480,
+          198,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          46,
+          478,
+          322,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "쌍탄창 테이프",
+        "box": [
+          362,
+          244,
+          504,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "교체 · 탄창",
+        "box": [
+          362,
+          276,
+          478,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "두 번에 한 번",
+        "box": [
+          362,
+          316,
+          502,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "즉시 장전",
+        "box": [
+          362,
+          344,
+          460,
+          364
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "이동 -5%",
+        "box": [
+          362,
+          400,
+          462,
+          420
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[2]",
+        "box": [
+          464,
+          480,
+          496,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          342,
+          478,
+          618,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "할로포인트탄 보급",
+        "box": [
+          658,
+          244,
+          844,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "탄종 획득",
+        "box": [
+          658,
+          276,
+          756,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "몸통 맞으면 멈칫",
+        "box": [
+          658,
+          316,
+          832,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "관통 못 함",
+        "box": [
+          658,
+          372,
+          766,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[3]",
+        "box": [
+          761,
+          480,
+          791,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          638,
+          478,
+          914,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "클릭 또는 1 · 2 · 3",
+        "box": [
+          377,
+          516,
+          583,
+          536
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          512,
+          960,
+          540
+        ],
+        "fits": true
+      }
+    ],
+    "level_no_cost": [
+      {
+        "text": "부품을 하나 고르세요",
+        "box": [
+          371,
+          28,
+          589,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          20,
+          960,
+          64
+        ],
+        "fits": true
+      },
+      {
+        "text": "반사식 조준경",
+        "box": [
+          66,
+          244,
+          208,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "신규 · 조준",
+        "box": [
+          66,
+          276,
+          182,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "우클릭 조준 즉시 안정",
+        "box": [
+          66,
+          316,
+          294,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1]",
+        "box": [
+          170,
+          480,
+          198,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          46,
+          478,
+          322,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "쌍탄창 테이프",
+        "box": [
+          362,
+          244,
+          504,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "교체 · 탄창",
+        "box": [
+          362,
+          276,
+          478,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "두 번에 한 번",
+        "box": [
+          362,
+          316,
+          502,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "즉시 장전",
+        "box": [
+          362,
+          344,
+          460,
+          364
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "이동 -5%",
+        "box": [
+          362,
+          400,
+          462,
+          420
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[2]",
+        "box": [
+          464,
+          480,
+          496,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          342,
+          478,
+          618,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "할로포인트탄 보급",
+        "box": [
+          658,
+          244,
+          844,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "탄종 획득",
+        "box": [
+          658,
+          276,
+          756,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "몸통 맞으면 멈칫",
+        "box": [
+          658,
+          316,
+          832,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "관통 못 함",
+        "box": [
+          658,
+          372,
+          766,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "fits": true
+      },
+      {
+        "text": "[3]",
+        "box": [
+          761,
+          480,
+          791,
+          500
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          638,
+          478,
+          914,
+          504
+        ],
+        "fits": true
+      },
+      {
+        "text": "클릭 또는 1 · 2 · 3",
+        "box": [
+          377,
+          516,
+          583,
+          536
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          512,
+          960,
+          540
+        ],
+        "fits": true
+      }
+    ],
+    "level_native_1280": [
+      {
+        "text": "부품을 하나 고르세요",
+        "box": [
+          531,
+          28,
+          749,
+          48
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          20,
+          1280,
+          64
+        ],
+        "fits": true
+      },
+      {
+        "text": "자작 소음기",
+        "box": [
+          226,
+          244,
+          346,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          214,
+          228,
+          474,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "신규 · 총구",
+        "box": [
+          226,
+          276,
+          342,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          214,
+          228,
+          474,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "총소리 범위 절반",
+        "box": [
+          226,
+          316,
+          400,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          214,
+          228,
+          474,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "사거리 -20%",
+        "box": [
+          226,
+          372,
+          364,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          214,
+          228,
+          474,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "[1]",
+        "box": [
+          330,
+          660,
+          358,
+          680
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          206,
+          658,
+          482,
+          684
+        ],
+        "fits": true
+      },
+      {
+        "text": "쌍탄창 테이프",
+        "box": [
+          522,
+          244,
+          664,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          510,
+          228,
+          770,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "교체 · 탄창",
+        "box": [
+          522,
+          276,
+          638,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          510,
+          228,
+          770,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "두 번에 한 번",
+        "box": [
+          522,
+          316,
+          662,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          510,
+          228,
+          770,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "즉시 장전",
+        "box": [
+          522,
+          344,
+          620,
+          364
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          510,
+          228,
+          770,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "이동 -5%",
+        "box": [
+          522,
+          400,
+          622,
+          420
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          510,
+          228,
+          770,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "[2]",
+        "box": [
+          624,
+          660,
+          656,
+          680
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          502,
+          658,
+          778,
+          684
+        ],
+        "fits": true
+      },
+      {
+        "text": "할로포인트탄 보급",
+        "box": [
+          818,
+          244,
+          1004,
+          264
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          806,
+          228,
+          1066,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "탄종 획득",
+        "box": [
+          818,
+          276,
+          916,
+          296
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          806,
+          228,
+          1066,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "몸통 맞으면 멈칫",
+        "box": [
+          818,
+          316,
+          992,
+          336
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          806,
+          228,
+          1066,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "관통 못 함",
+        "box": [
+          818,
+          372,
+          926,
+          392
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          806,
+          228,
+          1066,
+          648
+        ],
+        "fits": true
+      },
+      {
+        "text": "[3]",
+        "box": [
+          921,
+          660,
+          951,
+          680
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          798,
+          658,
+          1074,
+          684
+        ],
+        "fits": true
+      },
+      {
+        "text": "클릭 또는 1 · 2 · 3",
+        "box": [
+          537,
+          696,
+          743,
+          716
+        ],
+        "font_source_px": 11,
+        "scale": 2,
+        "limit": [
+          0,
+          692,
+          1280,
+          720
+        ],
+        "fits": true
+      }
+    ]
+  },
+  "regions": {
+    "layout": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "expanded_goal_note",
+        "box": [
+          16,
+          104,
+          236,
+          148
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          154,
+          172,
+          176
+        ]
+      },
+      {
+        "name": "all_condition_labels",
+        "box": [
+          16,
+          182,
+          216,
+          206
+        ]
+      },
+      {
+        "name": "quick_item",
+        "box": [
+          16,
+          492,
+          138,
+          522
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "layout_native_1280": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          976,
+          614,
+          1264,
+          704
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          685,
+          361,
+          698,
+          374
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          514,
+          18,
+          766,
+          48
+        ]
+      },
+      {
+        "name": "expanded_goal_note",
+        "box": [
+          16,
+          104,
+          236,
+          148
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          154,
+          172,
+          176
+        ]
+      },
+      {
+        "name": "all_condition_labels",
+        "box": [
+          16,
+          182,
+          216,
+          206
+        ]
+      },
+      {
+        "name": "quick_item",
+        "box": [
+          16,
+          672,
+          138,
+          702
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          624,
+          423,
+          656,
+          433
+        ]
+      }
+    ],
+    "layout_levelup": [
+      {
+        "name": "fixed_click_target_1",
+        "box": [
+          46,
+          100,
+          322,
+          504
+        ],
+        "tag_box": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "icon_box": [
+          134,
+          108,
+          234,
+          208
+        ]
+      },
+      {
+        "name": "fixed_click_target_2",
+        "box": [
+          342,
+          100,
+          618,
+          504
+        ],
+        "tag_box": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "icon_box": [
+          430,
+          104,
+          530,
+          204
+        ]
+      },
+      {
+        "name": "fixed_click_target_3",
+        "box": [
+          638,
+          100,
+          914,
+          504
+        ],
+        "tag_box": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "icon_box": [
+          726,
+          108,
+          826,
+          208
+        ]
+      }
+    ],
+    "hud": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "hud_native_1280": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          976,
+          614,
+          1264,
+          704
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          685,
+          361,
+          698,
+          374
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          514,
+          18,
+          766,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          624,
+          423,
+          656,
+          433
+        ]
+      }
+    ],
+    "hud_day": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "hud_day_native_1280": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          976,
+          614,
+          1264,
+          704
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          685,
+          361,
+          698,
+          374
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          514,
+          18,
+          766,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          624,
+          423,
+          656,
+          433
+        ]
+      }
+    ],
+    "hud_worst_aux": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "reload_ring",
+        "box": [
+          533,
+          286,
+          560,
+          313
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "expanded_goal_note",
+        "box": [
+          16,
+          104,
+          236,
+          148
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          154,
+          172,
+          176
+        ]
+      },
+      {
+        "name": "all_condition_labels",
+        "box": [
+          16,
+          182,
+          216,
+          206
+        ]
+      },
+      {
+        "name": "quick_item",
+        "box": [
+          16,
+          492,
+          138,
+          522
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "hud_worst_aux_native_1280": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          976,
+          614,
+          1264,
+          704
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          685,
+          361,
+          698,
+          374
+        ]
+      },
+      {
+        "name": "reload_ring",
+        "box": [
+          706,
+          378,
+          733,
+          405
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          514,
+          18,
+          766,
+          48
+        ]
+      },
+      {
+        "name": "expanded_goal_note",
+        "box": [
+          16,
+          104,
+          236,
+          148
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          154,
+          172,
+          176
+        ]
+      },
+      {
+        "name": "all_condition_labels",
+        "box": [
+          16,
+          182,
+          216,
+          206
+        ]
+      },
+      {
+        "name": "quick_item",
+        "box": [
+          16,
+          672,
+          138,
+          702
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          624,
+          423,
+          656,
+          433
+        ]
+      }
+    ],
+    "state_normal": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_hit": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_low": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_empty": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "reload_ring",
+        "box": [
+          533,
+          286,
+          560,
+          313
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_reload": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "reload_ring",
+        "box": [
+          533,
+          286,
+          560,
+          313
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_loaded": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "reload_ring",
+        "box": [
+          533,
+          286,
+          560,
+          313
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_expanded": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_tune1": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_tune2": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_bleed_hit": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "bleeding_label",
+        "box": [
+          16,
+          170,
+          88,
+          194
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "state_instant": [
+      {
+        "name": "body",
+        "box": [
+          16,
+          16,
+          272,
+          88
+        ]
+      },
+      {
+        "name": "gun",
+        "box": [
+          656,
+          434,
+          944,
+          524
+        ]
+      },
+      {
+        "name": "reticle",
+        "box": [
+          512,
+          269,
+          525,
+          282
+        ]
+      },
+      {
+        "name": "reload_ring",
+        "box": [
+          533,
+          286,
+          560,
+          313
+        ]
+      },
+      {
+        "name": "notification",
+        "box": [
+          354,
+          18,
+          606,
+          48
+        ]
+      },
+      {
+        "name": "folded_goal_note",
+        "box": [
+          16,
+          104,
+          120,
+          134
+        ]
+      },
+      {
+        "name": "clock",
+        "box": [
+          16,
+          140,
+          172,
+          162
+        ]
+      },
+      {
+        "name": "roll_charges",
+        "box": [
+          464,
+          333,
+          496,
+          343
+        ]
+      }
+    ],
+    "level_new": [
+      {
+        "name": "fixed_click_target_1",
+        "box": [
+          46,
+          100,
+          322,
+          504
+        ],
+        "tag_box": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "icon_box": [
+          134,
+          108,
+          234,
+          208
+        ]
+      },
+      {
+        "name": "fixed_click_target_2",
+        "box": [
+          342,
+          100,
+          618,
+          504
+        ],
+        "tag_box": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "icon_box": [
+          430,
+          104,
+          530,
+          204
+        ]
+      },
+      {
+        "name": "fixed_click_target_3",
+        "box": [
+          638,
+          100,
+          914,
+          504
+        ],
+        "tag_box": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "icon_box": [
+          726,
+          108,
+          826,
+          208
+        ]
+      }
+    ],
+    "level_swap": [
+      {
+        "name": "fixed_click_target_1",
+        "box": [
+          46,
+          100,
+          322,
+          504
+        ],
+        "tag_box": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "icon_box": [
+          134,
+          108,
+          234,
+          208
+        ]
+      },
+      {
+        "name": "fixed_click_target_2",
+        "box": [
+          342,
+          100,
+          618,
+          504
+        ],
+        "tag_box": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "icon_box": [
+          430,
+          104,
+          530,
+          204
+        ]
+      },
+      {
+        "name": "fixed_click_target_3",
+        "box": [
+          638,
+          100,
+          914,
+          504
+        ],
+        "tag_box": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "icon_box": [
+          726,
+          108,
+          826,
+          208
+        ]
+      }
+    ],
+    "level_tune": [
+      {
+        "name": "fixed_click_target_1",
+        "box": [
+          46,
+          100,
+          322,
+          504
+        ],
+        "tag_box": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "icon_box": [
+          134,
+          108,
+          234,
+          208
+        ]
+      },
+      {
+        "name": "fixed_click_target_2",
+        "box": [
+          342,
+          100,
+          618,
+          504
+        ],
+        "tag_box": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "icon_box": [
+          430,
+          104,
+          530,
+          204
+        ]
+      },
+      {
+        "name": "fixed_click_target_3",
+        "box": [
+          638,
+          100,
+          914,
+          504
+        ],
+        "tag_box": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "icon_box": [
+          726,
+          108,
+          826,
+          208
+        ]
+      }
+    ],
+    "level_tune2": [
+      {
+        "name": "fixed_click_target_1",
+        "box": [
+          46,
+          100,
+          322,
+          504
+        ],
+        "tag_box": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "icon_box": [
+          134,
+          108,
+          234,
+          208
+        ]
+      },
+      {
+        "name": "fixed_click_target_2",
+        "box": [
+          342,
+          100,
+          618,
+          504
+        ],
+        "tag_box": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "icon_box": [
+          430,
+          104,
+          530,
+          204
+        ]
+      },
+      {
+        "name": "fixed_click_target_3",
+        "box": [
+          638,
+          100,
+          914,
+          504
+        ],
+        "tag_box": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "icon_box": [
+          726,
+          108,
+          826,
+          208
+        ]
+      }
+    ],
+    "level_no_cost": [
+      {
+        "name": "fixed_click_target_1",
+        "box": [
+          46,
+          100,
+          322,
+          504
+        ],
+        "tag_box": [
+          54,
+          228,
+          314,
+          468
+        ],
+        "icon_box": [
+          134,
+          108,
+          234,
+          208
+        ]
+      },
+      {
+        "name": "fixed_click_target_2",
+        "box": [
+          342,
+          100,
+          618,
+          504
+        ],
+        "tag_box": [
+          350,
+          228,
+          610,
+          468
+        ],
+        "icon_box": [
+          430,
+          104,
+          530,
+          204
+        ]
+      },
+      {
+        "name": "fixed_click_target_3",
+        "box": [
+          638,
+          100,
+          914,
+          504
+        ],
+        "tag_box": [
+          646,
+          228,
+          906,
+          468
+        ],
+        "icon_box": [
+          726,
+          108,
+          826,
+          208
+        ]
+      }
+    ],
+    "level_native_1280": [
+      {
+        "name": "fixed_click_target_1",
+        "box": [
+          206,
+          100,
+          482,
+          684
+        ],
+        "tag_box": [
+          214,
+          228,
+          474,
+          648
+        ],
+        "icon_box": [
+          294,
+          108,
+          394,
+          208
+        ]
+      },
+      {
+        "name": "fixed_click_target_2",
+        "box": [
+          502,
+          100,
+          778,
+          684
+        ],
+        "tag_box": [
+          510,
+          228,
+          770,
+          648
+        ],
+        "icon_box": [
+          590,
+          104,
+          690,
+          204
+        ]
+      },
+      {
+        "name": "fixed_click_target_3",
+        "box": [
+          798,
+          100,
+          1074,
+          684
+        ],
+        "tag_box": [
+          806,
+          228,
+          1066,
+          648
+        ],
+        "icon_box": [
+          886,
+          108,
+          986,
+          208
+        ]
+      }
+    ]
+  },
+  "health": {
+    "value": 0.6,
+    "logical_ticks": 9.6,
+    "cell_fill_px": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "partial_pixel_rounding": "0.6*8=4.8 rounds to 5; displayed number stays60%"
+  },
+  "scales": {
+    "960": {
+      "background": "320x180 x3",
+      "frame": 2,
+      "icons": "small12px silhouette x2; workbench12px x7",
+      "font": "Galmuri11 11px x2"
+    },
+    "1280": {
+      "background": "640x360 x2",
+      "frame": 2,
+      "icons": "small12px silhouette x2; workbench12px x7",
+      "font": "Galmuri11 11px x2"
+    },
+    "frame_zoom": "finished panel crops x4 nearest"
+  },
+  "background": "new code-native staging alley; original idle character composited unchanged apart from integer scale",
+  "generated_art_processing": "spatial downsample to logical grid + nearest palette quantization, no smoothing",
+  "source_sha256": {
+    "assets\\characters\\previews\\hero_pistol_gait_v4\\identity\\aim.png": "0f254db651d701983232ffbc43b9890781d3fbee707e844066f879350bb38fd9",
+    "assets\\fonts\\galmuri\\Galmuri11.ttf": "e24256f42e43713d2ea086a1e1669d78b968f5b3cc547e5c157f0606ffa5def1",
+    "assets\\characters\\concepts\\ui_style_v2\\raw\\hud_material.png": "24cd062cda67af9f4ca1c4fabd149bbd7acc9684a943d8d24c313492f97c7f77",
+    "assets\\characters\\concepts\\ui_style_v2\\raw\\workbench.png": "16b77f376141f51be87010afb5c3619e86bdfac505c9a2e9ad7d5da139cd8b59"
+  },
+  "game_code_modified": false,
+  "claude_review": false,
+  "user_visual_approval": false,
+  "text_overlaps": [],
+  "palette_checks": {
+    "hud.png": {
+      "ui_palette_outside_pixels": 0,
+      "ui_pure_black_pixels": 0,
+      "ui_pure_white_pixels": 0,
+      "whole_image_outside_palette_pixels": 3861,
+      "whole_image_exception": "original FACE-R1 character colours, preserved without recolouring"
+    },
+    "hud_native_1280.png": {
+      "ui_palette_outside_pixels": 0,
+      "ui_pure_black_pixels": 0,
+      "ui_pure_white_pixels": 0,
+      "whole_image_outside_palette_pixels": 1716,
+      "whole_image_exception": "original FACE-R1 character colours, preserved without recolouring"
+    },
+    "hud_day.png": {
+      "ui_palette_outside_pixels": 0,
+      "ui_pure_black_pixels": 0,
+      "ui_pure_white_pixels": 0,
+      "whole_image_outside_palette_pixels": 3861,
+      "whole_image_exception": "original FACE-R1 character colours, preserved without recolouring"
+    },
+    "hud_day_native_1280.png": {
+      "ui_palette_outside_pixels": 0,
+      "ui_pure_black_pixels": 0,
+      "ui_pure_white_pixels": 0,
+      "whole_image_outside_palette_pixels": 1716,
+      "whole_image_exception": "original FACE-R1 character colours, preserved without recolouring"
+    },
+    "hud_worst_aux.png": {
+      "ui_palette_outside_pixels": 0,
+      "ui_pure_black_pixels": 0,
+      "ui_pure_white_pixels": 0,
+      "whole_image_outside_palette_pixels": 3861,
+      "whole_image_exception": "original FACE-R1 character colours, preserved without recolouring"
+    }
+  },
+  "part_icon_source": "new code-native symbolic pixel silhouettes; imagegen parts request was safety-rejected, no retry",
+  "normal_aux_visibility": "folded goal + time only; no bleeding/slowing/sneaking labels unless applicable. hud_worst_aux.png explicitly forces all auxiliary labels, opened goal, quick item, reload ring."
+}

@@ -1,0 +1,194 @@
+{
+  "stage": "static_rifle_handling_demo",
+  "frames": {
+    "low": {
+      "head_identical": true,
+      "lower_identical": true,
+      "partial_alpha": 0,
+      "border": 0,
+      "bbox": [
+        21,
+        21,
+        53,
+        58
+      ]
+    },
+    "raise": {
+      "head_identical": true,
+      "lower_identical": true,
+      "partial_alpha": 0,
+      "border": 0,
+      "bbox": [
+        21,
+        21,
+        53,
+        58
+      ]
+    },
+    "aim": {
+      "head_identical": true,
+      "lower_identical": true,
+      "partial_alpha": 0,
+      "border": 0,
+      "bbox": [
+        21,
+        21,
+        53,
+        58
+      ]
+    },
+    "recoil": {
+      "head_identical": true,
+      "lower_identical": true,
+      "partial_alpha": 0,
+      "border": 0,
+      "bbox": [
+        21,
+        21,
+        52,
+        58
+      ]
+    },
+    "settle": {
+      "head_identical": true,
+      "lower_identical": true,
+      "partial_alpha": 0,
+      "border": 0,
+      "bbox": [
+        21,
+        21,
+        52,
+        58
+      ]
+    },
+    "fire": {
+      "head_identical": true,
+      "lower_identical": true,
+      "partial_alpha": 0,
+      "border": 0,
+      "bbox": [
+        21,
+        21,
+        58,
+        58
+      ]
+    }
+  },
+  "timeline": [
+    [
+      "low",
+      550
+    ],
+    [
+      "raise",
+      100
+    ],
+    [
+      "aim",
+      350
+    ],
+    [
+      "fire",
+      40
+    ],
+    [
+      "recoil",
+      70
+    ],
+    [
+      "settle",
+      90
+    ],
+    [
+      "aim",
+      500
+    ],
+    [
+      "raise",
+      100
+    ],
+    [
+      "low",
+      400
+    ]
+  ],
+  "duration_ms": 2200,
+  "pose_guides": {
+    "low": {
+      "crop": [
+        427,
+        428,
+        854,
+        1115
+      ],
+      "native_width": 23,
+      "x": 22
+    },
+    "raise": {
+      "crop": [
+        417,
+        418,
+        921,
+        1093
+      ],
+      "native_width": 28,
+      "x": 21
+    }
+  },
+  "method": "One shared rifle and both-arm layer rotates around rear shoulder for ready/raise; no gun resizing.",
+  "recoil": "Shared rifle and both arms move together (-1,-1), then (-1,0), then exact aim. Root/head/legs fixed.",
+  "parts_poses": {
+    "low_degrees": -15,
+    "raise_degrees": -7,
+    "shoulder_pivot": [
+      28.5,
+      31.5
+    ]
+  },
+  "sources_unchanged": true,
+  "source_hashes": {
+    "assets\\characters\\previews\\hero_unified_no_bandage_v1\\rifle_aim.png": "72bdfef95e73bb16b41b9527652d50f05c3548e0a7683b0d8f9fc0a90f147a35",
+    "assets\\characters\\previews\\hero_unified_no_bandage_v1\\hero_common_no_bandage.pxo": "b7f35aaba86cea0073669418dd24d455604443c70e0bd2f6ec1d3be31d4ca01f"
+  },
+  "pixelorama_roundtrip_verified": true,
+  "game_integrated": false,
+  "limits": [
+    "Stationary handling only; no walk/moving fire or game hit validation.",
+    "AI pose guides were not used as final whole-body frames; common parts preserve weapon/hand proportions.",
+    "Rigid arm-group posing is a first stationary handling demo; elbow articulation needs visual review.",
+    "A shared head/lower body is not by itself naturalness proof."
+  ],
+  "pixelorama_frame_matches": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "structural_pass": true,
+  "gif_decoded_duration_ms": 2200,
+  "gif_global_palette_head_stable": true,
+  "gif_global_palette": true,
+  "browser_playback_review": {
+    "date": "2026-11-29",
+    "type": "localhost preview, not game",
+    "observed_playing_cycles": 6,
+    "observed_fire_events": 7,
+    "speeds": [
+      1,
+      0.5
+    ],
+    "stepped_states": [
+      "fire",
+      "recoil",
+      "settle",
+      "aim"
+    ],
+    "root_camera_fixed": true,
+    "observation": "CUA live page counter and screenshots at3x/6x; limited visual preview, not final gameplay approval"
+  }
+}

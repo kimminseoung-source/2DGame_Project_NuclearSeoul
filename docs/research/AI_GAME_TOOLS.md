@@ -1,5 +1,7 @@
 # AI 게임 제작 도움 리소스·GitHub 조사 (2026-11-14)
 
+> **지속 관리 파일 · 최근 확인 2026-11-27.** GitHub에서도 직접 후보를 조사해 이 파일에 누적한다. 아래11-14 본문은 당시 기록이며, 현재 제작 판단은 파일 끝의 최신 갱신과 연결된 상세 조사를 따른다. 옛8방향/3D 최종 외형 추천과 실행 가능성 추정을 현재 확정으로 쓰지 않는다.
+
 사용자 지시: "AI 게임 생성 도움 리소스, 깃허브도 조사해 봐." 조건: **무료만**(유료 API가 필요한 것은 표시). 받거나 설치하기 전에는 파일마다 허락.
 이 컴퓨터: NVIDIA RTX 5060 노트북 GPU(8GB급), 메모리 31GB → 로컬 AI 모델을 돌릴 수 있는 사양.
 라이선스·별 수는 검색 결과 기준이라 쓰기 전에 각 저장소에서 다시 확인한다.
@@ -39,3 +41,40 @@
 - [Stable Audio Open 소개(The Decoder)](https://the-decoder.com/stable-audio-open-is-like-the-stable-diffusion-of-sound-design-and-its-completely-open-source/), [soundbox (Trendshift)](https://trendshift.io/repositories/323872)
 - [sfxr.me (jsfxr)](https://sfxr.me), [rFXGen](https://git.tdem.in/raysan5/rfxgen)
 - [SpriteCook skills](https://github.com/SpriteCook/skills), [skillselion game-dev](https://skillselion.com/game-dev)
+
+## 2026-11-27 갱신 — GitHub 직접 조사와 지속 관리
+
+- 사용자 재확인: GitHub에서도 따로 조사하고 파일로 유지한다. **이 파일을 지속 관리 목록**, [날짜별 상세 비교](AI_SPRITE_TOOLS_2026-11-27.md#관리자-재검토--현재-프로젝트에서-우선-시험할-제작-방법-2026-11-27)를 근거/시험 기준 기록으로 사용한다. 작업판에는 상태와 링크만 남긴다.
+- 이번 GitHub 저장소 검색어: `pixel art animation sprites open source`(5개 반환). Pixelorama, spritesage, PixelHand, zakape, Loomlight가 검색됐다. PixelHand·spritesage의 공식 README를 추가 확인했다. 검색 결과에 있다는 이유로 나머지 후보의 기능/라이선스를 검증했다고 하지 않는다.
+- 기존 조사와의 연결: [트렌딩 월간·주간·일간 조사](../references/USEFUL_TOOLS.md#2026-11-27--사용자-공유-github-월간주간일간-트렌딩), [직접 관련10개 도구 상세 비교](AI_SPRITE_TOOLS_2026-11-27.md). 이번 갱신에서 트렌딩 순위를 새로 조회한 것은 아니다.
+
+| 저장소 | 확인 근거·상태 | 현재 판단 / 다음 확인 |
+|---|---|---|
+| [2dimg2motion](https://github.com/WU-HAOTIAN34/2dimg2motion) | 11-27 공식 README/LICENSE, MIT 제작 절차 | 기준 외형 고정·주요 자세·중간 그림·검수 참고 우선. 자체 생성 모델 아님. 설치/전체 실행 미검증 |
+| [PixelOE](https://github.com/KohakuBlueleaf/PixelOE) | 11-27 공식 README/LICENSE, Apache-2.0 | 큰 원화→작은 도트 비교 우선. CPU 경로. 현재 별도 세션의 정지1장 시험은 설치 확인 대기라 중복 착수하지 않음 |
+| [Pixel Snapper](https://github.com/Hugo-Dz/spritefusion-pixel-snapper) | 11-27 공식 README/LICENSE, MIT | 불규칙 도트의 격자·팔레트 정리 후보. PixelOE와 무조건 연속 적용하지 않음 |
+| [Pixelorama](https://github.com/Orama-Interactive/Pixelorama) | 11-27 공식 README/LICENSE, MIT | 레이어·프레임·팔레트·타일 마무리 도구 우선. 현재 설치/실행 상태는 이번에 확인하지 않음 |
+| [Sprute](https://github.com/sprited-ai/sprute) | 11-27 README·models.py·setup.py·SCAIL-2 배포 목록 | 기본 동작 모델 파일17.7GB, 여러 모델을 준비하는 구조. 파일 크기와 필요VRAM 구분. 우리8GB에서 실행/속도 미검증으로 첫 도입 보류 |
+| [PixelHand](https://github.com/SirLichDevCraft/PixelHand) | 이번 추가 확인: [공식 README](https://github.com/SirLichDevCraft/PixelHand/blob/main/README.md)에 MIT·Node20.3+·MCP/CLI/JS·팔레트 인덱스·보호 영역·검수 출력 안내 | **검수/부분 픽셀 수정 구조 참고**. 캐릭터를 코드로 새로 그리는 주 제작 경로로 전환하지 않음. README는 예제를 수작업/반복 수정 결과로 구분하며 자동 모델 품질 검증은 미완료라고 명시. 설치/도입 미실행, 직접 LICENSE 대조는 미실행 |
+| [Sprite Sage](https://github.com/keystoneintelligence/spritesage) | 이번 재확인: [공식 README](https://github.com/keystoneintelligence/spritesage/blob/main/README.md)에 GPLv3·프레임 편집·GLB 방향별 렌더·실험적 From Template 안내 | 기존3D 자세→그림 경로 참고. AI 없이 가져오기/편집/출력 가능하나 클라우드 생성은 별도 요금. 로컬 기본 모델/엔진은 대용량 별도 설치라 기본 도입 보류. 우리 pico2d 연결/8GB 실행 미검증 |
+
+### 현재 우선 제작안과 갱신 규칙
+
+- 최신 기준: 칼 정지 그림의 얼굴/도트,4방향,인물 약37px. 기존3D는 자세 참고이며 AI 최종 외형 방침을 유지한다.
+- 우선안: 기준 얼굴 공유→기존3D로 좌우 접촉/통과4자세 확인→필요한 중간 그림→입력에 맞는 도트 변환 하나→픽셀/실제 이동 검수. 상세 비교 문서의 시험 기준을 따른다. 품질상 최적임을 실증한 상태는 아니다.
+- 그림 작업 전 이 목록과 관련 상세 조사/실패 기록을 읽고, 부족한 후보만 GitHub에서 추가 검색한다. 직접 확인한 날짜·README/코드/모델 카드·라이선스·비용·환경·프로젝트 적합성·시험 결과를 함께 갱신한다.
+- 상태를 `발견만 / 문서 확인 / 설치 / 실행 / 채택·보류·실패`로 구분한다. 검색 결과나 인기순을 실행 성공으로 취급하지 않는다. 실제 써본 결과와 실패 원인을 같은 항목에 되돌려 적는다.
+- 향후 조사 시 이 파일을 누적 갱신한다. 날짜별 상세 파일은 비교 근거가 길 때만 추가하고 여기서 연결한다. 자동 정기 조사는 설정하지 않았다.
+- 이번 변경: 문서 조사·목록 정리만. 설치·모델 다운로드·생성·게임 변경·커밋/푸시 없음.
+
+### 11-27 실제 사용 결과 추가 — PixelOE
+
+- 사용자 설치 승인 후 별도 `busan_ai/pixeloe_trial/.venv`에1.0.0/CPU torch 등 설치·의존성 검사·정지1장 처리 완료. [결과/비교 그림/주의점](../../assets/characters/previews/pixeloe_trial_v1/README.md). 코드 `tools/sprites/compare_pixeloe_idle.py`.
+- 원본37px 칼 정지/최근접/PixelOE 강도1·2를 비교했다. PixelOE 호출 약0.10~0.11초, 원본 보존·구조 검사 통과. 공통 알파 복원/팔레트 보정은 PixelOE 자체 처리와 분리했다.
+- 상태: **설치·실행 확인 / 자체 시각 판단상 주인공 자동 대체 채택 보류 / Claude 재검증 대기 / 게임 미연결**. 얼굴·재킷 세부가 달라져 사용자 기준 그림보다 낫다고 단정하지 않는다. 설치 성공을 그림 품질 통과로 쓰지 않는다.
+
+### 11-28 실제 사용 결과 추가 Pixelorama
+
+- 공식GitHub v1.2.4 Windows64 포터블 무료ZIP을 `busan_ai/tools/pixelorama-1.2.4/`에 설치·headless실행. 프로젝트공통머리/하체3레이어·칼/라이플2프레임의 `.pxo`를 제작하고 실제프로그램으로PNG내보내기 후 원래제작PNG와알파/보이는픽셀일치 검증.
+- 결과: [공통캐릭터 프로젝트](../../assets/characters/previews/hero_unified_v1/README.md). 이경로는 오픈소스편집프로젝트/검수 활용이며 원화생성모델은내장AI다. GUI수작업편집이나로컬오픈모델생성을수행했다고하지않는다.
+- 같은레이어로얼굴/체형기준을관리하는데실제로사용했으나, 자연스러움과사용자선호는 별도검수한다. 최신실행상태는 해당validation/README를확인.

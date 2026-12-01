@@ -1,0 +1,28 @@
+{
+  "stage": "pose_concept_only_user_review_pending",
+  "generator": "built-in image_gen",
+  "size": [
+    1254,
+    1254
+  ],
+  "bbox": [
+    25,
+    23,
+    1224,
+    1196
+  ],
+  "transparent_pixels": 1424243,
+  "partial_alpha_pixels": 147395,
+  "reference_sha256": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+  "reference_matches_prior_record": true,
+  "head_pixel_identity_verified": false,
+  "native_64x64_ready": false,
+  "visual_self_review": {
+    "sword_up_right": true,
+    "blade_clear_of_face": true,
+    "single_sword": true,
+    "note": "Head and lower body were redrawn; exact identity and original pixel preservation are NOT passed."
+  },
+  "game_integrated": false,
+  "independent_review_done": false
+}

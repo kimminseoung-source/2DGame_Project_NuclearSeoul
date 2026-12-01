@@ -1,0 +1,4338 @@
+{
+  "status": "ART_PREVIEW_ONLY_UNAPPROVED",
+  "canvas": [
+    64,
+    64
+  ],
+  "native_reference_height": 37,
+  "floor_exclusive": 58,
+  "alpha_threshold": 128,
+  "frame_order": [
+    "idle",
+    "aim",
+    "recoil",
+    "recover",
+    "walk_00",
+    "walk_01",
+    "walk_02",
+    "walk_03",
+    "walk_04",
+    "walk_05",
+    "walk_06",
+    "walk_07"
+  ],
+  "existing_source_directions": [
+    "E",
+    "N",
+    "S",
+    "W"
+  ],
+  "output_directions": [
+    "E",
+    "N",
+    "S",
+    "W"
+  ],
+  "missing_source_directions": [],
+  "input_sha256_before": {
+    "E": "7c3724cc0f206345e130b4568efb1dc816af811225598d6b6e928b8f3eeb3eee",
+    "N": "561b6a627654978ee3ae4d28748dd9eabb3420aa76102570cb461a92ea3cb5ec",
+    "S": "a30fde7e96bd17afaa258f53ad6e69a811293d3c8e413bf33cb706cb0744b3c7",
+    "W": "e3e95f1abf2ac1fde4d5a1921f5fa7b5440e2d854cd4f2a79962b992a410dd9d"
+  },
+  "input_sha256_after": {
+    "E": "7c3724cc0f206345e130b4568efb1dc816af811225598d6b6e928b8f3eeb3eee",
+    "N": "561b6a627654978ee3ae4d28748dd9eabb3420aa76102570cb461a92ea3cb5ec",
+    "S": "a30fde7e96bd17afaa258f53ad6e69a811293d3c8e413bf33cb706cb0744b3c7",
+    "W": "e3e95f1abf2ac1fde4d5a1921f5fa7b5440e2d854cd4f2a79962b992a410dd9d"
+  },
+  "input_sha_preserved": true,
+  "directions": {
+    "E": {
+      "source_path": "C:\\Users\\doboh\\Desktop\\Universitiy\\2026 - 2\\2D 겜플\\2D_Game_Project\\assets\\characters\\previews\\hero_rifle_B_4dir_v1\\raw\\E.png",
+      "source_sha256": "7c3724cc0f206345e130b4568efb1dc816af811225598d6b6e928b8f3eeb3eee",
+      "source_size": [
+        1448,
+        1086
+      ],
+      "source_alpha_extrema": [
+        0,
+        255
+      ],
+      "grid": [
+        4,
+        3
+      ],
+      "grid_x_boundaries": [
+        0,
+        362,
+        724,
+        1086,
+        1448
+      ],
+      "grid_y_boundaries": [
+        0,
+        362,
+        724,
+        1086
+      ],
+      "reference": {
+        "frame": "idle",
+        "source_bbox": [
+          101,
+          45,
+          304,
+          339
+        ],
+        "target_alpha_height": 37
+      },
+      "source_kind": "independently generated direction; no mirror",
+      "scale_shared_all_12": 0.12585034013605442,
+      "frames": [
+        {
+          "frame": "idle",
+          "source_cell_bounds_xyxy": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            101,
+            45,
+            304,
+            339
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            10,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            6,
+            39,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 17,
+              "right_exclusive": 28,
+              "midpoint": 22.5
+            },
+            {
+              "y": 27,
+              "left": 17,
+              "right_exclusive": 29,
+              "midpoint": 23.0
+            },
+            {
+              "y": 28,
+              "left": 15,
+              "right_exclusive": 30,
+              "midpoint": 22.5
+            },
+            {
+              "y": 29,
+              "left": 15,
+              "right_exclusive": 30,
+              "midpoint": 22.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.5,
+          "pelvis_proxy_output_x": 32.5,
+          "output_alpha_bbox_xyxy": [
+            23,
+            21,
+            49,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "aim",
+          "source_cell_bounds_xyxy": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            102,
+            50,
+            298,
+            339
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            10,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            6,
+            38,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 16,
+              "right_exclusive": 27,
+              "midpoint": 21.5
+            },
+            {
+              "y": 27,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 28,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            },
+            {
+              "y": 29,
+              "left": 15,
+              "right_exclusive": 30,
+              "midpoint": 22.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            23,
+            21,
+            48,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "recoil",
+          "source_cell_bounds_xyxy": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            100,
+            39,
+            286,
+            339
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            10,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            5,
+            36,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 27,
+              "left": 16,
+              "right_exclusive": 29,
+              "midpoint": 22.5
+            },
+            {
+              "y": 28,
+              "left": 15,
+              "right_exclusive": 30,
+              "midpoint": 22.5
+            },
+            {
+              "y": 29,
+              "left": 15,
+              "right_exclusive": 30,
+              "midpoint": 22.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.5,
+          "pelvis_proxy_output_x": 32.5,
+          "output_alpha_bbox_xyxy": [
+            23,
+            20,
+            46,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "recover",
+          "source_cell_bounds_xyxy": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            100,
+            51,
+            297,
+            339
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            10,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            6,
+            38,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 16,
+              "right_exclusive": 27,
+              "midpoint": 21.5
+            },
+            {
+              "y": 27,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 28,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            },
+            {
+              "y": 29,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            23,
+            21,
+            48,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_00",
+          "source_cell_bounds_xyxy": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            118,
+            42,
+            303,
+            332
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            9,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            15,
+            5,
+            39,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 18,
+              "right_exclusive": 27,
+              "midpoint": 22.5
+            },
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 28,
+              "midpoint": 23.0
+            },
+            {
+              "y": 27,
+              "left": 17,
+              "right_exclusive": 28,
+              "midpoint": 22.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 29,
+              "midpoint": 23.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.75,
+          "pelvis_proxy_output_x": 31.75,
+          "output_alpha_bbox_xyxy": [
+            24,
+            21,
+            48,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_01",
+          "source_cell_bounds_xyxy": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            108,
+            41,
+            301,
+            326
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            10,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            14,
+            5,
+            38,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 17,
+              "right_exclusive": 27,
+              "midpoint": 22.0
+            },
+            {
+              "y": 25,
+              "left": 18,
+              "right_exclusive": 26,
+              "midpoint": 22.0
+            },
+            {
+              "y": 26,
+              "left": 17,
+              "right_exclusive": 28,
+              "midpoint": 22.5
+            },
+            {
+              "y": 27,
+              "left": 17,
+              "right_exclusive": 29,
+              "midpoint": 23.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.25,
+          "pelvis_proxy_output_x": 32.25,
+          "output_alpha_bbox_xyxy": [
+            24,
+            22,
+            48,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_02",
+          "source_cell_bounds_xyxy": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            95,
+            44,
+            301,
+            333
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            10,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            12,
+            6,
+            38,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 17,
+              "right_exclusive": 27,
+              "midpoint": 22.0
+            },
+            {
+              "y": 26,
+              "left": 17,
+              "right_exclusive": 27,
+              "midpoint": 22.0
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 27,
+              "midpoint": 22.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 27,
+              "midpoint": 22.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            22,
+            22,
+            48,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_03",
+          "source_cell_bounds_xyxy": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            105,
+            45,
+            303,
+            334
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            10,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            6,
+            39,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 18,
+              "right_exclusive": 26,
+              "midpoint": 22.0
+            },
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 26,
+              "midpoint": 22.0
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 27,
+              "midpoint": 22.5
+            },
+            {
+              "y": 28,
+              "left": 19,
+              "right_exclusive": 27,
+              "midpoint": 23.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.25,
+          "pelvis_proxy_output_x": 32.25,
+          "output_alpha_bbox_xyxy": [
+            23,
+            22,
+            49,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_04",
+          "source_cell_bounds_xyxy": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            119,
+            43,
+            304,
+            336
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            10,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            15,
+            5,
+            39,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 27,
+              "midpoint": 22.5
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 27,
+              "midpoint": 22.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 27,
+              "midpoint": 22.0
+            },
+            {
+              "y": 29,
+              "left": 18,
+              "right_exclusive": 27,
+              "midpoint": 22.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.5,
+          "pelvis_proxy_output_x": 32.5,
+          "output_alpha_bbox_xyxy": [
+            25,
+            20,
+            49,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_05",
+          "source_cell_bounds_xyxy": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            118,
+            45,
+            304,
+            334
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            8,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            15,
+            6,
+            39,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 17,
+              "right_exclusive": 28,
+              "midpoint": 22.5
+            },
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 28,
+              "midpoint": 23.0
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 30,
+              "midpoint": 24.0
+            },
+            {
+              "y": 28,
+              "left": 18,
+              "right_exclusive": 31,
+              "midpoint": 24.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 23.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            23,
+            22,
+            47,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_06",
+          "source_cell_bounds_xyxy": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            101,
+            49,
+            305,
+            331
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            9,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            6,
+            39,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 16,
+              "right_exclusive": 27,
+              "midpoint": 21.5
+            },
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 27,
+              "midpoint": 22.5
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 28,
+              "midpoint": 23.0
+            },
+            {
+              "y": 28,
+              "left": 19,
+              "right_exclusive": 29,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.75,
+          "pelvis_proxy_output_x": 31.75,
+          "output_alpha_bbox_xyxy": [
+            22,
+            22,
+            48,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_07",
+          "source_cell_bounds_xyxy": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            97,
+            48,
+            303,
+            334
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.12585034013605442,
+          "scaled_whole_cell_size": [
+            46,
+            46
+          ],
+          "translation_xy": [
+            10,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            12,
+            6,
+            39,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 17,
+              "right_exclusive": 28,
+              "midpoint": 22.5
+            },
+            {
+              "y": 26,
+              "left": 17,
+              "right_exclusive": 27,
+              "midpoint": 22.0
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 27,
+              "midpoint": 22.5
+            },
+            {
+              "y": 28,
+              "left": 18,
+              "right_exclusive": 28,
+              "midpoint": 23.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.5,
+          "pelvis_proxy_output_x": 32.5,
+          "output_alpha_bbox_xyxy": [
+            22,
+            22,
+            49,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        }
+      ]
+    },
+    "N": {
+      "source_path": "C:\\Users\\doboh\\Desktop\\Universitiy\\2026 - 2\\2D 겜플\\2D_Game_Project\\assets\\characters\\previews\\hero_rifle_B_4dir_v1\\raw\\N.png",
+      "source_sha256": "561b6a627654978ee3ae4d28748dd9eabb3420aa76102570cb461a92ea3cb5ec",
+      "source_size": [
+        1448,
+        1086
+      ],
+      "source_alpha_extrema": [
+        0,
+        255
+      ],
+      "grid": [
+        4,
+        3
+      ],
+      "grid_x_boundaries": [
+        0,
+        362,
+        724,
+        1086,
+        1448
+      ],
+      "grid_y_boundaries": [
+        0,
+        362,
+        724,
+        1086
+      ],
+      "reference": {
+        "frame": "idle",
+        "source_bbox": [
+          104,
+          49,
+          263,
+          326
+        ],
+        "target_alpha_height": 37
+      },
+      "source_kind": "independently generated direction; no mirror",
+      "scale_shared_all_12": 0.13357400722021662,
+      "frames": [
+        {
+          "frame": "idle",
+          "source_cell_bounds_xyxy": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            104,
+            49,
+            263,
+            326
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            14,
+            6,
+            35,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 31,
+              "midpoint": 24.5
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 31,
+              "midpoint": 24.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 32,
+              "midpoint": 24.5
+            },
+            {
+              "y": 29,
+              "left": 16,
+              "right_exclusive": 32,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.5,
+          "pelvis_proxy_output_x": 32.5,
+          "output_alpha_bbox_xyxy": [
+            22,
+            21,
+            43,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "aim",
+          "source_cell_bounds_xyxy": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            104,
+            53,
+            262,
+            326
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            14,
+            7,
+            35,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 30,
+              "midpoint": 24.0
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 31,
+              "midpoint": 24.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 29,
+              "left": 16,
+              "right_exclusive": 32,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            22,
+            22,
+            43,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "recoil",
+          "source_cell_bounds_xyxy": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            104,
+            55,
+            258,
+            326
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            14,
+            7,
+            34,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 30,
+              "midpoint": 24.0
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 31,
+              "midpoint": 24.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 32,
+              "midpoint": 24.5
+            },
+            {
+              "y": 29,
+              "left": 16,
+              "right_exclusive": 32,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.25,
+          "pelvis_proxy_output_x": 32.25,
+          "output_alpha_bbox_xyxy": [
+            22,
+            22,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "recover",
+          "source_cell_bounds_xyxy": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            105,
+            52,
+            258,
+            326
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            14,
+            7,
+            34,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 30,
+              "midpoint": 24.0
+            },
+            {
+              "y": 27,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 29,
+              "left": 16,
+              "right_exclusive": 32,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            22,
+            22,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_00",
+          "source_cell_bounds_xyxy": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            124,
+            44,
+            252,
+            334
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            14
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            16,
+            6,
+            33,
+            44
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            27,
+            31
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 27,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 29,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 30,
+              "left": 16,
+              "right_exclusive": 30,
+              "midpoint": 23.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            24,
+            20,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_01",
+          "source_cell_bounds_xyxy": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            124,
+            43,
+            253,
+            319
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            16,
+            6,
+            33,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 18,
+              "right_exclusive": 29,
+              "midpoint": 23.5
+            },
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 30,
+              "midpoint": 24.0
+            },
+            {
+              "y": 27,
+              "left": 17,
+              "right_exclusive": 30,
+              "midpoint": 23.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 30,
+              "midpoint": 23.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 23.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            24,
+            22,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_02",
+          "source_cell_bounds_xyxy": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            127,
+            44,
+            251,
+            328
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            17,
+            6,
+            33,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 17,
+              "right_exclusive": 30,
+              "midpoint": 23.5
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 30,
+              "midpoint": 24.0
+            },
+            {
+              "y": 28,
+              "left": 18,
+              "right_exclusive": 31,
+              "midpoint": 24.5
+            },
+            {
+              "y": 29,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            25,
+            21,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_03",
+          "source_cell_bounds_xyxy": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            126,
+            44,
+            252,
+            328
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            17,
+            6,
+            33,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 19,
+              "right_exclusive": 30,
+              "midpoint": 24.5
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 31,
+              "midpoint": 24.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 29,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.25,
+          "pelvis_proxy_output_x": 32.25,
+          "output_alpha_bbox_xyxy": [
+            25,
+            21,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_04",
+          "source_cell_bounds_xyxy": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            123,
+            45,
+            255,
+            330
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            14
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            16,
+            6,
+            34,
+            44
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            27,
+            31
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 31,
+              "midpoint": 24.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 29,
+              "left": 16,
+              "right_exclusive": 31,
+              "midpoint": 23.5
+            },
+            {
+              "y": 30,
+              "left": 16,
+              "right_exclusive": 30,
+              "midpoint": 23.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 23.75,
+          "pelvis_proxy_output_x": 31.75,
+          "output_alpha_bbox_xyxy": [
+            24,
+            20,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_05",
+          "source_cell_bounds_xyxy": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            122,
+            46,
+            254,
+            326
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            16,
+            6,
+            34,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 30,
+              "midpoint": 24.0
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 30,
+              "midpoint": 24.0
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 30,
+              "midpoint": 23.5
+            },
+            {
+              "y": 29,
+              "left": 17,
+              "right_exclusive": 30,
+              "midpoint": 23.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 23.75,
+          "pelvis_proxy_output_x": 31.75,
+          "output_alpha_bbox_xyxy": [
+            24,
+            21,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_06",
+          "source_cell_bounds_xyxy": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            126,
+            45,
+            252,
+            330
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            14
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            17,
+            6,
+            33,
+            44
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            27,
+            31
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 27,
+              "left": 17,
+              "right_exclusive": 30,
+              "midpoint": 23.5
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 30,
+              "midpoint": 23.5
+            },
+            {
+              "y": 29,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 30,
+              "left": 18,
+              "right_exclusive": 31,
+              "midpoint": 24.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 23.75,
+          "pelvis_proxy_output_x": 31.75,
+          "output_alpha_bbox_xyxy": [
+            25,
+            20,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_07",
+          "source_cell_bounds_xyxy": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            125,
+            45,
+            254,
+            323
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.13357400722021662,
+          "scaled_whole_cell_size": [
+            48,
+            48
+          ],
+          "translation_xy": [
+            8,
+            15
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            17,
+            6,
+            34,
+            43
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            26,
+            30
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 26,
+              "left": 18,
+              "right_exclusive": 30,
+              "midpoint": 24.0
+            },
+            {
+              "y": 27,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 28,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            },
+            {
+              "y": 29,
+              "left": 17,
+              "right_exclusive": 31,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            25,
+            21,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        }
+      ]
+    },
+    "S": {
+      "source_path": "C:\\Users\\doboh\\Desktop\\Universitiy\\2026 - 2\\2D 겜플\\2D_Game_Project\\assets\\characters\\previews\\hero_rifle_B_4dir_v1\\raw\\S.png",
+      "source_sha256": "a30fde7e96bd17afaa258f53ad6e69a811293d3c8e413bf33cb706cb0744b3c7",
+      "source_size": [
+        1448,
+        1086
+      ],
+      "source_alpha_extrema": [
+        0,
+        255
+      ],
+      "grid": [
+        4,
+        3
+      ],
+      "grid_x_boundaries": [
+        0,
+        362,
+        724,
+        1086,
+        1448
+      ],
+      "grid_y_boundaries": [
+        0,
+        362,
+        724,
+        1086
+      ],
+      "reference": {
+        "frame": "idle",
+        "source_bbox": [
+          102,
+          28,
+          261,
+          337
+        ],
+        "target_alpha_height": 37
+      },
+      "source_kind": "independently generated direction; no mirror",
+      "scale_shared_all_12": 0.11974110032362459,
+      "frames": [
+        {
+          "frame": "idle",
+          "source_cell_bounds_xyxy": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            102,
+            28,
+            261,
+            337
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            18
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            12,
+            3,
+            31,
+            40
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            23,
+            27
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 23,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 24,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            },
+            {
+              "y": 25,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            },
+            {
+              "y": 26,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 21.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            22,
+            21,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "aim",
+          "source_cell_bounds_xyxy": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            103,
+            31,
+            261,
+            337
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            18
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            12,
+            4,
+            31,
+            40
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            23,
+            27
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 23,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 24,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            },
+            {
+              "y": 25,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            },
+            {
+              "y": 26,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 21.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            22,
+            22,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "recoil",
+          "source_cell_bounds_xyxy": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            103,
+            18,
+            262,
+            337
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            18
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            12,
+            2,
+            31,
+            40
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            23,
+            27
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 23,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 24,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            },
+            {
+              "y": 25,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            },
+            {
+              "y": 26,
+              "left": 14,
+              "right_exclusive": 30,
+              "midpoint": 22.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 21.75,
+          "pelvis_proxy_output_x": 31.75,
+          "output_alpha_bbox_xyxy": [
+            22,
+            20,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "recover",
+          "source_cell_bounds_xyxy": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            103,
+            31,
+            262,
+            337
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            18
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            12,
+            4,
+            31,
+            40
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            23,
+            27
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 23,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 24,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            },
+            {
+              "y": 25,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            },
+            {
+              "y": 26,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 21.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            22,
+            22,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_00",
+          "source_cell_bounds_xyxy": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            111,
+            28,
+            253,
+            338
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            18
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            3,
+            30,
+            40
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            23,
+            27
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 23,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            },
+            {
+              "y": 24,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            },
+            {
+              "y": 25,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            },
+            {
+              "y": 26,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 21.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            23,
+            21,
+            40,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_01",
+          "source_cell_bounds_xyxy": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            110,
+            28,
+            252,
+            326
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            19
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            3,
+            30,
+            39
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            22,
+            26
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 22,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 23,
+              "left": 16,
+              "right_exclusive": 29,
+              "midpoint": 22.5
+            },
+            {
+              "y": 24,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            },
+            {
+              "y": 25,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 21.75,
+          "pelvis_proxy_output_x": 31.75,
+          "output_alpha_bbox_xyxy": [
+            23,
+            22,
+            40,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_02",
+          "source_cell_bounds_xyxy": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            111,
+            31,
+            253,
+            334
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            18
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            4,
+            30,
+            40
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            23,
+            27
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 23,
+              "left": 16,
+              "right_exclusive": 29,
+              "midpoint": 22.5
+            },
+            {
+              "y": 24,
+              "left": 16,
+              "right_exclusive": 29,
+              "midpoint": 22.5
+            },
+            {
+              "y": 25,
+              "left": 16,
+              "right_exclusive": 29,
+              "midpoint": 22.5
+            },
+            {
+              "y": 26,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.5,
+          "pelvis_proxy_output_x": 32.5,
+          "output_alpha_bbox_xyxy": [
+            23,
+            22,
+            40,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_03",
+          "source_cell_bounds_xyxy": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            111,
+            25,
+            253,
+            341
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            9,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            3,
+            30,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 16,
+              "right_exclusive": 30,
+              "midpoint": 23.0
+            },
+            {
+              "y": 25,
+              "left": 16,
+              "right_exclusive": 30,
+              "midpoint": 23.0
+            },
+            {
+              "y": 26,
+              "left": 16,
+              "right_exclusive": 30,
+              "midpoint": 23.0
+            },
+            {
+              "y": 27,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 23.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            22,
+            20,
+            39,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_04",
+          "source_cell_bounds_xyxy": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            111,
+            28,
+            253,
+            342
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            3,
+            30,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            },
+            {
+              "y": 25,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            },
+            {
+              "y": 26,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            },
+            {
+              "y": 27,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            23,
+            20,
+            40,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_05",
+          "source_cell_bounds_xyxy": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            111,
+            32,
+            252,
+            330
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            19
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            4,
+            30,
+            39
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            22,
+            26
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 22,
+              "left": 16,
+              "right_exclusive": 27,
+              "midpoint": 21.5
+            },
+            {
+              "y": 23,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 24,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            },
+            {
+              "y": 25,
+              "left": 14,
+              "right_exclusive": 28,
+              "midpoint": 21.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 21.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            23,
+            23,
+            40,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_06",
+          "source_cell_bounds_xyxy": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            111,
+            32,
+            253,
+            330
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            19
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            4,
+            30,
+            39
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            22,
+            26
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 22,
+              "left": 16,
+              "right_exclusive": 27,
+              "midpoint": 21.5
+            },
+            {
+              "y": 23,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            },
+            {
+              "y": 24,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            },
+            {
+              "y": 25,
+              "left": 15,
+              "right_exclusive": 28,
+              "midpoint": 21.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 21.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            23,
+            23,
+            40,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_07",
+          "source_cell_bounds_xyxy": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            111,
+            28,
+            253,
+            341
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.11974110032362459,
+          "scaled_whole_cell_size": [
+            43,
+            43
+          ],
+          "translation_xy": [
+            10,
+            18
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            13,
+            3,
+            30,
+            40
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            23,
+            27
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 23,
+              "left": 16,
+              "right_exclusive": 28,
+              "midpoint": 22.0
+            },
+            {
+              "y": 24,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            },
+            {
+              "y": 25,
+              "left": 15,
+              "right_exclusive": 29,
+              "midpoint": 22.0
+            },
+            {
+              "y": 26,
+              "left": 14,
+              "right_exclusive": 29,
+              "midpoint": 21.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 22.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            23,
+            21,
+            40,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        }
+      ]
+    },
+    "W": {
+      "source_path": "C:\\Users\\doboh\\Desktop\\Universitiy\\2026 - 2\\2D 겜플\\2D_Game_Project\\assets\\characters\\previews\\hero_rifle_B_4dir_v1\\raw\\W.png",
+      "source_sha256": "e3e95f1abf2ac1fde4d5a1921f5fa7b5440e2d854cd4f2a79962b992a410dd9d",
+      "source_size": [
+        1448,
+        1086
+      ],
+      "source_alpha_extrema": [
+        0,
+        255
+      ],
+      "grid": [
+        4,
+        3
+      ],
+      "grid_x_boundaries": [
+        0,
+        362,
+        724,
+        1086,
+        1448
+      ],
+      "grid_y_boundaries": [
+        0,
+        362,
+        724,
+        1086
+      ],
+      "reference": {
+        "frame": "idle",
+        "source_bbox": [
+          68,
+          41,
+          282,
+          337
+        ],
+        "target_alpha_height": 37
+      },
+      "source_kind": "independently generated direction; no mirror",
+      "scale_shared_all_12": 0.125,
+      "frames": [
+        {
+          "frame": "idle",
+          "source_cell_bounds_xyxy": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            68,
+            41,
+            282,
+            337
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            7,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            8,
+            5,
+            35,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 19,
+              "right_exclusive": 31,
+              "midpoint": 25.0
+            },
+            {
+              "y": 26,
+              "left": 19,
+              "right_exclusive": 32,
+              "midpoint": 25.5
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 32,
+              "midpoint": 25.0
+            },
+            {
+              "y": 28,
+              "left": 18,
+              "right_exclusive": 33,
+              "midpoint": 25.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 25.25,
+          "pelvis_proxy_output_x": 32.25,
+          "output_alpha_bbox_xyxy": [
+            15,
+            21,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "aim",
+          "source_cell_bounds_xyxy": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            62,
+            47,
+            282,
+            337
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            6,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            8,
+            6,
+            35,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 20,
+              "right_exclusive": 31,
+              "midpoint": 25.5
+            },
+            {
+              "y": 26,
+              "left": 19,
+              "right_exclusive": 32,
+              "midpoint": 25.5
+            },
+            {
+              "y": 27,
+              "left": 19,
+              "right_exclusive": 32,
+              "midpoint": 25.5
+            },
+            {
+              "y": 28,
+              "left": 18,
+              "right_exclusive": 33,
+              "midpoint": 25.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 25.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            14,
+            22,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "recoil",
+          "source_cell_bounds_xyxy": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            64,
+            35,
+            282,
+            337
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            7,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            8,
+            4,
+            35,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 19,
+              "right_exclusive": 30,
+              "midpoint": 24.5
+            },
+            {
+              "y": 26,
+              "left": 19,
+              "right_exclusive": 31,
+              "midpoint": 25.0
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 32,
+              "midpoint": 25.0
+            },
+            {
+              "y": 28,
+              "left": 18,
+              "right_exclusive": 32,
+              "midpoint": 25.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 25.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            15,
+            20,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "recover",
+          "source_cell_bounds_xyxy": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            62,
+            47,
+            282,
+            337
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            6,
+            16
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            8,
+            6,
+            35,
+            42
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            25,
+            29
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 25,
+              "left": 20,
+              "right_exclusive": 31,
+              "midpoint": 25.5
+            },
+            {
+              "y": 26,
+              "left": 19,
+              "right_exclusive": 32,
+              "midpoint": 25.5
+            },
+            {
+              "y": 27,
+              "left": 19,
+              "right_exclusive": 32,
+              "midpoint": 25.5
+            },
+            {
+              "y": 28,
+              "left": 18,
+              "right_exclusive": 33,
+              "midpoint": 25.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 25.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            14,
+            22,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_00",
+          "source_cell_bounds_xyxy": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            73,
+            41,
+            267,
+            331
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            7,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            9,
+            5,
+            33,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 20,
+              "right_exclusive": 30,
+              "midpoint": 25.0
+            },
+            {
+              "y": 25,
+              "left": 20,
+              "right_exclusive": 30,
+              "midpoint": 25.0
+            },
+            {
+              "y": 26,
+              "left": 19,
+              "right_exclusive": 30,
+              "midpoint": 24.5
+            },
+            {
+              "y": 27,
+              "left": 19,
+              "right_exclusive": 29,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.75,
+          "pelvis_proxy_output_x": 31.75,
+          "output_alpha_bbox_xyxy": [
+            16,
+            22,
+            40,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_01",
+          "source_cell_bounds_xyxy": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            72,
+            41,
+            267,
+            331
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            8,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            9,
+            5,
+            33,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 21,
+              "right_exclusive": 30,
+              "midpoint": 25.5
+            },
+            {
+              "y": 25,
+              "left": 20,
+              "right_exclusive": 30,
+              "midpoint": 25.0
+            },
+            {
+              "y": 26,
+              "left": 19,
+              "right_exclusive": 29,
+              "midpoint": 24.0
+            },
+            {
+              "y": 27,
+              "left": 18,
+              "right_exclusive": 29,
+              "midpoint": 23.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.5,
+          "pelvis_proxy_output_x": 32.5,
+          "output_alpha_bbox_xyxy": [
+            17,
+            22,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_02",
+          "source_cell_bounds_xyxy": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            72,
+            41,
+            274,
+            332
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            8,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            9,
+            5,
+            34,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 20,
+              "right_exclusive": 29,
+              "midpoint": 24.5
+            },
+            {
+              "y": 25,
+              "left": 20,
+              "right_exclusive": 29,
+              "midpoint": 24.5
+            },
+            {
+              "y": 26,
+              "left": 19,
+              "right_exclusive": 29,
+              "midpoint": 24.0
+            },
+            {
+              "y": 27,
+              "left": 19,
+              "right_exclusive": 29,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 24.25,
+          "pelvis_proxy_output_x": 32.25,
+          "output_alpha_bbox_xyxy": [
+            17,
+            22,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_03",
+          "source_cell_bounds_xyxy": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            72,
+            41,
+            279,
+            332
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            6,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            9,
+            5,
+            35,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 21,
+              "right_exclusive": 31,
+              "midpoint": 26.0
+            },
+            {
+              "y": 25,
+              "left": 21,
+              "right_exclusive": 31,
+              "midpoint": 26.0
+            },
+            {
+              "y": 26,
+              "left": 20,
+              "right_exclusive": 30,
+              "midpoint": 25.0
+            },
+            {
+              "y": 27,
+              "left": 20,
+              "right_exclusive": 30,
+              "midpoint": 25.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 25.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            15,
+            22,
+            41,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_04",
+          "source_cell_bounds_xyxy": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            74,
+            41,
+            267,
+            330
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            6,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            9,
+            5,
+            33,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 22,
+              "right_exclusive": 31,
+              "midpoint": 26.5
+            },
+            {
+              "y": 25,
+              "left": 21,
+              "right_exclusive": 31,
+              "midpoint": 26.0
+            },
+            {
+              "y": 26,
+              "left": 20,
+              "right_exclusive": 31,
+              "midpoint": 25.5
+            },
+            {
+              "y": 27,
+              "left": 20,
+              "right_exclusive": 31,
+              "midpoint": 25.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 25.75,
+          "pelvis_proxy_output_x": 31.75,
+          "output_alpha_bbox_xyxy": [
+            15,
+            22,
+            39,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_05",
+          "source_cell_bounds_xyxy": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            72,
+            44,
+            263,
+            330
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            7,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            9,
+            5,
+            33,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 20,
+              "right_exclusive": 31,
+              "midpoint": 25.5
+            },
+            {
+              "y": 25,
+              "left": 20,
+              "right_exclusive": 30,
+              "midpoint": 25.0
+            },
+            {
+              "y": 26,
+              "left": 20,
+              "right_exclusive": 30,
+              "midpoint": 25.0
+            },
+            {
+              "y": 27,
+              "left": 19,
+              "right_exclusive": 29,
+              "midpoint": 24.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 25.0,
+          "pelvis_proxy_output_x": 32.0,
+          "output_alpha_bbox_xyxy": [
+            16,
+            22,
+            40,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_06",
+          "source_cell_bounds_xyxy": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            72,
+            44,
+            292,
+            325
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            6,
+            18
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            9,
+            5,
+            36,
+            40
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            23,
+            27
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 23,
+              "left": 21,
+              "right_exclusive": 32,
+              "midpoint": 26.5
+            },
+            {
+              "y": 24,
+              "left": 21,
+              "right_exclusive": 31,
+              "midpoint": 26.0
+            },
+            {
+              "y": 25,
+              "left": 22,
+              "right_exclusive": 31,
+              "midpoint": 26.5
+            },
+            {
+              "y": 26,
+              "left": 21,
+              "right_exclusive": 30,
+              "midpoint": 25.5
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 26.25,
+          "pelvis_proxy_output_x": 32.25,
+          "output_alpha_bbox_xyxy": [
+            15,
+            23,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        },
+        {
+          "frame": "walk_07",
+          "source_cell_bounds_xyxy": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "source_cell_size": [
+            362,
+            362
+          ],
+          "source_alpha_bbox_xyxy": [
+            72,
+            44,
+            291,
+            330
+          ],
+          "source_foreground_touches_cell_edge": false,
+          "scale_shared": 0.125,
+          "scaled_whole_cell_size": [
+            45,
+            45
+          ],
+          "translation_xy": [
+            6,
+            17
+          ],
+          "scaled_alpha_bbox_xyxy": [
+            9,
+            5,
+            36,
+            41
+          ],
+          "pelvis_proxy_band_scaled_y": [
+            24,
+            28
+          ],
+          "pelvis_proxy_rows_scaled": [
+            {
+              "y": 24,
+              "left": 21,
+              "right_exclusive": 30,
+              "midpoint": 25.5
+            },
+            {
+              "y": 25,
+              "left": 21,
+              "right_exclusive": 30,
+              "midpoint": 25.5
+            },
+            {
+              "y": 26,
+              "left": 20,
+              "right_exclusive": 31,
+              "midpoint": 25.5
+            },
+            {
+              "y": 27,
+              "left": 19,
+              "right_exclusive": 31,
+              "midpoint": 25.0
+            }
+          ],
+          "pelvis_proxy_center_scaled_x": 25.5,
+          "pelvis_proxy_output_x": 31.5,
+          "output_alpha_bbox_xyxy": [
+            15,
+            22,
+            42,
+            58
+          ],
+          "output_size": [
+            64,
+            64
+          ],
+          "output_alpha_values": [
+            0,
+            255
+          ],
+          "floor_exclusive": 58,
+          "output_clipped": false,
+          "output_touches_canvas_edge": false
+        }
+      ]
+    }
+  },
+  "registration": "Per-sheet idle alpha-height defines ONE isotropic scale for all12 whole cells. Per-frame opaque pelvis-band midpoint / alpha-bottom translation only.",
+  "handedness_target": "Own RIGHT shoulder, RIGHT trigger hand, LEFT support hand in all4 independent directions. S screen-left=own-right; N screen-right=own-right. Visual verification required.",
+  "limits": [
+    "37px is idle foreground height proxy; anatomical body height is not segmented or independently certified.",
+    "Alpha bottom assumes feet are lowest visible pixels; weapon tips/shadows below feet invalidate this proxy.",
+    "Pelvis-band midpoint is an opaque silhouette proxy, not anatomical segmentation. Its per-frame registration may conceal source root motion; not proof of planted feet.",
+    "Separate sheets use their own idle reference; cross-direction proportions need visual comparison.",
+    "Actual alternating feet, contact phases, aim direction, head identity, hands, recoil and loop seam require visual review.",
+    "All directions are independent raw sheets, with NO horizontal reflection; right-shoulder consistency still requires visual review.",
+    "GIF timing is preview-only. No src edits, game integration or gameplay/fire-rate changes."
+  ],
+  "output_sha256": {
+    "idle_4dir_4x.png": "696606e87746894d578eb3b7c0aad1e0d17cefaa2e4ae067d318ead4b6977ebd",
+    "walk_4dir.gif": "6931bacfc80d64e905fe1ea1c8477496390d6dea807be5b374350051c7bca95e",
+    "shot_4dir.gif": "133b44812b4a74e8dcfb5403dc07a474e2ce110c076fc3c55ec46cb5938903bf",
+    "E\\idle.png": "f5e0c507ba8f9537eb94da29970ce4b1c9edb80037afc6a736feaf0c1b55b541",
+    "E\\aim.png": "324c23df2c03fd7027f1d20eff234eeeb45d000ba956f7f106b5adfd62def4ea",
+    "E\\recoil.png": "eb86f0a33ea2d29c4d9f7de30df0e683e8d9f362668bcd9bdd1610053d275676",
+    "E\\recover.png": "2f8df6c3cc370927dee78d7994181f403d48cb0ddab7fd94aec2f85b332cd967",
+    "E\\walk_00.png": "915f250d8cdbaeb68a9f4cb29a9ee8e39bb3fd0e155afe659347f49028c80013",
+    "E\\walk_01.png": "1e6e09b42f0d00054bb83b9c1f2e42c7e8bde2825cf150b9a60c6417f291d4a9",
+    "E\\walk_02.png": "8a0eaf28c4536856c23558379fca3f4e5c223fdedad303c26aba9e64c5211473",
+    "E\\walk_03.png": "722365379e4f6d53382bb938c9901841c317bbb7134c2e08cc028b413f713b6e",
+    "E\\walk_04.png": "9ea39278681da015e03c2121e730282de0af9433bca6b0a7519a3e32e7623d88",
+    "E\\walk_05.png": "9e23629c6573bbadea61c49823eed920d1b4ed2e7110d2181c84b6d5eb94b080",
+    "E\\walk_06.png": "e2ba2b9469f277bc5c17989be95946664867106cc4396c485113fdd8b695b5fa",
+    "E\\walk_07.png": "07a6e7790cdd4db91f65ca360436864bf4c2a32e7629d753b1daebb99ee6427b",
+    "E\\sheet.png": "a3f83714a87bf5e3bab20ec660fa24e10d9f06e163bb573fc4ad197f10b0b63a",
+    "E\\sheet_4x.png": "7bf923309b9960202d4429eac0e02981200fb3408b8b8534d9a4149b0668e891",
+    "E\\aimfire.gif": "cab93da6d0545db08ee485ed12883d301ab54d7d6eadff9c60abcbf85172923a",
+    "E\\walk.gif": "769923afc89410ac9e958bdf74542ce6300a1dac28b5b17d442895f42c307df5",
+    "N\\idle.png": "d2c81cfc56dec4e9e9d899bb88c1eb1fb963eb236c9fbc487dd73b9a4ee25ef8",
+    "N\\aim.png": "833563c98ba5761db73f4f86a9671841d24e88e6225a6e86d41876b7e0b51e25",
+    "N\\recoil.png": "456d0955b313d20b569aaf4596d81c617004148f0c38d9f78baad9c50b3105d0",
+    "N\\recover.png": "d501a8c9e6c60471901e07ed63e3ddcf4112c041bb2ba72141dd041ddb3adc60",
+    "N\\walk_00.png": "5f0394d46075ee4a7bdb6030adbf283a009fd8949b2d1ef3cdd2c4c1db07011b",
+    "N\\walk_01.png": "1aa18b91adc5a62b0e810be419ad63cbb12f62a02d8bade7b80944e448812220",
+    "N\\walk_02.png": "28a12983fc6c422a00b82fa168701bc167518200389f4e1e8c5c925733c3cfcf",
+    "N\\walk_03.png": "d8d76b04a3eb968bea44f992b2bb502a259faa0c1848aeaa4ffcb8d70346e07c",
+    "N\\walk_04.png": "9739dda5cf73de562ec5f6fe7604027c15454b89777159912c7e84cc311f9aa7",
+    "N\\walk_05.png": "24410a08c77c3b26b541e666d223f7a47a75bfaaf9df4697865ac9863da87d40",
+    "N\\walk_06.png": "bdbcb988f968ace40150d67f3eef40a9d4a8a6778de081b70b8cf927d50fc832",
+    "N\\walk_07.png": "f7eb83a6d09b6508358c09a79dbd1ea5bf0d90805af30278fdecf045c1579ac7",
+    "N\\sheet.png": "a85a95e8c484b2a8770052c43120064b1c8d7aaf1634d73ec03dacd25d11a1bc",
+    "N\\sheet_4x.png": "47b36017926ab8258781a84d856961134aa27194a4902ca9b5ca9de07795f6fb",
+    "N\\aimfire.gif": "d4c709f509848419fb7a64ee6e3c7eda9df33ef3eb39f83572c3b3b99186aa47",
+    "N\\walk.gif": "9b1f8da55a05d7dc108884d4c141aa1edec1f45bb4229ca0ef0b20ae33f4ae55",
+    "S\\idle.png": "c4c466fc1671f537007bb1d24e42ef97387997e6982617e5af75c34436097f2a",
+    "S\\aim.png": "368a6c3594c781c313fd902036e0751a8629d84e8e8de7313a36e3da3dbd32cf",
+    "S\\recoil.png": "e60574c36e282ce37c65f44603aaebe8da159ad274084cd9a2d73300c397fcc6",
+    "S\\recover.png": "f0395ed6bdd3e7f3f22f2ca4f9e77bc2e6691c5cf19d60f6267c5c8e87f4ee56",
+    "S\\walk_00.png": "bbe9d19872002f4e4564e9ad0400e7f4026d77ed3fad0c55a6741f39b678de0e",
+    "S\\walk_01.png": "07f1185ed97c36e2a5628625213dbe2f74d0b08de5fc64206532e6522c691d7e",
+    "S\\walk_02.png": "f76224989e406f288ec615e397430753022fb5f524a0ac61a7c36cbe37d91db3",
+    "S\\walk_03.png": "02797b7014f204d04892d7d5e979fa805a57b9067019a0c5c7fdb17f4721b5bb",
+    "S\\walk_04.png": "1ac5d71d8865143589d12ffd164bc73b3e42adf00a8c30159e8954f87a5dddb6",
+    "S\\walk_05.png": "0b030e83a54ae1eeadf5404ff37f147cb4486abd4ddae9609644f3e893e02521",
+    "S\\walk_06.png": "d1067ebd4b9f81d61b1a4b4e853a6f28638ccdc0832b1da2fdad0d45efdf09a1",
+    "S\\walk_07.png": "90ca08e2cc1b3cef249b3b8b922e6d91bee5126bd2efb86a56cc0bb7981f6bf4",
+    "S\\sheet.png": "d0bdd462fab2c972d46046824338c26cbce8ee148cd780c827bc77656d1c58bc",
+    "S\\sheet_4x.png": "543097c813877249c03fd45297ec124a0b5a240c19278106615a4d8ccea1ec59",
+    "S\\aimfire.gif": "8dcad5d01960fbffd2f3ddda52571f562aa5d80bd162704b4bbcb939d7f33dbe",
+    "S\\walk.gif": "9a8ea9df8892bc5196a717380305b3f7f5ba0252d625f0ac06bd6bde73b02e3b",
+    "W\\idle.png": "a6c8761e84e8edba8ba3ca51cb81fcd568c6abda1f2b28a444a1768dbf9421fe",
+    "W\\aim.png": "3d15a7c149b66e278bd9dfadaa671f9b4f0ebf21253ecc31d2e71cea29a1157e",
+    "W\\recoil.png": "66c6babc936dbc8e6b1ba958ebca5ffe3022ef57009633c1d999322c50ac48fe",
+    "W\\recover.png": "3eb0d7595a87cc32c26960ccf9d14ad2ed293d450d16bf1dd88d3e38f9ddc332",
+    "W\\walk_00.png": "ebd722ad89e7ee3b46e565d3bb6d8dca6c4d1c4ef30c7e39e44db4dbb05247f8",
+    "W\\walk_01.png": "5c83ee20469b7a308127d015a2a753016a77b182951d30a4249824fb70364e60",
+    "W\\walk_02.png": "c2c47c60e0aff6127a444371775936d7b7d90ab847af293c05e787cdf42e990c",
+    "W\\walk_03.png": "4be95f206bc91500f710ec62d2a6f8118d5f46fb49cad7836866c3bb82701f8d",
+    "W\\walk_04.png": "8d05a2679a5598159442885244be1aacb26ec665e643513ff36a9ec0e96088ba",
+    "W\\walk_05.png": "a1fc811e5cd8794672816625ac03661cb667574e94173d6f15e6656c16c5539d",
+    "W\\walk_06.png": "cfa8ea8a24f3fed25d88a4523168abfa31af7fbee2a14d7f4fdcab46cb219bf2",
+    "W\\walk_07.png": "726c8319ee9661453a4e096d7e31d4b2a6e273372ecdc1c91e75b0f4713ea5bb",
+    "W\\sheet.png": "b738e29f4c3afbe3f4a72ffca28a0de282ecf262b8a86a1d05f8f58576bf319e",
+    "W\\sheet_4x.png": "68885b9381e2b94a3daf9c95475396ba69e2313fd4320baf5911d9f0bf4662e2",
+    "W\\aimfire.gif": "330b542923d68d399d9759d4bc8681f384581b5089d3f272636c3d68152005ac",
+    "W\\walk.gif": "547a3f2dcb6d1a90487a8818ed9644bb5e91ea877ceddee97e71d32279dfb227"
+  },
+  "quality_status": "HOLD_NOT_FOR_ADOPTION",
+  "quality_hold_reason": "User quality objection; independent review reported W hand-role and style inconsistency. Production paused; see STATUS.md."
+}

@@ -1,0 +1,61 @@
+{
+  "status": "GUN_ONLY_CANDIDATE",
+  "kick_px": 1,
+  "kick_ms": 80,
+  "frames": {
+    "idle": {
+      "gun_pixels": 53,
+      "changed_pixels": 59,
+      "changed_only_in_gun_union": true,
+      "head_lower_unchanged": true
+    },
+    "walk_0": {
+      "gun_pixels": 55,
+      "changed_pixels": 59,
+      "changed_only_in_gun_union": true,
+      "head_lower_unchanged": true
+    },
+    "walk_1": {
+      "gun_pixels": 54,
+      "changed_pixels": 61,
+      "changed_only_in_gun_union": true,
+      "head_lower_unchanged": true
+    },
+    "walk_2": {
+      "gun_pixels": 54,
+      "changed_pixels": 61,
+      "changed_only_in_gun_union": true,
+      "head_lower_unchanged": true
+    },
+    "walk_3": {
+      "gun_pixels": 54,
+      "changed_pixels": 57,
+      "changed_only_in_gun_union": true,
+      "head_lower_unchanged": true
+    },
+    "walk_4": {
+      "gun_pixels": 55,
+      "changed_pixels": 60,
+      "changed_only_in_gun_union": true,
+      "head_lower_unchanged": true
+    },
+    "walk_5": {
+      "gun_pixels": 54,
+      "changed_pixels": 61,
+      "changed_only_in_gun_union": true,
+      "head_lower_unchanged": true
+    },
+    "walk_6": {
+      "gun_pixels": 55,
+      "changed_pixels": 61,
+      "changed_only_in_gun_union": true,
+      "head_lower_unchanged": true
+    },
+    "walk_7": {
+      "gun_pixels": 54,
+      "changed_pixels": 61,
+      "changed_only_in_gun_union": true,
+      "head_lower_unchanged": true
+    }
+  }
+}

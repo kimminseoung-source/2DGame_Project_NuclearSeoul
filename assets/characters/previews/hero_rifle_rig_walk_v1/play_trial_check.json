@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "loaded_states": 11,
+  "left_right_walk_draws": 16,
+  "gait_advances_during_shot": true,
+  "native_canvas": 96,
+  "body_pixels": 56,
+  "world_body_height": 60.75,
+  "native_scale": 0.9218106995884774,
+  "feet_native_y": 82,
+  "muzzle_native": {
+    "stand": [
+      70,
+      38
+    ],
+    "walk": [
+      70,
+      39
+    ]
+  },
+  "estimated_stride_world": 56.410714285714285,
+  "source_files_unchanged": true,
+  "new_recoil_reload_hurt_death_art": false,
+  "q_tab_locked_in_this_trial": true,
+  "gameplay": "existing gun rules",
+  "physical_foot_plant": "pending user/independent review"
+}

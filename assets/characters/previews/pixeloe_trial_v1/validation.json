@@ -1,0 +1,333 @@
+{
+  "status": "comparison_generated_self_checks_only",
+  "environment": {
+    "pixeloe": "1.0.0",
+    "torch": "2.15.0+cpu",
+    "backend": "torch CPU",
+    "python": "C:\\Users\\doboh\\busan_ai\\pixeloe_trial\\.venv\\Scripts\\python.exe"
+  },
+  "settings": {
+    "target_subject": [
+      30,
+      37
+    ],
+    "canvas": [
+      64,
+      64
+    ],
+    "origin": [
+      21,
+      21
+    ],
+    "bottom_exclusive": 58,
+    "pixel_size": 8,
+    "thickness": [
+      1,
+      2
+    ],
+    "background_rgb": [
+      69,
+      78,
+      67
+    ],
+    "do_quant": false,
+    "threads": 4,
+    "shared_binary_alpha": true,
+    "head_replacement": false,
+    "reference_palette24_rgb": [
+      [
+        220,
+        183,
+        158
+      ],
+      [
+        221,
+        162,
+        121
+      ],
+      [
+        179,
+        131,
+        106
+      ],
+      [
+        127,
+        78,
+        66
+      ],
+      [
+        123,
+        68,
+        62
+      ],
+      [
+        94,
+        74,
+        64
+      ],
+      [
+        88,
+        69,
+        60
+      ],
+      [
+        118,
+        65,
+        61
+      ],
+      [
+        107,
+        61,
+        57
+      ],
+      [
+        84,
+        64,
+        57
+      ],
+      [
+        80,
+        63,
+        56
+      ],
+      [
+        72,
+        57,
+        52
+      ],
+      [
+        65,
+        44,
+        43
+      ],
+      [
+        48,
+        39,
+        39
+      ],
+      [
+        41,
+        31,
+        31
+      ],
+      [
+        30,
+        24,
+        25
+      ],
+      [
+        24,
+        20,
+        21
+      ],
+      [
+        21,
+        17,
+        18
+      ],
+      [
+        17,
+        14,
+        15
+      ],
+      [
+        15,
+        13,
+        14
+      ],
+      [
+        14,
+        13,
+        14
+      ],
+      [
+        14,
+        12,
+        13
+      ],
+      [
+        13,
+        11,
+        12
+      ],
+      [
+        11,
+        9,
+        10
+      ]
+    ]
+  },
+  "timings_seconds": {
+    "pixeloe_t1": 0.1143,
+    "pixeloe_t2": 0.1013
+  },
+  "raw_stats": {
+    "reference": {
+      "size": [
+        64,
+        64
+      ],
+      "bbox": [
+        21,
+        21,
+        50,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 436,
+      "partial_alpha_pixels": 0,
+      "unique_rgb": 345,
+      "dark_ratio_percent": 50.459,
+      "border_pixels": 0
+    },
+    "nearest": {
+      "size": [
+        64,
+        64
+      ],
+      "bbox": [
+        21,
+        21,
+        51,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 452,
+      "partial_alpha_pixels": 0,
+      "unique_rgb": 368,
+      "dark_ratio_percent": 51.77,
+      "border_pixels": 0
+    },
+    "pixeloe_t1": {
+      "size": [
+        64,
+        64
+      ],
+      "bbox": [
+        21,
+        21,
+        51,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 452,
+      "partial_alpha_pixels": 0,
+      "unique_rgb": 392,
+      "dark_ratio_percent": 45.354,
+      "border_pixels": 0
+    },
+    "pixeloe_t2": {
+      "size": [
+        64,
+        64
+      ],
+      "bbox": [
+        21,
+        21,
+        51,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 452,
+      "partial_alpha_pixels": 0,
+      "unique_rgb": 404,
+      "dark_ratio_percent": 35.398,
+      "border_pixels": 0
+    }
+  },
+  "palette_stats": {
+    "reference": {
+      "size": [
+        64,
+        64
+      ],
+      "bbox": [
+        21,
+        21,
+        50,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 436,
+      "partial_alpha_pixels": 0,
+      "unique_rgb": 345,
+      "dark_ratio_percent": 50.459,
+      "border_pixels": 0
+    },
+    "nearest": {
+      "size": [
+        64,
+        64
+      ],
+      "bbox": [
+        21,
+        21,
+        51,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 452,
+      "partial_alpha_pixels": 0,
+      "unique_rgb": 24,
+      "dark_ratio_percent": 51.106,
+      "border_pixels": 0
+    },
+    "pixeloe_t1": {
+      "size": [
+        64,
+        64
+      ],
+      "bbox": [
+        21,
+        21,
+        51,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 452,
+      "partial_alpha_pixels": 0,
+      "unique_rgb": 21,
+      "dark_ratio_percent": 44.248,
+      "border_pixels": 0
+    },
+    "pixeloe_t2": {
+      "size": [
+        64,
+        64
+      ],
+      "bbox": [
+        21,
+        21,
+        51,
+        58
+      ],
+      "height": 37,
+      "opaque_pixels": 452,
+      "partial_alpha_pixels": 0,
+      "unique_rgb": 22,
+      "dark_ratio_percent": 35.398,
+      "border_pixels": 0
+    }
+  },
+  "source_hashes_before": {
+    "assets\\characters\\previews\\pixeloe_trial_v1\\source_idle.png": "3a07681e3d6c81204f5206c1f54ed842d59efb3b806c4f7f6e789da2e6ec19fb",
+    "assets\\characters\\previews\\pixeloe_trial_v1\\reference_idle.png": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+    "assets\\characters\\previews\\hero_redjacket_motion_v1\\idle.png": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+    "assets\\characters\\previews\\hero_redjacket_v1\\generated_poses.png": "75ee7395df83ef5404f0207f6ca8bcf3d0ec7eaa66c3206e627714f6859f4c5b"
+  },
+  "source_hashes_after": {
+    "assets\\characters\\previews\\pixeloe_trial_v1\\source_idle.png": "3a07681e3d6c81204f5206c1f54ed842d59efb3b806c4f7f6e789da2e6ec19fb",
+    "assets\\characters\\previews\\pixeloe_trial_v1\\reference_idle.png": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+    "assets\\characters\\previews\\hero_redjacket_motion_v1\\idle.png": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+    "assets\\characters\\previews\\hero_redjacket_v1\\generated_poses.png": "75ee7395df83ef5404f0207f6ca8bcf3d0ec7eaa66c3206e627714f6859f4c5b"
+  },
+  "sources_unchanged": true,
+  "limits": [
+    "Shared alpha is restored externally; silhouette is not a PixelOE result.",
+    "Reference is an existing edited sprite, not a matched resampling baseline.",
+    "Nearest and PixelOE input sampling differ; this compares complete workflows.",
+    "No shared head replacement; identity is not guaranteed.",
+    "No animation/game integration or independent Claude verification."
+  ],
+  "structural_checks_pass": true
+}

@@ -1,0 +1,478 @@
+{
+  "states": 56,
+  "checks": [
+    {
+      "state": "low",
+      "phase": 0,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "low",
+      "phase": 1,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "low",
+      "phase": 2,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "low",
+      "phase": 3,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "low",
+      "phase": 4,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "low",
+      "phase": 5,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "low",
+      "phase": 6,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "low",
+      "phase": 7,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "raise",
+      "phase": 0,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "raise",
+      "phase": 1,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "raise",
+      "phase": 2,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "raise",
+      "phase": 3,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "raise",
+      "phase": 4,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "raise",
+      "phase": 5,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "raise",
+      "phase": 6,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "raise",
+      "phase": 7,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "seat",
+      "phase": 0,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "seat",
+      "phase": 1,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "seat",
+      "phase": 2,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "seat",
+      "phase": 3,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "seat",
+      "phase": 4,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "seat",
+      "phase": 5,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "seat",
+      "phase": 6,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "seat",
+      "phase": 7,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "aim",
+      "phase": 0,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "aim",
+      "phase": 1,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "aim",
+      "phase": 2,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "aim",
+      "phase": 3,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "aim",
+      "phase": 4,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "aim",
+      "phase": 5,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "aim",
+      "phase": 6,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "aim",
+      "phase": 7,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "fire",
+      "phase": 0,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "fire",
+      "phase": 1,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "fire",
+      "phase": 2,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "fire",
+      "phase": 3,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "fire",
+      "phase": 4,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "fire",
+      "phase": 5,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "fire",
+      "phase": 6,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "fire",
+      "phase": 7,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "recoil",
+      "phase": 0,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "recoil",
+      "phase": 1,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "recoil",
+      "phase": 2,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "recoil",
+      "phase": 3,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "recoil",
+      "phase": 4,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "recoil",
+      "phase": 5,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "recoil",
+      "phase": 6,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "recoil",
+      "phase": 7,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "settle",
+      "phase": 0,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "settle",
+      "phase": 1,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "settle",
+      "phase": 2,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "settle",
+      "phase": 3,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "settle",
+      "phase": 4,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "settle",
+      "phase": 5,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "settle",
+      "phase": 6,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "state": "settle",
+      "phase": 7,
+      "head_exact": true,
+      "legs_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    }
+  ],
+  "sources": {
+    "assets\\characters\\previews\\hero_unified_no_bandage_v1\\rifle_aim.png": "72bdfef95e73bb16b41b9527652d50f05c3548e0a7683b0d8f9fc0a90f147a35",
+    "assets\\characters\\previews\\hero_rifle_cycle_v1\\body_under_arms.png": "53dfc0032644d788c1bacadd7b8a0d9cb058be82bc91896cddb6876b1e6f963e",
+    "assets\\characters\\previews\\hero_rifle_walk_v2\\legs_0.png": "f37fa50240315919f15737b27da2237f462c723e3c00d1fe2d091075a6d93d1a",
+    "assets\\characters\\previews\\hero_rifle_walk_v2\\legs_1.png": "ac1bb80ed70ce6d930112665fec863754dd352202e034ba5922302e89d998645",
+    "assets\\characters\\previews\\hero_rifle_walk_v2\\legs_2.png": "7263e813428184da64064de10f7a7e60599b0ca5e03c841dd59acf7e15fd8d0a",
+    "assets\\characters\\previews\\hero_rifle_walk_v2\\legs_3.png": "6bac11689f475131e1b049a64541d92e7c44a96072759f78a66c72ded35dd6bf",
+    "assets\\characters\\previews\\hero_rifle_walk_v2\\legs_4.png": "b01b0c029b3200022025967587bd0499acc2420a748b0ac7c54957d4acb7d25d",
+    "assets\\characters\\previews\\hero_rifle_walk_v2\\legs_5.png": "de4b05e5643164f69652760f5763d04e5767e28a2132f90c55d4a7b9f859c23b",
+    "assets\\characters\\previews\\hero_rifle_walk_v2\\legs_6.png": "815838d8a489d027e6d4cf928e90924f98a543be0a652632bc4274ed20ccf37c",
+    "assets\\characters\\previews\\hero_rifle_walk_v2\\legs_7.png": "69b09a580c5c6310f43705192880afebbbddf081d5cb06faf75e22e73561534b"
+  },
+  "sources_unchanged": true,
+  "connected_upper_fixed_for_all_gait_phases": true,
+  "independent_torso_arm_shift": false,
+  "pixelorama_roundtrip": {
+    "export_size": [
+      3584,
+      64
+    ],
+    "matched": 56,
+    "expected": 56
+  },
+  "visual_naturalness": "user/Claude review pending",
+  "game_integration": "trial only"
+}

@@ -1,0 +1,208 @@
+{
+  "canvas": [
+    96,
+    96
+  ],
+  "body_height_reference": 56,
+  "head_box": [
+    36,
+    25,
+    57,
+    38
+  ],
+  "checks": [
+    {
+      "name": "low",
+      "bbox": [
+        32,
+        26,
+        66,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "raise",
+      "bbox": [
+        32,
+        26,
+        71,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "aim",
+      "bbox": [
+        32,
+        26,
+        71,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_0",
+      "bbox": [
+        30,
+        26,
+        70,
+        81
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_1",
+      "bbox": [
+        33,
+        26,
+        71,
+        81
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_2",
+      "bbox": [
+        36,
+        26,
+        70,
+        81
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_3",
+      "bbox": [
+        32,
+        26,
+        71,
+        81
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_4",
+      "bbox": [
+        30,
+        26,
+        70,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_5",
+      "bbox": [
+        32,
+        26,
+        71,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_6",
+      "bbox": [
+        36,
+        26,
+        70,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_7",
+      "bbox": [
+        29,
+        26,
+        71,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    }
+  ],
+  "input_sha256": {
+    "reference.png": "9c7ff93c00e3f8bcfabfd0f8ec3bd7efe80f61b553811a6d8cdd0714b3a841be",
+    "raw_low.png": "74441da03d7dd4fa6d45019422929fe1923f51dfcac995bc8035b9abe4e8be17",
+    "raw_raise.png": "34f4520376e690ac52d0e91a7583a35983f19adbcc39bb2688a6019d4457220d",
+    "raw_walk.png": "9e21b87d9b256836c40814f4190b52bd692fd1de94dc1a68120bc2b3d2b3ef09"
+  },
+  "source_unchanged": true,
+  "old_character_parts_used": false,
+  "independent_limb_shift": false,
+  "per_frame_scale": false,
+  "per_frame_ground_snap": false,
+  "standing_transform": {
+    "scale": 0.07097591888466413,
+    "offset": [
+      4,
+      0
+    ]
+  },
+  "walk_transform": {
+    "scale": 0.13861386138613863,
+    "offset": [
+      18,
+      23
+    ]
+  },
+  "palette": "source colours, one shared GIF palette per animation",
+  "game_integrated": false,
+  "foot_contact": "not measured; art sequence candidate only",
+  "user_visual_approval": "pending",
+  "pixelorama_roundtrip": {
+    "sheet_size": [
+      1056,
+      96
+    ],
+    "matches": 11,
+    "expected": 11
+  },
+  "browser_check": {
+    "loaded": 11,
+    "walk_half_speed": true,
+    "pause_and_step": true,
+    "normal_playback_control": true,
+    "scales": [
+      2,
+      3
+    ],
+    "game_test": false
+  },
+  "ground_bottom_exclusive": {
+    "low": 82,
+    "raise": 82,
+    "aim": 82,
+    "walk_0": 81,
+    "walk_1": 81,
+    "walk_2": 81,
+    "walk_3": 81,
+    "walk_4": 82,
+    "walk_5": 82,
+    "walk_6": 82,
+    "walk_7": 82
+  }
+}

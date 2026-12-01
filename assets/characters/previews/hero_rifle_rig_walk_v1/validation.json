@@ -1,0 +1,202 @@
+{
+  "canvas": [
+    96,
+    96
+  ],
+  "body_height_reference": 56,
+  "head_box": [
+    36,
+    25,
+    57,
+    38
+  ],
+  "checks": [
+    {
+      "name": "low",
+      "bbox": [
+        32,
+        26,
+        66,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "raise",
+      "bbox": [
+        32,
+        26,
+        71,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "aim",
+      "bbox": [
+        32,
+        26,
+        71,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_0",
+      "bbox": [
+        30,
+        26,
+        70,
+        81
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_1",
+      "bbox": [
+        33,
+        26,
+        71,
+        81
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_2",
+      "bbox": [
+        36,
+        26,
+        70,
+        81
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_3",
+      "bbox": [
+        35,
+        26,
+        71,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_4",
+      "bbox": [
+        30,
+        26,
+        70,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_5",
+      "bbox": [
+        32,
+        26,
+        71,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_6",
+      "bbox": [
+        36,
+        26,
+        70,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    },
+    {
+      "name": "walk_7",
+      "bbox": [
+        29,
+        26,
+        71,
+        82
+      ],
+      "head_exact": true,
+      "alpha_binary": true,
+      "border_pixels": 0
+    }
+  ],
+  "input_sha256": {
+    "reference.png": "9c7ff93c00e3f8bcfabfd0f8ec3bd7efe80f61b553811a6d8cdd0714b3a841be",
+    "raw_low.png": "74441da03d7dd4fa6d45019422929fe1923f51dfcac995bc8035b9abe4e8be17",
+    "raw_raise.png": "34f4520376e690ac52d0e91a7583a35983f19adbcc39bb2688a6019d4457220d",
+    "raw_walk.png": "d306f274a50e29752132697ed90c9f521c018a9870df94b569c73f1159ba31e1"
+  },
+  "source_unchanged": true,
+  "old_character_parts_used": false,
+  "independent_limb_shift": false,
+  "per_frame_scale": false,
+  "per_frame_ground_snap": false,
+  "standing_transform": {
+    "scale": 0.07097591888466413,
+    "offset": [
+      4,
+      0
+    ]
+  },
+  "walk_transform": {
+    "scale": 0.13861386138613863,
+    "offset": [
+      18,
+      23
+    ]
+  },
+  "palette": "source colours, one shared GIF palette per animation",
+  "game_integrated": false,
+  "foot_contact": "not measured; art sequence candidate only",
+  "user_visual_approval": "pending",
+  "other_seven_poses_exact": {
+    "walk_0": true,
+    "walk_1": true,
+    "walk_2": true,
+    "walk_4": true,
+    "walk_5": true,
+    "walk_6": true,
+    "walk_7": true
+  },
+  "changed_pose_index": 3,
+  "guide": "hero_rifle_rigguide_v1/guide_sheet.png",
+  "rig_guide_does_not_control_pixels": "AI edit follows guide visually; not mesh skinning/automatic retarget of sprite",
+  "visual_foot_identity": "bright cargo pocket R planted; darker L forward on key4, maker visual review only; user confirmation pending",
+  "physical_foot_plant": "not measured",
+  "pixelorama_roundtrip": {
+    "matched": 11,
+    "expected": 11
+  },
+  "browser_check": {
+    "loaded": 11,
+    "half_speed_playback": true,
+    "fourth_pose_paused": true,
+    "normal_speed_playback": true,
+    "last_observed_cycles": 11,
+    "game_test": false
+  }
+}

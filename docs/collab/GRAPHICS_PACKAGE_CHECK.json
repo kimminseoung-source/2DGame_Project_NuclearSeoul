@@ -1,0 +1,12 @@
+{
+  "zip_path": "tmp/graphics_handoff_2026-11-30.zip",
+  "zip_bytes": 49033252,
+  "zip_sha256": "3c418f19d8e387f4accfdc44ae80b52d2c9387af78af0b1508c81a1c43c66997",
+  "manifest_files": 819,
+  "image_files": 563,
+  "zip_entries": 822,
+  "all_zip_payload_sha256_match": true,
+  "zip_crc_ok": true,
+  "gallery_links_missing": [],
+  "source_files_still_match": true
+}

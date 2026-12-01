@@ -1,0 +1,36 @@
+{
+  "group_id": "7d035704-1b3a-47fa-9e5d-b1d263a237e1",
+  "states": [
+    {
+      "character": {
+        "id": "b39e49c4-2952-4920-b509-2dc4ebca4483",
+        "name": "Idle",
+        "prompt": "\uac04\uc9c0\ub098\ub294 \ub0a8\uc790",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-11-18T14:11:56.200201+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-18T14:19:06.028438"
+}

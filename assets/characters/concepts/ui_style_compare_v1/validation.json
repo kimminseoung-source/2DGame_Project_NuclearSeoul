@@ -1,0 +1,125 @@
+{
+  "canvas": [
+    960,
+    540
+  ],
+  "coverage_method": "union of complete HUD panel rectangles, including internal blank space",
+  "ui_pixels": 100692,
+  "ui_coverage_pct": 19.42361111111111,
+  "regions": {
+    "health": [
+      18,
+      426,
+      240,
+      534
+    ],
+    "weapon": [
+      252,
+      450,
+      438,
+      516
+    ],
+    "parts": [
+      450,
+      450,
+      750,
+      516
+    ],
+    "ammo_type": [
+      762,
+      450,
+      942,
+      516
+    ],
+    "xp": [
+      252,
+      516,
+      942,
+      540
+    ],
+    "notification": [
+      330,
+      18,
+      630,
+      72
+    ]
+  },
+  "common_state": {
+    "health_current": 0.6,
+    "health_recent_damage": 0.08,
+    "magazine_remaining": 4,
+    "magazine_capacity": 7,
+    "parts": [
+      "muzzle_filled",
+      "magazine_filled",
+      "sight_empty",
+      "trigger_empty"
+    ],
+    "ammo_type": "일반탄",
+    "experience": 0.4,
+    "notification": "무리가 다가온다",
+    "zombies": 4,
+    "crystals": 2
+  },
+  "variants": {
+    "A": {
+      "palette_outside_pixels": 0,
+      "palette_outside_pct": 0.0,
+      "scene_outside_ui_identical": true,
+      "pure_white_pixels": 0,
+      "danger_green_in_ui_pixels": 0
+    },
+    "B": {
+      "palette_outside_pixels": 0,
+      "palette_outside_pct": 0.0,
+      "scene_outside_ui_identical": true,
+      "pure_white_pixels": 0,
+      "danger_green_in_ui_pixels": 0
+    },
+    "C": {
+      "palette_outside_pixels": 0,
+      "palette_outside_pct": 0.0,
+      "scene_outside_ui_identical": true,
+      "pure_white_pixels": 0,
+      "danger_green_in_ui_pixels": 0
+    }
+  },
+  "palette": [
+    "#1B2026",
+    "#262D35",
+    "#3A434D",
+    "#525C66",
+    "#6E7780",
+    "#8C949B",
+    "#B4B8B8",
+    "#5A4A3C",
+    "#7A6048",
+    "#4E7A2A",
+    "#9BD13A",
+    "#D8F659",
+    "#8E2A22",
+    "#B8392C",
+    "#D9822B",
+    "#F2B544",
+    "#E6E0D2",
+    "#22201E"
+  ],
+  "text": [
+    "부산까지 284km",
+    "체력 60%",
+    "권총 4/7",
+    "총구",
+    "탄창",
+    "조준",
+    "방아쇠",
+    "탄종",
+    "일반탄",
+    "경험치 40%",
+    "생존 알림",
+    "무리가 다가온다"
+  ],
+  "claude_independent_review": "pending",
+  "movie_imitation": "No movie images, logos, titles or fonts referenced",
+  "source_font": "assets\\fonts\\galmuri\\Galmuri11.ttf",
+  "scene_sha256": "c6d89abc19db293a166969687dddc397d6da935ea30a260a684f2dc41184f1ad"
+}

@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>NEW RIFLE V1 · 새 외형 짧은 시험</title>
+<style>body{background:#20251f;color:#e6e0d2;font:16px sans-serif;margin:26px}button,select{font:inherit;padding:8px;margin:3px}canvas{background:#414a40;display:block;image-rendering:pixelated;margin:16px 0;border:1px solid #6e7780}p{max-width:850px}</style>
+<h2>NEW RIFLE V1 · 전신 원화 기반 후보</h2>
+<select id="mode"><option value="cycle">낮춰듦→견착→걷기</option><option value="walk">견착 걷기 반복</option><option value="low">낮춰 듦</option><option value="raise">중간 자세</option><option value="aim">견착 정지</option></select>
+<select id="speed"><option value="1">정상 속도</option><option value="0.5">절반 속도</option></select>
+<button id="pause">일시정지/재생</button><button id="step">다음 보행 키</button>
+<p id="status">로딩 중</p><canvas id="view" width="880" height="380"></canvas>
+<p>왼쪽 2배 / 오른쪽 3배 확대. 이전 캐릭터 파츠 재사용 없음. 새 머리의 얼굴 영역을 공유합니다. 발 접지와 시작·정지 연결은 사용자 판단 대기입니다. 사격/장전/게임 연결은 이번 시험에 포함하지 않았습니다.</p>
+<script>
+const names=['low','raise','aim',...Array.from({length:8},(_,i)=>'walk_'+i)],images={};let loaded=0;
+for(const name of names){let im=new Image();images[name]=im;im.onload=()=>loaded++;im.src=name+'.png'}
+const timeline=[['low',600],['raise',140],['aim',600],...Array.from({length:8},(_,i)=>['walk_'+i,100]),['aim',400],['raise',140],['low',600]];
+const total=timeline.reduce((s,e)=>s+e[1],0);let time=0,last=0,paused=false,keyOverride=null;
+pause.onclick=()=>{paused=!paused;keyOverride=null};step.onclick=()=>{paused=true;keyOverride=keyOverride===null?0:(keyOverride+1)%8};mode.onchange=()=>{keyOverride=null;time=0};
+const ctx=view.getContext('2d');ctx.imageSmoothingEnabled=false;
+function loop(now){let dt=Math.min((now-last)||0,50)*Number(speed.value);last=now;if(!paused&&loaded===11)time+=dt;
+let key=mode.value;
+if(key==='cycle'){let t=time%total;for(const [n,d] of timeline){if(t<d){key=n;break}t-=d}}
+if(key==='walk')key='walk_'+(Math.floor(time/100)%8);if(keyOverride!==null)key='walk_'+keyOverride;
+ctx.fillStyle='#414a40';ctx.fillRect(0,0,880,380);
+if(loaded===11){ctx.drawImage(images[key],80,100,192,192);ctx.drawImage(images[key],430,18,288,288)}
+ctx.fillStyle='#e6e0d2';ctx.font='16px sans-serif';ctx.fillText('2x',90,332);ctx.fillText('3x',440,332);
+document.getElementById('status').textContent=`${loaded}/11 로드 | ${key} | ${speed.value}x | ${paused?'일시정지':'재생'} | ${Math.floor(time/total)} 주기`;
+requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>

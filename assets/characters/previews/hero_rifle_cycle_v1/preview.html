@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Rifle animation inspection</title>
+<style>body{margin:24px;background:#202723;color:#eee;font:16px sans-serif}canvas{image-rendering:pixelated;background:#454e43}section{display:flex;gap:24px;align-items:start}button{padding:8px 14px;margin:8px 6px 16px 0}p{margin:8px 0}</style>
+<h2>Rifle ready / aim / fire / recover</h2><p>Offline animation preview. Fixed camera; shared head and feet.</p>
+<button id="toggle">Pause</button><button id="next">Next state</button><button id="slow">Half speed</button><button id="restart">Restart</button>
+<p id="status">Loading</p><section><div>Default scale 3x<br><canvas id="native" width="192" height="192"></canvas></div><div>Inspection 6x<br><canvas id="large" width="384" height="384"></canvas></div></section>
+<p id="timeline"></p><script>
+const timeline=[["low", 550], ["raise", 100], ["aim", 350], ["fire", 40], ["recoil", 70], ["settle", 90], ["aim", 500], ["raise", 100], ["low", 400]], total=timeline.reduce((s,x)=>s+x[1],0), images={};
+let elapsed=0,last=0,playing=true,speed=1,ticks=0,shotCount=0,previous='';
+Promise.all([...new Set(timeline.map(x=>x[0]))].map(n=>new Promise(r=>{let im=new Image();im.onload=()=>{images[n]=im;r()};im.src=n+'.png'}))).then(()=>requestAnimationFrame(loop));
+function indexAt(t){let s=0;for(let i=0;i<timeline.length;i++){s+=timeline[i][1];if(t%total<s)return i}return 0}
+function render(){let idx=indexAt(elapsed),name=timeline[idx][0];if(playing&&name==='fire'&&previous!==name)shotCount++;previous=name;
+for(let id of ['native','large']){let c=document.getElementById(id),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#454e43';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(images[name],0,0,c.width,c.height)}
+document.getElementById('status').textContent=(playing?'PLAYING':'PAUSED')+' | state '+name+' | cycle '+Math.floor(elapsed/total)+' | rendered '+ticks+' | observed fire '+shotCount+' | '+Math.round(elapsed%total)+' / '+total+' ms';
+document.getElementById('timeline').textContent=timeline.map((x,i)=>(i===idx?'[':'')+x[0]+' '+x[1]+'ms'+(i===idx?']':'')).join(' → ')}
+function loop(now){if(last&&playing)elapsed+=(now-last)*speed;last=now;ticks++;render();requestAnimationFrame(loop)}
+document.getElementById('toggle').onclick=()=>{playing=!playing;document.getElementById('toggle').textContent=playing?'Pause':'Play'};
+document.getElementById('next').onclick=()=>{playing=false;document.getElementById('toggle').textContent='Play';let idx=(indexAt(elapsed)+1)%timeline.length;elapsed=timeline.slice(0,idx).reduce((s,x)=>s+x[1],0)};
+document.getElementById('slow').onclick=()=>{speed=speed===1?.5:1;document.getElementById('slow').textContent=speed===1?'Half speed':'Normal speed'};
+document.getElementById('restart').onclick=()=>{elapsed=0;shotCount=0;previous='';playing=true;document.getElementById('toggle').textContent='Pause'};
+</script>

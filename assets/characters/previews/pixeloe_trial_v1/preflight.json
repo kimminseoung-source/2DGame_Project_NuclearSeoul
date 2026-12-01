@@ -1,0 +1,37 @@
+{
+  "state": "installed_executed_self_checks_done_independent_review_pending",
+  "source": "assets\\characters\\previews\\hero_redjacket_v1\\generated_poses.png",
+  "source_cell": [
+    0,
+    0,
+    887,
+    887
+  ],
+  "source_size": [
+    887,
+    887
+  ],
+  "source_bbox": [
+    193,
+    73,
+    824,
+    855
+  ],
+  "reference": "assets\\characters\\previews\\hero_redjacket_motion_v1\\idle.png",
+  "reference_size": [
+    64,
+    64
+  ],
+  "reference_bbox": [
+    21,
+    21,
+    50,
+    58
+  ],
+  "reference_file_sha256": "8d1f2b4a11661cff62cf84f8cc47595a50590d27b8e6d3811c42401b9123efab",
+  "requested_package": "pixeloe==1.0.0",
+  "proposed_environment": "C:/Users/doboh/busan_ai/pixeloe_trial/.venv",
+  "pixeloe_executed": true,
+  "active_assets_modified": false,
+  "results": "validation.json"
+}

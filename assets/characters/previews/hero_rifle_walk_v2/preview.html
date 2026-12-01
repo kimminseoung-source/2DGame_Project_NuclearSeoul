@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>RIFLE WALK V2 · 후보 검수</title>
+<style>body{background:#20251f;color:#e4e5dc;font:16px sans-serif;margin:30px}canvas{display:block;background:#414a40;image-rendering:pixelated;margin:20px 0;border:1px solid #70765f}button,select{font:inherit;padding:8px;margin:3px}p{max-width:850px}</style>
+<h2>RIFLE WALK V2 · 게임 미연결 후보</h2>
+<button id="walk">걷기 정지/재개</button><button id="fire">사격 켜기/끄기</button>
+<button id="step">다음 보행 키</button><button id="pause">재생/일시정지</button>
+<select id="mode"><option value="aim">조준</option><option value="low">낮춰 들기</option><option value="raise">들기</option></select>
+<select id="speed"><option value="1">정상 속도</option><option value="0.5">절반 속도</option></select>
+<p id="status">로딩 중</p><canvas id="view" width="900" height="420"></canvas>
+<p>보행 위상은 이동거리로 진행합니다. 발사·반동이 다리 위상을 초기화하지 않습니다. 같은 머리·라이플을 공유하며 머리 흔들림을 줄이고 몸통과 팔·총의 위상을 나눴습니다. 격자 이동은 보폭 29px/주기 기준입니다. 실제 게임 검증과 Claude 독립검수는 별도입니다.</p>
+<script>
+const states=['low','raise','aim','fire','recoil','settle'];
+const images={};let count=0;for(const s of states)for(let i=0;i<8;i++){const im=new Image();images[s+'_'+i]=im;im.onload=()=>count++;im.src=s+'_walk_'+i+'.png'}
+for(const s of states){const im=new Image();images[s+'_stand']=im;im.onload=()=>count++;im.src=s+'_stand.png'}
+const c=document.querySelector('canvas'),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+let moving=true,shooting=true,paused=false,distance=0,shotTime=0,last=0,cycles=0,shots=0;
+walk.onclick=()=>moving=!moving;fire.onclick=()=>shooting=!shooting;pause.onclick=()=>paused=!paused;
+step.onclick=()=>{paused=true;distance+=29/8};
+function draw(now){let dt=Math.min((now-last)/1000||0,0.05)*Number(speed.value);last=now;
+if(!paused&&count===54){if(moving)distance+=36.25*dt;shotTime+=dt}
+const phase=Math.floor((distance%29)/29*8),t=shotTime%0.32;
+let state=mode.value;if(shooting)state=t<0.04?'fire':t<0.10?'recoil':t<0.18?'settle':'aim';
+ctx.fillStyle='#414a40';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#78816d';ctx.beginPath();ctx.moveTo(0,348);ctx.lineTo(900,348);
+for(let x=-174;x<1100;x+=174){let xx=x-(distance*6)%174;ctx.moveTo(xx,348);ctx.lineTo(xx,362)}ctx.stroke();
+if(count===54)ctx.drawImage(images[state+'_'+(moving?phase:'stand')],240,0,384,384);
+document.getElementById('status').textContent=`${count}/54 이미지 | gait ${phase} | ${state} | 거리 ${distance.toFixed(2)}px | ${moving?'이동':'정지 자세'} | ${paused?'일시정지':'재생'} | ${speed.value}x`;
+requestAnimationFrame(draw)}requestAnimationFrame(draw);
+</script>

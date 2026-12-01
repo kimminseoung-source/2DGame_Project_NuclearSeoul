@@ -1,0 +1,471 @@
+{
+  "states": 48,
+  "checks": [
+    {
+      "state": "low",
+      "phase": 0,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "raise",
+      "phase": 0,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "aim",
+      "phase": 0,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "fire",
+      "phase": 0,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "recoil",
+      "phase": 0,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "settle",
+      "phase": 0,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "low",
+      "phase": 1,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "raise",
+      "phase": 1,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "aim",
+      "phase": 1,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "fire",
+      "phase": 1,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "recoil",
+      "phase": 1,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "settle",
+      "phase": 1,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "low",
+      "phase": 2,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "raise",
+      "phase": 2,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "aim",
+      "phase": 2,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "fire",
+      "phase": 2,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "recoil",
+      "phase": 2,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "settle",
+      "phase": 2,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "low",
+      "phase": 3,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "raise",
+      "phase": 3,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "aim",
+      "phase": 3,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "fire",
+      "phase": 3,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "recoil",
+      "phase": 3,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "settle",
+      "phase": 3,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "low",
+      "phase": 4,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "raise",
+      "phase": 4,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "aim",
+      "phase": 4,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "fire",
+      "phase": 4,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "recoil",
+      "phase": 4,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "settle",
+      "phase": 4,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "low",
+      "phase": 5,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "raise",
+      "phase": 5,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "aim",
+      "phase": 5,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "fire",
+      "phase": 5,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "recoil",
+      "phase": 5,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "settle",
+      "phase": 5,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "low",
+      "phase": 6,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "raise",
+      "phase": 6,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "aim",
+      "phase": 6,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "fire",
+      "phase": 6,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "recoil",
+      "phase": 6,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "settle",
+      "phase": 6,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "low",
+      "phase": 7,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "raise",
+      "phase": 7,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "aim",
+      "phase": 7,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "fire",
+      "phase": 7,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "recoil",
+      "phase": 7,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    },
+    {
+      "state": "settle",
+      "phase": 7,
+      "head_equal": true,
+      "alpha_binary": true,
+      "border_pixels": 0,
+      "lower_shared": true
+    }
+  ],
+  "sources": {
+    "assets\\characters\\previews\\hero_pistol_gait_v4\\identity\\aim_walk_0.png": "e5fb01adbff6a5faa81f97ee545b6cdeb4cb1757322fad8bed5ce6a2399aecb8",
+    "assets\\characters\\previews\\hero_pistol_gait_v4\\identity\\aim_walk_1.png": "dc3eb0a623694b3d7d9152e0ce7df9d3069da5a28fb546119e82c3c83126a5a7",
+    "assets\\characters\\previews\\hero_pistol_gait_v4\\identity\\refinement\\aim_walk_2.png": "5060d8aeb15180fe62b04695075dc5b6b709d323900239a0bd3ff209d7bef777",
+    "assets\\characters\\previews\\hero_pistol_gait_v4\\identity\\aim_walk_3.png": "b703996b1ade44e025bbf0c778fd0c5cd2ccf069605691d7513c9a6cd2358880",
+    "assets\\characters\\previews\\hero_pistol_gait_v4\\identity\\aim_walk_4.png": "497a8084c2ff8002b74cf2b11bf896ad2285d7e9b2a811776697d25d591c4326",
+    "assets\\characters\\previews\\hero_pistol_gait_v4\\identity\\aim_walk_5.png": "eb0db0c1cee62d353862e2a4ae05441e96b2184bf72e7633e5b166cfec588110",
+    "assets\\characters\\previews\\hero_pistol_gait_v4\\identity\\refinement\\aim_walk_6.png": "66fecbc193d4bfaacdd5a27227b1fba320e4aae12a9ab3e02664ba60871eb5a7",
+    "assets\\characters\\previews\\hero_pistol_gait_v4\\identity\\aim_walk_7.png": "83a70561af8b042701ecf8472401db843adf6ac87ac3546f42b0f1187b7cbfec"
+  },
+  "bob": [
+    0,
+    1,
+    0,
+    -1,
+    0,
+    1,
+    0,
+    -1
+  ],
+  "source_unchanged": true,
+  "gait_advances_during_fire": true,
+  "moving_fire_lower_shared": true,
+  "root_recoil": false,
+  "game_integrated": false,
+  "claude_review": "pending",
+  "foot_plant": "not verified; gait source only",
+  "contact_audit": {
+    "method": "Inherited manual approximate boot centres; not a physical heel/toe contact solve",
+    "stride_native_px": 29,
+    "held_frame_drift_native_px": 3.625,
+    "support": {
+      "near": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "boot_world_x": [
+          39.0,
+          39.625,
+          38.75,
+          34.875
+        ],
+        "candidate_support_spread_px": 4.75
+      },
+      "far": {
+        "frames": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "boot_world_x": [
+          53.5,
+          54.125,
+          53.75,
+          52.875
+        ],
+        "candidate_support_spread_px": 1.25
+      }
+    },
+    "perfect_plant": false
+  },
+  "pixelorama_roundtrip": {
+    "sheet_size": [
+      3072,
+      64
+    ],
+    "matching_states": 48,
+    "expected": 48
+  },
+  "browser_check": {
+    "loaded": 54,
+    "normal_playback": true,
+    "half_speed_low_walk": true,
+    "stop_stand_resume": true,
+    "shoot_toggle": true,
+    "single_phase_step": true,
+    "game_test": false
+  }
+}

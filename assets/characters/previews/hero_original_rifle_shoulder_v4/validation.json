@@ -1,0 +1,72 @@
+{
+  "status": "KEYPOSE_PREVIEW_NOT_FINAL_ANIMATION",
+  "source_sha256": "eb45eb7d207d74497c20b7475d707898a6819ad008ddd0d161e00ae766fc4405",
+  "source_boxes": [
+    [
+      177,
+      62,
+      603,
+      686
+    ],
+    [
+      177,
+      62,
+      607,
+      686
+    ]
+  ],
+  "canvas": [
+    64,
+    64
+  ],
+  "frames": {
+    "idle": {
+      "head_equal": true,
+      "lower_equal": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ]
+    },
+    "raise": {
+      "head_equal": true,
+      "lower_equal": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bbox": [
+        21,
+        21,
+        46,
+        58
+      ]
+    },
+    "aim": {
+      "head_equal": true,
+      "lower_equal": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bbox": [
+        21,
+        21,
+        46,
+        58
+      ]
+    }
+  },
+  "limits": [
+    "3 key poses only; intermediate motion not smoothness-approved",
+    "Common crop/scale; AI may still vary rifle clusters",
+    "No firing, walking or game integration",
+    "Head unchanged: no cheek lean yet"
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "status": "3D_POSE_GUIDE_ONLY_NOT_FINAL_ART",
+  "source_blend": "C:\\Users\\doboh\\Desktop\\Universitiy\\2026 - 2\\2D \uac9c\ud50c\\2D_Game_Project\\assets\\source3d\\scenes\\hero_redjacket_rig_v1\\hero_redjacket_v1.blend",
+  "source_sha_before": "0d548636cc1c316364ed252e2dd52171cc5e75c2265c4d66f60abe3fec6385cd",
+  "source_sha_after": "0d548636cc1c316364ed252e2dd52171cc5e75c2265c4d66f60abe3fec6385cd",
+  "blender_version": "5.2.3 LTS",
+  "scene_copy": "C:\\Users\\doboh\\Desktop\\Universitiy\\2026 - 2\\2D \uac9c\ud50c\\2D_Game_Project\\assets\\source3d\\scenes\\hero_rifle_pose_reference_v2\\hero_rifle_pose_reference_v2.blend",
+  "right_palm": {
+    "weighted_hand_bounds_local": [
+      [
+        -0.028854072093963623,
+        0.025079764425754547
+      ],
+      [
+        -0.01647540181875229,
+        0.08287996053695679
+      ],
+      [
+        -0.02893165498971939,
+        0.03021930903196335
+      ]
+    ],
+    "palm_vertex": 3906,
+    "palm_local": [
+      0.0005137,
+      0.0167059,
+      -0.0213055
+    ],
+    "selection": "VISIBLE evaluated shape-key skin at rest; hand weight>.15, summed finger influence<.001, local Y -.02..06; central negative-Z palm surface proxy",
+    "wrist_target_local": [
+      -0.0438055,
+      -0.2079378,
+      -0.0865696
+    ],
+    "hand_Y_direction_rifle_local": [
+      0.0,
+      -0.7000714,
+      0.7140728
+    ],
+    "palm_minus_Z_normal_rifle_local": [
+      1.0,
+      0.0,
+      0.0
+    ]
+  },
+  "left_palm": {
+    "weighted_hand_bounds_local": [
+      [
+        -0.027712345123291016,
+        0.03228408098220825
+      ],
+      [
+        -0.030253104865550995,
+        0.08137880265712738
+      ],
+      [
+        -0.02360832691192627,
+        0.033303529024124146
+      ]
+    ],
+    "palm_vertex": 10572,
+    "palm_local": [
+      -0.0010464,
+      0.0174825,
+      -0.0185061
+    ],
+    "selection": "VISIBLE evaluated shape-key skin at rest; hand weight>.15, summed finger influence<.001, local Y -.02..06; central negative-Z palm surface proxy",
+    "wrist_target_local": [
+      0.0010464,
+      -0.367474,
+      -0.0496633
+    ],
+    "hand_Y_direction_rifle_local": [
+      0.0,
+      -0.9707283,
+      0.2401802
+    ],
+    "palm_minus_Z_normal_rifle_local": [
+      0.0,
+      0.2401802,
+      0.9707283
+    ]
+  },
+  "copied_body_vertices_deform_weight_normalized": 10112,
+  "camera_fixed": true,
+  "camera_ortho_scale": 2.299999952316284,
+  "canvas_sizes": [
+    96,
+    384,
+    768
+  ],
+  "records": [
+    {
+      "name": "aim",
+      "timeline_frame": 1,
+      "source_walk_frame": null,
+      "joints_world": {
+        "Hips": [
+          -0.0014358,
+          -0.0050687,
+          0.8819658
+        ],
+        "Spine2": [
+          0.0,
+          0.0543077,
+          1.1696599
+        ],
+        "Head": [
+          0.00237,
+          -0.0132175,
+          1.3939936
+        ],
+        "RightArm": [
+          -0.2156076,
+          -0.011394,
+          1.2575978
+        ],
+        "RightForeArm": [
+          -0.1860691,
+          -0.0983327,
+          1.0454433
+        ],
+        "RightHand": [
+          -0.1525403,
+          -0.2710645,
+          1.2033603
+        ],
+        "LeftArm": [
+          0.2156076,
+          -0.0113939,
+          1.2575978
+        ],
+        "LeftForeArm": [
+          0.0890929,
+          -0.2126244,
+          1.2971553
+        ],
+        "LeftHand": [
+          -0.051659,
+          -0.4091299,
+          1.2407416
+        ],
+        "RightFoot": [
+          -0.2124775,
+          -0.0084101,
+          0.064033
+        ],
+        "LeftFoot": [
+          0.2124775,
+          -0.0084101,
+          0.064033
+        ],
+        "RightToeBase": [
+          -0.2093921,
+          -0.1369747,
+          0.0262858
+        ],
+        "LeftToeBase": [
+          0.2093922,
+          -0.1369747,
+          0.0262858
+        ]
+      },
+      "contacts": {
+        "right": {
+          "hand_bone_palm_marker_world": [
+            -0.1277155,
+            -0.2752993,
+            1.2153089
+          ],
+          "actual_skinned_palm_vertex_world": [
+            -0.145894,
+            -0.2885385,
+            1.2071023
+          ],
+          "gun_contact_world": [
+            -0.1279244,
+            -0.2769044,
+            1.2155532
+          ],
+          "bone_marker_error_m": 0.00163701313341509,
+          "actual_vertex_error_m": 0.02301466359501662,
+          "palm_projection_96": [
+            50.8281,
+            36.4681
+          ],
+          "gun_projection_96": [
+            50.8723,
+            35.8736
+          ]
+        },
+        "left": {
+          "hand_bone_palm_marker_world": [
+            -0.0486508,
+            -0.4217895,
+            1.2645388
+          ],
+          "actual_skinned_palm_vertex_world": [
+            -0.0641234,
+            -0.4217896,
+            1.2564826
+          ],
+          "gun_contact_world": [
+            -0.0489758,
+            -0.4215324,
+            1.2627757
+          ],
+          "bone_marker_error_m": 0.0018111478699393293,
+          "actual_vertex_error_m": 0.01640477700986548,
+          "palm_projection_96": [
+            57.336,
+            34.6321
+          ],
+          "gun_projection_96": [
+            57.6967,
+            34.2312
+          ]
+        },
+        "butt": {
+          "world": [
+            -0.1906075,
+            -0.0663939,
+            1.2925978
+          ],
+          "shoulder_proxy_world": [
+            -0.1906075,
+            -0.0663939,
+            1.2925978
+          ],
+          "shoulder_proxy_error_m": 0.0,
+          "note": "Proxy near right upper-arm root; not collision-certified shoulder skin contact."
+        }
+      },
+      "feet": {
+        "Right": {
+          "heel_proxy_world": [
+            -0.2255433,
+            0.0184236,
+            0.0606565
+          ],
+          "toe_joint_world": [
+            -0.2093921,
+            -0.1369747,
+            0.0262858
+          ],
+          "heel_96": [
+            38.488,
+            80.9212
+          ],
+          "toe_96": [
+            44.1456,
+            83.2278
+          ],
+          "note": "Foot-space heel proxy and actual toe joint, not mesh-sole contact segmentation."
+        },
+        "Left": {
+          "heel_proxy_world": [
+            0.2196921,
+            0.0193988,
+            0.0576673
+          ],
+          "toe_joint_world": [
+            0.2093922,
+            -0.1369747,
+            0.0262858
+          ],
+          "heel_96": [
+            49.3135,
+            76.6968
+          ],
+          "toe_96": [
+            54.3591,
+            79.1483
+          ],
+          "note": "Foot-space heel proxy and actual toe joint, not mesh-sole contact segmentation."
+        }
+      },
+      "root_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "camera_world": [
+        -5.0,
+        -3.7,
+        2.7
+      ]
+    }
+  ],
+  "limits": [
+    "Guide only; no final pixel art or game integration.",
+    "Contact error numbers do not certify finger wrap, skin collision, anatomy or naturalness.",
+    "Walking uses source lower/torso bones and explicit rifle-arm IK, never free-swing arms.",
+    "Feet are joint/local proxies, not exact sole contact; contact phases and cycle seam need visual review.",
+    "No frame-wise image registration, body cropping or horizontal lower-body replacement."
+  ]
+}

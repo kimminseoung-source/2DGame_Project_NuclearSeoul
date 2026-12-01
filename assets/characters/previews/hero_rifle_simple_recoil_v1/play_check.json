@@ -1,0 +1,16 @@
+{
+  "status": "TECHNICAL_PASS_VISUAL_REVIEW_SEPARATE",
+  "images": 18,
+  "left_right_draws": 36,
+  "only_gun_kick": true,
+  "standing_posture_swap": false,
+  "head_body_hands_legs_fixed_during_kick": true,
+  "kick_duration": 0.08,
+  "gait_all8": true,
+  "actual_game_draw": true,
+  "src_unchanged": true,
+  "limits": [
+    "Existing pistol rules",
+    "Walk remains prior connected candidate; no new reload/roll/hurt/death drawings"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "status": "HEAD_FOLLOW_TRIAL_NOT_FINAL",
+  "method": "Original head translated forward 1 native pixel. Anticipates raising by70ms; returns90ms after arms. No AI head redesign, no head rotation or neck deformation.",
+  "source": "assets\\characters\\previews\\hero_original_rifle_shoulder_v5",
+  "timing_ms": [
+    500,
+    70,
+    100,
+    650,
+    130,
+    90,
+    500
+  ],
+  "frames": [
+    {
+      "label": "idle",
+      "head_dx": 0,
+      "lower_equal": true,
+      "upper_equal": true,
+      "head_pixels_preserved": true,
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ]
+    },
+    {
+      "label": "anticipate",
+      "head_dx": 1,
+      "lower_equal": true,
+      "upper_equal": true,
+      "head_pixels_preserved": true,
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ]
+    },
+    {
+      "label": "raise",
+      "head_dx": 1,
+      "lower_equal": true,
+      "upper_equal": true,
+      "head_pixels_preserved": true,
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ]
+    },
+    {
+      "label": "aim",
+      "head_dx": 1,
+      "lower_equal": true,
+      "upper_equal": true,
+      "head_pixels_preserved": true,
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ]
+    },
+    {
+      "label": "lower",
+      "head_dx": 1,
+      "lower_equal": true,
+      "upper_equal": true,
+      "head_pixels_preserved": true,
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ]
+    },
+    {
+      "label": "settle",
+      "head_dx": 1,
+      "lower_equal": true,
+      "upper_equal": true,
+      "head_pixels_preserved": true,
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ]
+    },
+    {
+      "label": "idle",
+      "head_dx": 0,
+      "lower_equal": true,
+      "upper_equal": true,
+      "head_pixels_preserved": true,
+      "bbox": [
+        21,
+        21,
+        48,
+        58
+      ]
+    }
+  ],
+  "limits": [
+    "Head translation only, no actual chin-down articulation",
+    "Weapon shape differences from v5 remain",
+    "No firing/walking/game integration or user approval"
+  ],
+  "pixelorama_export_visible_equal": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "pixelorama_export_size": [
+    448,
+    64
+  ],
+  "independent_visual_review": "No clear transparent neck gap or detached head. Forward translation reads as slight head lead; at enlargement still a little sliding, not head rotation. Keep displacement1px; neck/stock and grip need refinement. Not final motion pass."
+}

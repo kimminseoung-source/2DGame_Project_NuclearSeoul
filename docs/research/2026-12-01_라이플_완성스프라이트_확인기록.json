@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-01",
+  "samples": [
+    {
+      "name": "TopDownSoldiers_v1.2.zip",
+      "path": "C:\\Users\\doboh\\Downloads\\TopDownSoldiers_v1.2.zip",
+      "bytes": 4129424,
+      "sha256": "7cfcda8c0d9af1202f616b99f566092eb519e44dd63253bd6fb22536bebf7830",
+      "source": "https://gigachudev.itch.io/soldiers-pixel-art",
+      "method": "official download UI, free tier",
+      "checked": "ZIP entries1498; RifleSoldier Idle/Walking/Fire/Hit/Death PNG8directions,64px cells"
+    },
+    {
+      "name": "FREE Character 16-bit Thug Outlined.zip",
+      "path": "C:\\Users\\doboh\\Downloads\\FREE Character 16-bit Thug Outlined.zip",
+      "bytes": 1463967,
+      "source": "https://smallscaleint.itch.io/character-creator-2d-modern",
+      "method": "official download UI, free tier",
+      "checked": "21PNG512x512,8x8cells64;Idle2 first-cell alpha height21..26 across8rows; Idle2 montage directview",
+      "sha256": "b654254568d011618ca54fd320167d59feed1289ac64c0d9681bd917774ceed8"
+    }
+  ],
+  "not_downloaded": [
+    "FootsoldierFree_v2.1.3.zip",
+    "FREE Character HD Survivor W Bike.zip",
+    "paid packs"
+  ],
+  "software_installed": false,
+  "game_assets_replaced": false
+}

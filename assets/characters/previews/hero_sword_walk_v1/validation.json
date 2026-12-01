@@ -1,0 +1,168 @@
+{
+  "status": "preview_self_checks_only",
+  "frames": [
+    {
+      "frame": 0,
+      "bob_y": 0,
+      "bbox": [
+        18,
+        21,
+        47,
+        58
+      ],
+      "head_identical": true,
+      "lower_source_unchanged_y49_on": true,
+      "source_sword_cleanup_right_limit": 40,
+      "partial_alpha": 0,
+      "border": 0
+    },
+    {
+      "frame": 1,
+      "bob_y": 1,
+      "bbox": [
+        21,
+        22,
+        47,
+        58
+      ],
+      "head_identical": true,
+      "lower_source_unchanged_y49_on": true,
+      "source_sword_cleanup_right_limit": 38,
+      "partial_alpha": 0,
+      "border": 0
+    },
+    {
+      "frame": 2,
+      "bob_y": 0,
+      "bbox": [
+        24,
+        21,
+        47,
+        58
+      ],
+      "head_identical": true,
+      "lower_source_unchanged_y49_on": true,
+      "source_sword_cleanup_right_limit": 35,
+      "partial_alpha": 0,
+      "border": 0
+    },
+    {
+      "frame": 3,
+      "bob_y": 0,
+      "bbox": [
+        17,
+        21,
+        47,
+        58
+      ],
+      "head_identical": true,
+      "lower_source_unchanged_y49_on": true,
+      "source_sword_cleanup_right_limit": 37,
+      "partial_alpha": 0,
+      "border": 0
+    },
+    {
+      "frame": 4,
+      "bob_y": 1,
+      "bbox": [
+        20,
+        22,
+        47,
+        58
+      ],
+      "head_identical": true,
+      "lower_source_unchanged_y49_on": true,
+      "source_sword_cleanup_right_limit": 35,
+      "partial_alpha": 0,
+      "border": 0
+    },
+    {
+      "frame": 5,
+      "bob_y": 0,
+      "bbox": [
+        24,
+        21,
+        47,
+        58
+      ],
+      "head_identical": true,
+      "lower_source_unchanged_y49_on": true,
+      "source_sword_cleanup_right_limit": 35,
+      "partial_alpha": 0,
+      "border": 0
+    }
+  ],
+  "duration_ms": 100,
+  "size": [
+    64,
+    64
+  ],
+  "source_hashes": {
+    "assets\\characters\\previews\\hero_sword_up_v3\\idle_sword_up.png": "838836911c8db94de86f65fa9fb4eb9754c96a9202ac28da018ff15e16e714ed",
+    "assets\\characters\\previews\\hero_melee_identity_v1\\walk_0.png": "bfdbdcdc17712a2ca303783bace26653b8fea13534146af7fad875eb05e6aedc",
+    "assets\\characters\\previews\\hero_melee_identity_v1\\walk_1.png": "982e2354126bdddf171d210307997849ae1d741ff4055932c078381e09c6a51a",
+    "assets\\characters\\previews\\hero_melee_identity_v1\\walk_2.png": "5c16c1b687225360ddd5dafe328db6867842ce4000cc27f1ab5bd6210effb638",
+    "assets\\characters\\previews\\hero_melee_identity_v1\\walk_3.png": "bd0b059d359c738e5bb824eec1d3ed1b32e625515aa8019947d640e3e4a748d9",
+    "assets\\characters\\previews\\hero_melee_identity_v1\\walk_4.png": "a0997095dcd2da726cb25f8f7208b57ec736624707dbc94189aef2857ca0fb0e",
+    "assets\\characters\\previews\\hero_melee_identity_v1\\walk_5.png": "26c60c68cea1f7e1bfdeb0a1a017567ccfd2bff2a6233afaff77fd1383b380d3"
+  },
+  "sources_unchanged": true,
+  "method": "v3 upper-body plus existing AI walk lower body, old sword cleaned; feet below row49 unchanged",
+  "bob_y": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+  ],
+  "preview_screen_scale": 3,
+  "nominal_travel_native_px_per_cycle": 16,
+  "foot_contact_quality": "Inherited existing legs; full support interval/sliding NOT passed.",
+  "support_foot_samples": [
+    {
+      "frame": 0,
+      "sample_foot_native_x": 39.0,
+      "preview_world_x": 39.0
+    },
+    {
+      "frame": 1,
+      "sample_foot_native_x": 33.769,
+      "preview_world_x": 36.436
+    },
+    {
+      "frame": 2,
+      "sample_foot_native_x": 30.769,
+      "preview_world_x": 36.103
+    },
+    {
+      "frame": 3,
+      "sample_foot_native_x": 36.857,
+      "preview_world_x": 36.857
+    },
+    {
+      "frame": 4,
+      "sample_foot_native_x": 31.0,
+      "preview_world_x": 33.667
+    },
+    {
+      "frame": 5,
+      "sample_foot_native_x": 31.0,
+      "preview_world_x": 36.333
+    }
+  ],
+  "sampled_support_span_native_px": [
+    2.897,
+    3.19
+  ],
+  "support_sample_limit": "Boot-bottom centroid samples, NOT full support-contact tracking.",
+  "game_integrated": false,
+  "user_approved": false,
+  "limits": [
+    "Not a new six-pose full-body generation.",
+    "Upper torso is held to preserve v3; stop/hip junction needs visual review.",
+    "Moving GIF is an offline preview, not a game capture.",
+    "Frame count/head equality are not naturalness proof."
+  ],
+  "structural_pass": true
+}
