@@ -58,8 +58,6 @@
 ## 진행 중
 - 끝남 · 2026-12-01 Claude 3차 발표자료: `docs/presentation/3차발표_부산까지.pptx`/`.pdf` 4쪽(표지·게임 소개(숨긴창 무음 캡처 `docs/planning/ammo_ui_normal.png`+조작표, 구르기=Space)·Git 통계(git log 임시: 11-03~12-01 29일, 커밋 510, 일별 막대 PPT 기본 차트)·시연 영상 자리). 다시 만들기: `python tools/presentation/git_stats_chart.py` → `node tools/presentation/build_deck.js`(pptxgenjs 필요). 서브에이전트 그림 검수: 슬라이드2 표 잘림·줄바꿈 고침. 남은 일: audit 보고서 숫자로 교체(메모 "[임시]"), 학번·이름, 시연 영상 삽입.
 
-- Claude · 2026-12-01 3차 발표 영상 준비: 대본 `docs/presentation/3차_영상대본.md`, 시연 모드 `src/demo_mode.py`(`BUSAN_DEMO=1`, 기본 꺼짐)·`tools/시연모드_플레이.cmd`·`tools/checks/check_demo_mode.py`. 라이플 통합 세션의 `src/pistol_hero.py`·`weapons.py`·`screens.py` 커밋 후에만 코드 수정.
-
 - 끝남 · 2026-12-01 좌우기본전투 전용게임연결: `tools/run_rifle_lr_game.cmd`(실제게임실행)/`.py`에서 조준정지·제자리반동사격·걷기유지이동사격 연결. 실제update/click/fire/draw 자동입력검증=좌우14발중이동12발, 양방향이동사격all8보행키/정지복귀, 새섬광·탄의총구좌표14/14일치. 정상성장켜진press/release+D도이동4발통과. 숨긴창/무음검사, srcSHA보존. 그림 `hero_rifle_lr_v1/game_check/gameplay.gif`, validation/normal_input_smoke/1280PNG. 독립GPT코드·캡처검수=큰차단오류없음(사용자/Claude검수아님). 기본src실행교체/무기수치변경없음: 라이플그림+기존권총규칙. 남은일=사용자실제플레이평가·Claude기본경로통합, 기존발겹침/peak외형차/위상경계약1px총구차. 다음첫단계=위cmd로플레이하며방향전환/이동사격감각확인. 실패=없음, 추가설치없음. 고치던파일=새runner2개·패키지README·계획 `2026-12-01_라이플_좌우_게임연결.md`·작업판, src/커밋/푸시미변경. 후속수정은새대화.
 
 - GPT · 2026-12-01 사용자 "네 완성하세요": 좌우 조준/제자리사격/이동사격 실제게임연결을 전용 `tools/run_rifle_lr_game.py`/`.cmd`로 제작·검증 중. 기존src/무기규칙보존. 이동중걷기8키유지+실제B발사효과, 정지시승인반동/조준복귀. 결과 `hero_rifle_lr_v1/game_check/`. 상하·다른동작확장없음.
@@ -218,6 +216,8 @@
 | 배경 비교 시안: 지금 골목 한 조각을 도트 타일·소품으로(같은 구도) — 차이를 보고 결정 | GPT 대기(11-27 이후) | [requests/2026-11-25_기준장면.md](collab/requests/2026-11-25_기준장면.md) |
 
 ## 끝남 (최근 것 위로, 오래된 건 DEVLOG로)
+
+- 끝남 · Claude · 2026-12-01 3차 발표 영상 준비: 대본 `docs/presentation/3차_영상대본.md`(소개15/통계15/시연60초 표, audit 숫자 513회·29일 반영, 녹화 팁·제출 확인 목록). [시험] 시연 모드 `src/demo_mode.py`(`BUSAN_DEMO=1`, 기본 꺼짐; 레벨업 2+1, 일반·할로·철갑 보유, 추가 좀비 3초 후·3~5초 간격·추격, 총소리 무리 3발) — `src/main.py` 2줄, 실행 `tools\시연모드_플레이.cmd`. 점검 `check_demo_mode`(끔=그대로/켬=바뀜) + run_all 104/104 PASS(숨긴 창·무음). 남은 일: 사용자가 시연 모드로 직접 녹화하며 속도 확인, 숫자는 파일 위 상수로 조정.
 - **[시험] 라이플 기본 + Q 무기 바꾸기 (Claude, 12-01)** 기본 게임 시작 무기=라이플(`weapons.MAIN_GUN="rifle"`), 그림=GPT `hero_rifle_lr_v1` 좌우(정지 조준·제자리 반동 1장·이동 사격은 걷기 8키 유지, 왼쪽=반전 승인), `src/rifle_look.py`. 총구=그림 총열 끝 → 총알·VFX 화염 시작점 동일. 라이플 표 따로(`WEAPONS["rifle"]`, [시험] 탄창20·장전1.8초·사거리800·몸통3발·소리500/950), 권총 표 그대로. Q=라이플→권총→칼(`weapons.CYCLE`), 총마다 남은 탄 따로, 총 카드·탄은 든 총에 덧씌움, 바꿀 때 "착"(reload 소리 0.45), 키 안내 "Q 무기 바꾸기". 점검 새 `check_weapon_swap` PASS, 권총 기준 점검 9개는 `MAIN_GUN="pistol"` 고정. run_all 103/103(소리 끔), main.py 실제 실행 8초 오류 없음. **남은 것**: 라이플 숫자·위아래 방향/장전/피격 라이플 그림 없음(권총 그림 대체), 사용자 플레이 판단.
 - **[시험] 효과 그림 연결 (Claude vfx, 12-01)**: 조사 `docs/research/VFX_2026-12-01.md`(효과 24종 표·출처), 요청서 `collab/requests/2026-12-01_효과_스프라이트.md` → GPT 42장 `assets/effects/vfx_v1/`(Claude 스크립트 재검수: 팔레트 밖 0·연기 외 반투명 0·화염 48→17→3 PASS). 새 `src/vfx_sprites.py`. 기본 사격의 근접용 빨간 Spark+원 → **총 방향 화염 3프레임(소음기 2프레임)+연기**, 총 명중에 초록 피 튐 그림, 탄피 = 놋쇠 회전 그림+알파로 사라짐. 그림 폴더 없으면 옛 효과. run_all 전부 PASS(check_juice_pack·check_shot_feel_ab는 방향을 탄에서 읽게 수정). **안 한 것**: 명중 불꽃·먼지·웅덩이·결정 반짝임 그림은 아직 미연결, 탄피 그리는 층(캐릭터 위) 그대로, 주인공 피격 Spark 그대로, 화면 캡처 전후 육안 비교 안 함. **사용자 플레이 판단 남음**(총 쏴서 화염·연기 모양, 소음기).
 

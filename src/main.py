@@ -25,6 +25,8 @@ import growth
 growth.ON = True       # the real game: endless rounds + crystals + level-up cards (2026-11-27)
 import zombie_spawn
 zombie_spawn.ON = True   # the real game: alley infected come in from off screen (older checks keep the fixed starts)
+import demo_mode
+demo_mode.apply()        # 3차 발표 시연 모드: BUSAN_DEMO=1일 때만 (기본 꺼짐)
 if os.environ.get("BUSAN_HERO") != "sword":   # red-jacket hero, gun + melee swap (2026-11-25)
     from pistol_hero import RedJacketGame as Game
 from settings import EXPOSURE_ON, HEIGHT, WIDTH
