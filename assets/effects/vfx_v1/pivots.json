@@ -1,0 +1,254 @@
+{
+  "flash_e_1.png": {
+    "pivot": [
+      0,
+      4
+    ]
+  },
+  "flash_e_2.png": {
+    "pivot": [
+      0,
+      4
+    ]
+  },
+  "flash_e_3.png": {
+    "pivot": [
+      0,
+      4
+    ]
+  },
+  "flash_e_alt_1.png": {
+    "pivot": [
+      0,
+      4
+    ]
+  },
+  "flash_e_alt_2.png": {
+    "pivot": [
+      0,
+      4
+    ]
+  },
+  "flash_e_alt_3.png": {
+    "pivot": [
+      0,
+      4
+    ]
+  },
+  "flash_ne_1.png": {
+    "pivot": [
+      0,
+      12
+    ]
+  },
+  "flash_ne_2.png": {
+    "pivot": [
+      0,
+      12
+    ]
+  },
+  "flash_ne_3.png": {
+    "pivot": [
+      0,
+      12
+    ]
+  },
+  "flash_s_e_1.png": {
+    "pivot": [
+      0,
+      2
+    ]
+  },
+  "flash_s_e_2.png": {
+    "pivot": [
+      0,
+      2
+    ]
+  },
+  "flash_s_ne_1.png": {
+    "pivot": [
+      0,
+      6
+    ]
+  },
+  "flash_s_ne_2.png": {
+    "pivot": [
+      0,
+      6
+    ]
+  },
+  "smoke_1.png": {
+    "pivot": [
+      3,
+      3
+    ]
+  },
+  "smoke_2.png": {
+    "pivot": [
+      3,
+      3
+    ]
+  },
+  "smoke_3.png": {
+    "pivot": [
+      3,
+      3
+    ]
+  },
+  "smoke_4.png": {
+    "pivot": [
+      3,
+      3
+    ]
+  },
+  "spark_hit_1.png": {
+    "pivot": [
+      3,
+      3
+    ]
+  },
+  "spark_hit_2.png": {
+    "pivot": [
+      3,
+      3
+    ]
+  },
+  "spark_hit_3.png": {
+    "pivot": [
+      3,
+      3
+    ]
+  },
+  "blood_hit_g_1.png": {
+    "pivot": [
+      4,
+      4
+    ]
+  },
+  "blood_hit_g_2.png": {
+    "pivot": [
+      4,
+      4
+    ]
+  },
+  "blood_hit_g_3.png": {
+    "pivot": [
+      4,
+      4
+    ]
+  },
+  "blood_hit_r_1.png": {
+    "pivot": [
+      4,
+      4
+    ]
+  },
+  "blood_hit_r_2.png": {
+    "pivot": [
+      4,
+      4
+    ]
+  },
+  "blood_hit_r_3.png": {
+    "pivot": [
+      4,
+      4
+    ]
+  },
+  "pool_g_1.png": {
+    "pivot": [
+      5,
+      3
+    ]
+  },
+  "pool_g_2.png": {
+    "pivot": [
+      5,
+      3
+    ]
+  },
+  "pool_g_3.png": {
+    "pivot": [
+      5,
+      3
+    ]
+  },
+  "pool_r_1.png": {
+    "pivot": [
+      5,
+      3
+    ]
+  },
+  "pool_r_2.png": {
+    "pivot": [
+      5,
+      3
+    ]
+  },
+  "pool_r_3.png": {
+    "pivot": [
+      5,
+      3
+    ]
+  },
+  "dust_1.png": {
+    "pivot": [
+      3,
+      2
+    ]
+  },
+  "dust_2.png": {
+    "pivot": [
+      3,
+      2
+    ]
+  },
+  "dust_3.png": {
+    "pivot": [
+      3,
+      2
+    ]
+  },
+  "casing_1.png": {
+    "pivot": [
+      1,
+      1
+    ]
+  },
+  "casing_2.png": {
+    "pivot": [
+      1,
+      1
+    ]
+  },
+  "casing_3.png": {
+    "pivot": [
+      1,
+      1
+    ]
+  },
+  "casing_4.png": {
+    "pivot": [
+      1,
+      1
+    ]
+  },
+  "crystal_glint_1.png": {
+    "pivot": [
+      2,
+      2
+    ]
+  },
+  "crystal_glint_2.png": {
+    "pivot": [
+      2,
+      2
+    ]
+  },
+  "crystal_glint_3.png": {
+    "pivot": [
+      2,
+      2
+    ]
+  }
+}

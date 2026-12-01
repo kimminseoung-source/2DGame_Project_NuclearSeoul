@@ -74,7 +74,6 @@
 - GPT · 2026-12-01 기성3D누끼→도트재작화 첫정지후보 제작: `hero_rifle_mocap_reference_v1/pose_to_pixel_comparison.png`(왼Mixamo XBot RifleAimingIdle f45 원본본변경없이투명render/오른새도트), `redraw/aim_96.png`·raw/prompt·validation. 옛수동IK/Thug색변환아님. 원본모션/SHA보존,전체캔버스96최근접/알파이진. 아직한장후보이며자세정확일치/연속모션자연스러움미통과. 남은일=사용자외형평가/독립시각검수→보행·사격재작화/Claude연결. src/기본게임미교체.
 
 - GPT · 2026-12-01 사용자Mixamo로그인후 기성FBX원본확보: `assets/source3d/mixamo/rifle_reference_v1/Rifle_Aiming_Idle_XBot.fbx`(WithSkin/30fps/none/94frames UI), `Firing_Rifle_XBot.fbx`(WithoutSkin/30fps/none/36frames UI, stance0/recoil0/position100 초기설정). 다음=조준원본XBot에자세변경없이고정3/4카메라/투명PNG출력→기존캐릭터풍도트재작화한장. 이전직접IK/팔수정금지. 원본FBX비공개/원격업로드없음.
-- Claude(vfx 세션) · 2026-12-01 작은 효과 전체 조사·다듬기: ① 조사 `docs/research/VFX_2026-12-01.md` ② GPT 요청서 `docs/collab/requests/2026-12-01_효과_스프라이트.md` ③ 코드(`src/pistol_hero.py`·`src/slash_fx.py`·`src/dodge_fx.py` 등 효과 부분)는 shot-feel 세션(`src/growth.py` 수정 중) 끝난 뒤. — 12-01 ①② 끝남. GPT 효과 42장 `assets/effects/vfx_v1/` Claude 재검수(스크립트): 42장·팔레트 밖 0·연기 외 반투명 0·화염 픽셀 48→17→3 PASS(모양 육안은 연결 때). ③은 `src/pistol_hero.py`·`growth.py`·`sound.py`가 다른 세션 미커밋이라 대기. 다음 첫 단계=그 세션 커밋 후 pistol_hero.py:551-553 기본 섬광(Spark)을 `flash_e`/`flash_ne` 스프라이트(pivots.json, 소음기 flash_s_*)로 교체 → 탄피 바닥층·알파 → 주인공 피격 Spark 제거.
 
 - [최신 사용자 정정] 2026-12-01 RGB색변경방식은원하지않음. **3D모델+기성라이플모션→투명배경자세참고→기존캐릭터풍 도트재작화** 요청. palette_v1은비교시험으로보존/추가작업중단. 앞서거절한직접IK자세재사용금지. 다음첫단계=적법한기성라이플모션원본확보후3D조준1자세누끼와도트재작화비교. 현재로컬기성라이플FBX확보미확인,모션확보전새자세제작하지않음. 게임기본/src미변경.
 
@@ -207,7 +206,7 @@
 
 | 요청 | 상태 | 요청서 |
 |---|---|---|
-| 효과 스프라이트 13종(총구 화염 일반·소음기, 연기, 명중 불꽃, 피 튐·웅덩이, 먼지, 탄피, 결정 반짝임) | GPT 끝남·Claude 숫자 재검수 PASS, 게임 미연결 | [requests/2026-12-01_효과_스프라이트.md](collab/requests/2026-12-01_효과_스프라이트.md) |
+| 효과 스프라이트 13종(총구 화염 일반·소음기, 연기, 명중 불꽃, 피 튐·웅덩이, 먼지, 탄피, 결정 반짝임) | 끝남·화염/연기/피 튐/탄피 게임 연결(나머지 미연결) | [requests/2026-12-01_효과_스프라이트.md](collab/requests/2026-12-01_효과_스프라이트.md) |
 | 총 부품·탄 아이콘 12종(11×11·24×24) | **GPT 진행 중**(12-01 Claude가 codex exec로 부탁, 사용자 "gpt한테 시킬수있는 작업이 있다면 시켜") | [requests/2026-12-01_총부품_탄_아이콘.md](collab/requests/2026-12-01_총부품_탄_아이콘.md) |
 | UI 풍 시안 2판: 손으로 그린 도트 틀 + 세상 안 물건(싸우는 중 HUD·레벨업 작업대·틀 확대). 사용자가 참고 게임 보고 C·D 방향 선택(Darkwood·Barotrauma·Blasphemous·Children of Morta·Hyper Light Drifter, Inscryption 제외). 1판(재난문자 등)은 "별로"로 폐기 | **사용자 직접 GPT에 전달 대기**(11-30) | [requests/2026-11-30_UI풍_비교시안.md](collab/requests/2026-11-30_UI풍_비교시안.md) |
 | ② 권총 22키를 칼 도트 기준으로 다시 + 상하체 분리·걷기 무게·반동 | **사용자 직접 진행**(GPT와) | [requests/2026-11-27_권총주인공_도트기준_다시.md](collab/requests/2026-11-27_권총주인공_도트기준_다시.md) |
@@ -216,6 +215,7 @@
 | 배경 비교 시안: 지금 골목 한 조각을 도트 타일·소품으로(같은 구도) — 차이를 보고 결정 | GPT 대기(11-27 이후) | [requests/2026-11-25_기준장면.md](collab/requests/2026-11-25_기준장면.md) |
 
 ## 끝남 (최근 것 위로, 오래된 건 DEVLOG로)
+- **[시험] 효과 그림 연결 (Claude vfx, 12-01)**: 조사 `docs/research/VFX_2026-12-01.md`(효과 24종 표·출처), 요청서 `collab/requests/2026-12-01_효과_스프라이트.md` → GPT 42장 `assets/effects/vfx_v1/`(Claude 스크립트 재검수: 팔레트 밖 0·연기 외 반투명 0·화염 48→17→3 PASS). 새 `src/vfx_sprites.py`. 기본 사격의 근접용 빨간 Spark+원 → **총 방향 화염 3프레임(소음기 2프레임)+연기**, 총 명중에 초록 피 튐 그림, 탄피 = 놋쇠 회전 그림+알파로 사라짐. 그림 폴더 없으면 옛 효과. run_all 전부 PASS(check_juice_pack·check_shot_feel_ab는 방향을 탄에서 읽게 수정). **안 한 것**: 명중 불꽃·먼지·웅덩이·결정 반짝임 그림은 아직 미연결, 탄피 그리는 층(캐릭터 위) 그대로, 주인공 피격 Spark 그대로, 화면 캡처 전후 육안 비교 안 함. **사용자 플레이 판단 남음**(총 쏴서 화염·연기 모양, 소음기).
 
 - **[시험] 좀비·원거리 더 많이 (Claude, 12-01)** 사용자 "일반몬스터 원거리몬스터가 더 많이". 숫자만(맵 그대로). 처음 배치 24→42(`zombie_places.py` 구역별 3/3/5/4/5/4→5/5/9/7/9/7). 원거리 배치 0→약 1/5(`RANGED_SHARE` 0.28, 시작점 700px 안엔 없음 `RANGED_CLEAR`). 추가 등장(`zombie_spawn.py`): 상한 6→10, 간격 14~22→9~15초, 머무름 45→35초, 총소리 무리 2~3→3~4. 점검 check_hearing_spawn·check_zombie_spawn·check_spitter(_mix) 통과(소리 끔). 사용자 플레이 확인 남음.
 - 2026-12-01 GPT — 효과 스프라이트 자체 제작·검수 끝남: `assets/effects/vfx_v1/` 42장+sheet/pivots/README/검수JSON, `tools/sprites/build_vfx_v1.py`; 검수1~6 통과(색·알파·규격 오류0, pivot13/13, 시트1×/4× 각42/42). 대각 pivot 아래왼쪽·세로 탄피1×2 제약은 요청서 결과/README 참조. 게임 미연결·src수정/커밋 없음; 남음/다음: Claude 독립 재검수→게임 연결→사용자 확인, 실패: 시스템 Pillow 부재는 .venv로 해결, 고치던 파일: 위 산출물·요청서 결과. 새 대화로 시작.

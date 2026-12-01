@@ -1,0 +1,402 @@
+{
+  "sprite_count": 42,
+  "png_count_including_sheet": 43,
+  "family_count": 14,
+  "errors": {
+    "wrong_size_or_mode": 0,
+    "outside_palette": 0,
+    "white_or_black_visible": 0,
+    "non_smoke_partial_alpha": 0,
+    "smoke_invalid_alpha": 0,
+    "pivot_not_opaque": 0
+  },
+  "smoke_alphas": [
+    0,
+    96,
+    160,
+    255
+  ],
+  "opaque_pixels": {
+    "flash_e_1.png": 48,
+    "flash_e_2.png": 17,
+    "flash_e_3.png": 3,
+    "flash_e_alt_1.png": 48,
+    "flash_e_alt_2.png": 17,
+    "flash_e_alt_3.png": 3,
+    "flash_ne_1.png": 46,
+    "flash_ne_2.png": 15,
+    "flash_ne_3.png": 3,
+    "flash_s_e_1.png": 5,
+    "flash_s_e_2.png": 2,
+    "flash_s_ne_1.png": 5,
+    "flash_s_ne_2.png": 2,
+    "smoke_1.png": 5,
+    "smoke_2.png": 13,
+    "smoke_3.png": 0,
+    "smoke_4.png": 0,
+    "spark_hit_1.png": 6,
+    "spark_hit_2.png": 3,
+    "spark_hit_3.png": 2,
+    "blood_hit_g_1.png": 11,
+    "blood_hit_g_2.png": 6,
+    "blood_hit_g_3.png": 2,
+    "blood_hit_r_1.png": 11,
+    "blood_hit_r_2.png": 6,
+    "blood_hit_r_3.png": 2,
+    "pool_g_1.png": 33,
+    "pool_g_2.png": 29,
+    "pool_g_3.png": 31,
+    "pool_r_1.png": 33,
+    "pool_r_2.png": 29,
+    "pool_r_3.png": 31,
+    "dust_1.png": 3,
+    "dust_2.png": 5,
+    "dust_3.png": 3,
+    "casing_1.png": 6,
+    "casing_2.png": 4,
+    "casing_3.png": 2,
+    "casing_4.png": 4,
+    "crystal_glint_1.png": 1,
+    "crystal_glint_2.png": 5,
+    "crystal_glint_3.png": 1
+  },
+  "bounding_boxes_exclusive": {
+    "flash_e_1.png": [
+      0,
+      0,
+      14,
+      9
+    ],
+    "flash_e_2.png": [
+      0,
+      3,
+      9,
+      6
+    ],
+    "flash_e_3.png": [
+      0,
+      4,
+      4,
+      5
+    ],
+    "flash_e_alt_1.png": [
+      0,
+      0,
+      14,
+      9
+    ],
+    "flash_e_alt_2.png": [
+      0,
+      3,
+      9,
+      6
+    ],
+    "flash_e_alt_3.png": [
+      0,
+      4,
+      4,
+      5
+    ],
+    "flash_ne_1.png": [
+      0,
+      2,
+      12,
+      13
+    ],
+    "flash_ne_2.png": [
+      0,
+      6,
+      7,
+      13
+    ],
+    "flash_ne_3.png": [
+      0,
+      10,
+      3,
+      13
+    ],
+    "flash_s_e_1.png": [
+      0,
+      1,
+      4,
+      3
+    ],
+    "flash_s_e_2.png": [
+      0,
+      2,
+      3,
+      3
+    ],
+    "flash_s_ne_1.png": [
+      0,
+      3,
+      3,
+      7
+    ],
+    "flash_s_ne_2.png": [
+      0,
+      5,
+      2,
+      7
+    ],
+    "smoke_1.png": [
+      2,
+      4,
+      5,
+      7
+    ],
+    "smoke_2.png": [
+      1,
+      2,
+      6,
+      6
+    ],
+    "smoke_3.png": [
+      0,
+      1,
+      6,
+      5
+    ],
+    "smoke_4.png": [
+      1,
+      0,
+      5,
+      2
+    ],
+    "spark_hit_1.png": [
+      1,
+      1,
+      6,
+      6
+    ],
+    "spark_hit_2.png": [
+      0,
+      0,
+      7,
+      6
+    ],
+    "spark_hit_3.png": [
+      0,
+      3,
+      7,
+      7
+    ],
+    "blood_hit_g_1.png": [
+      3,
+      2,
+      8,
+      6
+    ],
+    "blood_hit_g_2.png": [
+      2,
+      0,
+      9,
+      8
+    ],
+    "blood_hit_g_3.png": [
+      7,
+      1,
+      9,
+      8
+    ],
+    "blood_hit_r_1.png": [
+      3,
+      2,
+      8,
+      6
+    ],
+    "blood_hit_r_2.png": [
+      2,
+      0,
+      9,
+      8
+    ],
+    "blood_hit_r_3.png": [
+      7,
+      1,
+      9,
+      8
+    ],
+    "pool_g_1.png": [
+      0,
+      1,
+      10,
+      6
+    ],
+    "pool_g_2.png": [
+      0,
+      1,
+      10,
+      6
+    ],
+    "pool_g_3.png": [
+      0,
+      1,
+      10,
+      6
+    ],
+    "pool_r_1.png": [
+      0,
+      1,
+      10,
+      6
+    ],
+    "pool_r_2.png": [
+      0,
+      1,
+      10,
+      6
+    ],
+    "pool_r_3.png": [
+      0,
+      1,
+      10,
+      6
+    ],
+    "dust_1.png": [
+      2,
+      2,
+      4,
+      4
+    ],
+    "dust_2.png": [
+      2,
+      1,
+      5,
+      4
+    ],
+    "dust_3.png": [
+      0,
+      0,
+      7,
+      3
+    ],
+    "casing_1.png": [
+      0,
+      0,
+      3,
+      2
+    ],
+    "casing_2.png": [
+      0,
+      0,
+      3,
+      2
+    ],
+    "casing_3.png": [
+      1,
+      0,
+      2,
+      2
+    ],
+    "casing_4.png": [
+      0,
+      0,
+      3,
+      2
+    ],
+    "crystal_glint_1.png": [
+      2,
+      2,
+      3,
+      3
+    ],
+    "crystal_glint_2.png": [
+      1,
+      1,
+      4,
+      4
+    ],
+    "crystal_glint_3.png": [
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "flame_opaque_pixels": {
+    "flash_e": [
+      48,
+      17,
+      3
+    ],
+    "flash_e_alt": [
+      48,
+      17,
+      3
+    ],
+    "flash_ne": [
+      46,
+      15,
+      3
+    ],
+    "flash_s_e": [
+      5,
+      2
+    ],
+    "flash_s_ne": [
+      5,
+      2
+    ]
+  },
+  "suppressed_ratios": {
+    "east": 0.10416666666666667,
+    "northeast": 0.10869565217391304
+  },
+  "flame_pivots_checked": 13,
+  "sheet_size": [
+    764,
+    1178
+  ],
+  "sheet_exact_matches": {
+    "native": 42,
+    "nearest_4x": 42
+  },
+  "sheet_outside_palette": 0,
+  "sha256": {
+    "blood_hit_g_1.png": "b1ff93bc1d9ddf8ffd972fef5b77ef72d547513ec3b429adef8385d9dcd48fd4",
+    "blood_hit_g_2.png": "cc09d1b53e13a937c922cd984fc32f2a461171b4063e5579e2a9c3a2d99f3bde",
+    "blood_hit_g_3.png": "c62a27d0ab8efdd22fe417f4be3ee1bf26b0ee22d00d98c8b98ba0fb7cf5dee0",
+    "blood_hit_r_1.png": "8fabb18336d4b239b9db1a106d316a91437ce641104480f8ea89fbba852d4a56",
+    "blood_hit_r_2.png": "8f3b46a72520ddf75d6e768335d322644c0e5ee5843d19f529dca2cff2f768bb",
+    "blood_hit_r_3.png": "98fe067995f3ffe1e502f7c368190e4d8700a5e50165abccb83a67c8a0076079",
+    "casing_1.png": "424a231425e75e20696076736b3adc831fb6a923ec5f0ecf53e23e2ccf9fe9bb",
+    "casing_2.png": "a11a003a3e52e7bf96e8d7f29b6d64bdfc23ee4ec2718247fbf80a6b24fa90b7",
+    "casing_3.png": "e6c05ff19e9f8f9985a4bc3bb09b68f6e05492a74a27739601f6f70688cb8f36",
+    "casing_4.png": "55e8e155a4320d0b1def19dd1ea0b5ba5cd56db368e9688c758b54ff5ff4ca52",
+    "crystal_glint_1.png": "2063715249312bbdcad66aebd1865d8ca276483bacdb59cf13ede55b3e2ffcd1",
+    "crystal_glint_2.png": "9d39d469c0f625ebf98e796c3e33f6e48ae42899246b8031339d747634b356ed",
+    "crystal_glint_3.png": "213325b016e7e44b46445a0949a6d095b70d2987bb3ce529505684ae02cce77c",
+    "dust_1.png": "70f33ea20c948a0917be393f70e27d5502c5f7003a8b7d506ffd29aae30afb57",
+    "dust_2.png": "5163d609c45deb2820d2a94b4d4ab225e4649bd2eb312869760d778512110afd",
+    "dust_3.png": "dd6863079852e6f9ce59deb901f37cc9b2c62e125cd40d3e2b48a72b479e5c6a",
+    "flash_e_1.png": "62d73d8773d2ba61402a5e3eb7beebdb7b3aec75dbc0b8ae11d09bdfabba05bd",
+    "flash_e_2.png": "8d38d1cf2d69d908677ccda869ed4e699bef4b965d5c9b876ba10d2b5dc9eaeb",
+    "flash_e_3.png": "fa00b42f8e324f28314c7fba3768d5ba2de53747b153ff27ee86a9eb0f956470",
+    "flash_e_alt_1.png": "49f4da291f25c87017ac54b704ce9a1c008a80e35fed5fcff7752c0f76deeb3e",
+    "flash_e_alt_2.png": "8d38d1cf2d69d908677ccda869ed4e699bef4b965d5c9b876ba10d2b5dc9eaeb",
+    "flash_e_alt_3.png": "fa00b42f8e324f28314c7fba3768d5ba2de53747b153ff27ee86a9eb0f956470",
+    "flash_ne_1.png": "a742a1826779f07afd182ac7ebd42fb4b05ddee581a9ab1772d7c9dbc6b66c99",
+    "flash_ne_2.png": "9f15effff2767e3b4ef4192c2213cd709b993090c0dae824f593156d94b75d1e",
+    "flash_ne_3.png": "6c935ab11ce8079b0fd718a518de4d4ab973f1379b79b1ed400819f7ee55dad1",
+    "flash_s_e_1.png": "fdf3e4ae240eee343dd79afac34c04a303292c63aca5cbbe168c20f8c9f4aa97",
+    "flash_s_e_2.png": "72dba15d445b1fcccc8a08d2c8d671196e97804644f4480de2ee82d493ba5516",
+    "flash_s_ne_1.png": "e7dd99df4b55811896d8aaf24a9f6ae794684c411d4bdfe462de477fe63cac88",
+    "flash_s_ne_2.png": "c69bd219282c66b7c6631a66ef977e9d5fea4762b58a240597acb67e232b75e8",
+    "pool_g_1.png": "78d43e1278406113a7478a39808c64bafb410bc3ae0c10c360bea59d1fd92e38",
+    "pool_g_2.png": "7c882dd2ab77e940195e026390f6fbe6892f1e337527e6b59e6ab5722ac2256c",
+    "pool_g_3.png": "0f20ee304303576274f84e64664093a6917d9b2ddc2057c09e88ad20b27c9864",
+    "pool_r_1.png": "0696dddf24e2d4f714ad1835b7cf2b65d3778496c62801b3da3c7898ee8e6c5c",
+    "pool_r_2.png": "bf0d0c4b488e9149ab5e5f8bd1507fe12b9c51453c6f402a5e7adbf13a8e7d51",
+    "pool_r_3.png": "bfecab4d382a4662ff0cad8197346894a59e0916f43626c6539c1684e4e1f5b8",
+    "sheet.png": "eac3f2aa6f035461b89fa52b0ee405b86adf8900aee2e6f677b32886cea2b35f",
+    "smoke_1.png": "fbc63437a25f453fa00e73b3d6afb894bd6f16beecfaabbe50e386dbef6b38c7",
+    "smoke_2.png": "8d875f8011413ee6bb7e643ed4ca4456fc9f4850f72b4ab564514305c7e37614",
+    "smoke_3.png": "683ad57a52cb10fda78bfef97bdc659c14d0725a5e42ab06ed398f83a7c79184",
+    "smoke_4.png": "9a0b284abfbb4ab6ba0a6d5efbc09b3b30c76fe4b420e7c81e34de9a70613ab9",
+    "spark_hit_1.png": "faef7646ed82deba3dc69934e3c5557d15b242d623352d2517c2a27da1e9f1de",
+    "spark_hit_2.png": "dc49c8e25c5a07ebb08257c7156112be6bdd6d24a1e82bd5dabc9fbe9d7f29af",
+    "spark_hit_3.png": "bb0e8d760bec7d30d592d81fe7dd98b28acff2ee686a4548560f9d5f6f4c4a6d"
+  },
+  "checks_1_to_6": "PASS"
+}

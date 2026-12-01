@@ -320,6 +320,14 @@ class Casing:
             return
         x = round((self.x - cam_x) * DOT) / DOT
         y = round((self.y - cam_y) * DOT) / DOT
+        import vfx_sprites                           # 2026-12-01: the brass picture, turning in the air
+        if vfx_sprites.ok() and vfx_sprites.count("casing"):
+            n = 1 if (self.bounced and self.vx == 0.) else 1 + int(self.age * 24) % 4
+            img = vfx_sprites._load(f"casing_{n}.png")
+            img.opacify(fade)
+            img.draw(x + 1 / DOT, y + .5 / DOT, img.w / DOT, img.h / DOT)
+            img.opacify(1.)
+            return
         pico2d.draw_rectangle(x, y, x + 1.99 / DOT, y + .99 / DOT,
                               int(214 * fade), int(170 * fade), int(70 * fade), filled=True)
 
@@ -549,8 +557,14 @@ class RedJacketGame(Game):
         if SHOT_FEEL == "B":
             self.effects.append(MuzzleFlash(ox, oy, ux, uy, small=silenced))
         elif SHOT_FEEL != "A":
-            self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at, line=False))   # the muzzle flash
-            self.effects.append(Spark(ox, oy, big=not silenced))   # 소음기: a small flash
+            import vfx_sprites                       # 2026-12-01 진짜 총 화염 그림 + 연기 (없으면 옛 원+Spark)
+            if vfx_sprites.ok():
+                self.effects.append(vfx_sprites.flame(ox, oy, ux, uy, silenced))
+                if not silenced:
+                    self.effects.append(vfx_sprites.smoke(ox, oy, ux, uy))
+            else:
+                self.effects.append(Tracer(ox, oy, ox + ux * at, oy + uy * at, line=False))   # the muzzle flash
+                self.effects.append(Spark(ox, oy, big=not silenced))   # 소음기: a small flash
         cases = [e for e in self.effects if isinstance(e, Casing)]
         if len(cases) >= CASE_MAX:                   # 손맛 ⑨: they pile up, the oldest goes past 50
             drop = {id(e) for e in cases[:len(cases) - CASE_MAX + 1]}
@@ -651,6 +665,9 @@ class RedJacketGame(Game):
         self.effects.append(Blood(z.x, z.y, ang, HIT_BITS, infected=True, owner=z, height=up, size=(2, 3),
                                   speed=(90, 190), spread=.35, dark=True))
 
+        import vfx_sprites                           # 2026-12-01: the burst where it went in (그림)
+        if vfx_sprites.ok():
+            self.effects.append(vfx_sprites.Fx("blood_hit_g", z.x - ux * 4, z.y + up, flip="h" if ux < 0 else ""))
     def hit_point(self, z, ux):
         """World point where the bullet went into z (bullet_hit_fx's height)."""
         hz = getattr(self, "last_hit_fx", None)

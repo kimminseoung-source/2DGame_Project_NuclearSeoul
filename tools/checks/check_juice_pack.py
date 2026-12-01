@@ -145,8 +145,8 @@ def main():
         g.fire({"angle": 0.0}, h.weapon["shot"])
         random.uniform = real_uniform
         from slash_fx import Tracer
-        tr = [e for e in g.effects if isinstance(e, Tracer)][-1]
-        (x0, y0), (x1, y1) = tr.a, tr.b
+        bl = g.bullets[-1]  # 2026-12-01: 섬광이 그림이 되어 방향은 탄에서
+        (x0, y0), (x1, y1) = (bl.x0, bl.y0), (bl.x0 + bl.ux * 100, bl.y0 + bl.uy * 100)
         d = hypot(ax - x0, ay - y0)
         ux, uy = (x1 - x0), (y1 - y0); L = hypot(ux, uy); ux, uy = ux / L, uy / L
         off = abs((ax - x0) * uy - (ay - y0) * ux) / max(1e-9, (ax - x0) * ux + (ay - y0) * uy) * d
@@ -449,8 +449,8 @@ def main():
         random.uniform = lambda lo, hi: hi
         g.fire({"angle": 0.0}, h.weapon["shot"])
         random.uniform = real_uniform
-        tr = [e for e in g.effects if isinstance(e, Tracer)][-1]
-        (x0, y0), (x1, y1) = tr.a, tr.b
+        bl = g.bullets[-1]  # 2026-12-01: 섬광이 그림이 되어 방향은 탄에서
+        (x0, y0), (x1, y1) = (bl.x0, bl.y0), (bl.x0 + bl.ux * 100, bl.y0 + bl.uy * 100)
         ax, ay = g.mouse_world(*g.aim)
         ux, uy = x1 - x0, y1 - y0; L = hypot(ux, uy); ux, uy = ux / L, uy / L
         off = abs((ax - x0) * uy - (ay - y0) * ux) / max(1e-9, (ax - x0) * ux + (ay - y0) * uy) * hypot(ax - x0, ay - y0)

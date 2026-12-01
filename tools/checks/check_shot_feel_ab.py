@@ -59,7 +59,11 @@ def child(mode):
     real_play = g.sounds.play
     g.sounds.play = lambda name, vol=1., *a, **k: (played.append((frame[0], name, round(vol, 2))), real_play(name, vol, *a, **k))[1]
     frame = [0]
+    import vfx_sprites
     FLASH = (ph.MuzzleFlash, Tracer, Spark)
+
+    def is_flash(e):   # 2026-12-01 기본 = 화염·연기 그림 (명중 피 그림은 섬광 아님)
+        return isinstance(e, FLASH) or (isinstance(e, vfx_sprites.Fx) and e.prefix.startswith(('flash', 'smoke')))
 
     def tick(n=1):
         for _ in range(n):
@@ -110,7 +114,7 @@ def child(mode):
             rows.append({
                 "f": frame[0],
                 "bullet": len(g.bullets) > 0,
-                "flash": any(isinstance(e, FLASH) for e in g.effects),
+                "flash": any(is_flash(e) for e in g.effects),
                 "case": sum(isinstance(e, ph.Casing) for e in g.effects) > cases0,
                 "sound": any(p[1] == "shot" for p in played),
                 "sight": g.sight_bloom > bloom0 + .1 or (start is not None and g.sight_bloom > 0 and bloom0 == 0),
@@ -127,7 +131,7 @@ def child(mode):
         """Pixels the flash effects add this frame, by redrawing without them."""
         with_fx = grab()
         keep = list(g.effects)
-        g.effects[:] = [e for e in keep if not isinstance(e, FLASH)]
+        g.effects[:] = [e for e in keep if not is_flash(e)]
         pico2d.clear_canvas(); g.draw()
         without = grab()
         g.effects[:] = keep
