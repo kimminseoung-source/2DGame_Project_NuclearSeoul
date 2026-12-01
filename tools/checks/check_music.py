@@ -199,7 +199,8 @@ def main():
     s.play("warn", 1.0, at=s.listener); lv_duck = s.log[-1][2]
     s.now += 1
     s.play("warn", 1.0, at=s.listener); lv_free = s.log[-1][2]
-    ok(abs(lv_duck - sound.DUCK_LEVEL * lv_free) < 1e-6, f"주인공 맞음 뒤 다른 소리 {lv_duck:.2f} (평소 {lv_free:.2f})")
+    ok(abs(lv_duck / lv_free - sound.DUCK_LEVEL) < 0.12,   # 2026-12-01: 크기 무작위 ±10% 허용
+        f"주인공 맞음 뒤 다른 소리 {lv_duck:.2f} (평소 {lv_free:.2f})")
 
     print("BAD:" if bad else "모두 통과", *bad, sep="\n  " if bad else "")
     pico2d.close_canvas()

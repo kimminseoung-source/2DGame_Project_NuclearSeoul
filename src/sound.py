@@ -13,6 +13,8 @@ stops the game: if the device or a file is unavailable the call does nothing.
 `log`에 실제로 낸 소리(시각, 이름, 볼륨), `dropped`에 막은 소리(이름, 이유)를 남긴다 (점검용).
 """
 
+import random
+import re
 from math import hypot
 
 import pico2d
@@ -34,15 +36,20 @@ TIDY = True                # 2026-11-29 정리 켬 (False = 예전처럼 다 냄
 # 좀비 쪽 소리 무리: 이름 -> 무리
 GROUP = {"ai_infected_groan_1": "groan", "ai_infected_groan_2": "groan", "alert": "growl",
          "ai_infected_scream": "scream", "warn": "warn", "infected_step": "zstep",
-         "infected_down": "down", "slash_hit": "hit", "head": "hit", "hurt": "hurt"}
-LIMIT = {"groan": 2, "growl": 2, "scream": 1, "warn": 3, "zstep": 2, "down": 3, "hit": 3, "hurt": 2}
+         "infected_down": "down", "slash_hit": "hit", "head": "hit", "hurt": "hurt",
+         "shot": "gun", "shot_sil": "gun"}
+LIMIT = {"groan": 2, "growl": 2, "scream": 1, "warn": 3, "zstep": 2, "down": 3, "hit": 3, "hurt": 2, "gun": 3}
 MERGE = 0.07               # s: 같은 이름이 이 안에 또 오면 하나로
 RANGE = {"groan": 300, "growl": 380, "zstep": 160, "warn": 380}   # 무리별 들리는 거리(나머지 HEAR_RANGE)
 PAN_RANGE = 360            # px: 이만큼 옆이면 한쪽으로 끝까지(반대쪽 PAN_MIN 남김)
 PAN_MIN = 70               # 0..255
-DUCK_BY = {"hurt": 1.0, "ugh": 1.0, "reload": 0.6, "ai_infected_scream": 0.8}  # 이름 -> 길이 배수
+DUCK_BY = {"hurt": 1.0, "ugh": 1.0, "reload": 0.6, "ai_infected_scream": 0.8, "head": 0.5}  # 이름 -> 길이 배수
 DUCK_TIME, DUCK_LEVEL = 0.45, 0.55
 MUSIC_CHANNELS = 7         # 0..6: music.py 층
+# 2026-12-01 소리 다이나믹: 같은 이름이면 버전(이름__1, shot_0..) 중 바로 전과 다른 것을 고르고
+# 크기를 JITTER만큼 무작위로 흔든다(docs/research/SOUND_DYNAMICS_2026-12-01.md).
+JITTER = {"gun": 0.08, None: 0.10}
+VARIANT = re.compile(r"^(.+?)(?:__\d+|_(\d+))$")
 WAV_BYTES_PER_S = 44100 * 2 * 2   # mixer: 16-bit stereo 44.1 kHz (pico2d open_canvas)
 
 
@@ -55,6 +62,7 @@ class Sounds:
         self.now = 0.0              # game clock (play.py sets it each frame)
         self.played = []            # the names asked for lately (checks read it; kept short)
         self.log = []               # (now, name, level 0..1) actually started
+        self.real = []              # 고른 버전 이름 (log와 짝)
         self.dropped = []           # (now, name, why) held back by the tidy rules
         self.active = []            # (group, ends_at)
         self.last = {}              # name -> now it last started
@@ -74,6 +82,25 @@ class Sounds:
                 except Exception:          # no audio device: play silently
                     pass
         self.wavs = dict(Sounds._loaded)
+        self.rng = random.Random(1201)     # 자기 운: 게임 쪽 random 순서를 바꾸지 않게
+        self.family = {}                   # base -> [버전 이름]
+        self.picked = {}                   # base -> 마지막에 고른 버전
+        for n in sorted(self.wavs):
+            m = VARIANT.match(n)
+            if m and (n.startswith("shot") or "__" in n):
+                self.family.setdefault(m.group(1), []).append(n)
+        for base, names in self.family.items():
+            if base in self.wavs and base != "shot":   # 예전 shot.wav는 새 3층 총소리와 섞지 않음
+                names.insert(0, base)
+
+    def pick(self, name):
+        """A version of `name`, never the same one twice in a row (name itself if it has none)."""
+        names = self.family.get(name)
+        if not names:
+            return name
+        choice = self.rng.choice([n for n in names if n != self.picked.get(name)] or names)
+        self.picked[name] = choice
+        return choice
 
     def length(self, name):
         try:
@@ -94,9 +121,11 @@ class Sounds:
         self.played.append(name)
         if len(self.played) > 64:
             del self.played[:32]
-        wav = self.wavs.get(name)
         group = GROUP.get(name)
         pan = None
+        if TIDY:
+            j = JITTER.get(group, JITTER[None])
+            volume *= 1 + self.rng.uniform(-j, j)
         if at is not None:
             dx, dy = at[0] - self.listener[0], at[1] - self.listener[1]
             reach = RANGE.get(group, HEAR_RANGE) if TIDY else HEAR_RANGE
@@ -119,11 +148,21 @@ class Sounds:
                 volume *= self.duck()
         level = min(1.0, volume)
         self.last[name] = self.now
+        real = name
+        if TIDY:                           # 소음기 총(pistol_hero: "shot" 0.35)은 따로 만든 "퍽" 버전
+            real = self.pick("shot_sil" if name == "shot" and volume < 0.5 and "shot_sil" in self.family else name)
+            if real.startswith("shot_sil"):
+                level = min(1.0, level * 2)
+        wav = self.wavs.get(real)
         if group is not None:
             self.active.append((group, self.now + self.length(name)))
         self.log.append((self.now, name, level))
+        self.real.append(real)              # 실제로 고른 버전 (log와 같은 순서)
+        if len(self.real) > 2000:
+            del self.real[:1000]
         if len(self.log) > 2000:
             del self.log[:1000]
+            del self.real[:max(0, len(self.real) - len(self.log))]
         if wav is None or round(128 * gain("sfx") * level) <= 0:
             return
         channel = sdlmixer.Mix_PlayChannel(-1, wav.wav, 0)

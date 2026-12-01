@@ -42,6 +42,10 @@ TARGET = {   # 단계 -> 층 목표(전투 층은 LAYER_AT으로 따로)
     "combat": {"wind": .3, "heart": .5},
     "end": {},
 }
+# 2026-12-01 소리 다이나믹: 단계 진입 신호(효과음 채널, 한 번), 전투가 길어지면 층이 쌓임
+STING = {"tense": ("sting_tense", .5), "combat": ("sting_combat", .7), "end": ("sting_end", .45)}
+STING_GAP = 4.0          # s: 같은 신호끼리 최소 간격(왔다 갔다 할 때 겹치지 않게)
+BUILD_AT = {"bass": 2.5}  # 높은 음은 가까운 좀비 수로만   # s: 전투가 이만큼 이어지면 그 층을 더함
 SIREN_EVERY = (30, 50)   # s: 조용할 때만 먼 사이렌
 SCREAM_EVERY = (55, 90)  # s: 조용할 때만 먼 비명(아주 작게)
 
@@ -60,6 +64,9 @@ class Music:
         self.log = []            # (clock, stage) at each change
         self.siren_in = self.rng.uniform(*SIREN_EVERY)
         self.scream_in = self.rng.uniform(*SCREAM_EVERY)
+        self.sting_at = {}
+        self.combat_for = 0.0
+        self.stings = []         # (clock, name) 실제 낸 신호 (점검용)
         self.on = {}
         if ON:
             for k, (ch, name, _) in LAYERS.items():
@@ -95,6 +102,11 @@ class Music:
         if stage != self.stage:
             self.stage, self.since, self.fade = stage, clock, fade
             self.log.append((round(clock, 3), stage))
+            name, vol = STING.get(stage, (None, 0))
+            if name and self.sounds.has(name) and clock - self.sting_at.get(name, -9.0) >= STING_GAP:
+                self.sounds.play(name, vol)
+                self.sting_at[name] = clock
+                self.stings.append((round(clock, 3), name))
 
     def update(self, dt, game):
         clock = game.clock
@@ -130,7 +142,8 @@ class Music:
         t.update(TARGET[self.stage])
         if self.stage == "combat":
             for k, n in LAYER_AT.items():
-                if self.near >= n or (k == "drum"):
+                built = k in BUILD_AT and self.combat_for >= BUILD_AT[k]
+                if self.near >= n or (k == "drum") or built:
                     t[k] = 1.0
         hp = max(0.0, game.hero.hp / HERO_HP)
         if hp < LOW_HP and self.stage in ("tense", "combat"):
@@ -144,6 +157,7 @@ class Music:
         return t
 
     def step(self, dt, game):
+        self.combat_for = self.combat_for + dt if self.stage == "combat" else 0.0
         t = self.targets(game)
         down = self.fade if self.stage == "end" else FADE_DOWN
         for k in LAYERS:

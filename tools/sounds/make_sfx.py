@@ -127,6 +127,35 @@ for _i, _semi in enumerate((0, 2, 4, 5, 7, 9)):
         layer(0.06, "square", f * 2, f * 2, attack=0.002, lowpass=0.3, gain=0.15)))(880 * 2 ** (_semi / 12))
 
 
+# 소리 다이나믹 (2026-12-01, docs/research/SOUND_DYNAMICS_2026-12-01.md)
+# 총소리 3층: 몸통 저음(쿵) + 날카로운 머리(딱) + 꼬리(울림). 버전마다 음높이·잡음 씨앗이 달라
+# 매 발이 조금씩 다르게 들린다(sound.py가 바로 전과 다른 버전을 고름).
+def gun(pitch=1.0, seed=40, tail=1.0):
+    return mix(layer(0.16, "sine", 150 * pitch, 42 * pitch, attack=0.001, gain=1.0),                 # 몸통
+               layer(0.05, "noise", 11000 * pitch, 4000, attack=0.0005, lowpass=0.8, gain=0.9, seed=seed),  # 머리
+               layer(0.09, "square", 900 * pitch, 300, attack=0.0005, lowpass=0.35, gain=0.25),
+               layer(0.55 * tail, "noise", 1600 * pitch, 250, attack=0.02, lowpass=0.07, gain=0.55, seed=seed + 1))  # 꼬리
+
+
+def gun_silenced(pitch=1.0, seed=50):
+    return mix(layer(0.10, "noise", 2200 * pitch, 600, attack=0.001, lowpass=0.25, gain=0.9, seed=seed),     # "퍽"
+               layer(0.08, "sine", 220 * pitch, 90, attack=0.001, gain=0.6),
+               layer(0.05, "noise", 7000, 3000, attack=0.001, lowpass=0.5, gain=0.15, seed=seed + 1))    # 기계 딸깍
+
+
+for _i, _p in enumerate((1.0, 0.94, 1.06, 0.97)):
+    RECIPES[f"shot_{_i}"] = (lambda p, s: lambda: gun(p, s))(_p, 40 + _i * 3)
+for _i, _p in enumerate((1.0, 0.93, 1.07)):
+    RECIPES[f"shot_sil_{_i}"] = (lambda p, s: lambda: gun_silenced(p, s))(_p, 50 + _i * 3)
+# 배경음 단계 신호: 긴장 진입(낮은 울림 하나), 전투 진입(쾅), 끝(길게 꺼지는 꼬리)
+RECIPES["sting_tense"] = lambda: mix(layer(1.2, "sine", 55, 48, attack=0.25, gain=0.9, vibrato=0.02, vib_rate=5),
+                                     layer(1.2, "saw", 110, 96, attack=0.3, lowpass=0.03, gain=0.4))
+RECIPES["sting_combat"] = lambda: mix(layer(0.5, "sine", 90, 38, attack=0.002, gain=1.0),
+                                      layer(0.7, "noise", 900, 120, attack=0.003, lowpass=0.06, gain=0.7, seed=61))
+RECIPES["sting_end"] = lambda: mix(layer(2.4, "sine", 220, 196, attack=0.05, gain=0.5),
+                                   layer(2.4, "sine", 330, 294, attack=0.08, gain=0.3),
+                                   layer(2.4, "noise", 600, 200, attack=0.3, lowpass=0.03, gain=0.3, seed=62))
+
 if __name__ == "__main__":
     import sys
     wanted = set(sys.argv[1:])                 # names given: only those (the rest stay as they are)
