@@ -1,0 +1,296 @@
+{
+  "status": "EXPORT_CHECKS_PASS_NOT_GAME_QA",
+  "png_count": 24,
+  "source_unchanged": true,
+  "fire_returns_exact_aim": true,
+  "checks": [
+    {
+      "file": "right\\aim\\00.png",
+      "sha256": "d3f6ebec89002fc16f1fbba946b37b1df920251c1125ac0a2cf3310989a73454",
+      "bbox": [
+        34,
+        15,
+        67,
+        82
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\aim\\00.png",
+      "sha256": "1a5b479afe8248319796093d88ddbf07b749bdb3ba0c704f577ea0652426779b",
+      "bbox": [
+        29,
+        15,
+        62,
+        82
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\walk\\00.png",
+      "sha256": "26616aa05930b0798dd3c19e3166c6c8c9118dc616b257a7077e59d96d9a8799",
+      "bbox": [
+        33,
+        16,
+        67,
+        81
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\walk\\01.png",
+      "sha256": "ce2cc47781f9d1f0e8e33b3ce93e8d05859ec22e10155d135a19dffeaec14818",
+      "bbox": [
+        34,
+        15,
+        67,
+        80
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\walk\\02.png",
+      "sha256": "c094599ef208f975ae5d0444a34609075e6ccaa3ee66812a4aac780e2cdd51d8",
+      "bbox": [
+        33,
+        15,
+        67,
+        80
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\walk\\03.png",
+      "sha256": "798deddf6ceb299a6458f9a1797345bda3711dfa52706274d07c1a37c8a93e00",
+      "bbox": [
+        28,
+        15,
+        67,
+        81
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\walk\\04.png",
+      "sha256": "b137c1f940583d152871e0f45a3fb7e1ea0da1c829b3a142beb0b967b141be56",
+      "bbox": [
+        34,
+        15,
+        67,
+        80
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\walk\\05.png",
+      "sha256": "0b68864aef423168be2145cabb7ff59b23c86d7a54615239e4a900fba5be69b9",
+      "bbox": [
+        34,
+        15,
+        67,
+        83
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\walk\\06.png",
+      "sha256": "d6d048cea044c49670b791dca3f61d53517f62ad81406c1174a019b0cb827555",
+      "bbox": [
+        30,
+        15,
+        67,
+        83
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\walk\\07.png",
+      "sha256": "68be15ce6645d598bd744de50904d8dfd4de1a2423120b291177eb3fad9bd342",
+      "bbox": [
+        31,
+        16,
+        67,
+        83
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\walk\\00.png",
+      "sha256": "84d97cbfd6b8e75af362131c8db79c2610e2f6cb0f6af08575fb843cad2fadce",
+      "bbox": [
+        29,
+        16,
+        63,
+        81
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\walk\\01.png",
+      "sha256": "599bc41f93b2c632d4a112b438c9926daef2f3184fc1518ca232f0f4717cf4e8",
+      "bbox": [
+        29,
+        15,
+        62,
+        80
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\walk\\02.png",
+      "sha256": "75acb23726e4635223f67d8424714d78e6dcb378669457192a948f402d21a2c3",
+      "bbox": [
+        29,
+        15,
+        63,
+        80
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\walk\\03.png",
+      "sha256": "0e004219bca92cdbcbc5e1061cf4aebc30e466be6c3b90496897e7c6b9cfbf8a",
+      "bbox": [
+        29,
+        15,
+        68,
+        81
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\walk\\04.png",
+      "sha256": "213fdf36e5fe26c7f5622882f6283af41274b59f0986f598bfa46ba742248dca",
+      "bbox": [
+        29,
+        15,
+        62,
+        80
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\walk\\05.png",
+      "sha256": "6232cb912becd30e59c578feba7879e257d86382b022df0ad1d25c253a4da698",
+      "bbox": [
+        29,
+        15,
+        62,
+        83
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\walk\\06.png",
+      "sha256": "469e666966974735adf934ae5a6c2a2c7e07ca961a9c5fe4c893f35e8db3dce0",
+      "bbox": [
+        29,
+        15,
+        66,
+        83
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\walk\\07.png",
+      "sha256": "4aff43bfa568eb322a015d3cfc34fd35f7997c57531b075323ea8b1fea0f99cc",
+      "bbox": [
+        29,
+        16,
+        65,
+        83
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\fire\\00.png",
+      "sha256": "d3f6ebec89002fc16f1fbba946b37b1df920251c1125ac0a2cf3310989a73454",
+      "bbox": [
+        34,
+        15,
+        67,
+        82
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\fire\\01.png",
+      "sha256": "207913eec2ecc88f7662c0e27e9653d6bbdd62ed64a07473b07cb3a4de7064ab",
+      "bbox": [
+        33,
+        15,
+        65,
+        82
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "right\\fire\\02.png",
+      "sha256": "d3f6ebec89002fc16f1fbba946b37b1df920251c1125ac0a2cf3310989a73454",
+      "bbox": [
+        34,
+        15,
+        67,
+        82
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\fire\\00.png",
+      "sha256": "1a5b479afe8248319796093d88ddbf07b749bdb3ba0c704f577ea0652426779b",
+      "bbox": [
+        29,
+        15,
+        62,
+        82
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\fire\\01.png",
+      "sha256": "a00d1c9bac72b7e5418229ea3561bffe23b75d0aba3b881b976d1f3fb31f32ec",
+      "bbox": [
+        31,
+        15,
+        63,
+        82
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    },
+    {
+      "file": "left\\fire\\02.png",
+      "sha256": "1a5b479afe8248319796093d88ddbf07b749bdb3ba0c704f577ea0652426779b",
+      "bbox": [
+        29,
+        15,
+        62,
+        82
+      ],
+      "binary_alpha": true,
+      "source_identical_or_exact_mirror": true
+    }
+  ]
+}

@@ -16,6 +16,7 @@ import pico2d
 import growth
 import weapons
 from play import Game
+from rifle_look import make_rifle_look
 from settings import DOT, ROOT
 
 PREV = ROOT / "assets/characters/previews"
@@ -111,7 +112,7 @@ class PistolLook:
                 folder = IDENTITY / "refinement" if i in (2, 6) else IDENTITY
                 self._load(f"{gait}_{i}", folder / f"{gait}_{i}.png")
         self.muzzles = {}                    # the gun table's muzzle points (shot["muzzles"]), later files win
-        for name in weapons.WEAPONS[weapons.MAIN_GUN]["shot"]["muzzles"]:
+        for name in weapons.WEAPONS["pistol"]["shot"]["muzzles"]:
             self.muzzles.update(json.loads((PREV / name).read_text(encoding="utf-8"))["points"])
         self.STRIDES = json.loads((GAIT / "gait_meta.json").read_text(encoding="utf-8"))["cycle_distance_world"]
         self.reset()
@@ -371,12 +372,17 @@ def gun_in_hand(hero):
     return bool(hero.weapon.get("shot"))
 
 
+RifleLook = make_rifle_look(PistolLook, K)
+
+
 class RedJacketGame(Game):
     """The default game with the red-jacket hero: pistol in hand, the machete in the bag."""
 
     def __init__(self):
         super().__init__()
-        self.pistol_look = PistolLook(self.hero_look)
+        # 2026-12-01: 총마다 그림 묶음 하나(라이플 좌우 hero_rifle_lr_v1, 권총 기존). pistol_look = 지금 든 총의 그림.
+        self.gun_looks = {"pistol": PistolLook(self.hero_look), "rifle": RifleLook(self.hero_look)}
+        self.pistol_look = self.gun_looks[weapons.MAIN_GUN]
         self.melee_look = MeleeLook(self.hero_look)
         self.foot_contacts = 0
         self.reset()
@@ -398,12 +404,49 @@ class RedJacketGame(Game):
         self.bag[weapons.item(weapons.DEFAULT)] = self.bag.get(weapons.item(weapons.DEFAULT), 0) + 1
         hero.walk_while_shooting = True
         hero.distance_step_audio = False             # D plays its own contact steps
-        self.pistol_look.reset(); self.melee_look.reset()
+        self.mags = {}                               # 2026-12-01: 가방에 넣은 총의 남은 탄(총마다 따로)
+        for key in weapons.CYCLE:
+            if key != weapons.MAIN_GUN and key != weapons.DEFAULT and weapons.WEAPONS[key].get("shot"):
+                self.bag[weapons.item(key)] = self.bag.get(weapons.item(key), 0) + 1
+        self.pistol_look = self.gun_looks[weapons.MAIN_GUN]
+        for look in self.gun_looks.values():
+            look.reset()
+        self.melee_look.reset()
         self.sight_bloom = 0.                        # world px of stray added by rapid fire (hip, no laser)
         self.bullets = []                            # Bullet: drawn flying, over the dark
         self.dry_clicks = 0                          # empty-gun clicks (checks)
         self.hush_at, self.hush_share = -99., 1.     # when the last hush began, the wind's share now
         self._wear()
+
+    def equip(self, key):
+        """2026-12-01 Q 무기 바꾸기: 총마다 남은 탄을 따로 두고, 총 카드·탄은 새로 든 총의 표에 덧씌운다."""
+        hero = self.hero
+        before, held, ammo = hero.weapon, weapons.key_of_weapon(hero.weapon), self.ammo
+        super().equip(key)
+        if hero.weapon is before:
+            return
+        if before.get("shot"):
+            self.mags[held] = ammo
+        if hero.weapon.get("shot"):
+            if self.growth is not None:
+                self.growth.reload = 0; self.growth.burst_left = 0
+                self.growth.apply(self)
+            full = self.growth.mag() if self.growth is not None else hero.weapon["shot"]["start"]
+            self.ammo = self.mags.pop(key, full)
+            self.pistol_look = self.gun_looks[key]
+            self.pistol_look.reset()
+        self.sounds.play("reload", 0.45)             # 바꿀 때 짧은 "착"
+        self._wear()
+
+    def next_weapon(self):
+        """Q: 라이플 -> 권총 -> 칼 -> 라이플 (weapons.CYCLE), 가방에 있는 것만."""
+        order = weapons.CYCLE
+        held = weapons.key_of_weapon(self.hero.weapon)
+        i = order.index(held) if held in order else -1
+        for key in order[i + 1:] + order[:i + 1]:
+            if key != held and self.bag.get(weapons.item(key)):
+                return self.equip(key)
+        return super().next_weapon()
 
     def _wear(self):
         hero = self.hero

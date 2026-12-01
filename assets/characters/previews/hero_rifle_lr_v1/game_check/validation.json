@@ -1,0 +1,9811 @@
+{
+  "status": "PASS_REAL_UPDATE_FIRE_DRAW_INPUT_SIMULATION",
+  "hidden": true,
+  "src_unchanged": true,
+  "shots_by_segment": {
+    "1_aim": 0,
+    "1_fire": 1,
+    "1_move_fire": 6,
+    "-1_aim": 0,
+    "-1_fire": 1,
+    "-1_move_fire": 6
+  },
+  "shots": [
+    {
+      "moving": false,
+      "facing": 1,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "phase": 0.0,
+      "muzzle": [
+        515.8423507462686,
+        610.3227611940299
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": 1,
+      "xy": [
+        501.83333333333337,
+        560.0
+      ],
+      "phase": 0.022633744855967548,
+      "muzzle": [
+        519.5394900497513,
+        607.5270522388059
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": 1,
+      "xy": [
+        540.3333333333338,
+        560.0
+      ],
+      "phase": 0.9732510288065972,
+      "muzzle": [
+        558.0394900497517,
+        607.5270522388059
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": 1,
+      "xy": [
+        578.8333333333343,
+        560.0
+      ],
+      "phase": 0.9238683127572256,
+      "muzzle": [
+        596.5394900497522,
+        607.5270522388059
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": 1,
+      "xy": [
+        617.3333333333347,
+        560.0
+      ],
+      "phase": 0.874485596707854,
+      "muzzle": [
+        635.0394900497527,
+        608.4589552238806
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": 1,
+      "xy": [
+        655.8333333333352,
+        560.0
+      ],
+      "phase": 0.8251028806584825,
+      "muzzle": [
+        673.5394900497531,
+        608.4589552238806
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": 1,
+      "xy": [
+        694.3333333333356,
+        560.0
+      ],
+      "phase": 0.775720164609111,
+      "muzzle": [
+        712.0394900497536,
+        608.4589552238806
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": false,
+      "facing": -1,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "phase": 0.7037037037037733,
+      "muzzle": [
+        484.15764925373134,
+        610.3227611940299
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": -1,
+      "xy": [
+        498.16666666666663,
+        560.0
+      ],
+      "phase": 0.7263374485597409,
+      "muzzle": [
+        480.4605099502487,
+        608.4589552238806
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": -1,
+      "xy": [
+        459.66666666666686,
+        560.0
+      ],
+      "phase": 0.6769547325103529,
+      "muzzle": [
+        441.96050995024893,
+        608.4589552238806
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": -1,
+      "xy": [
+        421.1666666666671,
+        560.0
+      ],
+      "phase": 0.6275720164609649,
+      "muzzle": [
+        403.46050995024916,
+        608.4589552238806
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": -1,
+      "xy": [
+        382.6666666666673,
+        560.0
+      ],
+      "phase": 0.578189300411577,
+      "muzzle": [
+        364.9605099502494,
+        608.4589552238806
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": -1,
+      "xy": [
+        344.16666666666754,
+        560.0
+      ],
+      "phase": 0.5288065843621891,
+      "muzzle": [
+        326.4605099502496,
+        608.4589552238806
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    },
+    {
+      "moving": true,
+      "facing": -1,
+      "xy": [
+        305.66666666666777,
+        560.0
+      ],
+      "phase": 0.47942386831280115,
+      "muzzle": [
+        287.96050995024984,
+        608.4589552238806
+      ],
+      "flash": true,
+      "new_flash_matches_muzzle": true,
+      "bullet_matches_muzzle": true
+    }
+  ],
+  "moving_shots": 12,
+  "both_directions_all8_walk_keys_during_firing": true,
+  "moving_fire_never_replaces_legs_with_standing_shot": true,
+  "returns_to_approved_aim": true,
+  "records": [
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 0,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 1,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 2,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 3,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 4,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 5,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 6,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 7,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 8,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 9,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 10,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 11,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 12,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 13,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 14,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 15,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 16,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 17,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 18,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 19,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 20,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 21,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 22,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "aim",
+      "frame": 23,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 0,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 60,
+      "shot_count": 0
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 1,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "fire",
+        1
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 2,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "fire",
+        1
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 3,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "fire",
+        1
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 4,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "fire",
+        1
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 5,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "fire",
+        1
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 6,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 7,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 8,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 9,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 10,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 11,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 12,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 13,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 14,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 15,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 16,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 17,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 18,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 19,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 20,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 21,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 22,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 23,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 24,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 25,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 26,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 27,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 28,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 29,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 30,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 31,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 32,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 33,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 34,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 35,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 36,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 37,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 38,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 39,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 40,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 41,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 42,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 43,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 44,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 45,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 46,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "fire",
+      "frame": 47,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.0,
+      "display": [
+        "right",
+        "aim",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 0,
+      "xy": [
+        500.9166666666667,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.0,
+      "phase_after": 0.022633744855967548,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 59,
+      "shot_count": 1
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 1,
+      "xy": [
+        501.83333333333337,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.022633744855967548,
+      "phase_after": 0.045267489711935095,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 2,
+      "xy": [
+        502.75000000000006,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.045267489711935095,
+      "phase_after": 0.06790123456790265,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 3,
+      "xy": [
+        503.66666666666674,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.06790123456790265,
+      "phase_after": 0.09053497942387019,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 4,
+      "xy": [
+        504.5833333333334,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.09053497942387019,
+      "phase_after": 0.11316872427983773,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 5,
+      "xy": [
+        505.5000000000001,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.11316872427983773,
+      "phase_after": 0.1358024691358053,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 6,
+      "xy": [
+        507.3333333333334,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.1358024691358053,
+      "phase_after": 0.18106995884773897,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 7,
+      "xy": [
+        509.16666666666674,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.18106995884773897,
+      "phase_after": 0.22633744855967264,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 8,
+      "xy": [
+        511.00000000000006,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.22633744855967264,
+      "phase_after": 0.2716049382716063,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 9,
+      "xy": [
+        512.8333333333334,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.2716049382716063,
+      "phase_after": 0.31687242798354,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 10,
+      "xy": [
+        514.6666666666667,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.31687242798354,
+      "phase_after": 0.3621399176954751,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 11,
+      "xy": [
+        516.5000000000001,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.3621399176954751,
+      "phase_after": 0.4074074074074102,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 12,
+      "xy": [
+        518.3333333333335,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.4074074074074102,
+      "phase_after": 0.45267489711934533,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 13,
+      "xy": [
+        520.1666666666669,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.45267489711934533,
+      "phase_after": 0.49794238683128045,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 14,
+      "xy": [
+        522.0000000000002,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.49794238683128045,
+      "phase_after": 0.5432098765432155,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 15,
+      "xy": [
+        523.8333333333336,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.5432098765432155,
+      "phase_after": 0.5884773662551506,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 16,
+      "xy": [
+        525.666666666667,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.5884773662551506,
+      "phase_after": 0.6337448559670856,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 17,
+      "xy": [
+        527.5000000000003,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6337448559670856,
+      "phase_after": 0.6790123456790207,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 18,
+      "xy": [
+        529.3333333333337,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6790123456790207,
+      "phase_after": 0.7242798353909558,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 19,
+      "xy": [
+        531.1666666666671,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.7242798353909558,
+      "phase_after": 0.7695473251028908,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 20,
+      "xy": [
+        533.0000000000005,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.7695473251028908,
+      "phase_after": 0.8148148148148259,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 21,
+      "xy": [
+        534.8333333333338,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.8148148148148259,
+      "phase_after": 0.8600823045267609,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 22,
+      "xy": [
+        536.6666666666672,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.8600823045267609,
+      "phase_after": 0.905349794238696,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 23,
+      "xy": [
+        538.5000000000006,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.905349794238696,
+      "phase_after": 0.950617283950631,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 24,
+      "xy": [
+        539.4166666666672,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.950617283950631,
+      "phase_after": 0.9732510288065972,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 58,
+      "shot_count": 2
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 25,
+      "xy": [
+        540.3333333333338,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.9732510288065972,
+      "phase_after": 0.9958847736625633,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 26,
+      "xy": [
+        541.2500000000005,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.9958847736625633,
+      "phase_after": 0.01851851851852948,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 27,
+      "xy": [
+        542.1666666666671,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.01851851851852948,
+      "phase_after": 0.04115226337449562,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 28,
+      "xy": [
+        543.0833333333337,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.04115226337449562,
+      "phase_after": 0.06378600823046177,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 29,
+      "xy": [
+        544.0000000000003,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.06378600823046177,
+      "phase_after": 0.08641975308642791,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 30,
+      "xy": [
+        545.8333333333337,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.08641975308642791,
+      "phase_after": 0.131687242798363,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 31,
+      "xy": [
+        547.6666666666671,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.131687242798363,
+      "phase_after": 0.17695473251029809,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 32,
+      "xy": [
+        549.5000000000005,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.17695473251029809,
+      "phase_after": 0.22222222222223317,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 33,
+      "xy": [
+        551.3333333333338,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.22222222222223317,
+      "phase_after": 0.26748971193416826,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 34,
+      "xy": [
+        553.1666666666672,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.26748971193416826,
+      "phase_after": 0.3127572016461034,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 35,
+      "xy": [
+        555.0000000000006,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.3127572016461034,
+      "phase_after": 0.3580246913580385,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 36,
+      "xy": [
+        556.8333333333339,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.3580246913580385,
+      "phase_after": 0.4032921810699736,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 37,
+      "xy": [
+        558.6666666666673,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.4032921810699736,
+      "phase_after": 0.4485596707819087,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 38,
+      "xy": [
+        560.5000000000007,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.4485596707819087,
+      "phase_after": 0.49382716049384384,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 39,
+      "xy": [
+        562.333333333334,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.49382716049384384,
+      "phase_after": 0.539094650205779,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 40,
+      "xy": [
+        564.1666666666674,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.539094650205779,
+      "phase_after": 0.584362139917714,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 41,
+      "xy": [
+        566.0000000000008,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.584362139917714,
+      "phase_after": 0.6296296296296491,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 42,
+      "xy": [
+        567.8333333333342,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6296296296296491,
+      "phase_after": 0.6748971193415841,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 43,
+      "xy": [
+        569.6666666666675,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6748971193415841,
+      "phase_after": 0.7201646090535192,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 44,
+      "xy": [
+        571.5000000000009,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.7201646090535192,
+      "phase_after": 0.7654320987654543,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 45,
+      "xy": [
+        573.3333333333343,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.7654320987654543,
+      "phase_after": 0.8106995884773893,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 46,
+      "xy": [
+        575.1666666666677,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.8106995884773893,
+      "phase_after": 0.8559670781893244,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 47,
+      "xy": [
+        577.000000000001,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.8559670781893244,
+      "phase_after": 0.9012345679012594,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 48,
+      "xy": [
+        577.9166666666677,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.9012345679012594,
+      "phase_after": 0.9238683127572256,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 57,
+      "shot_count": 3
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 49,
+      "xy": [
+        578.8333333333343,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.9238683127572256,
+      "phase_after": 0.9465020576131917,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 50,
+      "xy": [
+        579.7500000000009,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.9465020576131917,
+      "phase_after": 0.9691358024691579,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 51,
+      "xy": [
+        580.6666666666675,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.9691358024691579,
+      "phase_after": 0.991769547325124,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 52,
+      "xy": [
+        581.5833333333342,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.991769547325124,
+      "phase_after": 0.014403292181090155,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 53,
+      "xy": [
+        582.5000000000008,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.014403292181090155,
+      "phase_after": 0.0370370370370563,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 54,
+      "xy": [
+        584.3333333333342,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.0370370370370563,
+      "phase_after": 0.08230452674899139,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 55,
+      "xy": [
+        586.1666666666675,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.08230452674899139,
+      "phase_after": 0.12757201646092647,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 56,
+      "xy": [
+        588.0000000000009,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.12757201646092647,
+      "phase_after": 0.17283950617286156,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 57,
+      "xy": [
+        589.8333333333343,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.17283950617286156,
+      "phase_after": 0.21810699588479665,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 58,
+      "xy": [
+        591.6666666666677,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.21810699588479665,
+      "phase_after": 0.26337448559673177,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 59,
+      "xy": [
+        593.500000000001,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.26337448559673177,
+      "phase_after": 0.3086419753086669,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 60,
+      "xy": [
+        595.3333333333344,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.3086419753086669,
+      "phase_after": 0.353909465020602,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 61,
+      "xy": [
+        597.1666666666678,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.353909465020602,
+      "phase_after": 0.3991769547325371,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 62,
+      "xy": [
+        599.0000000000011,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.3991769547325371,
+      "phase_after": 0.44444444444447223,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 63,
+      "xy": [
+        600.8333333333345,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.44444444444447223,
+      "phase_after": 0.48971193415640735,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 64,
+      "xy": [
+        602.6666666666679,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.48971193415640735,
+      "phase_after": 0.5349794238683424,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 65,
+      "xy": [
+        604.5000000000013,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.5349794238683424,
+      "phase_after": 0.5802469135802775,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 66,
+      "xy": [
+        606.3333333333346,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.5802469135802775,
+      "phase_after": 0.6255144032922125,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 67,
+      "xy": [
+        608.166666666668,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6255144032922125,
+      "phase_after": 0.6707818930041476,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 68,
+      "xy": [
+        610.0000000000014,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6707818930041476,
+      "phase_after": 0.7160493827160826,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 69,
+      "xy": [
+        611.8333333333347,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.7160493827160826,
+      "phase_after": 0.7613168724280177,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 70,
+      "xy": [
+        613.6666666666681,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.7613168724280177,
+      "phase_after": 0.8065843621399528,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 71,
+      "xy": [
+        615.5000000000015,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.8065843621399528,
+      "phase_after": 0.8518518518518878,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 72,
+      "xy": [
+        616.4166666666681,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8518518518518878,
+      "phase_after": 0.874485596707854,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 56,
+      "shot_count": 4
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 73,
+      "xy": [
+        617.3333333333347,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.874485596707854,
+      "phase_after": 0.8971193415638201,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 74,
+      "xy": [
+        618.2500000000014,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8971193415638201,
+      "phase_after": 0.9197530864197863,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 75,
+      "xy": [
+        619.166666666668,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.9197530864197863,
+      "phase_after": 0.9423868312757524,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 76,
+      "xy": [
+        620.0833333333346,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.9423868312757524,
+      "phase_after": 0.9650205761317185,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 77,
+      "xy": [
+        621.0000000000013,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.9650205761317185,
+      "phase_after": 0.9876543209876847,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 78,
+      "xy": [
+        622.8333333333346,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.9876543209876847,
+      "phase_after": 0.03292181069961986,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 79,
+      "xy": [
+        624.666666666668,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.03292181069961986,
+      "phase_after": 0.07818930041155495,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 80,
+      "xy": [
+        626.5000000000014,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.07818930041155495,
+      "phase_after": 0.12345679012349003,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 81,
+      "xy": [
+        628.3333333333347,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.12345679012349003,
+      "phase_after": 0.16872427983542512,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 82,
+      "xy": [
+        630.1666666666681,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.16872427983542512,
+      "phase_after": 0.2139917695473602,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 83,
+      "xy": [
+        632.0000000000015,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.2139917695473602,
+      "phase_after": 0.2592592592592953,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 84,
+      "xy": [
+        633.8333333333348,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.2592592592592953,
+      "phase_after": 0.30452674897123044,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 85,
+      "xy": [
+        635.6666666666682,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.30452674897123044,
+      "phase_after": 0.34979423868316556,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 86,
+      "xy": [
+        637.5000000000016,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.34979423868316556,
+      "phase_after": 0.3950617283951007,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 87,
+      "xy": [
+        639.333333333335,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.3950617283951007,
+      "phase_after": 0.4403292181070358,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 88,
+      "xy": [
+        641.1666666666683,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.4403292181070358,
+      "phase_after": 0.4855967078189709,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 89,
+      "xy": [
+        643.0000000000017,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.4855967078189709,
+      "phase_after": 0.530864197530906,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 90,
+      "xy": [
+        644.8333333333351,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.530864197530906,
+      "phase_after": 0.576131687242841,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 91,
+      "xy": [
+        646.6666666666684,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.576131687242841,
+      "phase_after": 0.6213991769547761,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 92,
+      "xy": [
+        648.5000000000018,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6213991769547761,
+      "phase_after": 0.6666666666667111,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 93,
+      "xy": [
+        650.3333333333352,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6666666666667111,
+      "phase_after": 0.7119341563786462,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 94,
+      "xy": [
+        652.1666666666686,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.7119341563786462,
+      "phase_after": 0.7572016460905813,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 95,
+      "xy": [
+        654.0000000000019,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.7572016460905813,
+      "phase_after": 0.8024691358025163,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 96,
+      "xy": [
+        654.9166666666686,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8024691358025163,
+      "phase_after": 0.8251028806584825,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 55,
+      "shot_count": 5
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 97,
+      "xy": [
+        655.8333333333352,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8251028806584825,
+      "phase_after": 0.8477366255144486,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 98,
+      "xy": [
+        656.7500000000018,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8477366255144486,
+      "phase_after": 0.8703703703704148,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 99,
+      "xy": [
+        657.6666666666684,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8703703703704148,
+      "phase_after": 0.8930041152263809,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 100,
+      "xy": [
+        658.5833333333351,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8930041152263809,
+      "phase_after": 0.915637860082347,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 101,
+      "xy": [
+        659.5000000000017,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.915637860082347,
+      "phase_after": 0.9382716049383132,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 102,
+      "xy": [
+        661.3333333333351,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.9382716049383132,
+      "phase_after": 0.9835390946502482,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 103,
+      "xy": [
+        663.1666666666684,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.9835390946502482,
+      "phase_after": 0.02880658436218342,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 104,
+      "xy": [
+        665.0000000000018,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.02880658436218342,
+      "phase_after": 0.0740740740741185,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 105,
+      "xy": [
+        666.8333333333352,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.0740740740741185,
+      "phase_after": 0.1193415637860536,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 106,
+      "xy": [
+        668.6666666666686,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.1193415637860536,
+      "phase_after": 0.16460905349798868,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 107,
+      "xy": [
+        670.5000000000019,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.16460905349798868,
+      "phase_after": 0.20987654320992377,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 108,
+      "xy": [
+        672.3333333333353,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.20987654320992377,
+      "phase_after": 0.2551440329218589,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 109,
+      "xy": [
+        674.1666666666687,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.2551440329218589,
+      "phase_after": 0.300411522633794,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 110,
+      "xy": [
+        676.000000000002,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.300411522633794,
+      "phase_after": 0.3456790123457291,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 111,
+      "xy": [
+        677.8333333333354,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.3456790123457291,
+      "phase_after": 0.39094650205766424,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 112,
+      "xy": [
+        679.6666666666688,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.39094650205766424,
+      "phase_after": 0.43621399176959935,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 113,
+      "xy": [
+        681.5000000000022,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.43621399176959935,
+      "phase_after": 0.48148148148153447,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 114,
+      "xy": [
+        683.3333333333355,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.48148148148153447,
+      "phase_after": 0.5267489711934695,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 115,
+      "xy": [
+        685.1666666666689,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.5267489711934695,
+      "phase_after": 0.5720164609054046,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 116,
+      "xy": [
+        687.0000000000023,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.5720164609054046,
+      "phase_after": 0.6172839506173396,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 117,
+      "xy": [
+        688.8333333333356,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6172839506173396,
+      "phase_after": 0.6625514403292747,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 118,
+      "xy": [
+        690.666666666669,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6625514403292747,
+      "phase_after": 0.7078189300412098,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 119,
+      "xy": [
+        692.5000000000024,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.7078189300412098,
+      "phase_after": 0.7530864197531448,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 120,
+      "xy": [
+        693.416666666669,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.7530864197531448,
+      "phase_after": 0.775720164609111,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 54,
+      "shot_count": 6
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 121,
+      "xy": [
+        694.3333333333356,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.775720164609111,
+      "phase_after": 0.7983539094650771,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 122,
+      "xy": [
+        695.2500000000023,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.7983539094650771,
+      "phase_after": 0.8209876543210433,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 123,
+      "xy": [
+        696.1666666666689,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8209876543210433,
+      "phase_after": 0.8436213991770094,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 124,
+      "xy": [
+        697.0833333333355,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8436213991770094,
+      "phase_after": 0.8662551440329755,
+      "display": [
+        "right",
+        "walk",
+        6
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 125,
+      "xy": [
+        698.0000000000022,
+        560.0
+      ],
+      "delta": [
+        0.9166666666666288,
+        0.0
+      ],
+      "phase_before": 0.8662551440329755,
+      "phase_after": 0.8888888888889417,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 126,
+      "xy": [
+        699.8333333333355,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.8888888888889417,
+      "phase_after": 0.9341563786008767,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 127,
+      "xy": [
+        701.6666666666689,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.9341563786008767,
+      "phase_after": 0.9794238683128118,
+      "display": [
+        "right",
+        "walk",
+        7
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 128,
+      "xy": [
+        703.5000000000023,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.9794238683128118,
+      "phase_after": 0.02469135802474698,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 129,
+      "xy": [
+        705.3333333333356,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.02469135802474698,
+      "phase_after": 0.06995884773668207,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 130,
+      "xy": [
+        707.166666666669,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.06995884773668207,
+      "phase_after": 0.11522633744861716,
+      "display": [
+        "right",
+        "walk",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 131,
+      "xy": [
+        709.0000000000024,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.11522633744861716,
+      "phase_after": 0.16049382716055224,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 132,
+      "xy": [
+        710.8333333333358,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.16049382716055224,
+      "phase_after": 0.20576131687248733,
+      "display": [
+        "right",
+        "walk",
+        1
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 133,
+      "xy": [
+        712.6666666666691,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.20576131687248733,
+      "phase_after": 0.25102880658442245,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 134,
+      "xy": [
+        714.5000000000025,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.25102880658442245,
+      "phase_after": 0.29629629629635756,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 135,
+      "xy": [
+        716.3333333333359,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.29629629629635756,
+      "phase_after": 0.3415637860082927,
+      "display": [
+        "right",
+        "walk",
+        2
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 136,
+      "xy": [
+        718.1666666666692,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.3415637860082927,
+      "phase_after": 0.3868312757202278,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 137,
+      "xy": [
+        720.0000000000026,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.3868312757202278,
+      "phase_after": 0.4320987654321629,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 138,
+      "xy": [
+        721.833333333336,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.4320987654321629,
+      "phase_after": 0.47736625514409803,
+      "display": [
+        "right",
+        "walk",
+        3
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 139,
+      "xy": [
+        723.6666666666694,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.47736625514409803,
+      "phase_after": 0.5226337448560331,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 140,
+      "xy": [
+        725.5000000000027,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.5226337448560331,
+      "phase_after": 0.5679012345679681,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 141,
+      "xy": [
+        727.3333333333361,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.5679012345679681,
+      "phase_after": 0.6131687242799032,
+      "display": [
+        "right",
+        "walk",
+        4
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 142,
+      "xy": [
+        729.1666666666695,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6131687242799032,
+      "phase_after": 0.6584362139918383,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": 1,
+      "mode": "move_fire",
+      "frame": 143,
+      "xy": [
+        731.0000000000028,
+        560.0
+      ],
+      "delta": [
+        1.8333333333333712,
+        0.0
+      ],
+      "phase_before": 0.6584362139918383,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "right",
+        "walk",
+        5
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 0,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 1,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 2,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 3,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 4,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 5,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 6,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 7,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 8,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 9,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 10,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 11,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 12,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 13,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 14,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 15,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 16,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 17,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 18,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 19,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 20,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 21,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 22,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "aim",
+      "frame": 23,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 0,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 53,
+      "shot_count": 7
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 1,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "fire",
+        1
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 2,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "fire",
+        1
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 3,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "fire",
+        1
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 4,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "fire",
+        1
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 5,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "fire",
+        1
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 6,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 7,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 8,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 9,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 10,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 11,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 12,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 13,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 14,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 15,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 16,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 17,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 18,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 19,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 20,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 21,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 22,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 23,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 24,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 25,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 26,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 27,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 28,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 29,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 30,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 31,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 32,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 33,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 34,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 35,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 36,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 37,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 38,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 39,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 40,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 41,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 42,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 43,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 44,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 45,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 46,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "fire",
+      "frame": 47,
+      "xy": [
+        500.0,
+        560.0
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7037037037037733,
+      "display": [
+        "left",
+        "aim",
+        0
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 0,
+      "xy": [
+        499.0833333333333,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.7037037037037733,
+      "phase_after": 0.7263374485597409,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 52,
+      "shot_count": 8
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 1,
+      "xy": [
+        498.16666666666663,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.7263374485597409,
+      "phase_after": 0.7489711934157085,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 2,
+      "xy": [
+        497.24999999999994,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.7489711934157085,
+      "phase_after": 0.7716049382716761,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 3,
+      "xy": [
+        496.33333333333326,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.7716049382716761,
+      "phase_after": 0.7942386831276437,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 4,
+      "xy": [
+        495.4166666666666,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.7942386831276437,
+      "phase_after": 0.8168724279836113,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 5,
+      "xy": [
+        494.4999999999999,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.8168724279836113,
+      "phase_after": 0.8395061728395788,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 6,
+      "xy": [
+        492.6666666666666,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8395061728395788,
+      "phase_after": 0.8847736625515126,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 7,
+      "xy": [
+        490.83333333333326,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8847736625515126,
+      "phase_after": 0.9300411522634463,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 8,
+      "xy": [
+        488.99999999999994,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9300411522634463,
+      "phase_after": 0.97530864197538,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 9,
+      "xy": [
+        487.16666666666663,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.97530864197538,
+      "phase_after": 0.020576131687313648,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 10,
+      "xy": [
+        485.3333333333333,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.020576131687313648,
+      "phase_after": 0.06584362139924733,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 11,
+      "xy": [
+        483.5,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.06584362139924733,
+      "phase_after": 0.11111111111118102,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 12,
+      "xy": [
+        481.6666666666667,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.11111111111118102,
+      "phase_after": 0.15637860082311472,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 13,
+      "xy": [
+        479.83333333333337,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.15637860082311472,
+      "phase_after": 0.2016460905350484,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 14,
+      "xy": [
+        478.00000000000006,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.2016460905350484,
+      "phase_after": 0.24691358024698207,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 15,
+      "xy": [
+        476.16666666666674,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.24691358024698207,
+      "phase_after": 0.29218106995891574,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 16,
+      "xy": [
+        474.3333333333334,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.29218106995891574,
+      "phase_after": 0.3374485596708494,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 17,
+      "xy": [
+        472.5000000000001,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3374485596708494,
+      "phase_after": 0.3827160493827831,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 18,
+      "xy": [
+        470.6666666666668,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3827160493827831,
+      "phase_after": 0.42798353909471676,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 19,
+      "xy": [
+        468.8333333333335,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.42798353909471676,
+      "phase_after": 0.47325102880665043,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 20,
+      "xy": [
+        467.00000000000017,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.47325102880665043,
+      "phase_after": 0.5185185185185841,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 21,
+      "xy": [
+        465.16666666666686,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.5185185185185841,
+      "phase_after": 0.5637860082305178,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 22,
+      "xy": [
+        463.33333333333354,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.5637860082305178,
+      "phase_after": 0.6090534979424516,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 23,
+      "xy": [
+        461.5000000000002,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.6090534979424516,
+      "phase_after": 0.6543209876543853,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 24,
+      "xy": [
+        460.58333333333354,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6543209876543853,
+      "phase_after": 0.6769547325103529,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 51,
+      "shot_count": 9
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 25,
+      "xy": [
+        459.66666666666686,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6769547325103529,
+      "phase_after": 0.6995884773663205,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 26,
+      "xy": [
+        458.75000000000017,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6995884773663205,
+      "phase_after": 0.722222222222288,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 27,
+      "xy": [
+        457.8333333333335,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.722222222222288,
+      "phase_after": 0.7448559670782556,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 28,
+      "xy": [
+        456.9166666666668,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.7448559670782556,
+      "phase_after": 0.7674897119342232,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 29,
+      "xy": [
+        456.0000000000001,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.7674897119342232,
+      "phase_after": 0.7901234567901908,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 30,
+      "xy": [
+        454.1666666666668,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.7901234567901908,
+      "phase_after": 0.8353909465021245,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 31,
+      "xy": [
+        452.3333333333335,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8353909465021245,
+      "phase_after": 0.8806584362140583,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 32,
+      "xy": [
+        450.50000000000017,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8806584362140583,
+      "phase_after": 0.925925925925992,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 33,
+      "xy": [
+        448.66666666666686,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.925925925925992,
+      "phase_after": 0.9711934156379257,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 34,
+      "xy": [
+        446.83333333333354,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9711934156379257,
+      "phase_after": 0.016460905349859445,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 35,
+      "xy": [
+        445.0000000000002,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.016460905349859445,
+      "phase_after": 0.06172839506179313,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 36,
+      "xy": [
+        443.1666666666669,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.06172839506179313,
+      "phase_after": 0.10699588477372682,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 37,
+      "xy": [
+        441.3333333333336,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.10699588477372682,
+      "phase_after": 0.15226337448566052,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 38,
+      "xy": [
+        439.5000000000003,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.15226337448566052,
+      "phase_after": 0.1975308641975942,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 39,
+      "xy": [
+        437.66666666666697,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.1975308641975942,
+      "phase_after": 0.24279835390952786,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 40,
+      "xy": [
+        435.83333333333366,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.24279835390952786,
+      "phase_after": 0.28806584362146154,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 41,
+      "xy": [
+        434.00000000000034,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.28806584362146154,
+      "phase_after": 0.3333333333333952,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 42,
+      "xy": [
+        432.166666666667,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3333333333333952,
+      "phase_after": 0.3786008230453289,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 43,
+      "xy": [
+        430.3333333333337,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3786008230453289,
+      "phase_after": 0.42386831275726256,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 44,
+      "xy": [
+        428.5000000000004,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.42386831275726256,
+      "phase_after": 0.46913580246919623,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 45,
+      "xy": [
+        426.6666666666671,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.46913580246919623,
+      "phase_after": 0.5144032921811299,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 46,
+      "xy": [
+        424.83333333333377,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.5144032921811299,
+      "phase_after": 0.5596707818930636,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 47,
+      "xy": [
+        423.00000000000045,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.5596707818930636,
+      "phase_after": 0.6049382716049974,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 48,
+      "xy": [
+        422.08333333333377,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6049382716049974,
+      "phase_after": 0.6275720164609649,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 50,
+      "shot_count": 10
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 49,
+      "xy": [
+        421.1666666666671,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6275720164609649,
+      "phase_after": 0.6502057613169325,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 50,
+      "xy": [
+        420.2500000000004,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6502057613169325,
+      "phase_after": 0.6728395061729001,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 51,
+      "xy": [
+        419.3333333333337,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6728395061729001,
+      "phase_after": 0.6954732510288677,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 52,
+      "xy": [
+        418.416666666667,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6954732510288677,
+      "phase_after": 0.7181069958848353,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 53,
+      "xy": [
+        417.50000000000034,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.7181069958848353,
+      "phase_after": 0.7407407407408029,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 54,
+      "xy": [
+        415.666666666667,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.7407407407408029,
+      "phase_after": 0.7860082304527366,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 55,
+      "xy": [
+        413.8333333333337,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.7860082304527366,
+      "phase_after": 0.8312757201646703,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 56,
+      "xy": [
+        412.0000000000004,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8312757201646703,
+      "phase_after": 0.8765432098766041,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 57,
+      "xy": [
+        410.1666666666671,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8765432098766041,
+      "phase_after": 0.9218106995885378,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 58,
+      "xy": [
+        408.33333333333377,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9218106995885378,
+      "phase_after": 0.9670781893004715,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 59,
+      "xy": [
+        406.50000000000045,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9670781893004715,
+      "phase_after": 0.012345679012405242,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 60,
+      "xy": [
+        404.66666666666714,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.012345679012405242,
+      "phase_after": 0.05761316872433893,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 61,
+      "xy": [
+        402.8333333333338,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.05761316872433893,
+      "phase_after": 0.10288065843627262,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 62,
+      "xy": [
+        401.0000000000005,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.10288065843627262,
+      "phase_after": 0.14814814814820632,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 63,
+      "xy": [
+        399.1666666666672,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.14814814814820632,
+      "phase_after": 0.19341563786014,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 64,
+      "xy": [
+        397.3333333333339,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.19341563786014,
+      "phase_after": 0.23868312757207366,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 65,
+      "xy": [
+        395.50000000000057,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.23868312757207366,
+      "phase_after": 0.28395061728400733,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 66,
+      "xy": [
+        393.66666666666725,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.28395061728400733,
+      "phase_after": 0.329218106995941,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 67,
+      "xy": [
+        391.83333333333394,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.329218106995941,
+      "phase_after": 0.3744855967078747,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 68,
+      "xy": [
+        390.0000000000006,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3744855967078747,
+      "phase_after": 0.41975308641980835,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 69,
+      "xy": [
+        388.1666666666673,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.41975308641980835,
+      "phase_after": 0.465020576131742,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 70,
+      "xy": [
+        386.333333333334,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.465020576131742,
+      "phase_after": 0.5102880658436757,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 71,
+      "xy": [
+        384.5000000000007,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.5102880658436757,
+      "phase_after": 0.5555555555556094,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 72,
+      "xy": [
+        383.583333333334,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5555555555556094,
+      "phase_after": 0.578189300411577,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 49,
+      "shot_count": 11
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 73,
+      "xy": [
+        382.6666666666673,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.578189300411577,
+      "phase_after": 0.6008230452675446,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 74,
+      "xy": [
+        381.7500000000006,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6008230452675446,
+      "phase_after": 0.6234567901235122,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 75,
+      "xy": [
+        380.83333333333394,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6234567901235122,
+      "phase_after": 0.6460905349794798,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 76,
+      "xy": [
+        379.91666666666725,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6460905349794798,
+      "phase_after": 0.6687242798354474,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 77,
+      "xy": [
+        379.00000000000057,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6687242798354474,
+      "phase_after": 0.6913580246914149,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 78,
+      "xy": [
+        377.16666666666725,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.6913580246914149,
+      "phase_after": 0.7366255144033487,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 79,
+      "xy": [
+        375.33333333333394,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.7366255144033487,
+      "phase_after": 0.7818930041152824,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 80,
+      "xy": [
+        373.5000000000006,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.7818930041152824,
+      "phase_after": 0.8271604938272161,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 81,
+      "xy": [
+        371.6666666666673,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8271604938272161,
+      "phase_after": 0.8724279835391499,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 82,
+      "xy": [
+        369.833333333334,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8724279835391499,
+      "phase_after": 0.9176954732510836,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 83,
+      "xy": [
+        368.0000000000007,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9176954732510836,
+      "phase_after": 0.9629629629630173,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 84,
+      "xy": [
+        366.16666666666737,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9629629629630173,
+      "phase_after": 0.008230452674951039,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 85,
+      "xy": [
+        364.33333333333405,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.008230452674951039,
+      "phase_after": 0.053497942386884725,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 86,
+      "xy": [
+        362.50000000000074,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.053497942386884725,
+      "phase_after": 0.09876543209881841,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 87,
+      "xy": [
+        360.6666666666674,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.09876543209881841,
+      "phase_after": 0.1440329218107521,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 88,
+      "xy": [
+        358.8333333333341,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.1440329218107521,
+      "phase_after": 0.18930041152268579,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 89,
+      "xy": [
+        357.0000000000008,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.18930041152268579,
+      "phase_after": 0.23456790123461946,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 90,
+      "xy": [
+        355.1666666666675,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.23456790123461946,
+      "phase_after": 0.27983539094655313,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 91,
+      "xy": [
+        353.33333333333417,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.27983539094655313,
+      "phase_after": 0.3251028806584868,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 92,
+      "xy": [
+        351.50000000000085,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3251028806584868,
+      "phase_after": 0.3703703703704205,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 93,
+      "xy": [
+        349.66666666666754,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3703703703704205,
+      "phase_after": 0.41563786008235415,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 94,
+      "xy": [
+        347.8333333333342,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.41563786008235415,
+      "phase_after": 0.4609053497942878,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 95,
+      "xy": [
+        346.0000000000009,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.4609053497942878,
+      "phase_after": 0.5061728395062215,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 96,
+      "xy": [
+        345.0833333333342,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5061728395062215,
+      "phase_after": 0.5288065843621891,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 48,
+      "shot_count": 12
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 97,
+      "xy": [
+        344.16666666666754,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5288065843621891,
+      "phase_after": 0.5514403292181567,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 98,
+      "xy": [
+        343.25000000000085,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5514403292181567,
+      "phase_after": 0.5740740740741243,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 99,
+      "xy": [
+        342.33333333333417,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5740740740741243,
+      "phase_after": 0.5967078189300918,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 100,
+      "xy": [
+        341.4166666666675,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5967078189300918,
+      "phase_after": 0.6193415637860594,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 101,
+      "xy": [
+        340.5000000000008,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.6193415637860594,
+      "phase_after": 0.641975308642027,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 102,
+      "xy": [
+        338.6666666666675,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.641975308642027,
+      "phase_after": 0.6872427983539607,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 103,
+      "xy": [
+        336.83333333333417,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.6872427983539607,
+      "phase_after": 0.7325102880658945,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 104,
+      "xy": [
+        335.00000000000085,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.7325102880658945,
+      "phase_after": 0.7777777777778282,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 105,
+      "xy": [
+        333.16666666666754,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.7777777777778282,
+      "phase_after": 0.8230452674897619,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 106,
+      "xy": [
+        331.3333333333342,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8230452674897619,
+      "phase_after": 0.8683127572016957,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 107,
+      "xy": [
+        329.5000000000009,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8683127572016957,
+      "phase_after": 0.9135802469136294,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 108,
+      "xy": [
+        327.6666666666676,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9135802469136294,
+      "phase_after": 0.9588477366255631,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 109,
+      "xy": [
+        325.8333333333343,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9588477366255631,
+      "phase_after": 0.004115226337496836,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 110,
+      "xy": [
+        324.00000000000097,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.004115226337496836,
+      "phase_after": 0.04938271604943052,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 111,
+      "xy": [
+        322.16666666666765,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.04938271604943052,
+      "phase_after": 0.09465020576136421,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 112,
+      "xy": [
+        320.33333333333434,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.09465020576136421,
+      "phase_after": 0.1399176954732979,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 113,
+      "xy": [
+        318.500000000001,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.1399176954732979,
+      "phase_after": 0.18518518518523158,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 114,
+      "xy": [
+        316.6666666666677,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.18518518518523158,
+      "phase_after": 0.23045267489716525,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 115,
+      "xy": [
+        314.8333333333344,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.23045267489716525,
+      "phase_after": 0.27572016460909893,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 116,
+      "xy": [
+        313.0000000000011,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.27572016460909893,
+      "phase_after": 0.3209876543210326,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 117,
+      "xy": [
+        311.16666666666777,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3209876543210326,
+      "phase_after": 0.3662551440329663,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 118,
+      "xy": [
+        309.33333333333445,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3662551440329663,
+      "phase_after": 0.41152263374489995,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 119,
+      "xy": [
+        307.50000000000114,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.41152263374489995,
+      "phase_after": 0.4567901234568336,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 120,
+      "xy": [
+        306.58333333333445,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.4567901234568336,
+      "phase_after": 0.47942386831280115,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 47,
+      "shot_count": 13
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 121,
+      "xy": [
+        305.66666666666777,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.47942386831280115,
+      "phase_after": 0.5020576131687687,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 122,
+      "xy": [
+        304.7500000000011,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5020576131687687,
+      "phase_after": 0.5246913580247363,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 123,
+      "xy": [
+        303.8333333333344,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5246913580247363,
+      "phase_after": 0.5473251028807039,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 124,
+      "xy": [
+        302.9166666666677,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5473251028807039,
+      "phase_after": 0.5699588477366715,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 125,
+      "xy": [
+        302.000000000001,
+        560.0
+      ],
+      "delta": [
+        -0.9166666666666856,
+        0.0
+      ],
+      "phase_before": 0.5699588477366715,
+      "phase_after": 0.5925925925926391,
+      "display": [
+        "left",
+        "walk",
+        4
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 126,
+      "xy": [
+        300.1666666666677,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.5925925925926391,
+      "phase_after": 0.6378600823045728,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 127,
+      "xy": [
+        298.3333333333344,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.6378600823045728,
+      "phase_after": 0.6831275720165065,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 128,
+      "xy": [
+        296.5000000000011,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.6831275720165065,
+      "phase_after": 0.7283950617284403,
+      "display": [
+        "left",
+        "walk",
+        5
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 129,
+      "xy": [
+        294.66666666666777,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.7283950617284403,
+      "phase_after": 0.773662551440374,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 130,
+      "xy": [
+        292.83333333333445,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.773662551440374,
+      "phase_after": 0.8189300411523077,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 131,
+      "xy": [
+        291.00000000000114,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8189300411523077,
+      "phase_after": 0.8641975308642414,
+      "display": [
+        "left",
+        "walk",
+        6
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 132,
+      "xy": [
+        289.1666666666678,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.8641975308642414,
+      "phase_after": 0.9094650205761752,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 133,
+      "xy": [
+        287.3333333333345,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9094650205761752,
+      "phase_after": 0.9547325102881089,
+      "display": [
+        "left",
+        "walk",
+        7
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 134,
+      "xy": [
+        285.5000000000012,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.9547325102881089,
+      "phase_after": 4.263256414560601e-14,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 135,
+      "xy": [
+        283.6666666666679,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 4.263256414560601e-14,
+      "phase_after": 0.04526748971197632,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 136,
+      "xy": [
+        281.83333333333456,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.04526748971197632,
+      "phase_after": 0.09053497942391,
+      "display": [
+        "left",
+        "walk",
+        0
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 137,
+      "xy": [
+        280.00000000000125,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.09053497942391,
+      "phase_after": 0.1358024691358437,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 138,
+      "xy": [
+        278.16666666666794,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.1358024691358437,
+      "phase_after": 0.18106995884777738,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 139,
+      "xy": [
+        276.3333333333346,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.18106995884777738,
+      "phase_after": 0.22633744855971105,
+      "display": [
+        "left",
+        "walk",
+        1
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 140,
+      "xy": [
+        274.5000000000013,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.22633744855971105,
+      "phase_after": 0.2716049382716447,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 141,
+      "xy": [
+        272.666666666668,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.2716049382716447,
+      "phase_after": 0.3168724279835784,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 142,
+      "xy": [
+        270.8333333333347,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.3168724279835784,
+      "phase_after": 0.36213991769551207,
+      "display": [
+        "left",
+        "walk",
+        2
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    },
+    {
+      "side": -1,
+      "mode": "move_fire",
+      "frame": 143,
+      "xy": [
+        269.00000000000136,
+        560.0
+      ],
+      "delta": [
+        -1.8333333333333144,
+        0.0
+      ],
+      "phase_before": 0.36213991769551207,
+      "phase_after": 0.40740740740744574,
+      "display": [
+        "left",
+        "walk",
+        3
+      ],
+      "ammo": 46,
+      "shot_count": 14
+    }
+  ],
+  "muzzle_points_right_canvas": {
+    "aim_0": [
+      67.0,
+      27.5
+    ],
+    "walk_0": [
+      67.0,
+      31.0
+    ],
+    "walk_1": [
+      67.0,
+      30.0
+    ],
+    "walk_2": [
+      67.0,
+      30.0
+    ],
+    "walk_3": [
+      67.0,
+      30.0
+    ],
+    "walk_4": [
+      67.0,
+      30.0
+    ],
+    "walk_5": [
+      67.0,
+      30.0
+    ],
+    "walk_6": [
+      67.0,
+      30.0
+    ],
+    "walk_7": [
+      67.0,
+      31.0
+    ],
+    "fire_0": [
+      67.0,
+      27.5
+    ],
+    "fire_1": [
+      65.0,
+      28.0
+    ],
+    "fire_2": [
+      67.0,
+      27.5
+    ]
+  },
+  "display_scale_world": 0.9319029850746269,
+  "stride_world": {
+    "walk": 40.5,
+    "aim_walk": 40.5
+  },
+  "limits": [
+    "Existing pistol combat rules retained; this is rifle art integration.",
+    "Moving fire uses uninterrupted approved walk plus real flash/casing/bullet, without separate recoil sprite.",
+    "Foot contact/slip and existing peak art differences need user gameplay judgment.",
+    "Up/down/reload/roll/hurt/death art not newly made; old hurt/death fallback retained.",
+    "Automated SDL key states and actual click/update path, not human play approval."
+  ]
+}

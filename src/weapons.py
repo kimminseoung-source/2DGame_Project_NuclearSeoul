@@ -145,6 +145,17 @@ WEAPONS = {
         "good": "멀리서 한 방", "bad": "소리가 모두를 부름·탄 적음",
     },
 }
+# 2026-12-01 [확정] 주무기 = 라이플, Q로 라이플 → 권총 → 칼. 라이플은 권총과 다른 자기 표를 쓴다
+# (총 카드·탄 바꾸기는 growth.py가 "지금 든 총"의 표에 덧씌운다). 아래 숫자는 [시험] 첫 값:
+# 권총보다 탄창 크고(20)·멀리(800)·몸통 3발·더 시끄럽고·장전이 길다. 그림 총구는 rifle_look.py가 그림에서 읽는다.
+import copy as _copy
+WEAPONS["rifle"] = _copy.deepcopy(WEAPONS["pistol"])
+WEAPONS["rifle"].update({"name": "라이플", "cooldown": 0.16, "good": "멀리·많이", "bad": "아주 시끄러움·장전 김"})
+WEAPONS["rifle"]["shot"].update({
+    "range": 800.0, "noise": 500, "noise_far": 950, "start": 20, "rounds": 10, "torso_hits": 3,
+    "mag": 20, "reload": 1.8, "muzzles": (), "spread_hip": 7.0, "spread_aim": 2.0})
+# Q 순서(2026-12-01 사용자 "q로 칼, 권총, 라이플 바꿀수있게")
+CYCLE = ("rifle", "pistol", "machete")
 # Reach follows the drawn weapon (2026-11-16 "보이는 칼의 길이에 비해 공격 범위가 너무 길다"): the
 # blade's tip at the hit = how far the hand is out in that style's hit frame (measured on the hero
 # sheets' hand lines, blade.json) + the weapon's own length (its sprite, in world units: dot px x
@@ -178,10 +189,11 @@ for _w in WEAPONS.values():
 # Arcs are narrow (2026-11-16 "공격 범위가 너무 넓어, 세로로 말고 가로로"): a blow covers a long,
 # thin strip toward the aim, its end a short arc; the bat is still the widest, the knife the narrowest.
 DEFAULT = "machete"
-MAIN_GUN = "pistol"           # the gun the hero starts with (2026-11-30: a rifle later - change it here)
+MAIN_GUN = "rifle"            # the gun the hero starts with (2026-12-01 라이플로 교체, 권총은 가방에)
 # Carried weapons are bag items "w:<key>" that take cells on the bag's sheet (2026-11-16 "무기를
 # 인벤토리나 어디를 통해서 바꿀 수 있게"); the weapon in hand takes none. They lie flat, wide and low.
-SHAPE = {"knife": (2, 1), "machete": (4, 1), "bat": (3, 2), "pipe": (3, 2), "axe": (4, 2), "pistol": (2, 1)}
+SHAPE = {"knife": (2, 1), "machete": (4, 1), "bat": (3, 2), "pipe": (3, 2), "axe": (4, 2), "pistol": (2, 1),
+         "rifle": (4, 1)}
 STYLE_TEXT = {"chop": "내려치기 · 바닥에 기는 놈에게도 닿는다", "stab": "찌르기 · 빠르고 짧다",
               "swingh": "가로 휘두르기 · 넓고 밀어낸다"}
 

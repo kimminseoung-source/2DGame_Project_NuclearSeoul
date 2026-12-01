@@ -37,6 +37,7 @@ def grab():
 
 def child(mode):
     sys.path.insert(0, str(ROOT / "src"))
+    import weapons; weapons.MAIN_GUN = "pistol"   # 2026-12-01: 권총 기준 점검(기본 게임은 라이플, check_weapon_swap)
     import pico2d
     import sdl2
     from pico2d import pico2d as p2

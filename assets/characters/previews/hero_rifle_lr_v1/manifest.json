@@ -1,0 +1,97 @@
+{
+  "status": "user-approved motion exported to left/right; game integration pending",
+  "cell": [
+    96,
+    96
+  ],
+  "layout": "strips left-to-right chronological; filenames start00",
+  "left_method": "exact horizontal pixel mirror; left shoulder accepted by user2026-12-01",
+  "states": {
+    "aim": {
+      "count": 1,
+      "right": [
+        "right/aim/00.png"
+      ],
+      "left": [
+        "left/aim/00.png"
+      ],
+      "duration_ms": [
+        500
+      ],
+      "timing_status": "reference preview timing"
+    },
+    "walk": {
+      "count": 8,
+      "right": [
+        "right/walk/00.png",
+        "right/walk/01.png",
+        "right/walk/02.png",
+        "right/walk/03.png",
+        "right/walk/04.png",
+        "right/walk/05.png",
+        "right/walk/06.png",
+        "right/walk/07.png"
+      ],
+      "left": [
+        "left/walk/00.png",
+        "left/walk/01.png",
+        "left/walk/02.png",
+        "left/walk/03.png",
+        "left/walk/04.png",
+        "left/walk/05.png",
+        "left/walk/06.png",
+        "left/walk/07.png"
+      ],
+      "duration_ms": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ],
+      "timing_status": "reference preview timing"
+    },
+    "fire": {
+      "count": 3,
+      "right": [
+        "right/fire/00.png",
+        "right/fire/01.png",
+        "right/fire/02.png"
+      ],
+      "left": [
+        "left/fire/00.png",
+        "left/fire/01.png",
+        "left/fire/02.png"
+      ],
+      "duration_ms": [
+        220,
+        70,
+        320
+      ],
+      "timing_status": "trial; game weapon rate must be handled separately"
+    }
+  },
+  "source_sha256": {
+    "assets\\characters\\previews\\hero_rifle_mocap_reference_v1\\redraw\\aim_96.png": "d3f6ebec89002fc16f1fbba946b37b1df920251c1125ac0a2cf3310989a73454",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\walk\\00.png": "26616aa05930b0798dd3c19e3166c6c8c9118dc616b257a7077e59d96d9a8799",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\walk\\01.png": "ce2cc47781f9d1f0e8e33b3ce93e8d05859ec22e10155d135a19dffeaec14818",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\walk\\02.png": "c094599ef208f975ae5d0444a34609075e6ccaa3ee66812a4aac780e2cdd51d8",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\walk\\03.png": "798deddf6ceb299a6458f9a1797345bda3711dfa52706274d07c1a37c8a93e00",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\walk\\04.png": "b137c1f940583d152871e0f45a3fb7e1ea0da1c829b3a142beb0b967b141be56",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\walk\\05.png": "0b68864aef423168be2145cabb7ff59b23c86d7a54615239e4a900fba5be69b9",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\walk\\06.png": "d6d048cea044c49670b791dca3f61d53517f62ad81406c1174a019b0cb827555",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\walk\\07.png": "68be15ce6645d598bd744de50904d8dfd4de1a2423120b291177eb3fad9bd342",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\fire_v2\\00.png": "d3f6ebec89002fc16f1fbba946b37b1df920251c1125ac0a2cf3310989a73454",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\fire_v2\\01.png": "207913eec2ecc88f7662c0e27e9653d6bbdd62ed64a07473b07cb3a4de7064ab",
+    "assets\\characters\\previews\\hero_rifle_mocap_motion_v1\\redraw\\fire_v2\\02.png": "d3f6ebec89002fc16f1fbba946b37b1df920251c1125ac0a2cf3310989a73454"
+  },
+  "limits": [
+    "No up/down, moving-fire-specific recoil, reload, hurt or death art in this pack.",
+    "Existing overlapped legs and small peak costume/weapon changes remain; no redraw performed.",
+    "In-place preview, not actual movement/foot-slip or input integration validation.",
+    "Muzzle positions and game pivot must be measured during Claude integration; no guessed coordinates provided."
+  ]
+}

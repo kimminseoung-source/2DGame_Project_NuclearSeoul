@@ -43,7 +43,7 @@ HOT = ui.HOT
 BLOOD = (184, 57, 44)
 
 GUIDE = (("move", "WASD 이동"), ("attack", "클릭 쏘기"), ("aim", "우클릭 정밀 조준"), ("reload", "R 장전"),
-         ("swap", "Q 칼"), ("rounds", "E 탄"), ("use", "F 상호작용"), ("roll", "Space 구르기"))
+         ("swap", "Q 무기 바꾸기"), ("rounds", "E 탄"), ("use", "F 상호작용"), ("roll", "Space 구르기"))
 GUIDE_KEYS = {sdl2.SDLK_w: "move", sdl2.SDLK_a: "move", sdl2.SDLK_s: "move", sdl2.SDLK_d: "move",
               sdl2.SDLK_r: "reload", sdl2.SDLK_q: "swap", sdl2.SDLK_e: "rounds", sdl2.SDLK_f: "use",
               sdl2.SDLK_SPACE: "roll"}
