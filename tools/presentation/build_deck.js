@@ -41,20 +41,19 @@ s.addTable([[{ text: "키", options: { bold: true, color: BG, fill: { color: ACC
   ...rows.map(r => [cell(r[0], true), cell(r[1], false)])],
   { x: 5.4, y: 1.05, w: 4.1, colW: [1.6, 2.5], rowH: 0.4, fontFace: F, fontSize: 14, border: { type: "solid", pt: 1, color: BG }, valign: "middle" });
 
-// 3 Git 통계
+// 3 Git 통계 (git-audit-report.html 기준; 그래프는 보고서 "일별 커밋 추이" 캡처)
+const A = { first: "2026.11.03", days: "29일", total: "513", active: "26일", peak: "11.20 · 44회", avg: "17.7 / 19.7회" };
 s = pres.addSlide(); s.background = { color: BG };
 title(s, "Git 개발 통계");
-const st = [[S.first.replace(/-/g, "."), "시작일"], [S.days + "일", "개발 기간"], [String(S.commits), "총 커밋"]];
-st.forEach((v, i) => { const x = 0.5 + i * 3.07; card(s, x, 1.05, 2.86, 1.25);
-  T(s, v[0], { x, y: 1.12, w: 2.86, h: 0.75, fontSize: 36, bold: true, color: ACC, align: "center" });
-  T(s, v[1], { x, y: 1.85, w: 2.86, h: 0.38, fontSize: 16, align: "center" }); });
-card(s, 0.5, 2.5, 9, 2.9);
-s.addChart(pres.charts.BAR, [{ name: "커밋", labels: S.labels, values: S.values }], { x: 0.6, y: 2.55, w: 8.8, h: 2.8,
-  barDir: "col", chartColors: [ACC], showTitle: true, title: "일별 커밋 수", titleColor: TXT, titleFontSize: 14, titleFontFace: "+mn-lt",
-  catAxisLabelColor: TXT, valAxisLabelColor: TXT, catAxisLabelFontSize: 10, valAxisLabelFontSize: 11,
-  catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", valGridLine: { color: "3A434E", size: 0.5 }, catGridLine: { style: "none" },
-  showLegend: false, catAxisLabelFrequency: 2 });
-s.addNotes("[임시: audit 보고서로 교체] git log 기준 " + S.first + "~" + S.last + ", 커밋 " + S.commits + "개. tools/presentation/git_stats_chart.py로 생성.");
+const st = [[A.first, "시작일"], [A.days, "개발 기간"], [A.total, "총 커밋"], [A.active, "활동일"]];
+st.forEach((v, i) => { const x = 0.5 + i * 2.3; card(s, x, 1.05, 2.1, 1.1);
+  T(s, v[0], { x, y: 1.1, w: 2.1, h: 0.62, fontSize: 28, bold: true, color: ACC, align: "center" });
+  T(s, v[1], { x, y: 1.72, w: 2.1, h: 0.34, fontSize: 15, align: "center" }); });
+T(s, [{ text: "가장 활발한 날 ", options: { color: MUT } }, { text: A.peak, options: { bold: true, color: ACC } },
+  { text: "     하루 평균(전체/활동일) ", options: { color: MUT } }, { text: A.avg, options: { bold: true, color: ACC } }],
+  { x: 0.5, y: 2.28, w: 9, h: 0.4, fontSize: 16 });
+s.addImage({ path: path.join(ROOT, "docs/presentation/img/audit_daily_chart.png"), x: 2.66, y: 2.8, w: 4.68, h: 2.6 });
+s.addNotes("출처: git-audit-report.html (audit.py, 기준일 2026-12-01)");
 
 // 4 시연
 s = pres.addSlide(); s.background = { color: BG };
