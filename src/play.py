@@ -959,7 +959,7 @@ class Game:
                     damage = weapons.roll_damage(weapon, part)
                     if shot and part == "torso" and shot.get("torso_hits"):    # B안: always 4 to the body
                         hits = (hero.slash.get("pierce_hits") if z in hero.slash.get("pierce", ()) else None)
-                        damage = getattr(z, "full_health", z.health) / (hits or hero.slash.get("torso_hits") or shot["torso_hits"])
+                        damage = getattr(z, "full_health", z.health) / (hits or hero.slash.get("torso_hits") or shot["torso_hits"]) + 1e-6   # N hits must kill (8/6 float leftovers)
                     part = "torso" if part == "ground" else part
                     was_crawling = z.prone
                     push = weapon["push"]
