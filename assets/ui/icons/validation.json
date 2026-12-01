@@ -1,0 +1,374 @@
+{
+  "files": 24,
+  "correct_size": 24,
+  "partial_alpha_pixels": 0,
+  "outside_palette_colors": [],
+  "opaque_pure_black_pixels": 0,
+  "opaque_pure_white_pixels": 0,
+  "all_pure_black_rgb_pixels": 0,
+  "all_pure_white_rgb_pixels": 0,
+  "silhouette_equal_pairs_11": [],
+  "normalized_silhouette_equal_pairs_11": [],
+  "items": [
+    {
+      "file": "11/muzzle_suppressor.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 58,
+      "colors": 6,
+      "bbox": [
+        0,
+        2,
+        10,
+        8
+      ]
+    },
+    {
+      "file": "11/muzzle_long_barrel.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 53,
+      "colors": 5,
+      "bbox": [
+        1,
+        0,
+        11,
+        8
+      ]
+    },
+    {
+      "file": "11/mag_extended.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 66,
+      "colors": 5,
+      "bbox": [
+        2,
+        0,
+        9,
+        11
+      ]
+    },
+    {
+      "file": "11/mag_tactical.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 69,
+      "colors": 6,
+      "bbox": [
+        1,
+        0,
+        11,
+        11
+      ]
+    },
+    {
+      "file": "11/mag_taped.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 87,
+      "colors": 7,
+      "bbox": [
+        1,
+        0,
+        10,
+        11
+      ]
+    },
+    {
+      "file": "11/sight_laser.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 62,
+      "colors": 6,
+      "bbox": [
+        1,
+        2,
+        11,
+        10
+      ]
+    },
+    {
+      "file": "11/sight_reflex.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 88,
+      "colors": 6,
+      "bbox": [
+        1,
+        0,
+        10,
+        10
+      ]
+    },
+    {
+      "file": "11/trigger_auto.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 78,
+      "colors": 5,
+      "bbox": [
+        1,
+        0,
+        10,
+        11
+      ]
+    },
+    {
+      "file": "11/trigger_burst.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 86,
+      "colors": 6,
+      "bbox": [
+        1,
+        0,
+        10,
+        11
+      ]
+    },
+    {
+      "file": "11/ammo_normal.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 59,
+      "colors": 4,
+      "bbox": [
+        2,
+        0,
+        9,
+        11
+      ]
+    },
+    {
+      "file": "11/ammo_hollow.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 69,
+      "colors": 4,
+      "bbox": [
+        2,
+        0,
+        9,
+        11
+      ]
+    },
+    {
+      "file": "11/ammo_ap.png",
+      "size": [
+        11,
+        11
+      ],
+      "opaque_pixels": 63,
+      "colors": 8,
+      "bbox": [
+        2,
+        0,
+        9,
+        11
+      ]
+    },
+    {
+      "file": "24/muzzle_suppressor.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 240,
+      "colors": 9,
+      "bbox": [
+        2,
+        6,
+        23,
+        18
+      ]
+    },
+    {
+      "file": "24/muzzle_long_barrel.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 161,
+      "colors": 7,
+      "bbox": [
+        2,
+        5,
+        23,
+        17
+      ]
+    },
+    {
+      "file": "24/mag_extended.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 230,
+      "colors": 7,
+      "bbox": [
+        5,
+        2,
+        17,
+        23
+      ]
+    },
+    {
+      "file": "24/mag_tactical.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 218,
+      "colors": 8,
+      "bbox": [
+        2,
+        3,
+        23,
+        23
+      ]
+    },
+    {
+      "file": "24/mag_taped.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 342,
+      "colors": 8,
+      "bbox": [
+        3,
+        2,
+        21,
+        23
+      ]
+    },
+    {
+      "file": "24/sight_laser.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 241,
+      "colors": 8,
+      "bbox": [
+        3,
+        5,
+        23,
+        20
+      ]
+    },
+    {
+      "file": "24/sight_reflex.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 274,
+      "colors": 7,
+      "bbox": [
+        3,
+        2,
+        22,
+        22
+      ]
+    },
+    {
+      "file": "24/trigger_auto.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 285,
+      "colors": 6,
+      "bbox": [
+        3,
+        2,
+        21,
+        22
+      ]
+    },
+    {
+      "file": "24/trigger_burst.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 316,
+      "colors": 7,
+      "bbox": [
+        3,
+        2,
+        21,
+        23
+      ]
+    },
+    {
+      "file": "24/ammo_normal.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 189,
+      "colors": 5,
+      "bbox": [
+        6,
+        2,
+        17,
+        23
+      ]
+    },
+    {
+      "file": "24/ammo_hollow.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 214,
+      "colors": 5,
+      "bbox": [
+        5,
+        3,
+        18,
+        23
+      ]
+    },
+    {
+      "file": "24/ammo_ap.png",
+      "size": [
+        24,
+        24
+      ],
+      "opaque_pixels": 204,
+      "colors": 9,
+      "bbox": [
+        5,
+        1,
+        18,
+        23
+      ]
+    }
+  ]
+}

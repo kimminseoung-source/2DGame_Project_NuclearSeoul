@@ -1,0 +1,16 @@
+﻿{
+    "decoder":  "System.Drawing.Bitmap",
+    "files":  24,
+    "correct_size":  24,
+    "partial_alpha_pixels":  0,
+    "outside_palette_colors":  [
+
+                               ],
+    "pure_black_rgb_pixels":  0,
+    "pure_white_rgb_pixels":  0,
+    "unique_silhouettes_11":  12,
+    "silhouette_pairs_checked":  66,
+    "duplicate_silhouette_pairs":  [
+
+                                   ]
+}
