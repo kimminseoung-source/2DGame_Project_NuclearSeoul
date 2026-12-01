@@ -56,6 +56,9 @@
 - [확정] 좀비 단단함 B안(사용자 "b안이 좋아보이네", 11-28): 권총 허리·조준 모두 몸통 4발, 머리 1발. 칼·근접은 그대로.
 
 ## 진행 중
+- 끝남 · 2026-12-01 Claude 3차 발표자료: `docs/presentation/3차발표_부산까지.pptx`/`.pdf` 4쪽(표지·게임 소개(숨긴창 무음 캡처 `docs/planning/ammo_ui_normal.png`+조작표, 구르기=Space)·Git 통계(git log 임시: 11-03~12-01 29일, 커밋 510, 일별 막대 PPT 기본 차트)·시연 영상 자리). 다시 만들기: `python tools/presentation/git_stats_chart.py` → `node tools/presentation/build_deck.js`(pptxgenjs 필요). 서브에이전트 그림 검수: 슬라이드2 표 잘림·줄바꿈 고침. 남은 일: audit 보고서 숫자로 교체(메모 "[임시]"), 학번·이름, 시연 영상 삽입.
+
+- Claude · 2026-12-01 3차 발표 영상 준비: 대본 `docs/presentation/3차_영상대본.md`, 시연 모드 `src/demo_mode.py`(`BUSAN_DEMO=1`, 기본 꺼짐)·`tools/시연모드_플레이.cmd`·`tools/checks/check_demo_mode.py`. 라이플 통합 세션의 `src/pistol_hero.py`·`weapons.py`·`screens.py` 커밋 후에만 코드 수정.
 
 - 끝남 · 2026-12-01 좌우기본전투 전용게임연결: `tools/run_rifle_lr_game.cmd`(실제게임실행)/`.py`에서 조준정지·제자리반동사격·걷기유지이동사격 연결. 실제update/click/fire/draw 자동입력검증=좌우14발중이동12발, 양방향이동사격all8보행키/정지복귀, 새섬광·탄의총구좌표14/14일치. 정상성장켜진press/release+D도이동4발통과. 숨긴창/무음검사, srcSHA보존. 그림 `hero_rifle_lr_v1/game_check/gameplay.gif`, validation/normal_input_smoke/1280PNG. 독립GPT코드·캡처검수=큰차단오류없음(사용자/Claude검수아님). 기본src실행교체/무기수치변경없음: 라이플그림+기존권총규칙. 남은일=사용자실제플레이평가·Claude기본경로통합, 기존발겹침/peak외형차/위상경계약1px총구차. 다음첫단계=위cmd로플레이하며방향전환/이동사격감각확인. 실패=없음, 추가설치없음. 고치던파일=새runner2개·패키지README·계획 `2026-12-01_라이플_좌우_게임연결.md`·작업판, src/커밋/푸시미변경. 후속수정은새대화.
 
