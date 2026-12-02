@@ -25,7 +25,7 @@ from settings import ROOT
 SOUNDS = ROOT / "assets" / "sounds"
 HEAR_RANGE = 420           # px: beyond this an effect at a position is silent
 MASTER = 0.8
-VOL = {"all": 1.0, "sfx": 1.0, "music": 1.0}   # 일시정지 > 설정 소리 크기 3줄 (2026-12-01, 0..1)
+VOL = {"all": 0.9, "sfx": 1.0, "music": 1.0}   # 일시정지 > 설정 소리 크기 3줄 (2026-12-01, 0..1). 전체 0.9: 사용자 2026-12-02 "내 목소리가 묻힘 … 90으로"
 
 
 def gain(kind):
