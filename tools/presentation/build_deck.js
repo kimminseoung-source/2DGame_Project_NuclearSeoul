@@ -3,7 +3,7 @@ const path = require("path"), fs = require("fs");
 const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("C:/Users/doboh/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/local-agent-mode-sessions/skills-plugin/fca1c069-549d-4629-8d82-ac1affb9a40c/7b904404-0da0-403b-8ea7-88d501914e45/skills/pptx/scripts/apply_theme.js");
 const ROOT = path.resolve(__dirname, "../..");
-const OUT = path.join(ROOT, "docs/presentation/3차발표_부산까지.pptx");
+const OUT = process.env.DECK_OUT || path.join(ROOT, "docs/presentation/3차발표_부산까지.pptx");
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/presentation/git_stats.json")));
 const BG = "1B2026", CARD = "262D35", ACC = "F2B544", TXT = "E6E0D2", MUT = "A9B1BA", F = "Malgun Gothic";
 const THEME = { name: "Busan", headFontFace: F, bodyFontFace: F, colors: { dk1: BG, lt1: TXT, dk2: CARD, lt2: MUT,
@@ -41,19 +41,26 @@ s.addTable([[{ text: "키", options: { bold: true, color: BG, fill: { color: ACC
   ...rows.map(r => [cell(r[0], true), cell(r[1], false)])],
   { x: 5.4, y: 1.05, w: 4.1, colW: [1.6, 2.5], rowH: 0.4, fontFace: F, fontSize: 14, border: { type: "solid", pt: 1, color: BG }, valign: "middle" });
 
-// 3 Git 통계 (git-audit-report.html 기준; 그래프는 보고서 "일별 커밋 추이" 캡처)
-const A = { first: "2026.11.03", days: "29일", total: "513", active: "26일", peak: "11.20 · 44회", avg: "17.7 / 19.7회" };
+// 3 Git 통계 (git-audit-report.html 값 → git_stats.json, 일별 막대는 PPT 기본 차트)
+const f1 = v => (Math.round(v * 10) / 10).toString();
+const A = { first: S.first.replace(/-/g, "."), days: S.days + "일", total: String(S.commits), active: S.active_days + "일",
+  peak: S.peak_date.slice(5).replace("-", ".") + " · " + S.peak_count + "회", avg: f1(S.daily_average) + " / " + f1(S.active_average) + "회" };
 s = pres.addSlide(); s.background = { color: BG };
 title(s, "Git 개발 통계");
-const st = [[A.first, "시작일"], [A.days, "개발 기간"], [A.total, "총 커밋"], [A.active, "활동일"]];
+const st = [[A.first, "첫 커밋"], [A.days, "개발 기간"], [A.total, "총 커밋"], [A.active, "활동일"]];
 st.forEach((v, i) => { const x = 0.5 + i * 2.3; card(s, x, 1.05, 2.1, 1.1);
   T(s, v[0], { x, y: 1.1, w: 2.1, h: 0.62, fontSize: 28, bold: true, color: ACC, align: "center" });
   T(s, v[1], { x, y: 1.72, w: 2.1, h: 0.34, fontSize: 15, align: "center" }); });
 T(s, [{ text: "가장 활발한 날 ", options: { color: MUT } }, { text: A.peak, options: { bold: true, color: ACC } },
   { text: "     하루 평균(전체/활동일) ", options: { color: MUT } }, { text: A.avg, options: { bold: true, color: ACC } }],
   { x: 0.5, y: 2.28, w: 9, h: 0.4, fontSize: 16 });
-s.addImage({ path: path.join(ROOT, "docs/presentation/img/audit_daily_chart.png"), x: 2.66, y: 2.8, w: 4.68, h: 2.6 });
-s.addNotes("출처: git-audit-report.html (audit.py, 기준일 2026-12-01)");
+card(s, 0.5, 2.8, 9, 2.6);
+s.addChart(pres.charts.BAR, [{ name: "커밋", labels: S.labels, values: S.values }], { x: 0.55, y: 2.85, w: 8.9, h: 2.5,
+  barDir: "col", barGapWidthPct: 40, chartColors: [ACC], showTitle: false,
+  catAxisLabelColor: TXT, valAxisLabelColor: TXT, catAxisLabelFontSize: 18, valAxisLabelFontSize: 18, catAxisLabelRotate: 0, catAxisLabelFrequency: 1,
+  catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", valGridLine: { color: "3A434E", size: 0.5 }, catGridLine: { style: "none" },
+  valAxisMajorUnit: 20, showLegend: false });
+s.addNotes("일별 커밋 수 막대. 출처: git-audit-report.html (audit.py, 기준일 " + S.today + ")");
 
 // 4 시연
 s = pres.addSlide(); s.background = { color: BG };
