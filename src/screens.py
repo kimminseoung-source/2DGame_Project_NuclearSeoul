@@ -35,6 +35,7 @@ TITLE_BG = os.path.join(os.path.dirname(__file__), "..", "assets", "ui", "title_
 _title_bg = []
 RESULT_FADE = 1.4          # s: the screen goes red-dark after the death
 RESULT_LINE_GAP = 0.2      # s between the paper's lines
+FADE_HALF = 0.25           # s: scene change darkens this long, then brightens as long (2026-12-02)
 INTRO_TIME = 1.8           # s of "치직… 부산까지" before the game starts
 TAG_FADE = 0.15            # s: the tag fades once nothing is near
 GUIDE_TIME = 30.0          # s: the first-run key guide
@@ -128,6 +129,7 @@ class App:
         self.guide_used = set()
         self.runs = 1 if skip_title else 0
         self.quit = False
+        self.fade = None                       # [t, action to run at the dark middle]
         self.log = []                          # (clock, what) for the checks
 
     # ---- menus ----
@@ -193,10 +195,28 @@ class App:
             self.paused = False
         elif label == "처음으로":
             self.paused = False
-            self.new_run()
-            self.state = "title"
+            self.start_fade(self.to_title)
         elif label == "다시":
-            self.new_run()
+            self.start_fade(self.new_run)
+
+    def start_fade(self, action):
+        """Darken FADE_HALF s, run `action` in the dark, brighten FADE_HALF s. One at a time."""
+        if self.fade is None:
+            self.fade = [0.0, action]
+            self.log.append((self.clock, "fade"))
+
+    def to_title(self):
+        self.new_run()
+        self.state = "title"
+
+    def to_play(self):
+        self.state = "play"
+        self.new_run()
+
+    def fade_alpha(self):
+        if self.fade is None:
+            return 0.0
+        return max(0.0, 1 - abs(self.fade[0] - FADE_HALF) / FADE_HALF)
 
     def new_run(self):
         self.game.reset()
@@ -285,11 +305,17 @@ class App:
     def update(self, dt, keys):
         g = self.game
         self.clock += dt
+        if self.fade is not None:
+            self.fade[0] += dt
+            if self.fade[0] >= FADE_HALF and self.fade[1] is not None:
+                action, self.fade[1] = self.fade[1], None
+                action()
+            if self.fade[0] >= 2 * FADE_HALF:
+                self.fade = None
         if self.state == "intro":
             self.intro += dt
             if self.intro >= INTRO_TIME:
-                self.state = "play"
-                self.new_run()
+                self.start_fade(self.to_play)
             return
         if self.state != "play":
             return
@@ -393,7 +419,14 @@ class App:
         g = self.game
         if self.state in ("title", "intro"):
             self.draw_title()
-            return
+        else:
+            self.draw_game()
+        a = self.fade_alpha()
+        if a > 0:
+            px.rect(0, 0, 639, 359, (0, 0, 0, round(255 * a)))
+
+    def draw_game(self):
+        g = self.game
         g.draw()
         self.draw_tag()
         self.draw_guide()

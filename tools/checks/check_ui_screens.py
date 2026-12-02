@@ -62,7 +62,7 @@ def main():
     save("title")
     click("시작", app.title_boards())
     assert app.state == "intro", app.state
-    frames(int(screens.INTRO_TIME * 60) + 2)
+    frames(int((screens.INTRO_TIME + screens.FADE_HALF) * 60) + 10)
     assert app.state == "play", app.state
     out.append(f"title -> 시작 -> intro {screens.INTRO_TIME}s -> play OK")
     assert app.guide_on and len(app.guide_lines()) == len(screens.GUIDE)
@@ -182,12 +182,14 @@ def main():
     assert g.clock == c1, "world must wait under the paper"
     assert play.RESULT_SCREEN and g.hero.dead            # no auto restart
     click("다시", app.result_boards())
+    frames(int(screens.FADE_HALF * 60) + 4)                 # 장면 전환: the new run starts in the dark
     assert not g.hero.dead and app.result_shown is None and g.kills == 0 and g.shots_fired == 0
     assert not app.guide_on                              # second run: no key guide
     out.append("다시: new run, counts zeroed, no key guide on run 2")
     g.hero.dead = 0.001; g.death_time = 3
     frames(int(screens.RESULT_FADE * 60) + 30)
     click("처음으로", app.result_boards())
+    frames(int(screens.FADE_HALF * 60) + 4)
     assert app.state == "title"
     out.append("처음으로 -> title OK")
     pico2d.close_canvas()

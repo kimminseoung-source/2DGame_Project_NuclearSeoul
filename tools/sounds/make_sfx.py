@@ -156,6 +156,10 @@ RECIPES["sting_end"] = lambda: mix(layer(2.4, "sine", 220, 196, attack=0.05, gai
                                    layer(2.4, "sine", 330, 294, attack=0.08, gain=0.3),
                                    layer(2.4, "noise", 600, 200, attack=0.3, lowpass=0.03, gain=0.3, seed=62))
 
+# 알림 쪽지 "치직" 무전기 (2026-12-02 설계도 5-6): 0.3 s of band noise, then a short beep
+RECIPES["radio_chirp"] = lambda: mix(layer(0.30, "noise", 4200, 2600, attack=0.004, hold=0.12, lowpass=0.45, gain=0.55, seed=71),
+                                     [0.0] * int(RATE * 0.17) + layer(0.10, "square", 1320, 1320, attack=0.003, hold=0.05, lowpass=0.25, gain=0.45))
+
 if __name__ == "__main__":
     import sys
     wanted = set(sys.argv[1:])                 # names given: only those (the rest stay as they are)

@@ -22,6 +22,7 @@ from director import Director
 from daylight import Daylight
 import daylight as daylight_rules
 import mood_fx
+import notice
 import music
 import perf_hud
 import survivors
@@ -154,6 +155,7 @@ class Game:
 
     def reset(self):
         self.hero = Hero(self.hero_look)
+        self.notices = notice.Notices()   # 알림 쪽지 (notice.py): a new run starts with none
         self.projectiles = []       # optional ranged trial; default stages spawn none
         # a start marked "crawler" is one; the others crawl by chance (infected.CRAWLER_SHARE)
         self.zombies = [Zombie(self.zombie_look, s[0], s[1],
@@ -1133,6 +1135,7 @@ class Game:
         elif not hero.dead and self.director.update(world_dt, self):   # the director: is it time?
             if self.to_spawn > 0 and not self.dev.no_spawn:
                 self.spawn()
+        notice.update(self, world_dt)                    # 알림 쪽지: 무리·해 질 때 (notice.py)
         if not self.cleared and not defending and not self.trickle and self.to_spawn == 0 and all(not z.alive for z in self.zombies):
             self.cleared = True
             self.message = "구역 정리! R로 다시 해 보기"
@@ -1460,6 +1463,7 @@ class Game:
         else:
             hud.draw_stamina(self)
             hud.draw_hud(self)
+            notice.draw(self)                              # 알림 쪽지 (notice.py)
         if self.left:
             hud.draw_summary(self)
         if self.hero.dead > 0.4 and not RESULT_SCREEN:
