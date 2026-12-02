@@ -29,6 +29,10 @@ import supplies as supply_rules
 import ui
 from settings import DOT, HEIGHT
 
+DEATH_SLOW = 0.3          # 2026-12-02 죽을 때 슬로모션: game speed
+DEATH_SLOW_TIME = 0.5     # s (real) of slow motion after the death
+TITLE_BG = os.path.join(os.path.dirname(__file__), "..", "assets", "ui", "title_bg.png")
+_title_bg = []
 RESULT_FADE = 1.4          # s: the screen goes red-dark after the death
 RESULT_LINE_GAP = 0.2      # s between the paper's lines
 INTRO_TIME = 1.8           # s of "치직… 부산까지" before the game starts
@@ -298,7 +302,8 @@ class App:
             self.paper_at = self.clock
             self.log.append((self.clock, "result"))
         if self.world_runs():
-            g.update(dt, keys)
+            slow = self.result_at is not None and self.clock - self.result_at < DEATH_SLOW_TIME
+            g.update(dt * DEATH_SLOW if slow else dt, keys)
             if self.guide_on and not g.hero.dead:
                 self.guide_t += dt
                 if g.used & {"pick"}:
@@ -401,6 +406,7 @@ class App:
 
     def draw_title(self):
         px.rect(0, 0, 639, 359, (18, 20, 24))
+        draw_title_bg()                                # assets/ui/title_bg.png when it exists
         for i in range(0, 360, 4):                     # a faint ash grain, drifting down
             y = (i + int(self.clock * 12)) % 360
             px.rect((i * 53) % 640, y, (i * 53) % 640, y, (60, 62, 66))
@@ -471,3 +477,21 @@ class App:
             return 0
         since = self.clock - self.paper_at
         return sum(1 for i in range(len(self.result_shown)) if since >= 0.25 + RESULT_LINE_GAP * i)
+
+
+def title_bg():
+    """The drawn title background (GPT art), or None while assets/ui/title_bg.png is missing."""
+    if not _title_bg:
+        _title_bg.append(pico2d.load_image(TITLE_BG) if os.path.exists(TITLE_BG) else None)
+    return _title_bg[0]
+
+
+def draw_title_bg():
+    """Whole-number scale to fit 1280 x 720, centred. Returns the scale, 0 when there is none."""
+    img = title_bg()
+    if img is None:
+        return 0
+    from settings import WIDTH
+    k = max(1, min(WIDTH // img.w, HEIGHT // img.h))
+    img.draw(WIDTH / 2, HEIGHT / 2, img.w * k, img.h * k)
+    return k

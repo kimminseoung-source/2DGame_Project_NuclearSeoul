@@ -7,6 +7,8 @@ Each layer is one texture made once at a quarter of the screen size and stretche
 three texture copies."""
 import ctypes
 import math
+import random
+import time
 import sdl2
 from pico2d import pico2d as canvas
 from settings import WIDTH, HEIGHT, HERO_HP
@@ -22,7 +24,19 @@ LOWHP_FROM = 0.5            # red starts below this share of health, full at LOW
 LOWHP_FULL = 0.2
 STEP = 4                    # mask texel = STEP screen px (stretched, linear filtered)
 
+ASH_COUNT = 56             # 2026-12-02 재·먼지 날림: screen-space flakes (40~70)
+ASH_COLORS = ((140, 148, 155), (180, 184, 184))   # #8C949B, #B4B8B8
+ASH_ALPHA = (50, 95)
+ASH_FALL = (14, 30)         # px/s down
+ASH_DRIFT = 10              # px/s sideways (slanting)
+FLICKER_EVERY = (2.5, 6.0)  # s between night light flickers
+FLICKER_TIME = 0.14         # s a flicker lasts
+FLICKER_DARK = 70           # extra dark alpha at the flicker's deepest (full night)
+DEATH_RED_TIME = 0.5        # s: the edges turn fully red after the death (slow motion)
+
 _tex = {}
+_ash = []                   # [x, y, size, fall, phase, color index, alpha]
+_clock = {"last": None, "t": 0.0, "next_flick": 4.0, "flick": -1.0}
 
 
 def _make(name, w, h, rgb, alpha_of):
@@ -77,10 +91,56 @@ def lowhp_amount(hp):
     return max(0.0, min(1.0, (LOWHP_FROM - share) / (LOWHP_FROM - LOWHP_FULL)))
 
 
+def _ash_init():
+    rnd = random.Random(7)
+    for _ in range(ASH_COUNT):
+        _ash.append([rnd.uniform(0, WIDTH), rnd.uniform(0, HEIGHT), rnd.choice((2, 2, 3)),
+                     rnd.uniform(*ASH_FALL), rnd.uniform(0, 6.28), rnd.randrange(2), rnd.randint(*ASH_ALPHA)])
+
+
+def tick(dt):
+    """Move the ash and run the flicker clock (real time; game rules untouched)."""
+    if not _ash:
+        _ash_init()
+    c = _clock
+    c["t"] += dt
+    wind = math.sin(c["t"] * 0.7) * 6
+    for a in _ash:
+        a[0] = (a[0] + (ASH_DRIFT + wind + math.sin(c["t"] * 1.3 + a[4]) * 5) * dt) % WIDTH
+        a[1] += a[3] * dt
+        if a[1] > HEIGHT:
+            a[1] -= HEIGHT + 4
+    if c["t"] >= c["next_flick"]:
+        c["flick"] = c["t"]
+        c["next_flick"] = c["t"] + random.uniform(*FLICKER_EVERY)
+
+
+def flicker_amount():
+    """0..1: how deep the night light's dip is now (a short triangle)."""
+    since = _clock["t"] - _clock["flick"]
+    if _clock["flick"] < 0 or since > FLICKER_TIME:
+        return 0.0
+    return 1 - abs(since / FLICKER_TIME * 2 - 1)
+
+
+def draw_ash(ren):
+    sdl2.SDL_SetRenderDrawBlendMode(ren, sdl2.SDL_BLENDMODE_BLEND)
+    rect = sdl2.SDL_Rect()
+    for x, y, size, _, _, ci, alpha in _ash:
+        r, g, b = ASH_COLORS[ci]
+        sdl2.SDL_SetRenderDrawColor(ren, r, g, b, alpha)
+        rect.x, rect.y, rect.w, rect.h = int(x), int(y), size, size
+        sdl2.SDL_RenderFillRect(ren, rect)
+
+
 def draw(game):
     """Screen-space layers over the world, under the HUD."""
     tex = _textures()
     ren = canvas.renderer
+    now = time.perf_counter()
+    last = _clock["last"]
+    _clock["last"] = now
+    tick(0.0 if last is None else min(0.1, now - last))
     night = night_amount(game.daylight.light)
     if night > 0:
         hx = (game.hero.x - game.cam[0]) * WIDTH / game.view_w
@@ -88,9 +148,17 @@ def draw(game):
         sdl2.SDL_SetTextureAlphaMod(tex["night"], round(255 * night))
         sdl2.SDL_RenderCopy(ren, tex["night"], None,
                             sdl2.SDL_Rect(round(hx - WIDTH), round(hy - HEIGHT), 2 * WIDTH, 2 * HEIGHT))
+        f = flicker_amount()
+        if f > 0:                                  # the light dips for a blink
+            sdl2.SDL_SetRenderDrawBlendMode(ren, sdl2.SDL_BLENDMODE_BLEND)
+            sdl2.SDL_SetRenderDrawColor(ren, 0, 0, 0, round(FLICKER_DARK * night * f))
+            sdl2.SDL_RenderFillRect(ren, None)
+    draw_ash(ren)
     full = sdl2.SDL_Rect(0, 0, WIDTH, HEIGHT)
     sdl2.SDL_RenderCopy(ren, tex["vig"], None, full)
     red = lowhp_amount(game.hero.hp)
+    if game.hero.dead:                             # the death: edges go deep red over the slow motion
+        red = max(red, min(1.0, game.hero.dead / DEATH_RED_TIME))
     if red > 0:
         sdl2.SDL_SetTextureAlphaMod(tex["red"], round(255 * red))
         sdl2.SDL_RenderCopy(ren, tex["red"], None, full)
