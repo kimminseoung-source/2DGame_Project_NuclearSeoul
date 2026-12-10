@@ -48,6 +48,7 @@ python src/main.py
 ## 출처
 
 - 예전 골목·서울역 맵의 지도 데이터 © OpenStreetMap contributors (ODbL)
+- 효과음·배경음 대부분(총소리, 명중, 폭탄, 장전, 연속 처치, 보스, 음악 층): 외부 파일 없이 `tools/sounds/`의 코드로 합성
 - 환경음 일부: [AudioLDM2](https://huggingface.co/cvssp/audioldm2) (CC BY-NC-SA 4.0, 비상업)
 - 전체 목록: [docs/references/ASSETS.md](docs/references/ASSETS.md)
 - 평가해 주실 분: [플레이 평가지](docs/EVALUATION_2026-12-10.md)
