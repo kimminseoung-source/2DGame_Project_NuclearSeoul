@@ -15,6 +15,7 @@ SHARD_LIFE = 0.45
 RING_LIFE = 0.35
 PARTS_MAX = 140            # 한꺼번에 그리는 조각 수 (속도)
 U = 1 / DOT                # 캔버스 점 하나의 world 크기
+SHAKE_SHARE = 0.45         # 화면 흔들림 세기 (2026-12-10 "너무 흔들린다": 절반 아래로)
 
 
 def box(x, y, r, colour, a=255):
@@ -33,6 +34,7 @@ class Juice:
 
     # ---- 일어난 일 ----
     def shake(self, game, amp, length, push=None):
+        amp *= SHAKE_SHARE
         if self.shake_on and (game.shake <= 0 or amp >= game.shake_amp):
             game.shake, game.shake_amp, game.shake_len, game.shake_dir = length, amp, length, push
 
@@ -42,7 +44,6 @@ class Juice:
     def shot(self, game, x, y, tx, ty):
         angle = atan2(ty - y, tx - x)
         self.muzzle = [x, y, angle, 0.0]
-        self.shake(game, 1.4, 0.07, (cos(angle), sin(angle)))
 
     def hit(self, x, y, angle):
         for _ in range(3):

@@ -165,8 +165,10 @@ assert g.hero.weapon is weapon and not g.bag_open
 # 2) 종류가 나온다 + 많을 때 속도
 g.clock = 200.0
 g.spawner.wave_at = 200.5
-frames(60 * 25, draw_every=10, bot=True)
-kinds = {getattr(z, "kind", "?") for z in g.zombies}
+kinds = set()                                   # 25초 동안 한 번이라도 나온 종류
+for _ in range(25):
+    frames(60, draw_every=10, bot=True)
+    kinds |= {getattr(z, "kind", "?") for z in g.zombies}
 alive = sum(z.alive for z in g.zombies)
 t0 = time.perf_counter()
 frames(240)

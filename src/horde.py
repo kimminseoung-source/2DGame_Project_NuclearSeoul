@@ -64,6 +64,12 @@ KINDS = {
 }
 CORPSE_TINT = (112, 96, 92)
 CORPSE_STAY = 6.0          # s
+BOB = 1.0                  # 걷는 출렁임 (world). 2026-12-10 사용자 "캐릭터가 너무 흔들린다": 3.2 -> 1.0
+FACE_SIDE = 26             # 겨눈 곳이 이만큼은 옆이어야 돌아본다
+KEEP_TARGET = 1.35         # 새 좀비가 이 배수 넘게 가깝지 않으면 겨누던 놈을 계속
+TURN_COST = 1.45           # 등 뒤의 좀비는 이만큼 먼 것으로 친다 (자꾸 돌아보지 않게)
+TURN_ALWAYS = 75           # 이보다 가까우면 뒤라도 바로 쏜다
+SHAKE_MAX = 3.0            # 화면 흔들림의 가장 큰 폭 (캔버스 점)
 HERO_OVER = 0.72           # 좀비 위에 겹쳐 그리는 주인공의 진하기
 TRAIL_LIFE = 0.28          # s: 구르기 잔상
 ROLL_SPEED = 175           # world px/s: 이보다 빠르면 구르는 중
@@ -325,7 +331,7 @@ class Waves:
             self.boss = self.make(game, *self.spot(game, side, 0.2), kind="boss")
             game.big_news("거대한 놈이 온다!", "쓰러뜨리면 헬기가 내려온다")
             game.sounds.play("ai_infected_scream", 1.0)
-            game.shake, game.shake_amp, game.shake_len, game.shake_dir = 0.9, 5, 0.9, None
+            game.juice.shake(game, 5, 0.7)
         if self.boss is not None and self.boss.alive:
             self.boss_call -= dt
             if self.boss_call <= 0:
@@ -394,15 +400,26 @@ class HordeGame(RedJacketGame):
         look.draw = outlined
 
     def hero_offset(self):
-        """주인공 그림만 살짝 움직인다 (판정은 그대로)."""
-        x = y = 0.0
+        """걸을 때 아주 조금만 위아래로 (판정은 그대로). 쏘는 느낌은 총구 불꽃과 탄피가 맡는다."""
         if getattr(self, "walking", False) and not self.hero.dead:
-            y = abs(sin(self.clock * 11)) * 3.2
-        muzzle = self.juice.muzzle if getattr(self, "juice", None) else None
-        if muzzle is not None:
-            x -= cos(muzzle[2]) * 3.5
-            y -= sin(muzzle[2]) * 3.5
-        return x, y
+            return 0.0, abs(sin(self.clock * 11)) * BOB
+        return 0.0, 0.0
+
+    def hero_hit_fx(self, *args, **kwargs):
+        super().hero_hit_fx(*args, **kwargs)
+        self.shake_amp = min(self.shake_amp, SHAKE_MAX if self.shake_on else 0.0)
+        if not self.shake_on:
+            self.shake = 0.0
+
+    def steady_facing(self):
+        """걷는 방향과 쏘는 방향이 번갈아 몸이 팔랑거렸다: 겨누는 동안은 겨눈 쪽을 본다."""
+        hero = self.hero
+        if hero.dead or self.aim[0] is None or not (self.holding or self.auto_target is not None):
+            return
+        side = self.mouse_world(*self.aim)[0] - hero.x
+        if abs(side) >= FACE_SIDE:
+            self.face_shown = 1 if side > 0 else -1
+        hero.facing = self.face_shown
 
     def feel_hero(self, dt, before):
         """걷기·구르기·맞음을 알아채서 그림 효과를 남긴다."""
@@ -457,6 +474,8 @@ class HordeGame(RedJacketGame):
         self.heals = []                      # [x, y, age]
         self.trail = []                      # 구르기 잔상 [x, y, age]
         self.walking = False
+        self.face_shown = 1
+        self.auto_target = None
         self.hurt_flash = self.glow = 0.0
         self.last_hp = 100.0
         self.hero_image = self.hero_again = None
@@ -536,6 +555,8 @@ class HordeGame(RedJacketGame):
             if not z.alive or abs(z.x - hero.x) > half_w or abs(z.y - hero.y) > half_h:
                 continue
             d = hypot(z.x - hero.x, z.y - hero.y)
+            if d > TURN_ALWAYS and (z.x - hero.x) * self.face_shown < -FACE_SIDE:
+                d *= TURN_COST
             if d < best_d:
                 best, best_d = z, d
         if best_d > 80:                          # 급하지 않으면: 좀비가 몰린 폭발통
@@ -558,7 +579,14 @@ class HordeGame(RedJacketGame):
         if hero.dead or self.left or (self.growth is not None and self.growth.paused):
             return
         if not self.holding:
-            target = self.auto_target = self.nearest_target()
+            target = self.nearest_target()
+            old = self.auto_target
+            if (target is not None and old is not None and old is not target and old in self.zombies and old.alive
+                    and hypot(old.x - hero.x, old.y - hero.y) < AUTO_RANGE
+                    and hypot(old.x - hero.x, old.y - hero.y) < hypot(target.x - hero.x, target.y - hero.y) * KEEP_TARGET
+                    and not (hypot(target.x - hero.x, target.y - hero.y) < TURN_ALWAYS)):
+                target = old                      # 비슷한 거리면 겨누던 놈을 계속
+            self.auto_target = target
             if target is None:
                 return
             self.aim = self.screen_at(target.x, target.y + CHEST * getattr(target, "scale", 1.0))
@@ -599,6 +627,7 @@ class HordeGame(RedJacketGame):
         if paused or self.left:
             return
         self.feel_hero(dt, next((x, y) for b, x, y in before if b is hero))
+        self.steady_facing()
         self.powers.update(self, dt)
         self.skills.update(self, dt)
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
