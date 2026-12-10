@@ -74,12 +74,13 @@ GRENADE_R = 70
 BARREL_R = 85              # world px: 폭발통이 터지는 범위
 BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
-NUMBER_LIFE, NUMBER_MAX = 0.55, 8     # 피해 숫자 (큰 피해와 큰 놈만, 한 놈에 하나로 합친다)
-NUMBER_BIG = 20
+NUMBER_LIFE, NUMBER_MAX = 0.5, 40     # 피해 숫자: 맞을 때마다 작게 튀었다 사라진다
+NUMBER_BIG = 20                       # 이 이상이거나 머리에 맞으면 크고 노랗게
 STREAK_WINDOW, STREAK_FROM = 3.0, 8   # 이 시간 안에 이만큼 쓰러뜨리면 "N연속!"
 STAINS_MAX = 140           # 바닥에 남기는 핏자국 점 수
 CRATE_GEMS = 6
 CRATE_HEAL = 0.35          # 상자에서 회복약이 나올 확률
+WARN_TIME = 1.3            # s: 무리가 오는 쪽 가장자리가 붉게 번쩍이는 시간
 VICTORY_WAIT = 2.5         # s: 보스가 쓰러지고 결과 화면까지
 
 # 총 부품 카드(growth.GUN_CARDS)에 더하는 능력 카드: 여러 번 고를 수 있다
@@ -173,6 +174,10 @@ class HordeZombie(Zombie):
         super().kill(dx, dy, push)
         base = getattr(self.look, "base", self.look)
         self.look = TintLook(base, CORPSE_TINT)     # 시체는 어둡게: 산 놈과 헷갈리지 않게
+
+    def hurt(self, from_x, from_y, damage, part, *args, **kwargs):
+        self.last_part = part
+        return super().hurt(from_x, from_y, damage, part, *args, **kwargs)
 
     def reel(self, from_x, from_y, push, state, time):
         if not self.heavy:                          # 큰 놈은 안 밀리고 안 멈칫한다
@@ -297,8 +302,7 @@ class Waves:
             a = random.uniform(-pi, pi)
             for _ in range(max(0, min(size, ALIVE_HARD - len(alive)))):
                 self.make(game, *self.spot(game, a, 0.45))
-            side = "오른쪽" if abs(a) < pi / 4 else "왼쪽" if abs(a) > 3 * pi / 4 else "위쪽" if a > 0 else "아래쪽"
-            game.big_news(f"무리가 몰려온다! ({side})", "")
+            game.edge_warn = [a, 0.0]                        # 글자 없이: 그쪽 가장자리가 붉게
             game.sounds.play("ai_infected_scream", 0.8)
         self.next_in -= dt
         if self.next_in <= 0:
@@ -366,6 +370,7 @@ class HordeGame(RedJacketGame):
         self.recorded = None
         self.holding = False                 # 마우스를 누르고 있다 = 직접 조준
         self.auto_target = None
+        self.edge_warn = None                # [무리가 오는 각도, age]
         self.news = None                     # [title, sub, age]
         self.won_in = None
         for z in self.zombies:                       # 첫 무리도 같은 색
@@ -459,6 +464,10 @@ class HordeGame(RedJacketGame):
         self.update_numbers(dt)
         self.clear_corpses(dt)
         self.update_grenade(dt)
+        if self.edge_warn is not None:
+            self.edge_warn[1] += dt
+            if self.edge_warn[1] > WARN_TIME:
+                self.edge_warn = None
         if self.news is not None:
             self.news[2] += dt
             if self.news[2] > 3.5:
@@ -809,8 +818,7 @@ class HordeGame(RedJacketGame):
         self.zombies[:] = [z for z in self.zombies if z.alive or z.rot < CORPSE_STAY]
 
     def update_numbers(self, dt):
-        """강화된 한 방과 큰 놈에게 준 피해만 숫자로. 연달아 맞히면 같은 숫자에 더한다
-        (작은 숫자가 화면을 덮으면 주인공이 안 보인다)."""
+        """맞을 때마다 그 피해가 숫자로 튄다. 머리·큰 피해는 크고 노랗게. 같은 놈은 좌우로 흩는다."""
         for n in self.numbers:
             n[4] += dt
         self.numbers = [n for n in self.numbers if n[4] < NUMBER_LIFE]
@@ -820,16 +828,11 @@ class HordeGame(RedJacketGame):
                 continue
             points = max(1, round((seen - z.health) / getattr(z, "soft", 1.0) * 30 / z.full_health))
             z.seen_hp = z.health
-            heavy = getattr(z, "kind", None) in ("brute", "boss")
-            if not heavy and points < NUMBER_BIG:
-                continue
-            x, y = z.x, z.y + 52 * getattr(z, "scale", 1.0)
-            old = next((n for n in self.numbers if n[5] is z), None)
-            if old is not None:
-                total = min(int(old[2]) + points, 999)
-                old[:5] = [x, y, str(total), total >= NUMBER_BIG * 2, min(old[4], 0.2)]
-            else:
-                self.numbers.append([x, y, str(min(points, 999)), points >= NUMBER_BIG * 2, 0.0, z])
+            big = points >= NUMBER_BIG or getattr(z, "last_part", "") == "head"
+            z.hits_shown = getattr(z, "hits_shown", 0) + 1
+            side = (-1, 1)[z.hits_shown % 2] * (5 + 4 * (z.hits_shown % 3))
+            self.numbers.append([z.x + side, z.y + 48 * getattr(z, "scale", 1.0),
+                                 str(min(points, 999)), big, 0.0, side])
         del self.numbers[:-NUMBER_MAX]
 
     def on_screen(self, x, y):
@@ -841,9 +844,17 @@ class HordeGame(RedJacketGame):
         haze.draw(self)                      # 먼 곳은 흐리고 어둡게 (글자·HUD보다 먼저)
         calm = not (getattr(self, "menu_open", False) or self.left or (self.growth and self.growth.paused))
         if calm:
-            for x, y, text, big, age, _ in self.numbers:
-                sx, sy = self.on_screen(x, y + 26 * min(1.0, age / 0.35))
-                px.text(sx, sy, text, (255, 208, 70) if big else (244, 238, 222), bold=True, anchor="m")
+            if self.edge_warn is not None:
+                self.draw_edge_warn()
+            for x, y, text, big, age, side in self.numbers:
+                k = age / NUMBER_LIFE
+                # 위로 튀어 올랐다가 살짝 떨어진다
+                sx, sy = self.on_screen(x + side * k, y + 44 * k - 28 * k * k)
+                if big:
+                    pop = 2 if age < 0.2 else 1
+                    px.text(sx, sy - 4 * (pop - 1), text, (255, 208, 70), bold=True, anchor="m", scale=pop)
+                else:
+                    px.text(sx, sy, text, (244, 238, 222), anchor="m")
             hero = self.hero
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
@@ -853,6 +864,17 @@ class HordeGame(RedJacketGame):
                     px.rect(sx - 14, sy + 1, sx - 14 + round(28 * share), sy + 2,
                             (120, 206, 76) if share > 0.5 else (240, 176, 50) if share > 0.25 else (232, 60, 44))
         super().draw_screen()
+
+    def draw_edge_warn(self):
+        a, age = self.edge_warn
+        strength = (1 - age / WARN_TIME) * (0.65 + 0.35 * cos(age * 14))
+        side = "r" if abs(a) < pi / 4 else "l" if abs(a) > 3 * pi / 4 else "t" if a > 0 else "b"
+        for i in range(7):                                   # 바깥이 진한 띠
+            alpha = max(0, round(150 * strength * (1 - i / 7)))
+            d = i * 3
+            box = {"l": (d, 0, d + 2, 359), "r": (637 - d, 0, 639 - d, 359),
+                   "t": (0, d, 639, d + 2), "b": (0, 357 - d, 639, 359 - d)}[side]
+            px.rect(*box, (230, 52, 34, alpha))
 
     def record(self):
         """이번 판을 최고 기록과 견줘 저장하고 결과 화면에 쓸 글자를 돌려준다."""
