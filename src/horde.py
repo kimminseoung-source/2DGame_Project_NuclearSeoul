@@ -113,7 +113,7 @@ STAT_CARDS = {
 # 이 모드에서 뜻이 없는 부품(소리·직접 조준·누르고 있기)은 빼고, 남는 것은 지금 총에 맞게 설명한다
 DROP_CARDS = ("silencer", "laser2", "reflex", "rapid", "tactical")
 CARD_TEXT = {"barrel": "사거리 +40% · 덜 빗나감", "bigmag": "탄창 +5발 / 장전 +0.2초",
-             "dualmag": "두 번에 한 번은 바로 장전", "burst": "세 발씩 훨씬 빠르게 / 탄 빨리 씀",
+             "dualmag": "장전 두 번 중 한 번은 즉시", "burst": "세 발씩 훨씬 빠르게 / 탄 빨리 씀",
              "hollow": "맞은 좀비가 멈칫한다", "ap": "총알이 한 놈을 뚫고 지나간다"}
 
 
@@ -387,7 +387,7 @@ class HordeGame(RedJacketGame):
                     self.hero_image = look.rifle[look.visual(facing)]
                     for gx, gy, age in self.trail:        # 구르기 잔상
                         draw(pose, time, gx - self.draw_cam[0], gy - self.draw_cam[1], facing,
-                             **{"alpha": max(0.0, 0.5 * (1 - age / TRAIL_LIFE))})
+                             **{"alpha": max(0.0, 0.3 * (1 - age / TRAIL_LIFE))})
             return draw(pose, time, x, feet_y, facing, *args, **kwargs)
         look.draw = outlined
 
@@ -415,7 +415,7 @@ class HordeGame(RedJacketGame):
         if hero.hp < self.last_hp - 0.5:                  # 맞았다: 주인공이 번쩍, 붉은 조각
             self.hurt_flash = HURT_FLASH
             self.juice.burst(hero.x, hero.y + 24, 10, ((255, 90, 70), (150, 24, 20), (255, 200, 180)), 140, 1.2)
-            self.juice.white, self.juice.white_colour = 0.12, (255, 40, 30)
+            self.juice.white, self.juice.white_colour = 0.22, (255, 30, 20)
             self.juice.shake(self, 4, 0.18)
         self.last_hp = hero.hp
         self.hurt_flash = max(0.0, self.hurt_flash - dt)
