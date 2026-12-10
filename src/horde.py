@@ -51,6 +51,8 @@ KINDS = {
 }
 CORPSE_TINT = (112, 96, 92)
 CORPSE_STAY = 6.0          # s
+HERO_OVER = 0.72           # 좀비 위에 겹쳐 그리는 주인공의 진하기
+POP_LIFE = 0.25            # s: 쓰러뜨린 자리의 조각
 BOSS_CALL = 7.0            # s: 보스가 달리는 놈들을 부르는 간격
 BOSS_CALLS = 4
 
@@ -335,6 +337,8 @@ class HordeGame(RedJacketGame):
                 size = 96 * look.scale
                 self.hero_edge = (edges[look.visual(facing)], x, feet_y + (ORIGIN[1] - 48) * look.scale, size)
                 self.hero_edge[0].draw(x, self.hero_edge[2], size, size)
+            if len(args) <= 2 and kwargs.get("alpha", 1.0) == 1.0:      # 좀비 위에 한 번 더 그릴 것
+                self.hero_again = (draw, (pose, time, x, feet_y, facing) + args, kwargs)
             return draw(pose, time, x, feet_y, facing, *args, **kwargs)
         look.draw = outlined
 
@@ -354,6 +358,7 @@ class HordeGame(RedJacketGame):
         self.trickle = True
         self.zombies = self.spawner.place(self)
         self.heals = []                      # [x, y, age]
+        self.pops = []                       # 쓰러진 자리의 튀는 조각 [x, y, age, 크기]
         self.blasts = []                     # [x, y, age]
         self.grenade_in = GRENADE_EVERY[0]
         self.field = field_things.Field((self.hero.x, self.hero.y))
@@ -599,6 +604,9 @@ class HordeGame(RedJacketGame):
         for b in self.blasts:
             b[2] += dt
         self.blasts = [b for b in self.blasts if b[2] < 0.35]
+        for pop in self.pops:
+            pop[2] += dt
+        self.pops = [p for p in self.pops if p[2] < POP_LIFE]
         level = self.growth.taken.get("grenade", 0) if self.growth else 0
         if not level or self.hero.dead:
             return
@@ -632,6 +640,9 @@ class HordeGame(RedJacketGame):
 
     def on_kill(self, z, shot, zx, zy, sx, sy):
         super().on_kill(z, shot, zx, zy, sx, sy)
+        s = getattr(z, "scale", 1.0)
+        self.pops.append([z.x, z.y + 22 * s, 0.0, s])
+        del self.pops[:-12]
         if self.growth is not None:                      # 큰 놈은 결정을 쏟는다 (하나는 기본으로 떨어진다)
             for _ in range(getattr(z, "gems", 1) - 1):
                 self.growth.drop(z)
@@ -695,8 +706,12 @@ class HordeGame(RedJacketGame):
             pico2d.draw_rectangle(x - 3 * u, y + 3 * u, x + 3 * u, y + 4 * u, 200, 48, 40, filled=True)
         self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
-        self.hero_edge = None
+        self.hero_edge = self.hero_again = None
         super().draw_world(cx, cy)
+        self.draw_pops(cx, cy)
+        if self.hero_again is not None and not self.hero.dead:     # 좀비에 가려도 주인공이 앞에 비친다
+            draw, args, kwargs = self.hero_again
+            draw(*args, **{**kwargs, "alpha": HERO_OVER})
         if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 윤곽이 비친다
             img, x, y, size = self.hero_edge
             img.opacify(0.6)
@@ -725,6 +740,22 @@ class HordeGame(RedJacketGame):
                 for dy in (k, -k):
                     pico2d.draw_rectangle(x - cx - w, y - cy + dy - 2, x - cx + w, y - cy + dy + 2,
                                           255, 150 + k % 60, 50, a // 3, filled=True)
+
+    def draw_pops(self, cx, cy):
+        """쓰러뜨린 자리에서 밝은 조각이 사방으로 튄다 (처치가 눈에 보이게)."""
+        u = 1 / DOT
+        for x, y, age, big in self.pops:
+            k = age / POP_LIFE
+            r = (8 + 22 * k) * big
+            size = (2.5 if k < 0.5 else 1.5) * u * big
+            a = round(255 * (1 - k * k))
+            if k < 0.35:
+                s = 7 * u * big
+                pico2d.draw_rectangle(x - cx - s, y - cy - s, x - cx + s, y - cy + s, 255, 244, 214, a, filled=True)
+            for n in range(8):
+                px_, py_ = x - cx + cos(n * pi / 4 + 0.4) * r, y - cy + sin(n * pi / 4 + 0.4) * r * 0.75
+                pico2d.draw_rectangle(px_ - size, py_ - size, px_ + size, py_ + size,
+                                      230, 246, 150, a, filled=True)
 
     def laser_ends(self):
         """(총구, 겨누는 곳, 겨눈 좀비 또는 None) 또는 None. 자동 조준은 대상까지, 직접 조준은 마우스까지."""
