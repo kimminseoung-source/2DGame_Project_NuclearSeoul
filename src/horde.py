@@ -22,6 +22,7 @@ import growth
 import haze
 import horde_cards
 import juice
+import horde_music
 import powers
 import skills
 import infected
@@ -69,6 +70,9 @@ FACE_SIDE = 26             # 겨눈 곳이 이만큼은 옆이어야 돌아본�
 KEEP_TARGET = 1.35         # 새 좀비가 이 배수 넘게 가깝지 않으면 겨누던 놈을 계속
 TURN_COST = 1.45           # 등 뒤의 좀비는 이만큼 먼 것으로 친다 (자꾸 돌아보지 않게)
 TURN_ALWAYS = 75           # 이보다 가까우면 뒤라도 바로 쏜다
+# 소리 균형: 늘 나는 것(총·터짐)은 낮추고, 알아야 하는 것(맞음·기술·보상)은 그대로
+MIX = {"shot": 0.5, "pop": 0.75, "hit_flesh": 0.8, "infected_down": 0.4, "slash_hit": 0.6, "pickup": 0.7,
+       "boom": 0.9, "ai_infected_scream": 0.75, "reload": 0.8}
 LEVEL_PAUSE = 0.5          # s: 레벨업 순간 느려지는 시간
 SHAKE_MAX = 3.0            # 화면 흔들림의 가장 큰 폭 (캔버스 점)
 HERO_OVER = 0.72           # 좀비 위에 겹쳐 그리는 주인공의 진하기
@@ -482,6 +486,10 @@ class HordeGame(RedJacketGame):
         self.draw_cam = (0.0, 0.0)
         self.powers = powers.Powers()
         self.skills = skills.Skills()
+        self.sounds.trim = MIX
+        shots = self.sounds.family.get("shot", [])     # 총소리: 높낮이가 다른 것을 더 섞어 덜 반복되게
+        shots += [n for n in sorted(self.sounds.wavs) if n.startswith("hshot_") and n not in shots]
+        self.music = horde_music.HordeMusic(self.sounds)
         self.aim_pace = 1.0
         self.picked_seen = 0
         self.juice = juice.Juice()
@@ -847,6 +855,7 @@ class HordeGame(RedJacketGame):
             if struck is not None:
                 angle = atan2(ay - oy, ax - ox)
                 self.juice.hit(ax, ay, angle)
+                self.sounds.play("hit_flesh", 0.5, at=(ax, ay))
                 if struck.alive:                         # 하얗게 번쩍이며 뒤로 밀린다
                     struck.flash = 0.09
                     k = KNOCK * (0.2 if getattr(struck, "heavy", False) else 1.0)

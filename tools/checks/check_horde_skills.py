@@ -55,4 +55,18 @@ assert g.skills.perfects == 1 and g.skills.hot
 for k in ("deadeye", "headboom", "bomber"):
     g.growth.taken[k] = 1
 frames(60*5, draw_every=5, bot=True)
+# 소리: 기술마다 다른 소리, 총소리 변주, 배경음이 상황 따라 바뀐다
+names = {n for _, n, _ in g.sounds.log}
+for need in ("hit_flesh", "throw", "push", "reload_perfect", "shot"):
+    assert need in names, need
+shots = {r for (_, n, _), r in zip(g.sounds.log, g.sounds.real) if n == "shot"}
+assert len(shots) >= 5 and any(r.startswith("hshot") for r in shots), shots
+g.clock = 10.0; g.zombies = []; frames(60 * 4)
+early = dict(g.music.vol)
+g.clock = horde.BOSS_AT; frames(60 * 4, bot=True)
+late = dict(g.music.vol)
+print("music early", {k: round(v, 1) for k, v in early.items() if v > 0.05})
+print("music boss ", {k: round(v, 1) for k, v in late.items() if v > 0.05}, "boss layer", round(g.music.boss_vol, 2))
+assert late["bass"] > early["bass"] and g.music.boss_vol > 0.8
+print("shot versions", sorted(shots))
 print("check_horde_skills: OK")

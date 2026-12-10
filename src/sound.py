@@ -36,9 +36,9 @@ TIDY = True                # 2026-11-29 정리 켬 (False = 예전처럼 다 냄
 # 좀비 쪽 소리 무리: 이름 -> 무리
 GROUP = {"ai_infected_groan_1": "groan", "ai_infected_groan_2": "groan", "alert": "growl",
          "ai_infected_scream": "scream", "warn": "warn", "infected_step": "zstep",
-         "infected_down": "down", "slash_hit": "hit", "head": "hit", "hurt": "hurt",
+         "infected_down": "down", "slash_hit": "hit", "head": "hit", "hit_flesh": "hit", "pop": "pop", "hurt": "hurt",
          "shot": "gun", "shot_sil": "gun"}
-LIMIT = {"groan": 2, "growl": 2, "scream": 1, "warn": 3, "zstep": 2, "down": 3, "hit": 3, "hurt": 2, "gun": 3}
+LIMIT = {"pop": 3, "groan": 2, "growl": 2, "scream": 1, "warn": 3, "zstep": 2, "down": 3, "hit": 3, "hurt": 2, "gun": 3}
 MERGE = 0.07               # s: 같은 이름이 이 안에 또 오면 하나로
 RANGE = {"groan": 300, "growl": 380, "zstep": 160, "warn": 380}   # 무리별 들리는 거리(나머지 HEAR_RANGE)
 PAN_RANGE = 360            # px: 이만큼 옆이면 한쪽으로 끝까지(반대쪽 PAN_MIN 남김)
@@ -67,6 +67,7 @@ class Sounds:
         self.active = []            # (group, ends_at)
         self.last = {}              # name -> now it last started
         self.duck_until = -1.0
+        self.trim = {}              # 이름 -> 크기 배수 (모드별 소리 균형: horde.py MIX)
         self.hush_share = 1.0       # 손맛 ⑦ 큰 싸움 뒤 정적: music.py reads it
         self.ambience = None
         try:
@@ -146,7 +147,7 @@ class Sounds:
                 self.duck_until = max(self.duck_until, self.now + DUCK_TIME * DUCK_BY[name])
             else:
                 volume *= self.duck()
-        level = min(1.0, volume)
+        level = min(1.0, volume) * self.trim.get(name, 1.0)
         self.last[name] = self.now
         real = name
         if TIDY:                           # 소음기 총(pistol_hero: "shot" 0.35)은 따로 만든 "퍽" 버전

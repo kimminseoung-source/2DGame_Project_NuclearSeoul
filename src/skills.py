@@ -111,7 +111,7 @@ class Skills:
         self.flying.append([hero.x, hero.y + 24, tx, ty, 0.0])
         self.bomb_in = self.cooldown(game, BOMB_CD)
         self.bombs_thrown += 1
-        game.sounds.play("roll", 0.7)
+        game.sounds.play("throw", 0.8)
         return True
 
     def push(self, game):
@@ -133,7 +133,7 @@ class Skills:
         game.juice.burst(hero.x, hero.y + 16, 24, ((255, 232, 180), (242, 160, 60)), 260, 1.2)
         game.juice.shake(game, 5, 0.22)
         game.juice.stop(game, 0.05)
-        game.sounds.play("boom", 0.6)
+        game.sounds.play("push", 1.0)
         return True
 
     # ---- 타이밍 장전 ----
@@ -155,10 +155,10 @@ class Skills:
             self.hot = True
             self.perfects += 1
             self.said = ["완벽한 장전! 피해 +40%", 0.0]
-            game.sounds.play("levelup", 0.5)
+            game.sounds.play("reload_perfect", 0.9)
         else:
             self.said = ["빗나감", 0.0]
-            game.sounds.play("dry", 0.8)
+            game.sounds.play("reload_miss", 0.9)
         return True
 
     # ---- 시간 ----

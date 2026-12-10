@@ -97,7 +97,105 @@ def boss_die():
     return out
 
 
+def hit_flesh(seed, f):
+    """총알이 몸에 박히는 둔한 '퍽'."""
+    rng, out, low, phase = random.Random(seed), [], 0.0, 0.0
+    for i in range(int(RATE * 0.07)):
+        t = i / RATE
+        phase += 2 * math.pi * (f * (0.5 + math.exp(-t * 60))) / RATE
+        low += (rng.uniform(-1, 1) - low) * 0.22
+        out.append((math.sin(phase) * 0.7 + low * 1.8) * math.exp(-t * 70) * min(1.0, t * 1500))
+    return out
+
+
+def whoosh(length, f0, f1, thump):
+    """휘익 (+ 끝에 쿵)."""
+    rng, out, low, phase = random.Random(31), [], 0.0, 0.0
+    for i in range(int(RATE * length)):
+        t = i / RATE
+        k = t / length
+        low += (rng.uniform(-1, 1) - low) * (f0 + (f1 - f0) * k)
+        s = low * 2.4 * math.sin(math.pi * min(1.0, k)) ** 1.5
+        if thump:
+            phase += 2 * math.pi * (45 + 100 * math.exp(-t * 18)) / RATE
+            s += math.sin(phase) * math.exp(-t * 11) * 0.9
+        out.append(s)
+    return out
+
+
+def perfect():
+    """딱 맞춘 장전: 금속 '착' 뒤에 맑은 두 음."""
+    rng = random.Random(41)
+    out = tone((1047, 1568), 0.06, 0.22)
+    for i in range(int(RATE * 0.03)):
+        out[i] += rng.uniform(-1, 1) * 1.2 * math.exp(-i / RATE * 140)
+    return out
+
+
+def miss():
+    """빗나간 장전: 낮게 걸리는 '드득'."""
+    out = []
+    for i in range(int(RATE * 0.22)):
+        t = i / RATE
+        square = 1.0 if math.sin(2 * math.pi * (130 - t * 160) * t) > 0 else -1.0
+        gate = 1.0 if int(t * 28) % 2 == 0 else 0.25
+        out.append(square * gate * math.exp(-t * 9))
+    return out
+
+
+def mus_boss():
+    """보스전 층: 다른 음악 층과 같은 10초·96bpm. 반음으로 오르내리는 낮은 맥박 + 먼 경보."""
+    n = int(RATE * 10)
+    step = 60 / 96 / 2                       # 8분음표
+    out = []
+    for i in range(n):
+        t = i / RATE
+        k = int(t / step)
+        u = t - k * step
+        f = 55.0 * 2 ** ((0, 0, 1, 0, 0, 0, 3, 1)[k % 8] / 12)
+        saw = sum(math.sin(2 * math.pi * f * h * u) / h for h in (1, 2, 3, 4, 5))
+        s = saw * math.exp(-u * 7) * min(1.0, u * 300)
+        swell = max(0.0, math.sin(2 * math.pi * t / 5.0)) ** 3
+        s += math.sin(2 * math.pi * 440 * t + 14 * math.sin(2 * math.pi * 0.8 * t)) * 0.16 * swell
+        out.append(s)
+    return out
+
+
+def repitch(source, rate):
+    """있는 총소리를 조금 빠르게/느리게 읽어 높낮이만 다른 것을 만든다."""
+    with wave.open(str(OUT / f"{source}.wav"), "rb") as f:
+        channels = f.getnchannels()
+        raw = f.readframes(f.getnframes())
+    data = struct.unpack(f"<{len(raw) // 2}h", raw)[::channels]
+    out, pos = [], 0.0
+    while pos < len(data) - 1:
+        i = int(pos)
+        out.append(data[i] + (data[i + 1] - data[i]) * (pos - i))
+        pos += rate
+    peak = max(abs(v) for v in data)
+    return [v for v in out], peak
+
+
+def save_as_loud(name, samples, peak):
+    """원본과 같은 크기로 저장 (save 는 가장 크게 맞춰 버린다)."""
+    with wave.open(str(OUT / f"{name}.wav"), "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(RATE)
+        f.writeframes(b"".join(struct.pack("<h", max(-32767, min(32767, int(s)))) for s in samples))
+
+
 if __name__ == "__main__":
+    for i, (source, rate) in enumerate((("shot_0", 0.92), ("shot_1", 1.07), ("shot_2", 0.95), ("shot_3", 1.1))):
+        save_as_loud(f"hshot__{i + 1}", *repitch(source, rate))
+    save("hit_flesh", hit_flesh(51, 150))
+    save("hit_flesh__1", hit_flesh(52, 122))
+    save("hit_flesh__2", hit_flesh(53, 180))
+    save("push", whoosh(0.4, 0.04, 0.3, True))
+    save("throw", whoosh(0.22, 0.05, 0.22, False))
+    save("reload_perfect", perfect())
+    save("reload_miss", miss())
+    save("mus_boss", mus_boss())
     for n in range(8):
         save(f"combo_{n}", combo(n))
     save("combo_big", tone((784, 988, 1175, 1568), 0.045, 0.2))
