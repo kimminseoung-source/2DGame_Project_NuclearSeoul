@@ -61,7 +61,7 @@ BRUTE_HEAL = 0.3           # 덩치를 쓰러뜨리면
 HEAL_AMOUNT = 20.0
 TOUGHER = 180.0            # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 3.5배, 보스는 그대로)
 QUICKER = 0.35             # 10분째 좀비는 이만큼 더 빠르다
-CONTACT = 7.0              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
+CONTACT = 6.0              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
 CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
 CONTACT_R = 15             # world px (그리는 크기를 곱한다)
 # 레벨업에 드는 결정: XP[0] + XP[1] * n + XP[2] * n²
