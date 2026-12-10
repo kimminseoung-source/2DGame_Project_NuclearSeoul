@@ -606,6 +606,7 @@ class HordeGame(RedJacketGame):
             img.opacify(0.6)
             img.draw(x, y, size, size)
             img.opacify(1.0)
+        self.draw_laser(cx, cy)
         boss = self.spawner.boss
         if boss is not None and boss.alive:             # 보스 머리 위의 붉은 화살표
             x, y = boss.x - cx, boss.y - cy + 68 * boss.scale + 8 + 4 * sin(self.clock * 8)
@@ -623,6 +624,50 @@ class HordeGame(RedJacketGame):
                 for dy in (k, -k):
                     pico2d.draw_rectangle(x - cx - w, y - cy + dy - 2, x - cx + w, y - cy + dy + 2,
                                           255, 150 + k % 60, 50, a // 2, filled=True)
+
+    def laser_ends(self):
+        """(총구, 겨누는 곳, 겨눈 좀비 또는 None) 또는 None. 자동 조준은 대상까지, 직접 조준은 마우스까지."""
+        hero = self.hero
+        if hero.dead or self.left or self.aim[0] is None:
+            return None
+        if self.holding:
+            target, end = None, self.mouse_world(*self.aim)
+        else:
+            target = self.auto_target
+            if target is None or not target.alive:
+                return None
+            end = (target.x, target.y + CHEST * getattr(target, "scale", 1.0))
+        return self.pistol_look.muzzle(hero, None), end, target
+
+    def draw_laser(self, cx, cy):
+        """빨간 레이저 조준선: 얇고 반투명하게, 끝에 점. 자동 대상에는 네 귀퉁이 표시."""
+        ends = self.laser_ends()
+        if ends is None:
+            return
+        (x0, y0), (x1, y1), target = ends
+        u = 1 / DOT
+        length = hypot(x1 - x0, y1 - y0)
+        steps = int(length / u)
+        for i in range(2, steps):
+            f = i / steps
+            x, y = x0 + (x1 - x0) * f - cx, y0 + (y1 - y0) * f - cy
+            pico2d.draw_rectangle(x, y, x + u - 0.01, y + u - 0.01, 255, 52, 40, 150, filled=True)
+        x, y = x1 - cx, y1 - cy
+        pico2d.draw_rectangle(x - 2 * u, y - 2 * u, x + 2 * u, y + 2 * u, 255, 52, 40, 90, filled=True)
+        pico2d.draw_rectangle(x - u, y - u, x + u, y + u, 255, 210, 190, 255, filled=True)
+        if target is None:
+            return
+        s = getattr(target, "scale", 1.0)
+        pulse = 1 + 0.12 * sin(self.clock * 12)
+        w, h = 15 * s * pulse, 28 * s * pulse
+        tx, ty = target.x - cx, target.y - cy + 24 * s
+        for dx in (-1, 1):
+            for dy in (-1, 1):
+                px_, py_ = tx + dx * w, ty + dy * h
+                pico2d.draw_rectangle(min(px_, px_ - dx * 7 * u), py_ - u, max(px_, px_ - dx * 7 * u), py_ + u,
+                                      255, 60, 44, 255, filled=True)
+                pico2d.draw_rectangle(px_ - u, min(py_, py_ - dy * 7 * u), px_ + u, max(py_, py_ - dy * 7 * u),
+                                      255, 60, 44, 255, filled=True)
 
     def draw_horde_hud(self):
         """위 가운데: 헬기까지 남은 시간(보스 때는 보스 체력), 처치 수, 큰 알림."""
