@@ -67,7 +67,8 @@ HELP_KEYS = (("WASD", "이동"), ("마우스 왼쪽", "쏘기 · 공격"), ("마
 HORDE_GOAL = "부산행 헬기가 올 때까지 10분을 버텨라"
 HORDE_HELP_GOAL = ("1. 총은 가까운 좀비를 알아서 쏜다. 너는 움직여서 피하면 된다",
                    "2. 초록 결정을 주우면 레벨업. 숫자 1·2·3이나 클릭으로 하나 고른다",
-                   "3. 10분에 나오는 거대한 놈을 쓰러뜨리면 헬기를 타고 탈출")
+                   "3. 10분에 나오는 거대한 놈을 쓰러뜨리면 헬기를 타고 탈출",
+                   "상자는 부수면 보급 · 붉은 통은 쏘면 폭발 · 초록 웅덩이는 느려진다")
 HORDE_HELP_KEYS = (("WASD", "이동"), ("마우스 왼쪽 누르기", "직접 조준해서 쏘기"), ("마우스 오른쪽", "정밀 조준"),
                    ("Space", "구르기 (잠깐 무적)"), ("R", "장전"), ("E", "탄 종류 바꾸기"),
                    ("마우스 휠", "화면 확대·축소"), ("Esc", "멈춤"))
@@ -551,9 +552,9 @@ class App:
         px.text(320, 14, "조작법", PAPER, bold=True, anchor="m", scale=2)
         horde = horde_mode(self.game)
         for i, line in enumerate(HORDE_HELP_GOAL if horde else HELP_GOAL):
-            px.text(320, 50 + i * 15, line, PAPER, anchor="m")
+            px.text(320, (42 if horde else 50) + i * 15, line, PAPER, anchor="m")
         for i, (key, what) in enumerate(HORDE_HELP_KEYS if horde else HELP_KEYS):
-            y = 108 + i * 17
+            y = (118 if horde else 108) + i * 17
             px.text(300, y, key, HOT, bold=True, anchor="r")
             px.text(318, y, what, PAPER)
         for i, line in enumerate(HORDE_CREDITS if horde else CREDITS):

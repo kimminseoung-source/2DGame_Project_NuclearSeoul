@@ -50,15 +50,16 @@ KINDS = {
     "boss":   {"soft": 0.018, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 CORPSE_TINT = (112, 96, 92)
+CORPSE_STAY = 6.0          # s
 BOSS_CALL = 7.0            # s: 보스가 달리는 놈들을 부르는 간격
 BOSS_CALLS = 4
 
-HEAL_CHANCE = 0.006        # 처치 때 회복약이 떨어질 확률
+HEAL_CHANCE = 0.008        # 처치 때 회복약이 떨어질 확률
 BRUTE_HEAL = 0.3           # 덩치를 쓰러뜨리면
 HEAL_AMOUNT = 20.0
 TOUGHER = 180.0            # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 3.5배, 보스는 그대로)
 QUICKER = 0.35             # 10분째 좀비는 이만큼 더 빠르다
-CONTACT = 8.0              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
+CONTACT = 7.0              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
 CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
 CONTACT_R = 15             # world px (그리는 크기를 곱한다)
 # 레벨업에 드는 결정: XP[0] + XP[1] * n + XP[2] * n²
@@ -443,6 +444,7 @@ class HordeGame(RedJacketGame):
         self.contact()
         self.update_pickups(dt)
         self.update_numbers(dt)
+        self.clear_corpses(dt)
         self.update_grenade(dt)
         if self.news is not None:
             self.news[2] += dt
@@ -758,6 +760,13 @@ class HordeGame(RedJacketGame):
                 pico2d.draw_rectangle(px_ - u, min(py_, py_ - dy * 7 * u), px_ + u, max(py_, py_ - dy * 7 * u),
                                       255, 60, 44, 255, filled=True)
 
+    def clear_corpses(self, dt):
+        """시체는 잠깐 남았다가 치운다: 쌓이면 산 놈과 주울 것이 안 보인다 (핏자국은 남는다)."""
+        for z in self.zombies:
+            if not z.alive:
+                z.rot = getattr(z, "rot", 0.0) + dt
+        self.zombies[:] = [z for z in self.zombies if z.alive or z.rot < CORPSE_STAY]
+
     def update_numbers(self, dt):
         """맞은 만큼의 숫자가 튀어 오른다. 보통 총알 한 발 = 10, 강화하면 커진다."""
         for n in self.numbers:
@@ -769,9 +778,9 @@ class HordeGame(RedJacketGame):
                 points = max(1, round((seen - z.health) / getattr(z, "soft", 1.0) * 30 / z.full_health))
                 z.seen_hp = z.health
                 x, y = z.x + random.uniform(-8, 8), z.y + 52 * getattr(z, "scale", 1.0)
-                for n in self.numbers:                  # 갓 뜬 숫자와 겹치면 그 위에
-                    if n[4] < 0.3 and abs(n[0] - x) < 26 and abs(n[1] - y) < 14:
-                        y = n[1] + 15
+                for n in sorted(self.numbers, key=lambda n: n[1]):      # 겹치면 그 위에
+                    if abs(n[0] - x) < 28 and abs(n[1] + 26 * min(1.0, n[4] / 0.35) - y) < 14:
+                        y = n[1] + 26 * min(1.0, n[4] / 0.35) + 15
                 self.numbers.append([x, y,
                                      str(min(points, 999)), points >= 20, 0.0])
         del self.numbers[:-NUMBER_MAX]
@@ -845,7 +854,7 @@ class HordeGame(RedJacketGame):
         px.text(632, 10, f"처치 {self.kills}", (236, 228, 206), bold=True, anchor="r")
         px.text(632, 24, f"{int(self.clock) // 60}:{int(self.clock) % 60:02d}", (190, 170, 140), anchor="r")
         streak = sum(1 for t in self.kill_times[-60:] if self.clock - t <= STREAK_WINDOW)
-        if streak >= STREAK_FROM:                        # 몰아서 쓰러뜨리는 맛
+        if streak >= STREAK_FROM and not (self.growth is not None and self.growth.paused):   # 몰아서 쓰러뜨리는 맛
             grow_ = 1 if self.clock - self.kill_times[-1] < 0.12 else 0
             px.text(632, 40 - grow_, f"{streak}연속!", (255, 208, 70) if streak < 20 else (255, 120, 60),
                     bold=True, anchor="r", scale=2)
