@@ -77,6 +77,16 @@ def walk():
             w = (170 - d) / 170 / (d or 1)
             vx += dx * w
             vy += dy * w
+    fx = fy = 0.0                              # 막는 것은 미리 비켜 간다
+    for t in g.field.near(g.hero.x, g.hero.y, 80, 60):
+        if t.radius is None or t.kind == "crate":
+            continue
+        dx, dy = g.hero.x - t.x, g.hero.y - t.y
+        d = hypot(dx / 1.6, dy) or 1
+        if d < 55:
+            fx += dx / (hypot(dx, dy) or 1) * (55 - d) / 55
+            fy += dy / (hypot(dx, dy) or 1) * (55 - d) / 55
+    vx, vy = vx + fx, vy + fy
     if hypot(vx, vy) < 0.05:
         near = min(g.growth.crystals, key=lambda c: hypot(c.x - g.hero.x, c.y - g.hero.y), default=None)
         if near is None:
@@ -198,6 +208,7 @@ assert app.result_shown is None and not g.left and g.clock < 2
 print("boss -> win -> restart")
 # 5) 아무것도 안 하면 죽고 결과가 나온다
 g.dev.god = False
+g.growth.need = lambda: 10 ** 9                # 카드 운에 흔들리지 않게: 강화 없이
 for _ in range(240):
     frames(60, draw_every=60)
     if g.hero.dead:

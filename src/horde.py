@@ -14,7 +14,9 @@ import pico2d
 import sdl2
 from pico2d import pico2d as canvas
 
+import field_things
 import growth
+import haze
 import infected
 import pixel_ui as px
 import ui
@@ -63,6 +65,12 @@ BOSS_FIRST = 90            # world px: 이보다 가까운 놈이 없으면 보�
 APART = 17                 # world px: 좀비끼리 이만큼은 떨어진다
 GRENADE_EVERY = (7.0, 5.5, 4.0)
 GRENADE_R = 70
+BARREL_R = 85              # world px: 폭발통이 터지는 범위
+BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
+BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
+STAINS_MAX = 140           # 바닥에 남기는 핏자국 점 수
+CRATE_GEMS = 6
+CRATE_HEAL = 0.35          # 상자에서 회복약이 나올 확률
 VICTORY_WAIT = 2.5         # s: 보스가 쓰러지고 결과 화면까지
 
 # 총 부품 카드(growth.GUN_CARDS)에 더하는 능력 카드: 여러 번 고를 수 있다
@@ -336,6 +344,7 @@ class HordeGame(RedJacketGame):
         self.heals = []                      # [x, y, age]
         self.blasts = []                     # [x, y, age]
         self.grenade_in = GRENADE_EVERY[0]
+        self.field = field_things.Field((self.hero.x, self.hero.y))
         self.holding = False                 # 마우스를 누르고 있다 = 직접 조준
         self.auto_target = None
         self.news = None                     # [title, sub, age]
@@ -379,6 +388,11 @@ class HordeGame(RedJacketGame):
             d = hypot(z.x - hero.x, z.y - hero.y)
             if d < best_d:
                 best, best_d = z, d
+        if best_d > 80:                          # 급하지 않으면: 좀비가 몰린 폭발통
+            for t in self.field.near(hero.x, hero.y, min(half_w, AUTO_RANGE), half_h):
+                if t.kind == "barrel" and hypot(t.x - hero.x, t.y - hero.y) > BARREL_R and sum(
+                        z.alive and hypot(z.x - t.x, z.y - t.y) < BARREL_R * 0.8 for z in self.zombies) >= BARREL_CROWD:
+                    return t
         boss = self.spawner.boss                 # 코앞에 다른 놈이 없으면 보스부터
         if (boss is not None and boss.alive and best_d > BOSS_FIRST
                 and abs(boss.x - hero.x) <= half_w and abs(boss.y - hero.y) <= half_h):
@@ -406,15 +420,18 @@ class HordeGame(RedJacketGame):
         paused = self.growth is not None and self.growth.paused
         if not (paused or self.left):
             self.auto_fire()
-        x, y = self.hero.x, self.hero.y
         hero = self.hero
+        before = [(b, b.x, b.y) for b in [hero] + [z for z in self.zombies if z.alive]]
         super().update(dt, keys)
         if self.hero is not hero:
             return
         if paused or self.left:
             return
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
+        if len(self.stains) > STAINS_MAX:    # 핏자국이 쌓이면 느려진다: 오래된 것부터 지움
+            del self.stains[:len(self.stains) - STAINS_MAX]
         self.apart()
+        self.terrain(before)
         self.contact()
         self.update_pickups(dt)
         self.update_grenade(dt)
@@ -434,6 +451,71 @@ class HordeGame(RedJacketGame):
             hero.hurt = 1.0
             if self.won_in <= 0:
                 self.left = True
+
+    def terrain(self, before):
+        """웅덩이는 느리게, 막는 것은 돌아가게, 상자는 부딪히면 부서지게."""
+        hero = self.hero
+        for body, x, y in before:
+            if abs(body.x - hero.x) > 500 or abs(body.y - hero.y) > 320:
+                continue
+            if self.field.in_puddle(body.x, body.y):
+                body.x = x + (body.x - x) * field_things.PUDDLE_SLOW
+                body.y = y + (body.y - y) * field_things.PUDDLE_SLOW
+            if body is hero:
+                for t in self.field.near(hero.x, hero.y, 24, 18):
+                    if t.kind == "crate":
+                        self.break_thing(t)
+            self.field.push_out(body, getattr(body, "scale", 1.0))
+
+    def break_thing(self, t):
+        if t.gone:
+            return
+        t.gone = True
+        if t.kind == "crate":
+            self.sounds.play("pickup", 0.9)
+            self.sounds.play("slash_hit", 0.5, at=(t.x, t.y))
+            self.effects.append(Spark(t.x, t.y + 8, big=True))
+            if self.growth is not None:
+                for _ in range(CRATE_GEMS):
+                    self.growth.drop(t)
+            if random.random() < CRATE_HEAL:
+                self.heals.append([t.x, t.y, 0.0])
+            return
+        self.explode(t.x, t.y, BARREL_R, 3.0)
+        hero = self.hero
+        if hypot(hero.x - t.x, hero.y - t.y) < BARREL_R * 0.7 and not (hero.invulnerable or self.dev.god):
+            hero.hp = max(1.0, hero.hp - BARREL_HURT)
+            hero.hurt = CONTACT_SAFE
+            self.hurt_flash = 0.25
+        for other in list(self.field.near(t.x, t.y, BARREL_R, BARREL_R)):
+            if other.breakable:
+                self.break_thing(other)                  # 이어서 터진다
+
+    def explode(self, x, y, radius, share):
+        self.blasts.append([x, y, 0.0, radius])
+        self.sounds.play("boom" if self.sounds.has("boom") else "head", 1.0, at=(x, y))
+        self.shake, self.shake_amp, self.shake_len, self.shake_dir = 0.25, 4, 0.25, None
+        for z in list(self.zombies):
+            if z.alive and hypot(z.x - x, z.y - y) < radius:
+                self.damage(z, share, x, y)
+
+    def shot_things(self, struck):
+        """총알이 지나는 길에 상자·폭발통이 있으면 맞는다."""
+        ox, oy = self.pistol_look.firing_muzzle(self.hero)
+        if self.aim[0] is None:
+            return
+        ax, ay = self.mouse_world(*self.aim)
+        d = hypot(ax - ox, ay - oy) or 1
+        ux, uy = (ax - ox) / d, (ay - oy) / d
+        reach = (hypot(struck.x - ox, struck.y - oy) if struck is not None else d + 40)
+        for t in list(self.field.near(self.hero.x, self.hero.y, 420, 260)):
+            if not t.breakable:
+                continue
+            dx, dy = t.x - ox, t.y + 10 - oy
+            along = dx * ux + dy * uy
+            if 0 < along <= reach and abs(dx * uy - dy * ux) <= 14:
+                self.break_thing(t)
+                return
 
     def contact(self):
         """몸이 닿으면 물린다 (구르기 중에는 안 닿는다). 휘두르는 공격은 그대로 따로 있다."""
@@ -510,13 +592,7 @@ class HordeGame(RedJacketGame):
         self.grenade_in = GRENADE_EVERY[level - 1]
         # 가장 몰려 있는 놈의 자리
         best = max(near, key=lambda z: sum(hypot(o.x - z.x, o.y - z.y) < GRENADE_R for o in near))
-        bx, by = best.x, best.y
-        self.blasts.append([bx, by, 0.0])
-        self.sounds.play("boom" if self.sounds.has("boom") else "head", 0.9, at=(bx, by))
-        self.shake, self.shake_amp, self.shake_len, self.shake_dir = 0.2, 3, 0.2, None
-        for z in near:
-            if hypot(z.x - bx, z.y - by) < GRENADE_R:
-                self.damage(z, 1.0, bx, by)
+        self.explode(best.x, best.y, GRENADE_R, 1.0)
 
     def damage(self, z, share, from_x, from_y):
         """총알이 아닌 피해(수류탄·갈래 사격): share = 보통 좀비 체력의 몇 배."""
@@ -545,6 +621,7 @@ class HordeGame(RedJacketGame):
 
     def fire(self, slash, shot):
         struck = super().fire(slash, shot)
+        self.shot_things(struck)
         extra = self.growth.taken.get("split", 0) if self.growth else 0
         if extra and struck is not None:
             hero = self.hero
@@ -579,6 +656,7 @@ class HordeGame(RedJacketGame):
                 x = (i + ((h >> 8) % 100) / 100) * cell - cx
                 y = (j + ((h >> 15) % 100) / 100) * cell - cy
                 img.composite_draw(0, "h" if h & 8 else "", x, y, img.w / DOT * grow, img.h / DOT * grow)
+        self.field.draw_flat(cx, cy, self.view_w, self.view_h)
 
     def draw_area_edges(self, cx, cy):
         pass
@@ -599,6 +677,8 @@ class HordeGame(RedJacketGame):
             pico2d.draw_rectangle(x - 4 * u, y, x + 4 * u, y + 7 * u, 232, 228, 214, filled=True)
             pico2d.draw_rectangle(x - 1 * u, y + 1 * u, x + 1 * u, y + 6 * u, 200, 48, 40, filled=True)
             pico2d.draw_rectangle(x - 3 * u, y + 3 * u, x + 3 * u, y + 4 * u, 200, 48, 40, filled=True)
+        self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
+                                            self.view_w / 2 + 60, self.view_h / 2 + 90)
         self.hero_edge = None
         super().draw_world(cx, cy)
         if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 윤곽이 비친다
@@ -616,8 +696,8 @@ class HordeGame(RedJacketGame):
                 w = (k + 1) * 2.2
                 pico2d.draw_rectangle(x - w, y + k * 2.4, x + w, y + k * 2.4 + 2.4,
                                       236, 56, 40, 255, filled=True)
-        for x, y, age in self.blasts:                   # 폭발: 퍼지는 주황 원
-            r = GRENADE_R * min(1.0, age / 0.2)
+        for x, y, age, radius in self.blasts:           # 폭발: 퍼지는 주황 원
+            r = radius * min(1.0, age / 0.2)
             a = round(200 * (1 - age / 0.35))
             for k in range(0, int(r * 0.6), 5):
                 w = (r * r - (k / 0.6) ** 2) ** 0.5 if r * r > (k / 0.6) ** 2 else 0
@@ -651,7 +731,7 @@ class HordeGame(RedJacketGame):
         for i in range(2, steps):
             f = i / steps
             x, y = x0 + (x1 - x0) * f - cx, y0 + (y1 - y0) * f - cy
-            pico2d.draw_rectangle(x, y, x + u - 0.01, y + u - 0.01, 255, 52, 40, 150, filled=True)
+            pico2d.draw_rectangle(x, y - 0.5 * u, x + u - 0.01, y + 0.9 * u, 255, 52, 40, 175, filled=True)
         x, y = x1 - cx, y1 - cy
         pico2d.draw_rectangle(x - 2 * u, y - 2 * u, x + 2 * u, y + 2 * u, 255, 52, 40, 90, filled=True)
         pico2d.draw_rectangle(x - u, y - u, x + u, y + u, 255, 210, 190, 255, filled=True)
@@ -668,6 +748,10 @@ class HordeGame(RedJacketGame):
                                       255, 60, 44, 255, filled=True)
                 pico2d.draw_rectangle(px_ - u, min(py_, py_ - dy * 7 * u), px_ + u, max(py_, py_ - dy * 7 * u),
                                       255, 60, 44, 255, filled=True)
+
+    def draw_screen(self):
+        haze.draw(self)                      # 먼 곳은 흐리고 어둡게 (글자·HUD보다 먼저)
+        super().draw_screen()
 
     def draw_horde_hud(self):
         """위 가운데: 헬기까지 남은 시간(보스 때는 보스 체력), 처치 수, 큰 알림."""
