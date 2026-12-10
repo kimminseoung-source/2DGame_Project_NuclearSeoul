@@ -334,7 +334,8 @@ class Growth:
         out = []
         for key, card in GUN_CARDS.items():
             if card.get("stat"):
-                if self.taken.get(key, 0) < card["max"]:
+                if self.taken.get(key, 0) < card["max"] and all(
+                        self.taken.get(k, 0) >= n for k, n in card.get("needs", {}).items()):
                     out.append(key)
             elif "ammo" in card:
                 if card["ammo"] not in self.kinds:
@@ -501,6 +502,7 @@ class Growth:
         if not open_:
             return []
         random.shuffle(open_)
+        open_.sort(key=lambda k: "needs" not in CARDS[k])      # 재료가 다 모인 진화는 반드시 나온다
         hand = open_[:3]
         if self.level == 1 and not (MUTATION or GUN) and FIRST_CARD in open_ and FIRST_CARD not in hand:
             hand[0] = FIRST_CARD

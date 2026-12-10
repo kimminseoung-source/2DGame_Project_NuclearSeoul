@@ -71,8 +71,60 @@ def medkit(d):     # 구급 상자
     d.rectangle((7, 11, 17, 15), fill=RED)
 
 
+CYAN, ICE = (74, 200, 240, 255), (200, 246, 255, 255)
+
+
+def crit(d):       # 조준 십자
+    d.ellipse((4, 4, 20, 20), outline=RED, width=2)
+    d.line((12, 1, 12, 8), fill=YELLOW, width=2)
+    d.line((12, 16, 12, 22), fill=YELLOW, width=2)
+    d.line((1, 12, 8, 12), fill=YELLOW, width=2)
+    d.line((16, 12, 22, 12), fill=YELLOW, width=2)
+    d.rectangle((11, 11, 13, 13), fill=RED)
+
+
+def frost(d):      # 눈 결정
+    for a, b in (((12, 2), (12, 21)), ((3, 7), (21, 17)), ((3, 17), (21, 7))):
+        d.line(a + b, fill=CYAN, width=2)
+    d.ellipse((9, 9, 15, 15), fill=ICE)
+
+
+def regen(d):      # 심장
+    d.ellipse((3, 5, 12, 14), fill=RED)
+    d.ellipse((11, 5, 20, 14), fill=RED)
+    d.polygon([(3, 11), (20, 11), (12, 21)], fill=RED)
+    d.rectangle((11, 8, 13, 15), fill=WHITE)
+    d.rectangle((8, 10, 16, 12), fill=WHITE)
+
+
+def blades(d):     # 도는 칼날
+    d.arc((3, 3, 21, 21), 20, 340, fill=STEEL, width=1)
+    for tri in ([(12, 1), (16, 8), (9, 7)], [(22, 15), (15, 17), (18, 11)], [(3, 17), (6, 10), (10, 17)]):
+        d.polygon(tri, fill=WHITE)
+    d.ellipse((10, 10, 14, 14), fill=ORANGE)
+
+
+def storm(d):      # 사방으로 나가는 총알
+    for end in ((12, 1), (21, 5), (23, 12), (20, 20), (12, 22), (4, 20), (1, 12), (3, 5)):
+        d.line((12, 12) + end, fill=YELLOW, width=1)
+        d.rectangle((end[0] - 1, end[1] - 1, end[0] + 1, end[1] + 1), fill=ORANGE)
+    d.ellipse((8, 8, 16, 16), fill=RED)
+
+
+def chain(d):      # 이어지는 폭발
+    for box, c in (((2, 11, 12, 21), ORANGE), ((10, 3, 22, 15), RED), ((13, 7, 19, 12), YELLOW),
+                   ((5, 14, 9, 18), YELLOW)):
+        d.ellipse(box, fill=c)
+
+
+def shock(d):      # 번개 고리
+    d.ellipse((2, 2, 22, 22), outline=CYAN, width=2)
+    d.polygon([(13, 4), (7, 13), (11, 13), (9, 20), (17, 10), (12, 10), (15, 4)], fill=YELLOW)
+
+
 ICONS = {"power": power, "hands": hands, "legs": legs, "magnet": magnet, "split": split,
-         "grenade": grenade, "medkit": medkit}
+         "grenade": grenade, "medkit": medkit, "crit": crit, "frost": frost, "regen": regen,
+         "blades": blades, "storm": storm, "chain": chain, "shock": shock}
 
 if __name__ == "__main__":
     for name, paint in ICONS.items():

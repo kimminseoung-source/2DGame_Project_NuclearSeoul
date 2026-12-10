@@ -20,7 +20,9 @@ from pico2d import pico2d as canvas
 import field_things
 import growth
 import haze
+import horde_cards
 import juice
+import powers
 import infected
 import pixel_ui as px
 import ui
@@ -123,7 +125,11 @@ def activate():
     growth.DIM = (176, 150, 120)
     infected.Zombie.show_marks = False     # 모두 달려드니 "!"는 필요 없다
     growth.Growth.need = need
+    STAT_CARDS.update(powers.CARDS)
     growth.ICONS.update({k: f"stat_{k}" for k in STAT_CARDS})     # tools/map/stat_icons.py
+    growth.Growth.card_rects = horde_cards.card_rects              # 레벨업 화면 (큰 카드 세 장)
+    growth.Growth.draw_cards = horde_cards.draw
+    growth.Growth.part_at = horde_cards.part_at
     # 결정은 하늘색: 초록은 좀비·웅덩이(피폭)의 색이라 주울 것이 묻힌다
     growth.GREEN_DARK, growth.GREEN, growth.GREEN_LIGHT = (28, 104, 150), (74, 200, 240), (200, 246, 255)
     growth.GUN_CARDS.update(STAT_CARDS)
@@ -391,6 +397,8 @@ class HordeGame(RedJacketGame):
         self.trickle = True
         self.zombies = self.spawner.place(self)
         self.heals = []                      # [x, y, age]
+        self.powers = powers.Powers()
+        self.picked_seen = 0
         self.juice = juice.Juice()
         self.juice.shake_on = self.shake_on
         self.last_level = 0
@@ -493,8 +501,23 @@ class HordeGame(RedJacketGame):
         if self.growth is not None and self.growth.level > self.last_level:
             self.last_level = self.growth.level
             self.juice.levelup(self)
+        if self.growth is not None and len(self.growth.picked) > self.picked_seen:      # 카드를 골랐다
+            self.picked_seen = len(self.growth.picked)
+            evo = "needs" in growth.CARDS[self.growth.picked[-1]]
+            self.juice.rings.append([hero.x, hero.y + 20, 0.0, 120 if evo else 60,
+                                     (255, 208, 70) if evo else (255, 244, 214), 0.45])
+            self.juice.burst(hero.x, hero.y + 30, 40 if evo else 14,
+                             ((255, 208, 70), (255, 244, 214)), 260 if evo else 150, 1.4)
+            if evo:
+                name = growth.CARDS[self.growth.picked[-1]]["name"]
+                self.big_news(f"무기 진화: {name}!", "")
+                self.sounds.play("evolve", 1.0)
+                self.juice.white, self.juice.white_colour = 0.35, (255, 220, 130)
+            else:
+                self.sounds.play("pickup", 0.8)
         if paused or self.left:
             return
+        self.powers.update(self, dt)
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
         if len(self.stains) > STAINS_MAX:    # 핏자국이 쌓이면 느려진다: 오래된 것부터 지움
             del self.stains[:len(self.stains) - STAINS_MAX]
@@ -686,6 +709,7 @@ class HordeGame(RedJacketGame):
 
     def on_kill(self, z, shot, zx, zy, sx, sy):
         super().on_kill(z, shot, zx, zy, sx, sy)
+        self.powers.killed(self, z)
         s = getattr(z, "scale", 1.0)
         self.juice.kill(self, z.x, z.y + 22 * s, s, getattr(z, "kind", ""))
         if self.growth is not None:                      # 큰 놈은 결정을 쏟는다 (하나는 기본으로 떨어진다)
@@ -709,6 +733,7 @@ class HordeGame(RedJacketGame):
                     k = KNOCK * (0.2 if getattr(struck, "heavy", False) else 1.0)
                     struck.x += cos(angle) * k
                     struck.y += sin(angle) * k
+                self.powers.shot(self, struck, ox, oy)
         self.shot_things(struck)
         extra = self.growth.taken.get("split", 0) if self.growth else 0
         if extra and struck is not None:
@@ -766,6 +791,7 @@ class HordeGame(RedJacketGame):
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
         self.hero_edge = self.hero_again = None
         super().draw_world(cx, cy)
+        self.powers.draw(self, cx, cy)
         self.juice.draw(cx, cy)
         if self.hero_again is not None and not self.hero.dead:     # 좀비에 가려도 주인공이 앞에 비친다
             draw, args, kwargs = self.hero_again
@@ -877,6 +903,8 @@ class HordeGame(RedJacketGame):
     def draw_screen(self):
         haze.draw(self)                      # 먼 곳은 흐리고 어둡게 (글자·HUD보다 먼저)
         self.juice.draw_screen()
+        if self.growth is not None and self.growth.paused:
+            self.message = ""                # 카드 화면 뒤에 "레벨 N!" 글자가 남지 않게
         calm = not (getattr(self, "menu_open", False) or self.left or (self.growth and self.growth.paused))
         if calm:
             if self.edge_warn is not None:
