@@ -99,7 +99,6 @@ BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
 NUMBER_LIFE, NUMBER_MAX = 0.5, 40     # 피해 숫자: 맞을 때마다 작게 튀었다 사라진다
 NUMBER_BIG = 20                       # 이 이상이거나 머리에 맞으면 크고 노랗게
-STREAK_WINDOW, STREAK_FROM = 3.0, 8   # 이 시간 안에 이만큼 쓰러뜨리면 "N연속!"
 STAINS_MAX = 140           # 바닥에 남기는 핏자국 점 수
 CRATE_GEMS = 6
 CRATE_HEAL = 0.35          # 상자에서 회복약이 나올 확률
@@ -1105,6 +1104,9 @@ class HordeGame(RedJacketGame):
         if boss is None:
             label = f"부산행 헬기까지 {left // 60}:{left % 60:02d}"
             share, colour = min(1.0, self.clock / BOSS_AT), (242, 181, 68)
+        elif not boss.alive:
+            label = "거대한 감염체 처치!"
+            share, colour = 1.0, (242, 181, 68)
         else:
             label = "거대한 감염체"
             share, colour = max(0.0, boss.health / boss.full_health), (200, 52, 40)
@@ -1114,11 +1116,6 @@ class HordeGame(RedJacketGame):
             px.rect(l + 6, t + 17, l + 6 + round((w - 13) * share), t + 20, colour)
         px.text(632, 10, f"처치 {self.kills}", (236, 228, 206), bold=True, anchor="r")
         px.text(632, 24, f"{int(self.clock) // 60}:{int(self.clock) % 60:02d}", (190, 170, 140), anchor="r")
-        streak = sum(1 for t in self.kill_times[-60:] if self.clock - t <= STREAK_WINDOW)
-        if streak >= STREAK_FROM and not (self.growth is not None and self.growth.paused):   # 몰아서 쓰러뜨리는 맛
-            grow_ = 1 if self.clock - self.kill_times[-1] < 0.12 else 0
-            px.text(632, 40 - grow_, f"{streak}연속!", (255, 208, 70) if streak < 20 else (255, 120, 60),
-                    bold=True, anchor="r", scale=2)
         if (self.news is not None and not getattr(self, "menu_open", False)
                 and not (self.growth is not None and self.growth.paused)):
             title, sub, age = self.news

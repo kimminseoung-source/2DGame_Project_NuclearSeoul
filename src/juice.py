@@ -61,7 +61,7 @@ class Juice:
         """탄피: 총 옆으로 튀어 바닥에 잠깐 남는다."""
         side = -1 if cos(angle) > 0 else 1
         self.litter.append([x - cos(angle) * 14, y - 22, side * random.uniform(25, 70), random.uniform(-18, 18),
-                            24.0, random.uniform(60, 130), 0.0, (214, 170, 72), 1.6, 0.8])
+                            24.0, random.uniform(60, 130), 0.0, (150, 120, 62), 1.1, 0.6])
         del self.litter[:-LITTER_MAX]
 
     def scraps(self, x, y, count):
@@ -113,7 +113,7 @@ class Juice:
         elif kind == "boss":
             self.stop(game, 0.35)
             self.shake(game, 8, 0.8)
-            self.white = 0.35
+            self.white, self.white_colour = 0.3, (255, 244, 214)
             self.slow, self.slow_share = 1.4, 0.3
             self.later = [[0.12 + i * 0.16, x + random.uniform(-45, 45), y + random.uniform(-30, 40)] for i in range(6)]
             self.scraps(x, y - 20, 40)
@@ -226,7 +226,7 @@ class Juice:
     def draw_screen(self):
         if self.boss_in > 0:                         # 위아래 검은 띠 + 붉은 테두리
             k = min(1.0, (2.2 - self.boss_in) * 4, self.boss_in * 2.5)
-            h = round(26 * k)
+            h = round(16 * k)
             if h > 0:
                 px.rect(0, 0, 639, h, (8, 4, 4, 235))
                 px.rect(0, 359 - h, 639, 359, (8, 4, 4, 235))
@@ -235,10 +235,10 @@ class Juice:
         if self.combo >= COMBO_SHOW and self.combo_left > 0:
             big = self.combo_pop > 0
             colour = (255, 214, 70) if self.combo >= 25 else (255, 240, 214)
-            y = 92 - (3 if big else 0)
+            y = 40 - (3 if big else 0)
             px.text(626, y, f"{self.combo}", colour, bold=True, anchor="r", scale=3 if big else 2)
-            px.text(626, 126, "연속 처치", (236, 220, 196), anchor="r")
+            px.text(626, 74, "연속 처치", (236, 220, 196), anchor="r")
             w = round(56 * self.combo_left / COMBO_GAP)
-            px.rect(626 - w, 141, 626, 143, (236, 150, 44, 230))
+            px.rect(626 - w, 89, 626, 91, (236, 150, 44, 230))
         if self.white > 0:
             px.rect(0, 0, 639, 359, (*self.white_colour, min(150, round(430 * self.white))))
