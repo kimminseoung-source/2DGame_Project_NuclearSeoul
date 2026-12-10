@@ -6,3 +6,4 @@
 *.jpg binary
 *.pdf binary
 *.pptx binary
+*.cmd text eol=crlf

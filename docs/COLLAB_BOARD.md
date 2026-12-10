@@ -220,6 +220,7 @@
 | 배경 비교 시안: 지금 골목 한 조각을 도트 타일·소품으로(같은 구도) — 차이를 보고 결정 | GPT 대기(11-27 이후) | [requests/2026-11-25_기준장면.md](collab/requests/2026-11-25_기준장면.md) |
 
 ## 끝남 (최근 것 위로, 오래된 건 DEVLOG로)
+- Claude · 2026-12-10 **게임 마무리** [확정: 사용자 "전부 + 편의", "밤 조금 밝게"] R=장전(판 초기화 버그), 탈출 성공·사망 결과 화면, 조작법 화면, 개발 키는 `BUSAN_DEV=1`만, `게임시작.cmd`, requirements에 Pillow, README 새로 씀. run_all 106/107(실패 1은 기존 시험용), 새 `check_full_run` PASS. 평가지·남은 한계: `docs/EVALUATION_2026-12-10.md`. 커밋함, 푸시 안 함. 남은 일=사람 플레이 평가.
 - Claude · 2026-12-02 **알림 쪽지·치직·장면 전환** [확정 범위: 세션 지시] `src/notice.py`(새): director가 peak에 들 때 "무리가 다가온다", 시계가 저녁에 들 때 "해가 진다" — 위 가운데 note 틀, 0.25초 미끄러져 내려와 2.5초 뒤 사라짐, 하나만, 같은 알림 30초 안 재발생 없음. `radio_chirp.wav`(make_sfx, 0.3초 잡음+삑, 0.5). `src/screens.py` 시작→게임·다시·처음으로에 0.25+0.25초 페이드. 점검 `check_notice` PASS, check_ui_screens(페이드 대기 반영)·check_sound_dynamics·check_mood 통과. 게임에 연결됨.
 
 - 끝남 · Claude · 2026-12-01 3차 발표 영상 준비: 대본 `docs/presentation/3차_영상대본.md`(소개15/통계15/시연60초 표, audit 숫자 513회·29일 반영, 녹화 팁·제출 확인 목록). [시험] 시연 모드 `src/demo_mode.py`(`BUSAN_DEMO=1`, 기본 꺼짐; 레벨업 2+1, 일반·할로·철갑 보유, 추가 좀비 3초 후·3~5초 간격·추격, 총소리 무리 3발) — `src/main.py` 2줄, 실행 `tools\시연모드_플레이.cmd`. 점검 `check_demo_mode`(끔=그대로/켬=바뀜) + run_all 104/104 PASS(숨긴 창·무음). 남은 일: 사용자가 시연 모드로 직접 녹화하며 속도 확인, 숫자는 파일 위 상수로 조정.
