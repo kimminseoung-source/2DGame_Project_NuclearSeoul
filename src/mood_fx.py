@@ -15,7 +15,7 @@ from settings import WIDTH, HEIGHT, HERO_HP
 
 NIGHT_RADIUS = 320          # px on screen that stay bright around the hero at night (2안; was 150)
 NIGHT_SOFT = 180            # px over which the bright circle fades out
-NIGHT_AMBIENT = 0.62        # how bright the screen is outside the circle at full night (2안; was 0.45)
+NIGHT_AMBIENT = 0.74        # how bright the screen is outside the circle at full night (2안; was 0.45)
 VIG_START = 0.45            # vignette starts this far from the centre (0 centre .. 1 corner)
 VIG_STRENGTH = 0.75         # darkest corner alpha, always
 LOWHP_STRENGTH = 0.70       # red corner alpha at the lowest health
@@ -31,7 +31,7 @@ ASH_FALL = (14, 30)         # px/s down
 ASH_DRIFT = 10              # px/s sideways (slanting)
 FLICKER_EVERY = (2.5, 6.0)  # s between night light flickers
 FLICKER_TIME = 0.14         # s a flicker lasts
-FLICKER_DARK = 70           # extra dark alpha at the flicker's deepest (full night)
+FLICKER_DARK = 45           # extra dark alpha at the flicker's deepest (full night)
 DEATH_RED_TIME = 0.5        # s: the edges turn fully red after the death (slow motion)
 
 _tex = {}

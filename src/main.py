@@ -31,6 +31,10 @@ if os.environ.get("BUSAN_HERO") != "sword":   # red-jacket hero, gun + melee swa
     from pistol_hero import RedJacketGame as Game
 from settings import EXPOSURE_ON, HEIGHT, WIDTH
 
+DEV_MODE = os.environ.get("BUSAN_DEV") == "1"     # 개발용 키 F1~F8은 BUSAN_DEV=1일 때만 (2026-12-10)
+DEV_KEYS = (sdl2.SDLK_F1, sdl2.SDLK_F2, sdl2.SDLK_F3, sdl2.SDLK_F4,
+            sdl2.SDLK_F5, sdl2.SDLK_F6, sdl2.SDLK_F7, sdl2.SDLK_F8)
+
 
 def bag_mouse(game, event):
     """Hover chooses, a left drag moves a thing between the sheet and the ground, right = use."""
@@ -61,6 +65,8 @@ def main(window_x=None):
         for event in pico2d.get_events():
             if event.type == sdl2.SDL_QUIT:
                 running = False
+                continue
+            if not DEV_MODE and event.type == sdl2.SDL_KEYDOWN and event.key in DEV_KEYS:
                 continue
             taken, keep = app.event(event, keys)       # Esc: pause (closes the bag / a typed number first)
             if not keep:
