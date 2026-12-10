@@ -34,12 +34,12 @@ from spitter import Spitter
 
 # ---- 시간표 ----------------------------------------------------------------------------------
 BOSS_AT = 600.0            # s: 마지막 큰 놈이 나온다
-ALIVE = ((0, 11), (30, 22), (60, 31), (150, 42), (300, 54), (450, 62), (600, 70))   # 동시에 살아 있는 수
-GAP = ((0, 0.55), (30, 0.36), (60, 0.27), (180, 0.22), (360, 0.17), (600, 0.12))   # s: 한 마리 나오는 간격
+ALIVE = ((0, 11), (30, 22), (60, 28), (150, 34), (300, 52), (450, 66), (600, 74))   # 동시에 살아 있는 수
+GAP = ((0, 0.55), (30, 0.36), (60, 0.27), (180, 0.22), (360, 0.15), (600, 0.1))   # s: 한 마리 나오는 간격
 WAVE_EVERY = 60.0          # s: 한쪽에서 몰려오는 무리
 WAVE_SIZE = (8, 3)         # 첫 무리 수, 무리마다 늘어나는 수
 WAVE_MAX = 26
-ALIVE_HARD = 95            # 무리가 와도 이보다 많이는 안 둔다 (속도)
+ALIVE_HARD = 100            # 무리가 와도 이보다 많이는 안 둔다 (속도)
 RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 180.0
 RUNNER_SHARE, BRUTE_SHARE, SPITTER_SHARE = 0.18, 0.07, 0.05
 SPITTERS_AT_ONCE = 3
@@ -50,7 +50,7 @@ EXPECT_LEVEL = ((0, 0), (60, 4), (180, 11), (300, 17), (450, 23), (600, 28))
 HEAT_RANGE = (-0.3, 1.2)
 HEAT_SPEED = 0.12          # 1초에 움직이는 열기
 HEAT_MORE = 0.55           # 열기 1이면 동시에 나오는 수 +55%
-HEAT_TOUGH = 0.7           # 열기 1이면 맷집 +70%
+HEAT_TOUGH = 0.75           # 열기 1이면 맷집 +75%
 HEAT_QUICK = 0.12          # 열기 1이면 속도 +12%
 FAR = 760                  # world px: 이보다 멀어진 놈은 주인공 앞쪽으로 다시 보낸다
 
@@ -59,7 +59,7 @@ KINDS = {
     "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (205, 222, 172), "gems": 1},
     "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (200, 160, 140), "gems": 1},
     "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (140, 172, 130), "gems": 7},
-    "boss":   {"soft": 0.018, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
+    "boss":   {"soft": 0.013, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 CORPSE_TINT = (112, 96, 92)
 CORPSE_STAY = 6.0          # s
@@ -71,11 +71,11 @@ KNOCK = 4.0                # world px: 총에 맞으면 뒤로 밀리는 거리
 BOSS_CALL = 7.0            # s: 보스가 달리는 놈들을 부르는 간격
 BOSS_CALLS = 4
 
-HEAL_CHANCE = 0.008        # 처치 때 회복약이 떨어질 확률
+HEAL_CHANCE = 0.01        # 처치 때 회복약이 떨어질 확률
 BRUTE_HEAL = 0.3           # 덩치를 쓰러뜨리면
 HEAL_AMOUNT = 20.0
-TOUGHER = 180.0            # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 3.5배, 보스는 그대로)
-QUICKER = 0.35             # 10분째 좀비는 이만큼 더 빠르다
+TOUGHER = 150.0            # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 3.5배, 보스는 그대로)
+QUICKER = 0.37             # 10분째 좀비는 이만큼 더 빠르다
 CONTACT = 6.0              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
 CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
 CONTACT_R = 15             # world px (그리는 크기를 곱한다)
@@ -262,7 +262,7 @@ class Waves:
         want += 0.35 if share > 0.8 else -0.5 if share < 0.35 else 0.0
         if t > 20:                                                  # 나온 놈을 바로 치우는가
             want += 0.4 if len(alive) < curve(ALIVE, t) * 0.55 else 0.0
-        want = max(HEAT_RANGE[0], min(HEAT_RANGE[1] * min(1.0, t / 90), want))   # 첫 1분 반은 천천히
+        want = max(HEAT_RANGE[0], min(HEAT_RANGE[1] * min(1.0, t / 220), want))   # 첫 3분은 천천히
         step = HEAT_SPEED * dt
         self.heat += max(-step, min(step, want - self.heat))
 
