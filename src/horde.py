@@ -31,15 +31,24 @@ from spitter import Spitter
 
 # ---- 시간표 ----------------------------------------------------------------------------------
 BOSS_AT = 600.0            # s: 마지막 큰 놈이 나온다
-ALIVE = ((0, 8), (30, 18), (60, 25), (150, 34), (300, 44), (450, 52), (600, 60))   # 동시에 살아 있는 수
-GAP = ((0, 0.7), (30, 0.45), (60, 0.35), (180, 0.3), (360, 0.22), (600, 0.16))                # s: 한 마리 나오는 간격
+ALIVE = ((0, 11), (30, 22), (60, 31), (150, 42), (300, 54), (450, 62), (600, 70))   # 동시에 살아 있는 수
+GAP = ((0, 0.55), (30, 0.36), (60, 0.27), (180, 0.22), (360, 0.17), (600, 0.12))   # s: 한 마리 나오는 간격
 WAVE_EVERY = 60.0          # s: 한쪽에서 몰려오는 무리
 WAVE_SIZE = (8, 3)         # 첫 무리 수, 무리마다 늘어나는 수
 WAVE_MAX = 26
-ALIVE_HARD = 75            # 무리가 와도 이보다 많이는 안 둔다 (속도)
+ALIVE_HARD = 95            # 무리가 와도 이보다 많이는 안 둔다 (속도)
 RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 180.0
 RUNNER_SHARE, BRUTE_SHARE, SPITTER_SHARE = 0.18, 0.07, 0.05
 SPITTERS_AT_ONCE = 3
+# ---- 강해지면 따라 어려워진다 (2026-12-10 사용자 "유저의 강함에 따라 바뀌어야") ----
+# 열기 heat: -0.3(밀리는 중) ~ 1.2(압도하는 중). 레벨이 시간표보다 앞서고, 체력이 넉넉하고,
+# 나온 놈을 바로바로 치우면 오른다.
+EXPECT_LEVEL = ((0, 0), (60, 4), (180, 11), (300, 17), (450, 23), (600, 28))
+HEAT_RANGE = (-0.3, 1.2)
+HEAT_SPEED = 0.12          # 1초에 움직이는 열기
+HEAT_MORE = 0.55           # 열기 1이면 동시에 나오는 수 +55%
+HEAT_TOUGH = 0.7           # 열기 1이면 맷집 +70%
+HEAT_QUICK = 0.12          # 열기 1이면 속도 +12%
 FAR = 760                  # world px: 이보다 멀어진 놈은 주인공 앞쪽으로 다시 보낸다
 
 # 종류: soft = 받는 피해 배수 (라이플 몸통 3발 기준: 1.5 → 2발), scale = 그리는 크기
@@ -233,6 +242,19 @@ class Waves:
         self.waves = 0
         self.boss = None
         self.boss_call = BOSS_CALL
+        self.heat = 0.0
+
+    def feel_player(self, dt, game, alive):
+        t = game.clock
+        level = game.growth.level if game.growth is not None else 0
+        want = (level - curve(EXPECT_LEVEL, t)) / 5                 # 시간표보다 센가
+        share = game.hero.hp / 100
+        want += 0.35 if share > 0.8 else -0.5 if share < 0.35 else 0.0
+        if t > 20:                                                  # 나온 놈을 바로 치우는가
+            want += 0.4 if len(alive) < curve(ALIVE, t) * 0.55 else 0.0
+        want = max(HEAT_RANGE[0], min(HEAT_RANGE[1] * min(1.0, t / 90), want))   # 첫 1분 반은 천천히
+        step = HEAT_SPEED * dt
+        self.heat += max(-step, min(step, want - self.heat))
 
     def place(self, game):
         """시작: 가까이 몇 놈 (바로 쏠 것이 있게)."""
@@ -261,7 +283,7 @@ class Waves:
             elif t >= SPITTER_FROM and roll < BRUTE_SHARE + SPITTER_SHARE and spitting < SPITTERS_AT_ONCE:
                 z = Spitter(game.spitter_look, x, y)
                 z.state, z.seen_time, z.gems, z.kind = "chase", 1.0, 3, "spitter"
-                z.soft = 1.0 / (1 + t / TOUGHER)
+                z.soft = 1.0 / ((1 + t / TOUGHER) * (1 + HEAT_TOUGH * max(0.0, self.heat)))
                 game.zombies.append(z)
                 return z
             elif t >= RUNNER_FROM and roll > 1 - RUNNER_SHARE:
@@ -270,9 +292,12 @@ class Waves:
                 kind = "walker"
         look = game.kind_looks.get(kind, game.zombie_look)
         z = HordeZombie(look, x, y, kind)
+        tough = 1 + HEAT_TOUGH * max(0.0, self.heat)
         if kind != "boss":
-            z.soft /= 1 + t / TOUGHER
-            z.pace *= 1 + QUICKER * min(1.0, t / BOSS_AT)
+            z.soft /= (1 + t / TOUGHER) * tough
+            z.pace *= (1 + QUICKER * min(1.0, t / BOSS_AT)) * (1 + HEAT_QUICK * self.heat)
+        else:
+            z.soft /= tough
         game.zombies.append(z)
         return z
 
@@ -282,6 +307,7 @@ class Waves:
         for z in alive:                                      # 멀리 처진 놈은 앞으로
             if hypot(z.x - game.hero.x, z.y - game.hero.y) > FAR:
                 z.x, z.y = self.spot(game)
+        self.feel_player(dt, game, alive)
         if self.boss is None and t >= BOSS_AT:
             side = random.choice((0.0, pi))          # 옆에서: 위 알림에 가리지 않게
             self.boss = self.make(game, *self.spot(game, side, 0.2), kind="boss")
@@ -306,8 +332,9 @@ class Waves:
             game.sounds.play("ai_infected_scream", 0.8)
         self.next_in -= dt
         if self.next_in <= 0:
-            self.next_in = curve(GAP, t)
-            if len(alive) < curve(ALIVE, t):
+            more = 1 + HEAT_MORE * self.heat
+            self.next_in = curve(GAP, t) / more
+            if len(alive) < min(ALIVE_HARD, curve(ALIVE, t) * more):
                 self.make(game, *self.spot(game))
 
 
