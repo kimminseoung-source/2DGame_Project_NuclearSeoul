@@ -381,6 +381,7 @@ class Growth:
         shot, bs = gun["shot"], base["shot"]
         pace = BURST_PACE if self.has("burst") else RAPID_PACE[1] if self.has("rapid") else 1.0
         pace *= 1 - 0.11 * self.taken.get("hands", 0)       # 빠른 손
+        pace *= getattr(game, "aim_pace", 1.0)              # 직접 조준 (skills.py)
         for key in ("time", "hit", "cooldown"):
             gun[key] = base[key] * pace
         sil, bar, las = (gun_k(self.taken[k]) for k in ("silencer", "barrel", "laser2"))

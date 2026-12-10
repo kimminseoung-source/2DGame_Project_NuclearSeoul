@@ -211,11 +211,11 @@ print("boss -> win -> restart")
 # 5) 아무것도 안 하면 죽고 결과가 나온다
 g.dev.god = False
 g.growth.need = lambda: 10 ** 9                # 카드 운에 흔들리지 않게: 강화 없이
-for _ in range(240):
+for _ in range(360):
     frames(60, draw_every=60)
     if g.hero.dead:
         break
-assert g.hero.dead, "standing still for 4 min never died"
+assert g.hero.dead, "standing still for 6 min never died"
 print(f"standing still: died at {g.death_time:.0f}s")
 frames(240)
 assert app.result_shown is not None and not app.won

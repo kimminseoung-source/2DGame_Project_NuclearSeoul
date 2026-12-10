@@ -23,6 +23,7 @@ import haze
 import horde_cards
 import juice
 import powers
+import skills
 import infected
 import pixel_ui as px
 import ui
@@ -129,6 +130,7 @@ def activate():
     infected.Zombie.show_marks = False     # 모두 달려드니 "!"는 필요 없다
     growth.Growth.need = need
     STAT_CARDS.update(powers.CARDS)
+    STAT_CARDS.update(skills.CARDS)
     growth.ICONS.update({k: f"stat_{k}" for k in STAT_CARDS})     # tools/map/stat_icons.py
     growth.Growth.card_rects = horde_cards.card_rects              # 레벨업 화면 (큰 카드 세 장)
     growth.Growth.draw_cards = horde_cards.draw
@@ -460,6 +462,8 @@ class HordeGame(RedJacketGame):
         self.hero_image = self.hero_again = None
         self.draw_cam = (0.0, 0.0)
         self.powers = powers.Powers()
+        self.skills = skills.Skills()
+        self.aim_pace = 1.0
         self.picked_seen = 0
         self.juice = juice.Juice()
         self.juice.shake_on = self.shake_on
@@ -477,7 +481,7 @@ class HordeGame(RedJacketGame):
         for z in self.zombies:                       # 첫 무리도 같은 색
             if getattr(z, "kind", None) in self.kind_looks:
                 z.look = self.kind_looks[z.kind]
-        self.big_news("부산행 헬기가 올 때까지 버텨라", "WASD 이동 · 총은 알아서 쏜다 · 파란 결정을 모아라")
+        self.big_news("부산행 헬기가 올 때까지 버텨라", "WASD 이동 · 마우스로 조준하면 더 세다 · 우클릭 폭탄 · Q 밀치기")
 
     def big_news(self, title, sub, ):
         self.news = [title, sub, 0.0]
@@ -487,18 +491,27 @@ class HordeGame(RedJacketGame):
         return None
 
     def right_click(self, sx, sy):
-        super().right_click(sx, sy)
+        if self.growth is not None and self.growth.paused:
+            return
+        self.skills.throw(self, *self.mouse_world(sx, sy))
 
     def press(self, sx, sy):
         if self.growth is not None and self.growth.paused:
             return super().press(sx, sy)
-        self.holding = True
+        self.set_aiming(True)
         self.aim = (sx, sy)
         super().press(sx, sy)
 
     def release(self, sx, sy):
-        self.holding = False
+        self.set_aiming(False)
         super().release(sx, sy)
+
+    def set_aiming(self, on):
+        """직접 조준을 켜고 끈다: 발사 간격이 달라진다."""
+        self.holding = on
+        self.aim_pace = skills.AIM_PACE if on else 1.0
+        if self.growth is not None:
+            self.growth.apply(self)
 
     def key_down(self, key, keys):
         if key == sdl2.SDLK_v:
@@ -506,7 +519,12 @@ class HordeGame(RedJacketGame):
             self.big_news("화면 흔들림 " + ("켬" if self.shake_on else "끔"), "")
             return
         if not (self.growth is not None and self.growth.paused):
-            if key in (sdl2.SDLK_TAB, sdl2.SDLK_q, sdl2.SDLK_f, sdl2.SDLK_1):
+            if key == sdl2.SDLK_q:
+                self.skills.push(self)
+                return
+            if key == sdl2.SDLK_r and self.skills.press_reload(self):
+                return
+            if key in (sdl2.SDLK_TAB, sdl2.SDLK_f, sdl2.SDLK_1):
                 return                       # 배낭·무기 바꾸기·줍기·붕대는 이 모드에 없다
         super().key_down(key, keys)
 
@@ -582,6 +600,7 @@ class HordeGame(RedJacketGame):
             return
         self.feel_hero(dt, next((x, y) for b, x, y in before if b is hero))
         self.powers.update(self, dt)
+        self.skills.update(self, dt)
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
         if len(self.stains) > STAINS_MAX:    # 핏자국이 쌓이면 느려진다: 오래된 것부터 지움
             del self.stains[:len(self.stains) - STAINS_MAX]
@@ -784,6 +803,7 @@ class HordeGame(RedJacketGame):
 
     def fire(self, slash, shot):
         ox, oy = self.pistol_look.firing_muzzle(self.hero)
+        self.shot_power = self.skills.power(self)       # 조준하면 세고, 자동은 약하다
         struck = super().fire(slash, shot)
         if self.aim[0] is not None:
             ax, ay = ((struck.x, struck.y + CHEST * getattr(struck, "scale", 1.0)) if struck is not None
@@ -798,6 +818,8 @@ class HordeGame(RedJacketGame):
                     struck.x += cos(angle) * k
                     struck.y += sin(angle) * k
                 self.powers.shot(self, struck, ox, oy)
+                if self.holding:
+                    self.skills.aimed_shot(self, struck, ox, oy)
         self.shot_things(struck)
         extra = self.growth.taken.get("split", 0) if self.growth else 0
         if extra and struck is not None:
@@ -857,6 +879,7 @@ class HordeGame(RedJacketGame):
         self.draw_cam = (cx, cy)
         super().draw_world(cx, cy)
         self.powers.draw(self, cx, cy)
+        self.skills.draw_world(self, cx, cy)
         self.juice.draw(cx, cy)
         if self.hero_again is not None and not self.hero.dead:     # 좀비에 가려도 주인공이 앞에 비친다
             draw, args, kwargs = self.hero_again
@@ -985,6 +1008,9 @@ class HordeGame(RedJacketGame):
                 else:
                     px.text(sx, sy, text, (244, 238, 222), anchor="m")
             hero = self.hero
+            if not hero.dead:
+                self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70))
+                self.skills.draw_hud(self)
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
                 share = max(0.0, hero.hp / 100)

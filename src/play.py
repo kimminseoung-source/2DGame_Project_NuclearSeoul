@@ -975,6 +975,8 @@ class Game:
                         damage = getattr(z, "full_health", z.health) / (hits or hero.slash.get("torso_hits") or shot["torso_hits"]) + 1e-6   # N hits must kill (8/6 float leftovers)
                     part = "torso" if part == "ground" else part
                     damage *= getattr(z, "soft", 1.0)          # 뱀서 모드(horde.py): 종류별 맷집
+                    if shot:
+                        damage *= getattr(self, "shot_power", 1.0)   # 조준/자동 (skills.py)
                     if shot and self.growth is not None:
                         damage *= 1 + 0.25 * self.growth.taken.get("power", 0)
                     if shot and part == "head":

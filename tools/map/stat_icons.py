@@ -122,7 +122,29 @@ def shock(d):      # 번개 고리
     d.polygon([(13, 4), (7, 13), (11, 13), (9, 20), (17, 10), (12, 10), (15, 4)], fill=YELLOW)
 
 
-ICONS = {"power": power, "hands": hands, "legs": legs, "magnet": magnet, "split": split,
+def deadeye(d):    # 눈
+    d.polygon([(1, 12), (7, 6), (17, 6), (23, 12), (17, 18), (7, 18)], fill=WHITE)
+    d.ellipse((8, 7, 16, 17), fill=ORANGE)
+    d.ellipse((10, 10, 14, 14), fill=LINE)
+
+
+def headboom(d):   # 터지는 해골
+    for end in ((2, 2), (22, 2), (1, 13), (23, 13), (12, 0)):
+        d.line((12, 11) + end, fill=ORANGE, width=2)
+    d.ellipse((6, 5, 18, 16), fill=WHITE)
+    d.rectangle((9, 15, 15, 20), fill=WHITE)
+    for x in (8, 13):
+        d.rectangle((x, 9, x + 2, 12), fill=LINE)
+
+
+def bomber(d):     # 폭탄 가방
+    d.rectangle((4, 9, 20, 21), fill=(122, 96, 64, 255))
+    d.arc((7, 3, 17, 14), 180, 360, fill=STEEL, width=2)
+    d.ellipse((8, 11, 16, 19), fill=(40, 44, 48, 255))
+    d.line((14, 12, 18, 7), fill=YELLOW, width=2)
+
+
+ICONS = {"deadeye": deadeye, "headboom": headboom, "bomber": bomber, "power": power, "hands": hands, "legs": legs, "magnet": magnet, "split": split,
          "grenade": grenade, "medkit": medkit, "crit": crit, "frost": frost, "regen": regen,
          "blades": blades, "storm": storm, "chain": chain, "shock": shock}
 
