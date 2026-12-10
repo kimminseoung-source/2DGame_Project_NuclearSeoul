@@ -154,7 +154,7 @@ class Skills:
             game.growth.reload = 0.0001
             self.hot = True
             self.perfects += 1
-            self.said = ["완벽한 장전!", 0.0]
+            self.said = ["완벽한 장전! 피해 +40%", 0.0]
             game.sounds.play("levelup", 0.5)
         else:
             self.said = ["빗나감", 0.0]
@@ -209,7 +209,7 @@ class Skills:
         """아래 가운데: 기술 두 개의 둥근 대기 표시."""
         for i, (key, name, left, base) in enumerate((("우클릭", "폭탄", self.bomb_in, BOMB_CD),
                                                      ("Q", "밀침", self.push_in, PUSH_CD))):
-            x, y, r = 292 + i * 56, 322, 15
+            x, y, r = 290 + i * 60, 327, 13
             ready = left <= 0
             full = self.cooldown(game, base)
             share = 1 - left / full if full else 1.0
@@ -224,22 +224,23 @@ class Skills:
                 px.rect(gx, gy, gx, gy, (255, 236, 190) if ready else (110, 90, 70))
             px.text(x, y - 6, name if ready else f"{max(1, round(left))}",
                     (24, 16, 10) if ready else (240, 232, 218), bold=True, anchor="m", outline=not ready)
-            px.text(x, y + r + 4, key, (255, 224, 170) if ready else (170, 150, 128), anchor="m")
+            label = f"{key} {'폭탄' if i == 0 else '밀침'}"        # 기다리는 중에도 무슨 단추인지 보이게
+            px.text(x, y + r + 4, label, (255, 232, 190) if ready else (220, 204, 184), anchor="m")
 
     def draw_over_hero(self, game, sx, sy):
         """주인공 머리 위: 장전 막대(흰 칸에서 R)와 방금의 결과."""
         share = self.reload_share(game)
         if share is not None:
-            w = 44
+            w = 64
             l, t = sx - w // 2, sy
-            px.rect(l - 1, t - 1, l + w + 1, t + 5, (14, 10, 8))
-            px.rect(l, t, l + w, t + 4, (70, 60, 50))
+            px.rect(l - 2, t - 2, l + w + 2, t + 8, (14, 10, 8))
+            px.rect(l, t, l + w, t + 6, (88, 76, 62))
             if not self.reload_tried:
-                px.rect(l + round(w * PERFECT[0]), t, l + round(w * PERFECT[1]), t + 4, (255, 250, 230))
+                px.rect(l + round(w * PERFECT[0]), t, l + round(w * PERFECT[1]), t + 6, (255, 250, 230))
             mark = l + round(w * max(0.0, min(1.0, share)))
-            px.rect(mark - 1, t - 3, mark + 1, t + 7, (242, 150, 44))
+            px.rect(mark - 1, t - 4, mark + 1, t + 10, (242, 150, 44))
             if not self.reload_tried:
-                px.text(sx, t - 15, "R!", (255, 224, 140), bold=True, anchor="m")
+                px.text(sx, t - 16, "흰 칸에서 R!", (255, 232, 150), bold=True, anchor="m")
         if self.said is not None:
             good = self.said[0].startswith("완벽")
             px.text(sx, sy - 18 - round(self.said[1] * 16), self.said[0],

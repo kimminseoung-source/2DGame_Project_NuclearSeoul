@@ -1,4 +1,4 @@
-# 점검 결과 (2026-12-10 15:37, 108개 중 107개 통과, 645초)
+# 점검 결과 (2026-12-10 17:36, 109개 중 108개 통과, 586초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -47,6 +47,7 @@
 | check_hearing_spawn | PASS | OK |  |
 | check_hit_fx | PASS | ok |  |
 | check_horde | PASS | check_horde: OK |  |
+| check_horde_skills | PASS | .venv\Scripts\python.exe tools/checks/run_hidden.py tools/checks/check_horde_skills.py |  |
 | check_hud_bible | PASS | ok |  |
 | check_identity | PASS | axe      noise - / torso -> health 23.0, flinch / quick head -> 23.0 |  |
 | check_inv | PASS | ok |  |
@@ -63,7 +64,7 @@
 | check_nolegs | PASS | ok |  |
 | check_notice | PASS | check_notice: PASS |  |
 | check_paperdoll | PASS | ok |  |
-| check_perf_corpses | PASS | alive 120 bodies 30 stains 708 cases 50 / frame avg 14.1 ms, p95 27.3 ms, max 41.2 ms (update avg 4.1) over 600 frames |  |
+| check_perf_corpses | PASS | alive 120 bodies 30 stains 704 cases 50 / frame avg 15.9 ms, p95 29.0 ms, max 38.6 ms (update avg 4.2) over 600 frames |  |
 | check_perf_hud | PASS | PASS |  |
 | check_perf_zombies | PASS | 저장 C:\Users\doboh\Desktop\Universitiy\2026 - 2\2D 겜플\2D_Game_Project\docs\plans\2026-11-28_좀비_성능측정.json |  |
 | check_pick | PASS | ok |  |
@@ -77,7 +78,7 @@
 | check_range | PASS | axe: range 45px / marked at the edge -> hit (shown torso) / outside range -> not hit / blow 1.01s + rest 0.35s (느림) |  |
 | check_real | PASS | ok |  |
 | check_redjacket_motion | PASS | ["all six walk frames during real movement", "idle does not advance walking distance", "blocked wall movement does not cycle feet", "quick cut: real d |  |
-| check_reel | PASS | shoved idle, hero gone -> idle no crash |  |
+| check_reel | PASS | shoved idle, hero gone -> search no crash |  |
 | check_rings | PASS | ok |  |
 | check_roll8 | PASS | ok |  |
 | check_roll_chain | PASS | gap between rolls (s): [0.066] / rolls: 2 / dust puffs at starts: 2 / moved 417 px (walking adds the rest) |  |
@@ -95,7 +96,7 @@
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
 | check_sound_dynamics | PASS | BAD 0 |  |
-| check_spawn | PASS | after a slash: next arrival 8.02s later, target (879, 682) (hero at 120,120) |  |
+| check_spawn | PASS | after a slash: next arrival 8.02s later, target (744, 447) (hero at 120,120) |  |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
 | check_spot | PASS | 살금 {30: True, 95: True, 135: True, 145: True, 240: True, 260: False} / 등 돌림 80: True 150: False 30: True |  |
