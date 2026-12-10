@@ -122,7 +122,16 @@ def puddle():
 PROPS = {"crate": crate(), "barrel": barrel(), "barricade": barricade(), "tree": tree(3), "bush": bush(5),
          "rubble": rubble(9), "puddle": puddle()}
 
+def shadow():
+    """소품 발밑 그림자 (가운데가 진하고 가장자리가 옅은 타원)."""
+    img, d = new(64, 20)
+    for inset, a in ((0, 45), (4, 75), (9, 100)):
+        d.ellipse((inset, inset * 0.3, 63 - inset, 19 - inset * 0.3), fill=(14, 9, 6, a))
+    return img
+
+
 if __name__ == "__main__":
     for name, img in PROPS.items():
         img.save(OUT / f"prop_{name}.png")
+    shadow().save(OUT / "shadow.png")
     print("saved", len(PROPS), "->", OUT)

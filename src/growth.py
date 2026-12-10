@@ -735,7 +735,8 @@ class Growth:
         self.bench_rect = (bl, bt + dy, br, bb + dy)
         px.rect(bl, bt + dy, br, bb + dy, BENCH_C)
         ui.frame9(bl, bt + dy, br, bb + dy)
-        px.text(320, bt + dy + 6, "── 부품을 하나 고르세요 ──", PAPER, bold=True, anchor="m")
+        title = f"── 레벨 {self.level + 1}! 하나 고르세요 ──" if getattr(game, "horde", False) else "── 부품을 하나 고르세요 ──"
+        px.text(320, bt + dy + 6, title, PAPER, bold=True, anchor="m")
         if game.aim[0] is not None:
             self.hover = self.card_at(*game.aim)
         self.drawn_text = []                               # checks: every text box on the bench

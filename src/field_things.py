@@ -59,6 +59,7 @@ class Field:
         folder = ROOT / "assets/areas/field"
         self.images = {k: pico2d.load_image(str(folder / f"prop_{k}.png"))
                        for k in KINDS if k != "car"}
+        self.shadow = pico2d.load_image(str(folder / "shadow.png"))
         wrecks = ROOT / "assets/area/dot"
         self.cars = [pico2d.load_image(str(wrecks / f"wreck_{i}.png")) for i in range(4)]
 
@@ -106,10 +107,17 @@ class Field:
         return out
 
     def draw_flat(self, cx, cy, view_w, view_h):
+        """바닥에 깔리는 것: 웅덩이, 그리고 서 있는 것들의 발밑 그림자(떠 보이지 않게)."""
         for t in self.near(cx + view_w / 2, cy + view_h / 2, view_w / 2 + 70, view_h / 2 + 50):
             if t.kind == "puddle":
                 img = self.images["puddle"]
                 img.draw(t.x - cx, t.y - cy, img.w / DOT, img.h / DOT)
+            else:
+                w = self.image(t).w / DOT * 1.15
+                foot = t.y - (t.radius[1] if t.radius else 6)
+                if t.kind == "tree":                      # 나무는 줄기 밑에만
+                    w *= 0.5
+                self.shadow.draw(t.x - cx, foot - cy + 2, w, max(10.0, w * 0.26))
 
     def in_puddle(self, x, y):
         for t in self.near(x, y, PUDDLE_R[0], PUDDLE_R[1]):

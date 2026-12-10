@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 os.environ["BUSAN_AREA"] = "field"
+import tempfile
+os.environ["BUSAN_RECORD"] = os.path.join(tempfile.gettempdir(), "busan_check_record.json")   # 진짜 기록은 안 건드림
 import pico2d
 import sdl2
 from settings import HEIGHT, WIDTH

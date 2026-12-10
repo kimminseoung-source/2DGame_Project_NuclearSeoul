@@ -135,7 +135,8 @@ def result_lines(game):
         names = [f"{c['name']}" + (f" {grow.taken[k]}" if c.get("stat") and c["max"] > 1 else "")
                  for k, c in _gun_cards().items() if grow.taken.get(k) and k != "medkit"]
         return [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"), ("처치", f"{game.kills}"),
-                ("레벨", f"{grow.level + 1}"), ("가진 강화", f"{len(names)}가지")]
+                ("레벨", f"{grow.level + 1}"), ("가진 강화", f"{len(names)}가지"),
+                ("최고 기록", game.record())]
     return saved + [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"),
             ("처치", f"{game.kills}"),
             ("머리 명중률", f"{round(head_rate(game) * 100)}% ({game.head_hits}/{game.shots_fired})"),
@@ -572,7 +573,7 @@ class App:
         drop = max(0, round(30 * (1 - min(1.0, since / 0.25))))       # the paper is laid down
         l, t, r, b = 200, 70 + drop, 440, (200 if horde_mode(self.game) else 276) + drop
         if horde_mode(self.game):
-            t = 112 + drop
+            t = 80 + drop
             b = t + 38 + 26 * len(self.result_shown)
         ink, soft = (PAPER, (190, 170, 140)) if ui.UNIFIED else (INK, (90, 80, 70))
         ui.frame9(l, t, r, b, "paper")

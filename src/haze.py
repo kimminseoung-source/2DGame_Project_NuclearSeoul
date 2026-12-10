@@ -14,7 +14,7 @@ from settings import HEIGHT, WIDTH
 CLEAR_R = 220          # 화면 px: 이 안은 또렷하다
 FULL_R = 640           # 이 밖은 가장 흐리다
 ALPHA = 225            # 가장 바깥에서 흐린 사본이 덮는 정도
-SHADE = 0.76           # 가장 바깥의 밝기
+SHADE = 0.83           # 가장 바깥의 밝기
 SHRINK = (2, 4)        # 흐린 사본을 만드는 축소 단계
 COLS, ROWS = 18, 11    # 그물 칸
 

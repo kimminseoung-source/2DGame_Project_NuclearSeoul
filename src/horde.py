@@ -7,8 +7,11 @@ docs/plans/2026-12-10_인디완성도_개편.md).
 
 src/main.py가 BUSAN_AREA=field(기본)일 때 이 게임을 쓴다. BUSAN_AREA=alley면 예전 골목 게임.
 """
+import json
+import os
 import random
 from math import atan2, cos, hypot, pi, sin
+from pathlib import Path
 
 import pico2d
 import sdl2
@@ -68,6 +71,8 @@ GRENADE_R = 70
 BARREL_R = 85              # world px: 폭발통이 터지는 범위
 BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
+NUMBER_LIFE, NUMBER_MAX = 0.55, 28    # 피해 숫자
+STREAK_WINDOW, STREAK_FROM = 3.0, 8   # 이 시간 안에 이만큼 쓰러뜨리면 "N연속!"
 STAINS_MAX = 140           # 바닥에 남기는 핏자국 점 수
 CRATE_GEMS = 6
 CRATE_HEAL = 0.35          # 상자에서 회복약이 나올 확률
@@ -103,6 +108,7 @@ def activate():
     growth.DIM = (176, 150, 120)
     infected.Zombie.show_marks = False     # 모두 달려드니 "!"는 필요 없다
     growth.Growth.need = need
+    growth.ICONS.update({k: f"stat_{k}" for k in STAT_CARDS})     # tools/map/stat_icons.py
     growth.GUN_CARDS.update(STAT_CARDS)
     growth.CARDS.update(STAT_CARDS)
 
@@ -345,6 +351,8 @@ class HordeGame(RedJacketGame):
         self.blasts = []                     # [x, y, age]
         self.grenade_in = GRENADE_EVERY[0]
         self.field = field_things.Field((self.hero.x, self.hero.y))
+        self.numbers = []                    # 피해 숫자 [x, y, 글자, 큰가, age]
+        self.recorded = None
         self.holding = False                 # 마우스를 누르고 있다 = 직접 조준
         self.auto_target = None
         self.news = None                     # [title, sub, age]
@@ -434,6 +442,7 @@ class HordeGame(RedJacketGame):
         self.terrain(before)
         self.contact()
         self.update_pickups(dt)
+        self.update_numbers(dt)
         self.update_grenade(dt)
         if self.news is not None:
             self.news[2] += dt
@@ -749,9 +758,70 @@ class HordeGame(RedJacketGame):
                 pico2d.draw_rectangle(px_ - u, min(py_, py_ - dy * 7 * u), px_ + u, max(py_, py_ - dy * 7 * u),
                                       255, 60, 44, 255, filled=True)
 
+    def update_numbers(self, dt):
+        """맞은 만큼의 숫자가 튀어 오른다. 보통 총알 한 발 = 10, 강화하면 커진다."""
+        for n in self.numbers:
+            n[4] += dt
+        self.numbers = [n for n in self.numbers if n[4] < NUMBER_LIFE]
+        for z in self.zombies:
+            seen = getattr(z, "seen_hp", z.full_health)
+            if z.health < seen - 1e-6:
+                points = max(1, round((seen - z.health) / getattr(z, "soft", 1.0) * 30 / z.full_health))
+                z.seen_hp = z.health
+                x, y = z.x + random.uniform(-8, 8), z.y + 52 * getattr(z, "scale", 1.0)
+                for n in self.numbers:                  # 갓 뜬 숫자와 겹치면 그 위에
+                    if n[4] < 0.3 and abs(n[0] - x) < 26 and abs(n[1] - y) < 14:
+                        y = n[1] + 15
+                self.numbers.append([x, y,
+                                     str(min(points, 999)), points >= 20, 0.0])
+        del self.numbers[:-NUMBER_MAX]
+
+    def on_screen(self, x, y):
+        """월드 자리 -> 픽셀 캔버스(640x360) 자리."""
+        return (round((x - self.cam[0]) * WIDTH / self.view_w / px.K),
+                round((HEIGHT - (y - self.cam[1]) * HEIGHT / self.view_h) / px.K))
+
     def draw_screen(self):
         haze.draw(self)                      # 먼 곳은 흐리고 어둡게 (글자·HUD보다 먼저)
+        calm = not (getattr(self, "menu_open", False) or self.left or (self.growth and self.growth.paused))
+        if calm:
+            for x, y, text, big, age in self.numbers:
+                sx, sy = self.on_screen(x, y + 26 * min(1.0, age / 0.35))
+                px.text(sx, sy, text, (255, 208, 70) if big else (244, 238, 222), bold=True, anchor="m")
+            hero = self.hero
+            if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
+                sx, sy = self.on_screen(hero.x, hero.y - 5)
+                share = max(0.0, hero.hp / 100)
+                px.rect(sx - 15, sy, sx + 15, sy + 3, (20, 14, 10))
+                if share > 0:
+                    px.rect(sx - 14, sy + 1, sx - 14 + round(28 * share), sy + 2,
+                            (120, 206, 76) if share > 0.5 else (240, 176, 50) if share > 0.25 else (232, 60, 44))
         super().draw_screen()
+
+    def record(self):
+        """이번 판을 최고 기록과 견줘 저장하고 결과 화면에 쓸 글자를 돌려준다."""
+        if self.recorded is not None:
+            return self.recorded
+        won = self.left and not self.hero.dead
+        secs = int(self.clock if won else self.death_time)
+        path = Path(os.environ.get("BUSAN_RECORD") or ROOT / "record.json")
+        try:
+            best = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            best = None
+        # 탈출이 먼저, 탈출끼리는 빠른 것, 실패끼리는 오래 버틴 것
+        score = (1, -secs) if won else (0, secs)
+        old = None if best is None else ((1, -best["secs"]) if best["won"] else (0, best["secs"]))
+        if old is None or score > old:
+            try:
+                path.write_text(json.dumps({"won": won, "secs": secs, "kills": self.kills}), encoding="utf-8")
+            except OSError:
+                pass
+            self.recorded = "새 기록!"
+        else:
+            mark = "탈출 " if best["won"] else ""
+            self.recorded = f"{mark}{best['secs'] // 60}분 {best['secs'] % 60:02d}초"
+        return self.recorded
 
     def draw_horde_hud(self):
         """위 가운데: 헬기까지 남은 시간(보스 때는 보스 체력), 처치 수, 큰 알림."""
@@ -774,6 +844,11 @@ class HordeGame(RedJacketGame):
             px.rect(l + 6, t + 17, l + 6 + round((w - 13) * share), t + 20, colour)
         px.text(632, 10, f"처치 {self.kills}", (236, 228, 206), bold=True, anchor="r")
         px.text(632, 24, f"{int(self.clock) // 60}:{int(self.clock) % 60:02d}", (190, 170, 140), anchor="r")
+        streak = sum(1 for t in self.kill_times[-60:] if self.clock - t <= STREAK_WINDOW)
+        if streak >= STREAK_FROM:                        # 몰아서 쓰러뜨리는 맛
+            grow_ = 1 if self.clock - self.kill_times[-1] < 0.12 else 0
+            px.text(632, 40 - grow_, f"{streak}연속!", (255, 208, 70) if streak < 20 else (255, 120, 60),
+                    bold=True, anchor="r", scale=2)
         if (self.news is not None and not getattr(self, "menu_open", False)
                 and not (self.growth is not None and self.growth.paused)):
             title, sub, age = self.news

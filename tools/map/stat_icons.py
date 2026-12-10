@@ -1,0 +1,82 @@
+"""능력 카드 아이콘 [임시 코드 그림] 24x24 (2026-12-10). 기존 총 부품 아이콘과 같은 크기·검은 외곽선.
+
+    .venv\\Scripts\\python.exe tools/map/stat_icons.py   -> assets/ui/icons/24/stat_*.png
+"""
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+OUT = Path(__file__).resolve().parents[2] / "assets" / "ui" / "icons" / "24"
+LINE = (24, 18, 16, 255)
+ORANGE, YELLOW, RED = (242, 150, 44, 255), (250, 212, 90, 255), (204, 52, 40, 255)
+WHITE, STEEL, GREEN = (236, 232, 218, 255), (140, 148, 155, 255), (155, 209, 58, 255)
+
+
+def outlined(img):
+    solid = img.getchannel("A").point(lambda a: 255 if a > 200 else 0)
+    ring = ImageChops.subtract(solid.filter(ImageFilter.MaxFilter(3)), solid)
+    edge = Image.new("RGBA", img.size, LINE)
+    edge.putalpha(ring)
+    return Image.alpha_composite(edge, img)
+
+
+def power(d):      # 불꽃
+    d.polygon([(12, 2), (17, 9), (19, 15), (15, 21), (8, 21), (5, 15), (8, 8), (10, 11)], fill=ORANGE)
+    d.polygon([(12, 10), (15, 15), (13, 19), (10, 19), (9, 15)], fill=YELLOW)
+
+
+def hands(d):      # 총알 셋 = 연사
+    for x in (3, 10, 17):
+        d.rectangle((x, 8, x + 3, 19), fill=YELLOW)
+        d.polygon([(x, 8), (x + 1, 4), (x + 2, 4), (x + 3, 8)], fill=ORANGE)
+        d.line((x, 17, x + 3, 17), fill=LINE)
+
+
+def legs(d):       # 운동화
+    d.polygon([(5, 6), (11, 6), (13, 12), (20, 14), (21, 18), (4, 18)], fill=RED)
+    d.rectangle((4, 18, 21, 20), fill=WHITE)
+    for x in (10, 12, 14):
+        d.line((x, 10, x - 2, 12), fill=WHITE)
+    for y in (8, 12):
+        d.line((1, y, 3, y), fill=WHITE)
+
+
+def magnet(d):     # 말굽자석
+    d.arc((4, 3, 20, 19), 180, 360, fill=RED, width=5)
+    d.rectangle((4, 11, 8, 17), fill=RED)
+    d.rectangle((16, 11, 20, 17), fill=RED)
+    d.rectangle((4, 18, 8, 21), fill=WHITE)
+    d.rectangle((16, 18, 20, 21), fill=WHITE)
+
+
+def split(d):      # 갈라지는 화살
+    for end in ((20, 4), (21, 12), (20, 20)):
+        d.line((4, 12) + end, fill=YELLOW, width=2)
+        d.rectangle((end[0] - 1, end[1] - 1, end[0] + 1, end[1] + 1), fill=ORANGE)
+    d.rectangle((2, 10, 6, 14), fill=STEEL)
+
+
+def grenade(d):    # 수류탄
+    d.ellipse((6, 8, 18, 21), fill=(96, 122, 62, 255))
+    d.rectangle((9, 5, 15, 8), fill=STEEL)
+    d.line((15, 5, 19, 9), fill=STEEL, width=2)
+    d.arc((5, 1, 11, 7), 0, 360, fill=YELLOW)
+    d.line((8, 11, 8, 16), fill=GREEN)
+
+
+def medkit(d):     # 구급 상자
+    d.rectangle((8, 3, 16, 7), outline=STEEL, width=2)
+    d.rectangle((3, 6, 21, 20), fill=WHITE)
+    d.rectangle((10, 8, 14, 18), fill=RED)
+    d.rectangle((7, 11, 17, 15), fill=RED)
+
+
+ICONS = {"power": power, "hands": hands, "legs": legs, "magnet": magnet, "split": split,
+         "grenade": grenade, "medkit": medkit}
+
+if __name__ == "__main__":
+    for name, paint in ICONS.items():
+        img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+        paint(ImageDraw.Draw(img))
+        outlined(img).save(OUT / f"stat_{name}.png")
+    print("saved", len(ICONS), "->", OUT)

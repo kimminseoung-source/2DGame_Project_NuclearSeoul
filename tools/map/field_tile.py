@@ -66,9 +66,9 @@ def decal(kind, seed):
             r = rng.randint(2, 8)
             d.ellipse((x - r, y - r // 2, x + r, y + r // 2), fill=(82, 30, 26, 190))
     elif kind == "papers":               # 흩어진 종이·쓰레기
-        for _ in range(9):
-            x, y = rng.randrange(16, 76), rng.randrange(16, 46)
-            d.polygon([(x, y), (x + 7, y + 1), (x + 6, y + 5), (x - 1, y + 4)], fill=(176, 168, 148, 255))
+        for _ in range(4):
+            x, y = rng.randrange(24, 68), rng.randrange(20, 42)
+            d.polygon([(x, y), (x + 4, y + 1), (x + 3, y + 3), (x - 1, y + 2)], fill=(150, 142, 122, 120))
     elif kind == "grass":                # 풀숲
         for _ in range(70):
             x, y = 48 + int(rng.gauss(0, 14)), 36 + int(rng.gauss(0, 6))
