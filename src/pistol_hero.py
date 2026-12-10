@@ -907,7 +907,18 @@ class RedJacketGame(Game):
         if key == sdl2.SDLK_e and not self.bag_open and not dev_tools_open(self):
             self.switch_rounds()
             return
+        if (key == sdl2.SDLK_r and not (self.left or self.hero.dead or self.bag_open)
+                and not dev_tools_open(self)):
+            self.manual_reload()
+            return
         super().key_down(key, keys)
+
+    def manual_reload(self):
+        """R: 탄창이 덜 찼으면 미리 갈아 끼운다."""
+        grow = self.growth
+        if grow is None or grow.reload is not None or "shot" not in self.hero.weapon or self.ammo >= grow.mag():
+            return
+        grow.start_reload(self, left=self.ammo)
 
     def draw_world(self, cx, cy):
         if self.growth is not None:

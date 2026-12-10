@@ -548,7 +548,8 @@ class Game:
             if rolled:
                 self.used.add("roll")             # dust and sound: when a roll begins (update), chained ones too
         elif key == sdl2.SDLK_r:
-            self.reset()
+            if self.left or self.hero.dead:            # 2026-12-10: 플레이 중 R은 장전, 판이 끝난 뒤에만 다시
+                self.reset()
         elif key == sdl2.SDLK_f and not self.left and not self.hero.dead:   # 2026-11-30 "f를 상호작용으로"
             self.interact()
         elif sdl2.SDLK_1 <= key <= sdl2.SDLK_9 and chr(key) in supply_rules.QUICK_KEYS.values():
@@ -1464,7 +1465,7 @@ class Game:
             hud.draw_stamina(self)
             hud.draw_hud(self)
             notice.draw(self)                              # 알림 쪽지 (notice.py)
-        if self.left:
+        if self.left and not RESULT_SCREEN:
             hud.draw_summary(self)
         if self.hero.dead > 0.4 and not RESULT_SCREEN:
             hud.draw_death(self)

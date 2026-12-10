@@ -55,6 +55,17 @@ GUIDE_KEYS = {sdl2.SDLK_w: "move", sdl2.SDLK_a: "move", sdl2.SDLK_s: "move", sdl
 
 BOARD_W, BOARD_H = 120, 22             # a menu board (canvas px)
 
+GOAL = "지하철 입구까지 살아서 가서, 부산행 기차에 타라"
+HELP_GOAL = ("1. 왼쪽 위 화살표를 따라 지하철 입구로 간다",
+             "2. 입구에서 F, 기차가 올 때까지 60초를 버틴다",
+             "3. 좀비의 초록 결정을 모으면 레벨업, 숫자 1·2·3으로 카드를 고른다")
+HELP_KEYS = (("WASD", "이동"), ("마우스 왼쪽", "쏘기 · 공격"), ("마우스 오른쪽", "정밀 조준"),
+             ("R", "장전"), ("Space", "구르기 (잠깐 무적)"), ("Q", "총 / 칼 바꾸기"),
+             ("F", "줍기 · 기차 기다리기"), ("E", "탄 종류 바꾸기"), ("1", "붕대 감기"),
+             ("Tab", "배낭"), ("Esc", "멈춤"))
+CREDITS = ("지도 © OpenStreetMap contributors (ODbL) · AI 환경음 AudioLDM2 (CC BY-NC-SA 4.0)",
+           "대학 과제용 비상업 게임 · 전체 출처: docs/references/ASSETS.md")
+
 
 def boards(labels, top, x=320):
     """[(label, (l, t, r, b))] for a column of menu boards centred on x."""
@@ -95,10 +106,12 @@ def fitted_parts(game):
 
 
 def result_lines(game):
-    """The result paper's lines (label, value), from the run that just ended."""
-    secs = int(game.death_time)
+    """The result paper's lines (label, value), from the run that just ended (death or the train)."""
+    won = game.left and not game.hero.dead
+    secs = int(game.clock if won else game.death_time)
     parts = fitted_parts(game)
-    return [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"),
+    saved = [("함께 탄 사람", f"{sum(1 for s in game.people if s.alive)}/{len(game.people)}")] if won else []
+    return saved + [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"),
             ("처치", f"{game.kills}"),
             ("머리 명중률", f"{round(head_rate(game) * 100)}% ({game.head_hits}/{game.shots_fired})"),
             ("끼운 부품", " · ".join(parts) if parts else "없음")]
@@ -117,11 +130,13 @@ class App:
         self.state = "play" if skip_title else "title"
         self.paused = False
         self.settings = False                  # the settings board (from the title or the pause)
+        self.help = False                      # 조작법 (from the title or the pause)
         self.clock = 0.0
         self.intro = 0.0
         self.mouse = (0, 0)                    # canvas px
         self.pressed = None
-        self.result_at = None                  # self.clock when the death began
+        self.result_at = None                  # self.clock when the run ended (death or the train)
+        self.won = False
         self.result_shown = None               # the lines, frozen when the paper is laid
         self.tag = None                        # [text, x, y, alpha]
         self.guide_on = True                   # only the first run
@@ -134,10 +149,10 @@ class App:
 
     # ---- menus ----
     def title_boards(self):
-        return boards(("시작", "설정", "나가기"), 214)
+        return boards(("시작", "조작법", "설정", "나가기"), 198)
 
     def pause_boards(self):
-        return boards(("이어하기", "설정", "처음으로"), 150)
+        return boards(("이어하기", "조작법", "설정", "처음으로", "게임 끄기"), 124)
 
     def result_boards(self):
         return [(label, (x - 50, 288, x + 50, 288 + BOARD_H)) for label, x in (("다시", 270), ("처음으로", 370))]
@@ -165,6 +180,8 @@ class App:
 
     def hover(self):
         cx, cy = self.mouse
+        if self.help:
+            return None
         if self.settings:
             items = [(k, r) for k, _, r in self.settings_rows()]
         elif self.state == "title":
@@ -189,7 +206,9 @@ class App:
             snd.play("radio" if snd.has("radio") else "reload", 0.5)
         elif label == "설정":
             self.settings = True
-        elif label == "나가기":
+        elif label == "조작법":
+            self.help = True
+        elif label in ("나가기", "게임 끄기"):
             self.quit = True
         elif label == "이어하기":
             self.paused = False
@@ -230,6 +249,10 @@ class App:
     def key(self, key, keys=None):
         """One key press. Returns True when the screens took it (the game must not see it)."""
         g = self.game
+        if self.help:
+            if key in (sdl2.SDLK_ESCAPE, sdl2.SDLK_RETURN, sdl2.SDLK_SPACE):
+                self.help = False
+            return True
         if self.settings:
             if key == sdl2.SDLK_ESCAPE:
                 self.settings = False
@@ -240,7 +263,7 @@ class App:
             return True
         if self.state == "intro":
             return True
-        if self.result_shown is not None or (g.hero.dead and self.result_at is not None):
+        if self.result_shown is not None or ((g.hero.dead or g.left) and self.result_at is not None):
             if key in (sdl2.SDLK_r, sdl2.SDLK_RETURN) and self.result_shown is not None:
                 self.choose("다시")
             return True
@@ -264,6 +287,9 @@ class App:
         """A press on the screens' boards. True when taken."""
         self.mouse = px.to_canvas(sx, sy)
         if self.state == "intro":
+            return True
+        if self.help:
+            self.help = False
             return True
         label = self.hover()
         blocking = self.settings or self.state == "title" or self.paused or self.result_shown is not None
@@ -295,12 +321,13 @@ class App:
 
     def blocking(self):
         """The world takes no input (title, intro, pause, settings, the result paper)."""
-        return (self.state != "play" or self.paused or self.settings
+        return (self.state != "play" or self.paused or self.settings or self.help
                 or self.result_shown is not None)
 
     # ---- frame ----
     def world_runs(self):
-        return self.state == "play" and not self.paused and not self.settings and self.result_shown is None
+        return (self.state == "play" and not self.paused and not self.settings and not self.help
+                and self.result_shown is None)
 
     def update(self, dt, keys):
         g = self.game
@@ -319,12 +346,14 @@ class App:
             return
         if self.state != "play":
             return
-        if g.hero.dead and self.result_at is None:
+        if (g.hero.dead or g.left) and self.result_at is None:
             self.result_at = self.clock
-            self.log.append((self.clock, "death"))
+            self.won = not g.hero.dead
+            self.log.append((self.clock, "win" if self.won else "death"))
         if (self.result_at is not None and self.result_shown is None
                 and self.clock - self.result_at >= RESULT_FADE):
             self.result_shown = result_lines(g)
+            g.message = ""                           # 게임 중 안내 띠가 버튼과 겹치지 않게
             self.paper_at = self.clock
             self.log.append((self.clock, "result"))
         if self.world_runs():
@@ -421,6 +450,8 @@ class App:
             self.draw_title()
         else:
             self.draw_game()
+        if self.help:
+            self.draw_help()
         a = self.fade_alpha()
         if a > 0:
             px.rect(0, 0, 639, 359, (0, 0, 0, round(255 * a)))
@@ -453,6 +484,10 @@ class App:
         px.text(320, 90, "부산까지", PAPER, bold=True, anchor="m", scale=4)
         px.rect(250, 150, 390, 150, (122, 96, 72))
         if not self.settings:
+            w = px.width(GOAL, False) // 2 + 8
+            px.rect(320 - w, 161, 320 + w, 178, (12, 14, 18, 200))
+            px.text(320, 164, GOAL, PAPER, anchor="m")
+        if not self.settings:
             draw_boards(self.title_boards(), self.hover(), self.pressed, self.clock)
         else:
             self.draw_settings()
@@ -461,8 +496,8 @@ class App:
         px.rect(0, 0, 639, 359, (8, 10, 12, 150))     # the game laid dark
         if self.settings:
             return
-        ui.frame9(240, 120, 400, 240, "cloth")
-        px.text(320, 128, "멈춤", PAPER, bold=True, anchor="m")
+        ui.frame9(240, 94, 400, 268, "cloth")
+        px.text(320, 102, "멈춤", PAPER, bold=True, anchor="m")
         draw_boards(self.pause_boards(), self.hover(), self.pressed, self.clock)
 
     def draw_settings(self):
@@ -483,11 +518,27 @@ class App:
                 px.text(r - 8, t + 4, value, PAPER, anchor="r")
         px.text(320, 254, "클릭 올리기 · 우클릭 내리기", DIM, anchor="m")
 
+    def draw_help(self):
+        px.rect(0, 0, 639, 359, (10, 12, 16, 244))
+        px.text(320, 14, "조작법", PAPER, bold=True, anchor="m", scale=2)
+        for i, line in enumerate(HELP_GOAL):
+            px.text(320, 50 + i * 15, line, PAPER, anchor="m")
+        for i, (key, what) in enumerate(HELP_KEYS):
+            y = 108 + i * 17
+            px.text(300, y, key, HOT, bold=True, anchor="r")
+            px.text(318, y, what, PAPER)
+        for i, line in enumerate(CREDITS):
+            px.text(320, 306 + i * 13, line, DIM, anchor="m")
+        px.text(320, 340, "클릭하거나 Esc를 누르면 닫힘", HOT, anchor="m")
+
     def draw_result(self):
         k = min(1.0, (self.clock - self.result_at) / RESULT_FADE)
-        px.rect(0, 0, 639, 359, (60, 6, 6, round(190 * k)))          # 천천히 붉게 어두워짐
+        shade = (8, 18, 34, round(215 * k)) if self.won else (60, 6, 6, round(190 * k))
+        px.rect(0, 0, 639, 359, shade)               # 천천히 어두워짐: 탈출은 푸르게, 죽음은 붉게
         if self.result_shown is None:
             return
+        px.text(320, 14, "탈출 성공" if self.won else "사망", PAPER, bold=True, anchor="m", scale=2)
+        px.text(320, 48, "부산행 기차에 올랐다" if self.won else self.game.death_cause, PAPER, anchor="m")
         since = self.clock - self.paper_at
         drop = max(0, round(30 * (1 - min(1.0, since / 0.25))))       # the paper is laid down
         l, t, r, b = 200, 70 + drop, 440, 276 + drop
@@ -502,7 +553,7 @@ class App:
             px.text(r - 14, y, value, INK, bold=True, anchor="r", outline=False)
         if since >= 0.25 + RESULT_LINE_GAP * len(self.result_shown):
             draw_boards(self.result_boards(), self.hover(), self.pressed, self.clock)
-            px.text(320, 314, "R 다시", DIM, anchor="m")
+            px.text(320, 318, "R 다시", DIM, anchor="m")
 
     def lines_written(self):
         """How many of the result lines are on the paper now (checks)."""
