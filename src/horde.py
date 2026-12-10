@@ -64,6 +64,9 @@ KINDS = {
 CORPSE_TINT = (112, 96, 92)
 CORPSE_STAY = 6.0          # s
 HERO_OVER = 0.72           # 좀비 위에 겹쳐 그리는 주인공의 진하기
+TRAIL_LIFE = 0.28          # s: 구르기 잔상
+ROLL_SPEED = 175           # world px/s: 이보다 빠르면 구르는 중
+HURT_FLASH = 0.22          # s
 KNOCK = 4.0                # world px: 총에 맞으면 뒤로 밀리는 거리
 BOSS_CALL = 7.0            # s: 보스가 달리는 놈들을 부르는 간격
 BOSS_CALLS = 4
@@ -372,14 +375,67 @@ class HordeGame(RedJacketGame):
         def outlined(pose, time, x, feet_y, facing, *args, **kwargs):
             from rifle_look import FALLBACK
             self.hero_edge = None
+            kick_x, kick_y = self.hero_offset()          # 걷는 출렁임 + 쏠 때 뒤로 밀리는 반동
+            x, feet_y = x + kick_x, feet_y + kick_y
             if look.sprite not in FALLBACK:
                 size = 96 * look.scale
                 self.hero_edge = (edges[look.visual(facing)], x, feet_y + (ORIGIN[1] - 48) * look.scale, size)
                 self.hero_edge[0].draw(x, self.hero_edge[2], size, size)
             if len(args) <= 2 and kwargs.get("alpha", 1.0) == 1.0:      # 좀비 위에 한 번 더 그릴 것
                 self.hero_again = (draw, (pose, time, x, feet_y, facing) + args, kwargs)
+                if look.sprite not in FALLBACK:
+                    self.hero_image = look.rifle[look.visual(facing)]
+                    for gx, gy, age in self.trail:        # 구르기 잔상
+                        draw(pose, time, gx - self.draw_cam[0], gy - self.draw_cam[1], facing,
+                             **{"alpha": max(0.0, 0.5 * (1 - age / TRAIL_LIFE))})
             return draw(pose, time, x, feet_y, facing, *args, **kwargs)
         look.draw = outlined
+
+    def hero_offset(self):
+        """주인공 그림만 살짝 움직인다 (판정은 그대로)."""
+        x = y = 0.0
+        if getattr(self, "walking", False) and not self.hero.dead:
+            y = abs(sin(self.clock * 11)) * 3.2
+        muzzle = self.juice.muzzle if getattr(self, "juice", None) else None
+        if muzzle is not None:
+            x -= cos(muzzle[2]) * 3.5
+            y -= sin(muzzle[2]) * 3.5
+        return x, y
+
+    def feel_hero(self, dt, before):
+        """걷기·구르기·맞음을 알아채서 그림 효과를 남긴다."""
+        hero = self.hero
+        speed = hypot(hero.x - before[0], hero.y - before[1]) / dt if dt > 0 else 0.0
+        self.walking = speed > 20
+        for ghost in self.trail:
+            ghost[2] += dt
+        self.trail = [g for g in self.trail if g[2] < TRAIL_LIFE]
+        if speed > ROLL_SPEED and (not self.trail or self.trail[-1][2] > 0.045):
+            self.trail.append([hero.x, hero.y, 0.0])
+        if hero.hp < self.last_hp - 0.5:                  # 맞았다: 주인공이 번쩍, 붉은 조각
+            self.hurt_flash = HURT_FLASH
+            self.juice.burst(hero.x, hero.y + 24, 10, ((255, 90, 70), (150, 24, 20), (255, 200, 180)), 140, 1.2)
+            self.juice.white, self.juice.white_colour = 0.12, (255, 40, 30)
+            self.juice.shake(self, 4, 0.18)
+        self.last_hp = hero.hp
+        self.hurt_flash = max(0.0, self.hurt_flash - dt)
+        self.glow = max(0.0, self.glow - dt)
+
+    def glow_hero(self):
+        """맞았을 때는 하얗게, 레벨업 때는 하늘빛으로 겹쳐 밝힌다."""
+        if self.hero_again is None or self.hero_image is None or not (self.hurt_flash > 0 or self.glow > 0):
+            return
+        draw, args, kwargs = self.hero_again
+        tex = self.hero_image.texture
+        sdl2.SDL_SetTextureBlendMode(tex, sdl2.SDL_BLENDMODE_ADD)
+        if self.hurt_flash <= 0:
+            sdl2.SDL_SetTextureColorMod(tex, 90, 200, 255)
+        try:
+            strength = self.hurt_flash / HURT_FLASH if self.hurt_flash > 0 else min(1.0, self.glow)
+            draw(*args, **{**kwargs, "alpha": 0.9 * strength})
+        finally:
+            sdl2.SDL_SetTextureBlendMode(tex, sdl2.SDL_BLENDMODE_BLEND)
+            sdl2.SDL_SetTextureColorMod(tex, 255, 255, 255)
 
     def reset(self):
         super().reset()
@@ -397,6 +453,12 @@ class HordeGame(RedJacketGame):
         self.trickle = True
         self.zombies = self.spawner.place(self)
         self.heals = []                      # [x, y, age]
+        self.trail = []                      # 구르기 잔상 [x, y, age]
+        self.walking = False
+        self.hurt_flash = self.glow = 0.0
+        self.last_hp = 100.0
+        self.hero_image = self.hero_again = None
+        self.draw_cam = (0.0, 0.0)
         self.powers = powers.Powers()
         self.picked_seen = 0
         self.juice = juice.Juice()
@@ -501,6 +563,7 @@ class HordeGame(RedJacketGame):
         if self.growth is not None and self.growth.level > self.last_level:
             self.last_level = self.growth.level
             self.juice.levelup(self)
+            self.glow = 1.4
         if self.growth is not None and len(self.growth.picked) > self.picked_seen:      # 카드를 골랐다
             self.picked_seen = len(self.growth.picked)
             evo = "needs" in growth.CARDS[self.growth.picked[-1]]
@@ -517,6 +580,7 @@ class HordeGame(RedJacketGame):
                 self.sounds.play("pickup", 0.8)
         if paused or self.left:
             return
+        self.feel_hero(dt, next((x, y) for b, x, y in before if b is hero))
         self.powers.update(self, dt)
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
         if len(self.stains) > STAINS_MAX:    # 핏자국이 쌓이면 느려진다: 오래된 것부터 지움
@@ -790,12 +854,14 @@ class HordeGame(RedJacketGame):
         self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
         self.hero_edge = self.hero_again = None
+        self.draw_cam = (cx, cy)
         super().draw_world(cx, cy)
         self.powers.draw(self, cx, cy)
         self.juice.draw(cx, cy)
         if self.hero_again is not None and not self.hero.dead:     # 좀비에 가려도 주인공이 앞에 비친다
             draw, args, kwargs = self.hero_again
             draw(*args, **{**kwargs, "alpha": HERO_OVER})
+            self.glow_hero()
         if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 윤곽이 비친다
             img, x, y, size = self.hero_edge
             img.opacify(0.6)
