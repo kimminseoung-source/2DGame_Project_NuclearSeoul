@@ -15,6 +15,11 @@ SHARD_LIFE = 0.45
 RING_LIFE = 0.35
 PARTS_MAX = 140            # 한꺼번에 그리는 조각 수 (속도)
 U = 1 / DOT                # 캔버스 점 하나의 world 크기
+LITTER_LIFE = 3.5          # s: 탄피·살점이 바닥에 남는 시간
+LITTER_MAX = 90
+COMBO_GAP = 1.4            # s 안에 또 잡으면 연속 처치
+COMBO_SHOW = 5             # 이만큼부터 화면에 보인다
+COMBO_BIG = (10, 25, 50, 100, 200)
 SHAKE_SHARE = 0.45         # 화면 흔들림 세기 (2026-12-10 "너무 흔들린다": 절반 아래로)
 
 
@@ -31,6 +36,12 @@ class Juice:
         self.rings = []             # [x, y, age, radius, colour, life]
         self.white = 0.0            # 화면이 번쩍 (남은 s)
         self.white_colour = (255, 244, 214)
+        self.litter = []            # 바닥의 탄피·살점 [x, y, vx, vy, 높이, 위속도, age, colour, w, h]
+        self.combo, self.combo_left, self.combo_pop = 0, 0.0, 0.0
+        self.best_combo = 0
+        self.slow, self.slow_share = 0.0, 1.0      # 느린 화면 (보스)
+        self.boss_in = 0.0          # 보스 등장 띠
+        self.later = []             # 보스가 연달아 터진다 [기다림, x, y]
 
     # ---- 일어난 일 ----
     def shake(self, game, amp, length, push=None):
@@ -44,6 +55,39 @@ class Juice:
     def shot(self, game, x, y, tx, ty):
         angle = atan2(ty - y, tx - x)
         self.muzzle = [x, y, angle, 0.0]
+        self.casing(x, y, angle)
+
+    def casing(self, x, y, angle):
+        """탄피: 총 옆으로 튀어 바닥에 잠깐 남는다."""
+        side = -1 if cos(angle) > 0 else 1
+        self.litter.append([x - cos(angle) * 14, y - 22, side * random.uniform(25, 70), random.uniform(-18, 18),
+                            24.0, random.uniform(60, 130), 0.0, (214, 170, 72), 1.6, 0.8])
+        del self.litter[:-LITTER_MAX]
+
+    def scraps(self, x, y, count):
+        for _ in range(count):
+            a, v = random.uniform(-pi, pi), random.uniform(30, 110)
+            self.litter.append([x, y, cos(a) * v, sin(a) * v * 0.6, 16.0, random.uniform(40, 120), 0.0,
+                                random.choice(((96, 124, 52), (86, 26, 26), (62, 78, 40))),
+                                random.uniform(1.2, 2.6), random.uniform(0.8, 1.6)])
+        del self.litter[:-LITTER_MAX]
+
+    def count_kill(self, game):
+        self.combo = self.combo + 1 if self.combo_left > 0 else 1
+        self.combo_left, self.combo_pop = COMBO_GAP, 0.14
+        self.best_combo = max(self.best_combo, self.combo)
+        if self.combo in COMBO_BIG:
+            game.sounds.play("combo_big", 0.7)
+            self.combo_pop = 0.4
+        elif self.combo >= 3:
+            game.sounds.play(f"combo_{min(7, (self.combo - 3) // 2)}", 0.28)
+
+    def boss_arrives(self, game):
+        self.boss_in = 2.2
+        self.slow, self.slow_share = 1.0, 0.45
+        self.white, self.white_colour = 0.3, (190, 20, 16)
+        self.shake(game, 7, 0.8)
+        game.sounds.play("boss_in", 1.0)
 
     def hit(self, x, y, angle):
         for _ in range(3):
@@ -61,6 +105,8 @@ class Juice:
                    150 * scale ** 0.5, min(1.8, scale))
         self.rings.append([x, y, 0.0, 22 * scale, (236, 250, 190), 0.18])
         game.sounds.play("pop", min(1.0, 0.4 * scale), at=(x, y))
+        self.scraps(x, y - 14 * scale, int(2 + scale * 2))
+        self.count_kill(game)
         if kind == "brute":
             self.stop(game, 0.07)
             self.shake(game, 4, 0.22)
@@ -68,6 +114,10 @@ class Juice:
             self.stop(game, 0.35)
             self.shake(game, 8, 0.8)
             self.white = 0.35
+            self.slow, self.slow_share = 1.4, 0.3
+            self.later = [[0.12 + i * 0.16, x + random.uniform(-45, 45), y + random.uniform(-30, 40)] for i in range(6)]
+            self.scraps(x, y - 20, 40)
+            game.sounds.play("boss_die", 1.0)
             self.burst(x, y, 60, ((255, 214, 120), (190, 224, 96), (255, 244, 214)), 300, 2.0)
 
     def explosion(self, game, x, y, radius):
@@ -110,9 +160,36 @@ class Juice:
         for r in self.rings:
             r[2] += dt
         self.rings = [r for r in self.rings if r[2] < r[5]]
+        for s in self.litter:
+            s[6] += dt
+            if s[4] > 0:                             # 아직 날아가는 중
+                s[0] += s[2] * dt
+                s[1] += s[3] * dt
+                s[4] += s[5] * dt
+                s[5] -= 520 * dt
+        self.litter = [s for s in self.litter if s[6] < LITTER_LIFE]
+        self.combo_left = max(0.0, self.combo_left - dt)
+        self.combo_pop = max(0.0, self.combo_pop - dt)
+        self.boss_in = max(0.0, self.boss_in - dt)
         self.white = max(0.0, self.white - dt)
 
+    def update_later(self, game, dt):
+        for b in self.later:
+            b[0] -= dt
+        for _, x, y in [b for b in self.later if b[0] <= 0]:
+            self.rings.append([x, y, 0.0, 55, (255, 220, 140), 0.3])
+            self.burst(x, y, 18, ((255, 214, 120), (190, 224, 96), (110, 30, 30)), 230, 1.5)
+            self.shake(game, 5, 0.18)
+            game.sounds.play("boom", 0.6, at=(x, y))
+        self.later = [b for b in self.later if b[0] > 0]
+
     # ---- 그리기 ----
+    def draw_ground(self, cx, cy):
+        for x, y, vx, vy, h, vh, age, colour, w, t in self.litter:
+            a = round(255 * min(1.0, (LITTER_LIFE - age) / 1.0))
+            gx, gy = x - cx, y - cy + max(0.0, h)
+            pico2d.draw_rectangle(gx - w * U, gy - t * U, gx + w * U, gy + t * U, *colour, a, filled=True)
+
     def draw(self, cx, cy):
         for x, y, age, radius, colour, life in self.rings:
             if age < 0:
@@ -147,5 +224,21 @@ class Juice:
         box(x, y, 3.5 * U, (255, 255, 235))
 
     def draw_screen(self):
+        if self.boss_in > 0:                         # 위아래 검은 띠 + 붉은 테두리
+            k = min(1.0, (2.2 - self.boss_in) * 4, self.boss_in * 2.5)
+            h = round(26 * k)
+            if h > 0:
+                px.rect(0, 0, 639, h, (8, 4, 4, 235))
+                px.rect(0, 359 - h, 639, 359, (8, 4, 4, 235))
+                px.rect(0, h + 1, 639, h + 2, (200, 30, 24, 220))
+                px.rect(0, 357 - h, 639, 358 - h, (200, 30, 24, 220))
+        if self.combo >= COMBO_SHOW and self.combo_left > 0:
+            big = self.combo_pop > 0
+            colour = (255, 214, 70) if self.combo >= 25 else (255, 240, 214)
+            y = 92 - (3 if big else 0)
+            px.text(626, y, f"{self.combo}", colour, bold=True, anchor="r", scale=3 if big else 2)
+            px.text(626, 126, "연속 처치", (236, 220, 196), anchor="r")
+            w = round(56 * self.combo_left / COMBO_GAP)
+            px.rect(626 - w, 141, 626, 143, (236, 150, 44, 230))
         if self.white > 0:
             px.rect(0, 0, 639, 359, (*self.white_colour, min(150, round(430 * self.white))))

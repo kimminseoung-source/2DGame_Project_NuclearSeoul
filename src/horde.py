@@ -69,6 +69,7 @@ FACE_SIDE = 26             # 겨눈 곳이 이만큼은 옆이어야 돌아본�
 KEEP_TARGET = 1.35         # 새 좀비가 이 배수 넘게 가깝지 않으면 겨누던 놈을 계속
 TURN_COST = 1.45           # 등 뒤의 좀비는 이만큼 먼 것으로 친다 (자꾸 돌아보지 않게)
 TURN_ALWAYS = 75           # 이보다 가까우면 뒤라도 바로 쏜다
+LEVEL_PAUSE = 0.5          # s: 레벨업 순간 느려지는 시간
 SHAKE_MAX = 3.0            # 화면 흔들림의 가장 큰 폭 (캔버스 점)
 HERO_OVER = 0.72           # 좀비 위에 겹쳐 그리는 주인공의 진하기
 TRAIL_LIFE = 0.28          # s: 구르기 잔상
@@ -331,7 +332,7 @@ class Waves:
             self.boss = self.make(game, *self.spot(game, side, 0.2), kind="boss")
             game.big_news("거대한 놈이 온다!", "쓰러뜨리면 헬기가 내려온다")
             game.sounds.play("ai_infected_scream", 1.0)
-            game.juice.shake(game, 5, 0.7)
+            game.juice.boss_arrives(game)
         if self.boss is not None and self.boss.alive:
             self.boss_call -= dt
             if self.boss_call <= 0:
@@ -596,6 +597,9 @@ class HordeGame(RedJacketGame):
     # ---- 진행 ----
     def update(self, dt, keys):
         paused = self.growth is not None and self.growth.paused
+        if self.juice.slow > 0 and not paused:           # 보스 등장·처치: 잠깐 느리게
+            self.juice.slow -= dt
+            dt *= self.juice.slow_share
         if not (paused or self.left):
             self.auto_fire()
         hero = self.hero
@@ -604,11 +608,14 @@ class HordeGame(RedJacketGame):
         if self.hero is not hero:
             return
         self.juice.update(dt)
+        self.juice.update_later(self, dt)
         if not self.juice.shake_on:
             self.shake = 0.0
         if self.growth is not None and self.growth.level > self.last_level:
             self.last_level = self.growth.level
             self.juice.levelup(self)
+            if self.growth.freeze > 0:                   # 카드가 뜨기 전, 느려진 틈을 더 또렷하게
+                self.growth.freeze = LEVEL_PAUSE
             self.glow = 1.4
         if self.growth is not None and len(self.growth.picked) > self.picked_seen:      # 카드를 골랐다
             self.picked_seen = len(self.growth.picked)
@@ -902,6 +909,7 @@ class HordeGame(RedJacketGame):
             pico2d.draw_rectangle(x - 4 * u, y, x + 4 * u, y + 7 * u, 232, 228, 214, filled=True)
             pico2d.draw_rectangle(x - 1 * u, y + 1 * u, x + 1 * u, y + 6 * u, 200, 48, 40, filled=True)
             pico2d.draw_rectangle(x - 3 * u, y + 3 * u, x + 3 * u, y + 4 * u, 200, 48, 40, filled=True)
+        self.juice.draw_ground(cx, cy)                  # 탄피·살점
         self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
         self.hero_edge = self.hero_again = None

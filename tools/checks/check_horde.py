@@ -202,7 +202,7 @@ for _ in range(60 * 20):
     if not boss.alive:
         break
 assert not boss.alive, "the gun never finished the boss"
-frames(60 * 5)
+frames(60 * 8)                                 # 보스가 느리게 터진 뒤에 결과
 assert g.left and app.result_shown is not None and app.won, "no victory screen"
 frames(90)
 save("win")
