@@ -2,7 +2,8 @@
 
     .venv\\Scripts\\python.exe tools/map/field_props.py   -> assets/areas/field/prop_*.png
 
-크기는 게임의 점(캔버스 px) 단위. 검은 외곽선 1점, 왼쪽 위가 밝게. 버려진 차는 기존 wreck 그림을 쓴다.
+크기는 게임의 점(캔버스 px) 단위. 왼쪽 위가 밝게. 아트 바이블: 배경 소품은 검은 테두리 대신 명암
+(가장자리 1점은 그 자리 색을 어둡게), 발밑 그림자는 회청색 점무늬. 버려진 차는 기존 wreck 그림을 쓴다.
 """
 import random
 from pathlib import Path
@@ -10,15 +11,24 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "areas" / "field"
-LINE = (24, 18, 16, 255)
+LINE = (27, 32, 38, 255)             # #1B2026
 
 
 def outlined(img):
     solid = img.getchannel("A").point(lambda a: 255 if a > 200 else 0)
     ring = ImageChops.subtract(solid.filter(ImageFilter.MaxFilter(3)), solid)
-    edge = Image.new("RGBA", img.size, LINE)
-    edge.putalpha(ring)
-    return Image.alpha_composite(edge, img)
+    out = img.copy()
+    w, h = img.size
+    for y in range(h):
+        for x in range(w):
+            if not ring.getpixel((x, y)):
+                continue
+            near = [img.getpixel((i, j)) for i, j in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+                    if 0 <= i < w and 0 <= j < h and solid.getpixel((i, j))]
+            if near:
+                r, g, b = (round(sum(c[k] for c in near) / len(near) * 0.42) for k in range(3))
+                out.putpixel((x, y), (r, g, b, 255))
+    return out
 
 
 def shadow(d, box):
@@ -46,12 +56,12 @@ def crate():
 
 def barrel():
     img, d = new(16, 22)
-    d.rectangle((2, 4, 13, 19), fill=(172, 50, 36, 255))
-    d.ellipse((2, 16, 13, 21), fill=(150, 40, 30, 255))
-    d.ellipse((2, 1, 13, 6), fill=(214, 88, 62, 255))
-    d.rectangle((3, 5, 4, 18), fill=(216, 90, 62, 255))
+    d.rectangle((2, 4, 13, 19), fill=(217, 130, 43, 255))
+    d.ellipse((2, 16, 13, 21), fill=(178, 100, 32, 255))
+    d.ellipse((2, 1, 13, 6), fill=(242, 181, 68, 255))
+    d.rectangle((3, 5, 4, 18), fill=(240, 170, 70, 255))
     for y in (8, 15):
-        d.line((2, y, 13, y), fill=(86, 28, 22, 255))
+        d.line((2, y, 13, y), fill=(96, 54, 22, 255))
     d.polygon([(8, 9), (11, 14), (5, 14)], fill=(244, 196, 52, 255))
     d.point((8, 12), fill=LINE)
     d.point((8, 13), fill=LINE)
@@ -63,9 +73,9 @@ def barricade():
     for x in (4, 36):
         d.rectangle((x, 8, x + 3, 19), fill=(96, 92, 86, 255))
     for y in (5, 12):
-        d.rectangle((1, y, 42, y + 4), fill=(214, 206, 188, 255))
+        d.rectangle((1, y, 42, y + 4), fill=(180, 184, 184, 255))
         for x in range(3, 40, 10):
-            d.polygon([(x, y), (x + 4, y), (x + 1, y + 4), (x - 3, y + 4)], fill=(196, 62, 44, 255))
+            d.polygon([(x, y), (x + 4, y), (x + 1, y + 4), (x - 3, y + 4)], fill=(190, 112, 40, 255))
     return outlined(img)
 
 
@@ -125,8 +135,11 @@ PROPS = {"crate": crate(), "barrel": barrel(), "barricade": barricade(), "tree":
 def shadow():
     """소품 발밑 그림자 (가운데가 진하고 가장자리가 옅은 타원)."""
     img, d = new(64, 20)
-    for inset, a in ((0, 45), (4, 75), (9, 100)):
-        d.ellipse((inset, inset * 0.3, 63 - inset, 19 - inset * 0.3), fill=(14, 9, 6, a))
+    d.ellipse((0, 0, 63, 19), fill=(27, 32, 38, 210))
+    for y in range(20):                              # 가장자리는 점무늬(디더링)
+        for x in range(64):
+            if ((x - 31.5) / 25) ** 2 + ((y - 9.5) / 7) ** 2 > 1 and (x + y) % 2:
+                img.putpixel((x, y), (0, 0, 0, 0))
     return img
 
 
@@ -139,8 +152,16 @@ def hero_disc():
     return img
 
 
+def hero_ring():
+    """발판의 테두리만: 좀비 위에 한 번 더 옅게 그린다."""
+    img, d = new(48, 24)
+    d.ellipse((2, 1, 45, 22), outline=(242, 181, 68, 255), width=2)
+    return img
+
+
 if __name__ == "__main__":
     hero_disc().save(OUT / "hero_disc.png")
+    hero_ring().save(OUT / "hero_ring.png")
     for name, img in PROPS.items():
         img.save(OUT / f"prop_{name}.png")
     shadow().save(OUT / "shadow.png")

@@ -44,7 +44,7 @@ FAR = 760                  # world px: 이보다 멀어진 놈은 주인공 앞�
 
 # 종류: soft = 받는 피해 배수 (라이플 몸통 3발 기준: 1.5 → 2발), scale = 그리는 크기
 KINDS = {
-    "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (158, 172, 186), "gems": 1},
+    "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (205, 222, 172), "gems": 1},
     "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (200, 160, 140), "gems": 1},
     "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (140, 172, 130), "gems": 7},
     "boss":   {"soft": 0.018, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
@@ -111,6 +111,8 @@ def activate():
     infected.Zombie.show_marks = False     # 모두 달려드니 "!"는 필요 없다
     growth.Growth.need = need
     growth.ICONS.update({k: f"stat_{k}" for k in STAT_CARDS})     # tools/map/stat_icons.py
+    # 결정은 하늘색: 초록은 좀비·웅덩이(피폭)의 색이라 주울 것이 묻힌다
+    growth.GREEN_DARK, growth.GREEN, growth.GREEN_LIGHT = (28, 104, 150), (74, 200, 240), (200, 246, 255)
     growth.GUN_CARDS.update(STAT_CARDS)
     growth.CARDS.update(STAT_CARDS)
 
@@ -314,6 +316,7 @@ class HordeGame(RedJacketGame):
         self.decals = [pico2d.load_image(str(folder / f"decal_{k}.png"))
                        for k in ("rubble", "blood", "papers", "grass", "grass")]
         self.hero_disc = pico2d.load_image(str(folder / "hero_disc.png"))
+        self.hero_ring = pico2d.load_image(str(folder / "hero_ring.png"))
         self.ground_img = None
         self.outline_hero(self.gun_looks["rifle"])
         self.reset()
@@ -363,7 +366,7 @@ class HordeGame(RedJacketGame):
         for z in self.zombies:                       # 첫 무리도 같은 색
             if getattr(z, "kind", None) in self.kind_looks:
                 z.look = self.kind_looks[z.kind]
-        self.big_news("부산행 헬기가 올 때까지 버텨라", "WASD 이동 · 총은 알아서 쏜다 · 초록 결정을 모아라")
+        self.big_news("부산행 헬기가 올 때까지 버텨라", "WASD 이동 · 총은 알아서 쏜다 · 파란 결정을 모아라")
 
     def big_news(self, title, sub, ):
         self.news = [title, sub, 0.0]
@@ -699,6 +702,11 @@ class HordeGame(RedJacketGame):
             img.opacify(0.6)
             img.draw(x, y, size, size)
             img.opacify(1.0)
+        if not self.hero.dead:                          # 발판 테두리는 좀비에 가려도 비친다
+            img = self.hero_ring
+            img.opacify(0.5)
+            img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w / DOT, img.h / DOT)
+            img.opacify(1.0)
         self.draw_laser(cx, cy)
         boss = self.spawner.boss
         if boss is not None and boss.alive:             # 보스 머리 위의 붉은 화살표
@@ -807,7 +815,7 @@ class HordeGame(RedJacketGame):
                 px.text(sx, sy, text, (255, 208, 70) if big else (244, 238, 222), bold=True, anchor="m")
             hero = self.hero
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
-                sx, sy = self.on_screen(hero.x, hero.y - 5)
+                sx, sy = self.on_screen(hero.x, hero.y - 13)
                 share = max(0.0, hero.hp / 100)
                 px.rect(sx - 15, sy, sx + 15, sy + 3, (20, 14, 10))
                 if share > 0:

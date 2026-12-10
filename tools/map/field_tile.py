@@ -2,7 +2,8 @@
 
     .venv\\Scripts\\python.exe tools/map/field_tile.py   -> assets/areas/field/ground_tile.png, decal_*.png
 
-색은 아트 바이블의 어두운 흙·아스팔트 계열. 인물이 잘 보이게 바닥은 대비를 낮게 둔다.
+색은 아트 바이블의 "세상" 회청색(#3A434D·#525C66, 아스팔트·콘크리트). 흙색은 바탕에 쓰지 않는다
+(주인공의 붉은색이 떠 보이게). 바닥은 대비를 낮게 둔다.
 """
 import random
 from pathlib import Path
@@ -11,7 +12,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "areas" / "field"
 N = 256                                  # 타일 한 변 (캔버스 점)
-BASE = (92, 84, 70)
+BASE = (55, 62, 72)
 
 
 def wrap_px(img, x, y, colour):
@@ -28,22 +29,22 @@ def blob(img, rng, cx, cy, r, colour):
 def ground():
     rng = random.Random(11)
     img = Image.new("RGBA", (N, N), BASE + (255,))
-    for colour, count, r in (((86, 79, 66), 70, 7), ((98, 89, 73), 55, 6), ((80, 76, 66), 25, 9)):
+    for colour, count, r in (((50, 57, 66), 70, 7), ((61, 69, 79), 55, 6), ((59, 61, 63), 20, 9)):
         for _ in range(count):
             blob(img, rng, rng.randrange(N), rng.randrange(N), rng.randint(2, r), colour)
     for _ in range(1800):                # 자갈 점
         x, y = rng.randrange(N), rng.randrange(N)
-        wrap_px(img, x, y, rng.choice(((108, 99, 82), (70, 63, 52), (102, 96, 84))))
+        wrap_px(img, x, y, rng.choice(((74, 83, 93), (40, 46, 55), (69, 73, 77))))
     for _ in range(46):                  # 마른 풀
         x, y = rng.randrange(N), rng.randrange(N)
-        c = rng.choice(((104, 106, 62), (88, 94, 56), (122, 112, 66)))
+        c = rng.choice(((92, 96, 74), (80, 86, 66), (106, 98, 74)))
         for dx in (-3, -1, 1, 3):
             for k in range(rng.randint(2, 5)):
                 wrap_px(img, x + dx + (dx > 0) * (k // 3) - (dx < 0) * (k // 3), y - k, c)
     for _ in range(9):                   # 갈라진 금
         x, y = rng.randrange(N), rng.randrange(N)
         for _ in range(rng.randint(10, 30)):
-            wrap_px(img, x, y, (60, 53, 44))
+            wrap_px(img, x, y, (33, 38, 46))
             x += rng.choice((1, 1, 0, -1))
             y += rng.choice((1, 0, 0, -1))
     return img
