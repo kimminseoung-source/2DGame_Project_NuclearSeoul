@@ -20,6 +20,7 @@ from pico2d import pico2d as canvas
 import field_things
 import growth
 import haze
+import juice
 import infected
 import pixel_ui as px
 import ui
@@ -61,7 +62,7 @@ KINDS = {
 CORPSE_TINT = (112, 96, 92)
 CORPSE_STAY = 6.0          # s
 HERO_OVER = 0.72           # 좀비 위에 겹쳐 그리는 주인공의 진하기
-POP_LIFE = 0.25            # s: 쓰러뜨린 자리의 조각
+KNOCK = 4.0                # world px: 총에 맞으면 뒤로 밀리는 거리
 BOSS_CALL = 7.0            # s: 보스가 달리는 놈들을 부르는 간격
 BOSS_CALLS = 4
 
@@ -340,6 +341,7 @@ class Waves:
 
 class HordeGame(RedJacketGame):
     horde = True
+    shake_on = True                  # V 키로 화면 흔들림 끄기
 
     def __init__(self):
         self.ground_tile = None
@@ -389,7 +391,9 @@ class HordeGame(RedJacketGame):
         self.trickle = True
         self.zombies = self.spawner.place(self)
         self.heals = []                      # [x, y, age]
-        self.pops = []                       # 쓰러진 자리의 튀는 조각 [x, y, age, 크기]
+        self.juice = juice.Juice()
+        self.juice.shake_on = self.shake_on
+        self.last_level = 0
         self.blasts = []                     # [x, y, age]
         self.grenade_in = GRENADE_EVERY[0]
         self.field = field_things.Field((self.hero.x, self.hero.y))
@@ -427,6 +431,10 @@ class HordeGame(RedJacketGame):
         super().release(sx, sy)
 
     def key_down(self, key, keys):
+        if key == sdl2.SDLK_v:
+            self.shake_on = self.juice.shake_on = not self.juice.shake_on
+            self.big_news("화면 흔들림 " + ("켬" if self.shake_on else "끔"), "")
+            return
         if not (self.growth is not None and self.growth.paused):
             if key in (sdl2.SDLK_TAB, sdl2.SDLK_q, sdl2.SDLK_f, sdl2.SDLK_1):
                 return                       # 배낭·무기 바꾸기·줍기·붕대는 이 모드에 없다
@@ -479,6 +487,12 @@ class HordeGame(RedJacketGame):
         super().update(dt, keys)
         if self.hero is not hero:
             return
+        self.juice.update(dt)
+        if not self.juice.shake_on:
+            self.shake = 0.0
+        if self.growth is not None and self.growth.level > self.last_level:
+            self.last_level = self.growth.level
+            self.juice.levelup(self)
         if paused or self.left:
             return
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
@@ -553,8 +567,7 @@ class HordeGame(RedJacketGame):
 
     def explode(self, x, y, radius, share):
         self.blasts.append([x, y, 0.0, radius])
-        self.sounds.play("boom" if self.sounds.has("boom") else "head", 1.0, at=(x, y))
-        self.shake, self.shake_amp, self.shake_len, self.shake_dir = 0.25, 4, 0.25, None
+        self.juice.explosion(self, x, y, radius)
         for z in list(self.zombies):
             if z.alive and hypot(z.x - x, z.y - y) < radius:
                 self.damage(z, share, x, y)
@@ -640,9 +653,6 @@ class HordeGame(RedJacketGame):
         for b in self.blasts:
             b[2] += dt
         self.blasts = [b for b in self.blasts if b[2] < 0.35]
-        for pop in self.pops:
-            pop[2] += dt
-        self.pops = [p for p in self.pops if p[2] < POP_LIFE]
         level = self.growth.taken.get("grenade", 0) if self.growth else 0
         if not level or self.hero.dead:
             return
@@ -677,8 +687,7 @@ class HordeGame(RedJacketGame):
     def on_kill(self, z, shot, zx, zy, sx, sy):
         super().on_kill(z, shot, zx, zy, sx, sy)
         s = getattr(z, "scale", 1.0)
-        self.pops.append([z.x, z.y + 22 * s, 0.0, s])
-        del self.pops[:-12]
+        self.juice.kill(self, z.x, z.y + 22 * s, s, getattr(z, "kind", ""))
         if self.growth is not None:                      # 큰 놈은 결정을 쏟는다 (하나는 기본으로 떨어진다)
             for _ in range(getattr(z, "gems", 1) - 1):
                 self.growth.drop(z)
@@ -686,7 +695,20 @@ class HordeGame(RedJacketGame):
             self.heals.append([z.x, z.y, 0.0])
 
     def fire(self, slash, shot):
+        ox, oy = self.pistol_look.firing_muzzle(self.hero)
         struck = super().fire(slash, shot)
+        if self.aim[0] is not None:
+            ax, ay = ((struck.x, struck.y + CHEST * getattr(struck, "scale", 1.0)) if struck is not None
+                      else self.mouse_world(*self.aim))
+            self.juice.shot(self, ox, oy, ax, ay)
+            if struck is not None:
+                angle = atan2(ay - oy, ax - ox)
+                self.juice.hit(ax, ay, angle)
+                if struck.alive:                         # 하얗게 번쩍이며 뒤로 밀린다
+                    struck.flash = 0.09
+                    k = KNOCK * (0.2 if getattr(struck, "heavy", False) else 1.0)
+                    struck.x += cos(angle) * k
+                    struck.y += sin(angle) * k
         self.shot_things(struck)
         extra = self.growth.taken.get("split", 0) if self.growth else 0
         if extra and struck is not None:
@@ -744,7 +766,7 @@ class HordeGame(RedJacketGame):
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
         self.hero_edge = self.hero_again = None
         super().draw_world(cx, cy)
-        self.draw_pops(cx, cy)
+        self.juice.draw(cx, cy)
         if self.hero_again is not None and not self.hero.dead:     # 좀비에 가려도 주인공이 앞에 비친다
             draw, args, kwargs = self.hero_again
             draw(*args, **{**kwargs, "alpha": HERO_OVER})
@@ -759,6 +781,7 @@ class HordeGame(RedJacketGame):
             img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w / DOT, img.h / DOT)
             img.opacify(1.0)
         self.draw_laser(cx, cy)
+        self.juice.draw_muzzle(cx, cy)
         boss = self.spawner.boss
         if boss is not None and boss.alive:             # 보스 머리 위의 붉은 화살표
             x, y = boss.x - cx, boss.y - cy + 68 * boss.scale + 8 + 4 * sin(self.clock * 8)
@@ -776,22 +799,6 @@ class HordeGame(RedJacketGame):
                 for dy in (k, -k):
                     pico2d.draw_rectangle(x - cx - w, y - cy + dy - 2, x - cx + w, y - cy + dy + 2,
                                           255, 150 + k % 60, 50, a // 3, filled=True)
-
-    def draw_pops(self, cx, cy):
-        """쓰러뜨린 자리에서 밝은 조각이 사방으로 튄다 (처치가 눈에 보이게)."""
-        u = 1 / DOT
-        for x, y, age, big in self.pops:
-            k = age / POP_LIFE
-            r = (8 + 22 * k) * big
-            size = (2.5 if k < 0.5 else 1.5) * u * big
-            a = round(255 * (1 - k * k))
-            if k < 0.35:
-                s = 7 * u * big
-                pico2d.draw_rectangle(x - cx - s, y - cy - s, x - cx + s, y - cy + s, 255, 244, 214, a, filled=True)
-            for n in range(8):
-                px_, py_ = x - cx + cos(n * pi / 4 + 0.4) * r, y - cy + sin(n * pi / 4 + 0.4) * r * 0.75
-                pico2d.draw_rectangle(px_ - size, py_ - size, px_ + size, py_ + size,
-                                      230, 246, 150, a, filled=True)
 
     def laser_ends(self):
         """(총구, 겨누는 곳, 겨눈 좀비 또는 None) 또는 None. 자동 조준은 대상까지, 직접 조준은 마우스까지."""
@@ -869,6 +876,7 @@ class HordeGame(RedJacketGame):
 
     def draw_screen(self):
         haze.draw(self)                      # 먼 곳은 흐리고 어둡게 (글자·HUD보다 먼저)
+        self.juice.draw_screen()
         calm = not (getattr(self, "menu_open", False) or self.left or (self.growth and self.growth.paused))
         if calm:
             if self.edge_warn is not None:

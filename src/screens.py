@@ -71,7 +71,7 @@ HORDE_HELP_GOAL = ("1. 총은 가까운 좀비를 알아서 쏜다. 너는 움�
                    "상자는 부수면 보급 · 붉은 통은 쏘면 폭발 · 초록 웅덩이는 느려진다")
 HORDE_HELP_KEYS = (("WASD", "이동"), ("마우스 왼쪽 누르기", "직접 조준해서 쏘기"), ("마우스 오른쪽", "정밀 조준"),
                    ("Space", "구르기 (잠깐 무적)"), ("R", "장전"), ("E", "탄 종류 바꾸기"),
-                   ("마우스 휠", "화면 확대·축소"), ("Esc", "멈춤"))
+                   ("마우스 휠", "화면 확대·축소"), ("V", "화면 흔들림 켜기·끄기"), ("Esc", "멈춤"))
 HORDE_CREDITS = ("AI 환경음 AudioLDM2 (CC BY-NC-SA 4.0)",
                  "대학 과제용 비상업 게임 · 전체 출처: docs/references/ASSETS.md")
 CREDITS = ("지도 © OpenStreetMap contributors (ODbL) · AI 환경음 AudioLDM2 (CC BY-NC-SA 4.0)",
