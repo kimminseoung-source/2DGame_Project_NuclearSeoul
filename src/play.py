@@ -95,6 +95,8 @@ GROAN_NEAR = 170             # px: 이 안의 서성이는 좀비만 신음
 
 
 class Game:
+    growth = None                  # pistol_hero.RedJacketGame가 채운다
+
     def __init__(self):
         self.hero_look = SheetLook(ROOT / f"assets/characters/hero{LOOK_SUFFIX}")
         if DOT_LOOK and (ROOT / f"assets/characters/{HERO_PX}").exists():    # 8-direction PixelLab hero (2026-11-19)
@@ -972,6 +974,9 @@ class Game:
                         hits = (hero.slash.get("pierce_hits") if z in hero.slash.get("pierce", ()) else None)
                         damage = getattr(z, "full_health", z.health) / (hits or hero.slash.get("torso_hits") or shot["torso_hits"]) + 1e-6   # N hits must kill (8/6 float leftovers)
                     part = "torso" if part == "ground" else part
+                    damage *= getattr(z, "soft", 1.0)          # 뱀서 모드(horde.py): 종류별 맷집
+                    if shot and self.growth is not None:
+                        damage *= 1 + 0.25 * self.growth.taken.get("power", 0)
                     if shot and part == "head":
                         self.head_hits += 1
                     was_crawling = z.prone

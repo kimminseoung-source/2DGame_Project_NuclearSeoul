@@ -47,8 +47,17 @@ if TEST_ARENA:
                      (530, 300, "machete")]
     SUPPLIES = []
 
+# --- or the open field (2026-12-10 사용자 "뱀서류처럼 넓은 벌판") ------------------------------
+# BUSAN_AREA=field (src/main.py의 기본): 사실상 끝이 없는 빈 땅. 벽·입구·역이 없고 horde.py가 좀비를 보낸다.
+FIELD = AREA == "field"
+if FIELD:
+    ROOM_W, ROOM_H = 40000, 40000
+    BLOCKS, BLOCK_LOOKS, ENTRANCES, ZOMBIE_STARTS, WEAPONS_LYING, SUPPLIES = [], [], [], [], [], []
+    HERO_START = (20000.0, 20000.0)
+    EXIT = (-900, -900, -890, -890)          # 출구 없음: 화면에 닿지 않는 곳
+
 # --- or one built from a real map --------------------------------------------------------------
-if AREA not in ("test", "arena"):
+if AREA not in ("test", "arena", "field"):
     _dir = ROOT / "assets" / "areas" / AREA
     _data = json.loads((_dir / "area.json").read_text(encoding="utf-8"))
     ROOM_W, ROOM_H = _data["size"]

@@ -141,7 +141,10 @@ def draw_hud(game):
         px.blit("bleed_edge.png", 0, 0)
     # goal: a taped, torn note; a click folds it to a small tab and opens it again
     # (2026-11-16 "쪽지를 접고 펼 수 있게": open, it hid what was drawn over the hero in a corner)
-    if game.note_folded:
+    horde = getattr(game, "horde", False)
+    if horde:
+        game.draw_horde_hud()                      # 뱀서 모드: 남은 시간·처치 수 (쪽지·시각·배낭 칸 없음)
+    elif game.note_folded:
         l, t, r, b = note_rect(game)
         ui.frame9(l, t, r, b, "note") if ui.frame_image("note") else px.rect(l, t, r, b, NOTE_PAPER)
         px.rect(l, b, r, b, FOLD_SHADE)                               # the fold's shadow
@@ -157,7 +160,8 @@ def draw_hud(game):
         px.text(nx, 32, "군인·시민을 지키기" if defending else "F로 기차 기다리기", PENCIL, outline=False)
         fold_mark(NOTE_X + 156, 12, right=False)
     day = game.daylight                             # the hour, under the goal note
-    px.text(632, 54 if not game.note_folded else 26, f"{day.clock} {day.name}", anchor="r", colour= LIGHT if day.light > 0.5 else (150, 170, 220))
+    if not horde:
+        px.text(632, 54 if not game.note_folded else 26, f"{day.clock} {day.name}", anchor="r", colour= LIGHT if day.light > 0.5 else (150, 170, 220))
     if game.defense is not None:                   # the station: time left until the train
         left = max(0, int(game.defense + 0.99))
         people = sum(1 for s in game.people if s.alive)
@@ -167,8 +171,8 @@ def draw_hud(game):
         px.text(180, 15, f"피폭 {game.exposure:.0f}%", LIGHT)
     draw_status(game)
     # quick slots: plain squares with a bevel like the wrecks' metal (bible: only filled ones, plates)
-    items = bag_items(game)
-    n = len(items) if BIBLE_HUD else max(3, len(items))
+    items = [] if horde else bag_items(game)
+    n = len(items) if BIBLE_HUD or horde else max(3, len(items))
     left = 320 - (n * 26 + (n - 1) * 4) // 2
     for i in range(n):
         l, t = left + i * 30, 326
@@ -186,7 +190,8 @@ def draw_hud(game):
             key = supply_rules.QUICK_KEYS.get(kind)
             if key:
                 px.text(l + 1, t - 13, key, GREY_C)
-    px.text(left + n * 30 + 2, 336, "Tab", GREY_C)
+    if not horde:
+        px.text(left + n * 30 + 2, 336, "Tab", GREY_C)
     draw_cursor_ammo(game)
     # the latest message, a hard outline, gone after a while
     age = game.clock - game.message_at
@@ -270,6 +275,9 @@ PAPER, BIBLE_RED, BIBLE_RED_DARK, BIBLE_AMBER = (230, 224, 210), (184, 57, 44), 
 
 def metal_plate(l, t, r, b):
     """A riveted plate: dark fill, a 1 px rusty edge, a lit top line, a rivet in each corner."""
+    if ui.UNIFIED:
+        ui.panel(l, t, r, b)
+        return
     px.rect(l, t, r, b, PLATE)
     px.frame(l, t, r, b, PLATE_EDGE)
     px.rect(l + 1, t + 1, r - 1, t + 1, PLATE_LIT)
@@ -392,7 +400,7 @@ def draw_status(game):
         draw_magazine(game, wx + img.w * 2 + 8 + px.width(w["name"]), y + 5)
     if "shot" in w and not BIBLE_HUD:                   # a gun: its rounds (bible: by the cursor instead)
         px.text(wx + img.w * 2 + 8 + px.width(w["name"]), y + 2, f"{game.ammo}발", BLOOD if game.ammo <= 0 else ORANGE, bold=True)
-    px.text(wx + img.w * 2 + 4, y + 16, "Q 바꾸기", GREY_C)
+    px.text(wx + img.w * 2 + 4, y + 16, "R 장전" if getattr(game, "horde", False) else "Q 바꾸기", GREY_C)
     pct = max(0, round(hero.hp / HERO_HP * 100))
     shown, trail = health_shares(game)
     bl, bt, br, bb = body_rect(game)

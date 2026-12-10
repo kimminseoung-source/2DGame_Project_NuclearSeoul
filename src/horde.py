@@ -1,0 +1,659 @@
+"""뱀서 모드 (2026-12-10 사용자 확정: "뱀서류처럼 넓은 벌판" · "라이플 하나만" · "핵심 + 재미 요소",
+docs/plans/2026-12-10_인디완성도_개편.md).
+
+끝없는 벌판에서 부산행 구조 헬기가 올 때까지 버틴다. 좀비는 화면 밖 사방에서 계속 오고 시간이 갈수록
+많아진다. 총은 가까운 놈을 알아서 쏜다(마우스를 누르고 있으면 직접 조준). BOSS_AT에 큰 놈이 나오고,
+그놈을 쓰러뜨리면 탈출 성공.
+
+src/main.py가 BUSAN_AREA=field(기본)일 때 이 게임을 쓴다. BUSAN_AREA=alley면 예전 골목 게임.
+"""
+import random
+from math import atan2, cos, hypot, pi, sin
+
+import pico2d
+import sdl2
+from pico2d import pico2d as canvas
+
+import growth
+import infected
+import pixel_ui as px
+import ui
+from infected import Zombie
+from pistol_hero import Bullet, RedJacketGame
+from settings import CHEST, DOT, HEIGHT, ROOT, WIDTH, ZOMBIE_REACH
+from slash_fx import Blood, Spark
+from spitter import Spitter
+
+# ---- 시간표 ----------------------------------------------------------------------------------
+BOSS_AT = 600.0            # s: 마지막 큰 놈이 나온다
+ALIVE = ((0, 8), (30, 18), (60, 25), (150, 34), (300, 44), (450, 52), (600, 60))   # 동시에 살아 있는 수
+GAP = ((0, 0.7), (30, 0.45), (60, 0.35), (180, 0.3), (360, 0.22), (600, 0.16))                # s: 한 마리 나오는 간격
+WAVE_EVERY = 60.0          # s: 한쪽에서 몰려오는 무리
+WAVE_SIZE = (8, 3)         # 첫 무리 수, 무리마다 늘어나는 수
+WAVE_MAX = 26
+ALIVE_HARD = 75            # 무리가 와도 이보다 많이는 안 둔다 (속도)
+RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 180.0
+RUNNER_SHARE, BRUTE_SHARE, SPITTER_SHARE = 0.18, 0.07, 0.05
+SPITTERS_AT_ONCE = 3
+FAR = 760                  # world px: 이보다 멀어진 놈은 주인공 앞쪽으로 다시 보낸다
+
+# 종류: soft = 받는 피해 배수 (라이플 몸통 3발 기준: 1.5 → 2발), scale = 그리는 크기
+KINDS = {
+    "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": None, "gems": 1},
+    "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (255, 150, 120), "gems": 1},
+    "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (170, 215, 140), "gems": 7},
+    "boss":   {"soft": 0.018, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
+}
+CORPSE_TINT = (112, 96, 92)
+BOSS_CALL = 7.0            # s: 보스가 달리는 놈들을 부르는 간격
+BOSS_CALLS = 4
+
+HEAL_CHANCE = 0.006        # 처치 때 회복약이 떨어질 확률
+BRUTE_HEAL = 0.3           # 덩치를 쓰러뜨리면
+HEAL_AMOUNT = 20.0
+TOUGHER = 180.0            # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 3.5배, 보스는 그대로)
+QUICKER = 0.35             # 10분째 좀비는 이만큼 더 빠르다
+CONTACT = 8.0              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
+CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
+CONTACT_R = 15             # world px (그리는 크기를 곱한다)
+# 레벨업에 드는 결정: XP[0] + XP[1] * n + XP[2] * n²
+XP = (5, 3.5, 0.28)
+AUTO_RANGE = 330           # world px: 알아서 쏘는 거리
+BOSS_FIRST = 90            # world px: 이보다 가까운 놈이 없으면 보스를 쏜다
+APART = 17                 # world px: 좀비끼리 이만큼은 떨어진다
+GRENADE_EVERY = (7.0, 5.5, 4.0)
+GRENADE_R = 70
+VICTORY_WAIT = 2.5         # s: 보스가 쓰러지고 결과 화면까지
+
+# 총 부품 카드(growth.GUN_CARDS)에 더하는 능력 카드: 여러 번 고를 수 있다
+STAT_CARDS = {
+    "power":   {"name": "강화 화약", "stat": True, "max": 5, "text": ("총알 피해 +25%",)},
+    "hands":   {"name": "빠른 손", "stat": True, "max": 4, "text": ("연사 +12%",)},
+    "legs":    {"name": "가벼운 운동화", "stat": True, "max": 3, "text": ("이동 +10%",)},
+    "magnet":  {"name": "결정 자석", "stat": True, "max": 3, "text": ("결정을 더 멀리서 끌어옴",)},
+    "split":   {"name": "갈래 사격", "stat": True, "max": 3, "text": ("옆의 좀비 한 놈을 더 맞힘",)},
+    "grenade": {"name": "사제 수류탄", "stat": True, "max": 3, "text": ("몇 초마다 몰린 곳에 자동 폭발",)},
+    "medkit":  {"name": "응급 처치", "stat": True, "max": 99, "text": ("체력 40 회복",)},
+}
+
+
+# 이 모드에서 뜻이 없는 부품(소리·직접 조준·누르고 있기)은 빼고, 남는 것은 지금 총에 맞게 설명한다
+DROP_CARDS = ("silencer", "laser2", "reflex", "rapid", "tactical")
+CARD_TEXT = {"barrel": "사거리 +40% · 덜 빗나감", "bigmag": "탄창 +5발 / 장전 +0.2초",
+             "dualmag": "두 번에 한 번은 바로 장전", "burst": "세 발씩 훨씬 빠르게 / 탄 빨리 씀",
+             "hollow": "맞은 좀비가 멈칫한다", "ap": "총알이 한 놈을 뚫고 지나간다"}
+
+
+def activate():
+    """카드 목록을 이 모드에 맞춘다 (게임을 만들기 전에 한 번)."""
+    for key in DROP_CARDS:
+        growth.GUN_CARDS.pop(key, None)
+    for key, text in CARD_TEXT.items():
+        growth.GUN_CARDS[key]["text"] = (text,)
+    ui.UNIFIED = True                      # 틀·판 색을 하나로
+    growth.PLATE, growth.PLATE_EDGE, growth.BENCH_C = ui.UNI_FILL, ui.UNI_EDGE, (52, 40, 30)
+    growth.DIM = (176, 150, 120)
+    infected.Zombie.show_marks = False     # 모두 달려드니 "!"는 필요 없다
+    growth.Growth.need = need
+    growth.GUN_CARDS.update(STAT_CARDS)
+    growth.CARDS.update(STAT_CARDS)
+
+
+def need(grow):
+    n = grow.level
+    return int(round(XP[0] + XP[1] * n + XP[2] * n * n))
+
+
+def curve(table, t):
+    """(시간, 값) 표를 직선으로 이은 값."""
+    if t <= table[0][0]:
+        return table[0][1]
+    for (t0, v0), (t1, v1) in zip(table, table[1:]):
+        if t <= t1:
+            return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
+    return table[-1][1]
+
+
+class TintLook:
+    """같은 좀비 그림에 색을 곱해 종류를 구분한다."""
+
+    def __init__(self, base, tint):
+        self.base, self.tint, self.flash = base, tint, 0.0
+
+    def __getattr__(self, name):
+        return getattr(self.base, name)
+
+    def draw(self, *args, **kwargs):
+        self.base.flash = self.flash
+        kwargs.setdefault("tint", self.tint)
+        try:
+            return self.base.draw(*args, **kwargs)
+        finally:
+            self.base.flash = 0.0
+
+
+class HordeZombie(Zombie):
+    def __init__(self, look, x, y, kind="walker"):
+        super().__init__(look, x, y)
+        k = KINDS[kind]
+        self.kind, self.soft, self.scale, self.gems = kind, k["soft"], k["scale"], k["gems"]
+        if k["pace"] is not None:
+            self.pace = k["pace"]
+        self.state, self.seen_time = "chase", 1.0
+
+    @property
+    def reach(self):
+        return ZOMBIE_REACH * max(1.0, self.scale * 0.8)
+
+    @property
+    def heavy(self):
+        return self.kind in ("brute", "boss")
+
+    def kill(self, dx, dy, push=1.0):
+        super().kill(dx, dy, push)
+        base = getattr(self.look, "base", self.look)
+        self.look = TintLook(base, CORPSE_TINT)     # 시체는 어둡게: 산 놈과 헷갈리지 않게
+
+    def reel(self, from_x, from_y, push, state, time):
+        if not self.heavy:                          # 큰 놈은 안 밀리고 안 멈칫한다
+            super().reel(from_x, from_y, push, state, time)
+
+    def draw(self, cx, cy):
+        s = self.scale
+        if s == 1.0:
+            return super().draw(cx, cy)
+        # 크게/작게: 그리는 동안만 화면 배율을 바꾼다. 발 위치가 같게 카메라를 맞춘다.
+        height = canvas.canvas_height
+        sdl2.SDL_RenderSetScale(canvas.renderer, DOT * s, DOT * s)
+        canvas.canvas_height = height / s
+        try:
+            super().draw(self.x - (self.x - cx) / s, self.y - (self.y - cy) / s)
+        finally:
+            canvas.canvas_height = height
+            sdl2.SDL_RenderSetScale(canvas.renderer, DOT, DOT)
+
+
+class OpenView:
+    """벌판은 시야 가림이 없다: 모두 보인다."""
+    fog = 0
+    reach = 10 ** 5
+    scale = 1.0
+
+    def visible(self, *args):
+        return True
+
+    def draw(self, *args):
+        pass
+
+
+class Dusk:
+    """해 질 녘에서 천천히 밤으로. 너무 어두워지지 않는다."""
+
+    def __init__(self):
+        self.t = 0.0
+        self.light, self.fog, self.reach = 1.0, 0, 10 ** 5
+        self.name, self.clock = "저녁", ""
+
+    def update(self, dt):
+        self.t += dt
+        self.light = 1.0 - 0.55 * min(1.0, self.t / BOSS_AT)
+
+
+class Waves:
+    """좀비를 보내는 쪽 (zombie_spawn.Spawner 자리에 들어간다)."""
+
+    def __init__(self):
+        self.next_in = 0.5
+        self.wave_at = WAVE_EVERY
+        self.waves = 0
+        self.boss = None
+        self.boss_call = BOSS_CALL
+
+    def place(self, game):
+        """시작: 가까이 몇 놈 (바로 쏠 것이 있게)."""
+        out = []
+        hx, hy = game.hero.x, game.hero.y
+        for i in range(5):
+            a = i / 5 * 2 * pi + 0.4
+            out.append(HordeZombie(game.zombie_look, hx + cos(a) * 340, hy + sin(a) * 230, "walker"))
+        return out
+
+    def spot(self, game, angle=None, spread=pi):
+        """화면 바로 밖의 한 점."""
+        a = random.uniform(-pi, pi) if angle is None else angle + random.uniform(-spread, spread)
+        w, h = getattr(game, "view_w", 720) / 2 + 50, getattr(game, "view_h", 405) / 2 + 50
+        c, s = cos(a), sin(a)
+        k = min(w / (abs(c) or 1e-6), h / (abs(s) or 1e-6))
+        return game.hero.x + c * k, game.hero.y + s * k
+
+    def make(self, game, x, y, kind=None):
+        t = game.clock
+        if kind is None:
+            roll = random.random()
+            spitting = sum(1 for z in game.zombies if z.alive and getattr(z, "ranged", False))
+            if t >= BRUTE_FROM and roll < BRUTE_SHARE:
+                kind = "brute"
+            elif t >= SPITTER_FROM and roll < BRUTE_SHARE + SPITTER_SHARE and spitting < SPITTERS_AT_ONCE:
+                z = Spitter(game.spitter_look, x, y)
+                z.state, z.seen_time, z.gems, z.kind = "chase", 1.0, 3, "spitter"
+                z.soft = 1.0 / (1 + t / TOUGHER)
+                game.zombies.append(z)
+                return z
+            elif t >= RUNNER_FROM and roll > 1 - RUNNER_SHARE:
+                kind = "runner"
+            else:
+                kind = "walker"
+        look = game.kind_looks.get(kind, game.zombie_look)
+        z = HordeZombie(look, x, y, kind)
+        if kind != "boss":
+            z.soft /= 1 + t / TOUGHER
+            z.pace *= 1 + QUICKER * min(1.0, t / BOSS_AT)
+        game.zombies.append(z)
+        return z
+
+    def update(self, dt, game):
+        t = game.clock
+        alive = [z for z in game.zombies if z.alive]
+        for z in alive:                                      # 멀리 처진 놈은 앞으로
+            if hypot(z.x - game.hero.x, z.y - game.hero.y) > FAR:
+                z.x, z.y = self.spot(game)
+        if self.boss is None and t >= BOSS_AT:
+            side = random.choice((0.0, pi))          # 옆에서: 위 알림에 가리지 않게
+            self.boss = self.make(game, *self.spot(game, side, 0.2), kind="boss")
+            game.big_news("거대한 놈이 온다!", "쓰러뜨리면 헬기가 내려온다")
+            game.sounds.play("ai_infected_scream", 1.0)
+            game.shake, game.shake_amp, game.shake_len, game.shake_dir = 0.9, 5, 0.9, None
+        if self.boss is not None and self.boss.alive:
+            self.boss_call -= dt
+            if self.boss_call <= 0:
+                self.boss_call = BOSS_CALL
+                a = random.uniform(-pi, pi)
+                for _ in range(BOSS_CALLS):
+                    self.make(game, *self.spot(game, a, 0.35), kind="runner")
+        if t >= self.wave_at and self.boss is None:
+            self.wave_at += WAVE_EVERY
+            size = min(WAVE_MAX, WAVE_SIZE[0] + WAVE_SIZE[1] * self.waves)
+            self.waves += 1
+            a = random.uniform(-pi, pi)
+            for _ in range(max(0, min(size, ALIVE_HARD - len(alive)))):
+                self.make(game, *self.spot(game, a, 0.45))
+            side = "오른쪽" if abs(a) < pi / 4 else "왼쪽" if abs(a) > 3 * pi / 4 else "위쪽" if a > 0 else "아래쪽"
+            game.big_news(f"무리가 몰려온다! ({side})", "")
+            game.sounds.play("ai_infected_scream", 0.8)
+        self.next_in -= dt
+        if self.next_in <= 0:
+            self.next_in = curve(GAP, t)
+            if len(alive) < curve(ALIVE, t):
+                self.make(game, *self.spot(game))
+
+
+class HordeGame(RedJacketGame):
+    horde = True
+
+    def __init__(self):
+        self.ground_tile = None
+        super().__init__()
+        folder = ROOT / "assets/areas/field"
+        self.ground_tile = pico2d.load_image(str(folder / "ground_tile.png"))
+        self.decals = [pico2d.load_image(str(folder / f"decal_{k}.png"))
+                       for k in ("rubble", "blood", "papers", "grass", "grass")]
+        self.ground_img = None
+        self.outline_hero(self.gun_looks["rifle"])
+        self.reset()
+
+    def outline_hero(self, look):
+        """난전에서도 주인공이 보이게: 라이플 그림 뒤에 밝은 테두리를 깐다."""
+        from rifle_look import ORIGIN
+        edges = {key: pico2d.load_image(str(ROOT / "assets/areas/field/hero_outline" / f"{key[0]}_{key[1]}_{key[2]}.png"))
+                 for key in look.rifle}
+        draw = look.draw
+
+        def outlined(pose, time, x, feet_y, facing, *args, **kwargs):
+            from rifle_look import FALLBACK
+            self.hero_edge = None
+            if look.sprite not in FALLBACK:
+                size = 96 * look.scale
+                self.hero_edge = (edges[look.visual(facing)], x, feet_y + (ORIGIN[1] - 48) * look.scale, size)
+                self.hero_edge[0].draw(x, self.hero_edge[2], size, size)
+            return draw(pose, time, x, feet_y, facing, *args, **kwargs)
+        look.draw = outlined
+
+    def reset(self):
+        super().reset()
+        if not hasattr(self, "pistol_look"):
+            return
+        self.kind_looks = {k: TintLook(self.zombie_look, v["tint"]) for k, v in KINDS.items() if v["tint"]}
+        self.senses = False                  # 숨기·소리 없이 모두 달려든다
+        self.vision = OpenView()
+        self.daylight = Dusk()
+        self.people = []
+        self.bag = {k: 0 for k in self.bag}  # 라이플 하나만
+        self.bag_places = []
+        self.supplies = []
+        self.spawner = Waves()
+        self.trickle = True
+        self.zombies = self.spawner.place(self)
+        self.heals = []                      # [x, y, age]
+        self.blasts = []                     # [x, y, age]
+        self.grenade_in = GRENADE_EVERY[0]
+        self.holding = False                 # 마우스를 누르고 있다 = 직접 조준
+        self.auto_target = None
+        self.news = None                     # [title, sub, age]
+        self.won_in = None
+        self.big_news("부산행 헬기가 올 때까지 버텨라", "WASD 이동 · 총은 알아서 쏜다 · 초록 결정을 모아라")
+
+    def big_news(self, title, sub, ):
+        self.news = [title, sub, 0.0]
+
+    # ---- 조작 ----
+    def next_weapon(self):
+        return None
+
+    def right_click(self, sx, sy):
+        super().right_click(sx, sy)
+
+    def press(self, sx, sy):
+        if self.growth is not None and self.growth.paused:
+            return super().press(sx, sy)
+        self.holding = True
+        self.aim = (sx, sy)
+        super().press(sx, sy)
+
+    def release(self, sx, sy):
+        self.holding = False
+        super().release(sx, sy)
+
+    def key_down(self, key, keys):
+        if not (self.growth is not None and self.growth.paused):
+            if key in (sdl2.SDLK_TAB, sdl2.SDLK_q, sdl2.SDLK_f, sdl2.SDLK_1):
+                return                       # 배낭·무기 바꾸기·줍기·붕대는 이 모드에 없다
+        super().key_down(key, keys)
+
+    def nearest_target(self):
+        hero = self.hero
+        best, best_d = None, AUTO_RANGE
+        half_w, half_h = self.view_w / 2 - 8, self.view_h / 2 - 8
+        for z in self.zombies:
+            if not z.alive or abs(z.x - hero.x) > half_w or abs(z.y - hero.y) > half_h:
+                continue
+            d = hypot(z.x - hero.x, z.y - hero.y)
+            if d < best_d:
+                best, best_d = z, d
+        boss = self.spawner.boss                 # 코앞에 다른 놈이 없으면 보스부터
+        if (boss is not None and boss.alive and best_d > BOSS_FIRST
+                and abs(boss.x - hero.x) <= half_w and abs(boss.y - hero.y) <= half_h):
+            return boss
+        return best
+
+    def screen_at(self, x, y):
+        k = self.zoom * DOT
+        return (x - self.cam[0]) * k, HEIGHT - 1 - (y - self.cam[1]) * k
+
+    def auto_fire(self):
+        hero = self.hero
+        if hero.dead or self.left or (self.growth is not None and self.growth.paused):
+            return
+        if not self.holding:
+            target = self.auto_target = self.nearest_target()
+            if target is None:
+                return
+            self.aim = self.screen_at(target.x, target.y + CHEST * getattr(target, "scale", 1.0))
+        if self.aim[0] is not None and self.ammo > 0 and hero.slash is None and hero.free:
+            self.click(*self.aim)
+
+    # ---- 진행 ----
+    def update(self, dt, keys):
+        paused = self.growth is not None and self.growth.paused
+        if not (paused or self.left):
+            self.auto_fire()
+        x, y = self.hero.x, self.hero.y
+        hero = self.hero
+        super().update(dt, keys)
+        if self.hero is not hero:
+            return
+        if paused or self.left:
+            return
+        self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
+        self.apart()
+        self.contact()
+        self.update_pickups(dt)
+        self.update_grenade(dt)
+        if self.news is not None:
+            self.news[2] += dt
+            if self.news[2] > 3.5:
+                self.news = None
+        boss = self.spawner.boss
+        if boss is not None and not boss.alive and self.won_in is None and not hero.dead:
+            self.won_in = VICTORY_WAIT
+            self.big_news("헬기가 내려온다!", "부산으로")
+            for z in self.zombies:           # 남은 놈들도 쓰러진다
+                if z.alive:
+                    z.kill(z.x - hero.x, z.y - hero.y)
+        if self.won_in is not None:
+            self.won_in -= dt
+            hero.hurt = 1.0
+            if self.won_in <= 0:
+                self.left = True
+
+    def contact(self):
+        """몸이 닿으면 물린다 (구르기 중에는 안 닿는다). 휘두르는 공격은 그대로 따로 있다."""
+        hero = self.hero
+        if hero.dead or hero.invulnerable or self.dev.god or self.won_in is not None:
+            return
+        for z in self.zombies:
+            s = getattr(z, "scale", 1.0)
+            if not z.alive or z.state in ("flinch", "stagger") or hypot(z.x - hero.x, z.y - hero.y) > CONTACT_R * s:
+                continue
+            hero.hp = max(0.0, hero.hp - CONTACT * max(1.0, s))
+            hero.hurt = CONTACT_SAFE
+            self.hurt_flash = 0.25
+            self.sounds.play("hurt", 0.8)
+            self.hero_hit_fx(z)
+            if hero.hp <= 0:
+                hero.dead = 0.001
+                self.deaths += 1
+                self.death_cause, self.death_time = "좀비 떼에 휩쓸렸다", self.clock
+            return
+
+    def apart(self):
+        """좀비가 한 점에 겹치지 않게 살짝 밀어낸다."""
+        cells = {}
+        for z in self.zombies:
+            if not z.alive:
+                continue
+            cx, cy = int(z.x // APART), int(z.y // APART)
+            for i in (cx - 1, cx, cx + 1):
+                for j in (cy - 1, cy, cy + 1):
+                    for o in cells.get((i, j), ()):
+                        dx, dy = z.x - o.x, z.y - o.y
+                        d = hypot(dx, dy)
+                        need = APART * (getattr(z, "scale", 1.0) + getattr(o, "scale", 1.0)) / 2
+                        if d < need:
+                            if d < 0.1:
+                                dx, dy, d = random.uniform(-1, 1), random.uniform(-1, 1), 1.0
+                            push = (need - d) * 0.25
+                            mz = 0.2 if getattr(z, "scale", 1.0) > 1.2 else 1.0
+                            mo = 0.2 if getattr(o, "scale", 1.0) > 1.2 else 1.0
+                            z.x += dx / d * push * mz; z.y += dy / d * push * mz
+                            o.x -= dx / d * push * mo; o.y -= dy / d * push * mo
+            cells.setdefault((cx, cy), []).append(z)
+
+    def update_pickups(self, dt):
+        hero = self.hero
+        for h in self.heals:
+            h[2] += dt
+            dx, dy = hero.x - h[0], hero.y - h[1]
+            d = hypot(dx, dy)
+            if d < 60:
+                h[0] += dx / (d or 1) * 220 * dt
+                h[1] += dy / (d or 1) * 220 * dt
+            if d < 14 and not hero.dead:
+                hero.hp = min(100.0, hero.hp + HEAL_AMOUNT)
+                self.message = f"체력 +{HEAL_AMOUNT:.0f}"
+                self.sounds.play("pickup", 0.8)
+                h[2] = 999
+        self.heals = [h for h in self.heals if h[2] < 25]
+
+    def update_grenade(self, dt):
+        for b in self.blasts:
+            b[2] += dt
+        self.blasts = [b for b in self.blasts if b[2] < 0.35]
+        level = self.growth.taken.get("grenade", 0) if self.growth else 0
+        if not level or self.hero.dead:
+            return
+        self.grenade_in -= dt
+        if self.grenade_in > 0:
+            return
+        near = [z for z in self.zombies if z.alive and hypot(z.x - self.hero.x, z.y - self.hero.y) < 300]
+        if not near:
+            return
+        self.grenade_in = GRENADE_EVERY[level - 1]
+        # 가장 몰려 있는 놈의 자리
+        best = max(near, key=lambda z: sum(hypot(o.x - z.x, o.y - z.y) < GRENADE_R for o in near))
+        bx, by = best.x, best.y
+        self.blasts.append([bx, by, 0.0])
+        self.sounds.play("boom" if self.sounds.has("boom") else "head", 0.9, at=(bx, by))
+        self.shake, self.shake_amp, self.shake_len, self.shake_dir = 0.2, 3, 0.2, None
+        for z in near:
+            if hypot(z.x - bx, z.y - by) < GRENADE_R:
+                self.damage(z, 1.0, bx, by)
+
+    def damage(self, z, share, from_x, from_y):
+        """총알이 아닌 피해(수류탄·갈래 사격): share = 보통 좀비 체력의 몇 배."""
+        power = 1 + 0.25 * self.growth.taken.get("power", 0) if self.growth else 1.0
+        soft = getattr(z, "soft", 1.0)
+        dealt = z.full_health * share * soft / 1.5 * power
+        zx, zy = z.x, z.y + CHEST
+        if not z.hurt(from_x, from_y, dealt, "torso", 55, False, shot=True):
+            self.effects.append(Blood(zx, zy - 6, atan2(zy - from_y, zx - from_x), 6, infected=True, owner=z))
+            return
+        z.kill(zx - from_x, zy - from_y)
+        self.kills += 1
+        self.kill_times.append(self.clock)
+        self.effects.append(Blood(zx, zy - 6, atan2(zy - from_y, zx - from_x), 14, infected=True, owner=z))
+        self.on_kill(z, True, zx, zy, from_x, from_y)
+        if self.growth is not None:
+            self.growth.drop(z)
+
+    def on_kill(self, z, shot, zx, zy, sx, sy):
+        super().on_kill(z, shot, zx, zy, sx, sy)
+        if self.growth is not None:                      # 큰 놈은 결정을 쏟는다 (하나는 기본으로 떨어진다)
+            for _ in range(getattr(z, "gems", 1) - 1):
+                self.growth.drop(z)
+        if random.random() < (BRUTE_HEAL if getattr(z, "kind", "") == "brute" else HEAL_CHANCE):
+            self.heals.append([z.x, z.y, 0.0])
+
+    def fire(self, slash, shot):
+        struck = super().fire(slash, shot)
+        extra = self.growth.taken.get("split", 0) if self.growth else 0
+        if extra and struck is not None:
+            hero = self.hero
+            ox, oy = self.pistol_look.firing_muzzle(hero)
+            others = sorted((z for z in self.zombies if z.alive and z is not struck
+                             and hypot(z.x - struck.x, z.y - struck.y) < 120),
+                            key=lambda z: hypot(z.x - struck.x, z.y - struck.y))[:extra]
+            for z in others:
+                dx, dy = z.x - ox, z.y + CHEST - oy
+                d = hypot(dx, dy) or 1
+                self.bullets.append(Bullet(ox, oy, dx / d, dy / d, d, None))
+                self.damage(z, 0.5, ox, oy)
+        return struck
+
+    # ---- 그리기 ----
+    def draw_plain_ground(self, cx, cy):
+        if self.ground_tile is None:
+            return
+        size = self.ground_tile.w / DOT
+        x0, y0 = int(cx // size), int(cy // size)
+        for i in range(x0, x0 + int(self.view_w // size) + 2):
+            for j in range(y0, y0 + int(self.view_h // size) + 2):
+                self.ground_tile.draw((i + 0.5) * size - cx, (j + 0.5) * size - cy, size + 1, size + 1)
+        cell = 230                                      # 장식: 칸마다 있거나 없거나 (같은 자리는 늘 같다)
+        for i in range(int(cx // cell) - 1, int((cx + self.view_w) // cell) + 2):
+            for j in range(int(cy // cell) - 1, int((cy + self.view_h) // cell) + 2):
+                h = (i * 73856093 ^ j * 19349663) & 0xffffff
+                if h % 5 > 2:
+                    continue
+                img = self.decals[(h >> 4) % len(self.decals)]
+                grow = 0.75 + ((h >> 3) % 6) / 10
+                x = (i + ((h >> 8) % 100) / 100) * cell - cx
+                y = (j + ((h >> 15) % 100) / 100) * cell - cy
+                img.composite_draw(0, "h" if h & 8 else "", x, y, img.w / DOT * grow, img.h / DOT * grow)
+
+    def draw_area_edges(self, cx, cy):
+        pass
+
+    def draw_world(self, cx, cy):
+        u = 1 / DOT
+        if not self.hero.dead:                          # 발밑의 고리: 내가 어디 있는지
+            hx, hy = self.hero.x - cx, self.hero.y - cy + 2
+            for k in range(28):
+                a = k / 28 * 2 * pi
+                x, y = hx + cos(a) * 17, hy + sin(a) * 8
+                pico2d.draw_rectangle(x - u, y - u, x + u, y + u, 255, 214, 120, 200, filled=True)
+        for x, y, age in self.heals:                    # 회복약: 흰 상자에 빨간 십자
+            if age > 20 and int(age * 8) % 2:
+                continue
+            x, y = x - cx, y - cy + (u if int(age * 4) % 2 else 0)
+            pico2d.draw_rectangle(x - 5 * u, y - 1 * u, x + 5 * u, y + 8 * u, 30, 24, 22, filled=True)
+            pico2d.draw_rectangle(x - 4 * u, y, x + 4 * u, y + 7 * u, 232, 228, 214, filled=True)
+            pico2d.draw_rectangle(x - 1 * u, y + 1 * u, x + 1 * u, y + 6 * u, 200, 48, 40, filled=True)
+            pico2d.draw_rectangle(x - 3 * u, y + 3 * u, x + 3 * u, y + 4 * u, 200, 48, 40, filled=True)
+        self.hero_edge = None
+        super().draw_world(cx, cy)
+        if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 윤곽이 비친다
+            img, x, y, size = self.hero_edge
+            img.opacify(0.6)
+            img.draw(x, y, size, size)
+            img.opacify(1.0)
+        boss = self.spawner.boss
+        if boss is not None and boss.alive:             # 보스 머리 위의 붉은 화살표
+            x, y = boss.x - cx, boss.y - cy + 68 * boss.scale + 8 + 4 * sin(self.clock * 8)
+            x = max(14.0, min(self.view_w - 14.0, x))   # 화면 밖이면 가장자리에
+            y = max(10.0, min(self.view_h - 50.0, y))
+            for k in range(8):
+                w = (k + 1) * 2.2
+                pico2d.draw_rectangle(x - w, y + k * 2.4, x + w, y + k * 2.4 + 2.4,
+                                      236, 56, 40, 255, filled=True)
+        for x, y, age in self.blasts:                   # 폭발: 퍼지는 주황 원
+            r = GRENADE_R * min(1.0, age / 0.2)
+            a = round(200 * (1 - age / 0.35))
+            for k in range(0, int(r * 0.6), 5):
+                w = (r * r - (k / 0.6) ** 2) ** 0.5 if r * r > (k / 0.6) ** 2 else 0
+                for dy in (k, -k):
+                    pico2d.draw_rectangle(x - cx - w, y - cy + dy - 2, x - cx + w, y - cy + dy + 2,
+                                          255, 150 + k % 60, 50, a // 2, filled=True)
+
+    def draw_horde_hud(self):
+        """위 가운데: 헬기까지 남은 시간(보스 때는 보스 체력), 처치 수, 큰 알림."""
+        if self.left or self.hero.dead > 0.4:       # 결과 화면에는 안 겹치게
+            return
+        left = max(0, int(BOSS_AT - self.clock + 0.99))
+        boss = self.spawner.boss
+        w, l, t = 200, 220, 8
+        px.rect(l - 2, t - 2, l + w + 1, t + 25, (30, 22, 16, 220))
+        px.frame(l - 2, t - 2, l + w + 1, t + 25, (150, 104, 52))
+        if boss is None:
+            label = f"부산행 헬기까지 {left // 60}:{left % 60:02d}"
+            share, colour = min(1.0, self.clock / BOSS_AT), (242, 181, 68)
+        else:
+            label = "거대한 감염체"
+            share, colour = max(0.0, boss.health / boss.full_health), (200, 52, 40)
+        px.text(320, t + 1, label, (236, 228, 206), bold=True, anchor="m")
+        px.rect(l + 6, t + 17, l + w - 7, t + 20, (60, 46, 34))
+        if share > 0:
+            px.rect(l + 6, t + 17, l + 6 + round((w - 13) * share), t + 20, colour)
+        px.text(632, 10, f"처치 {self.kills}", (236, 228, 206), bold=True, anchor="r")
+        px.text(632, 24, f"{int(self.clock) // 60}:{int(self.clock) % 60:02d}", (190, 170, 140), anchor="r")
+        if (self.news is not None and not getattr(self, "menu_open", False)
+                and not (self.growth is not None and self.growth.paused)):
+            title, sub, age = self.news
+            drop = round(max(0.0, 1 - age / 0.2) * 10)
+            half = max(px.width(title, True) * 2, px.width(sub)) // 2 + 14
+            top = 44 - drop
+            bottom = top + (44 if sub else 30)
+            px.rect(320 - half, top, 320 + half, bottom, (30, 22, 16, 200))
+            px.frame(320 - half, top, 320 + half, bottom, (242, 181, 68))
+            px.text(320, top + 3, title, (242, 181, 68), bold=True, anchor="m", scale=2)
+            if sub:
+                px.text(320, top + 29, sub, (236, 228, 206), anchor="m")

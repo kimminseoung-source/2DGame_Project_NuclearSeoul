@@ -1,5 +1,7 @@
 """Default game (src/main.py Game) = red-jacket hero (2026-11-25): pistol D look with FACE-R1 heads,
 melee look after Q, moving shot hits and keeps the legs, death art, R restart. Numbers only."""
+import os
+os.environ["BUSAN_AREA"] = "alley"   # 이 점검은 예전 골목 게임(무기 3종)을 본다. 새 벌판 모드는 check_horde
 import sys
 from pathlib import Path
 

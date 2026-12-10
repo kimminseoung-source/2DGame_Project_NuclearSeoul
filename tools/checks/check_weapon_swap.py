@@ -1,5 +1,7 @@
 """2026-12-01 라이플 기본 + Q 무기 바꾸기: 라이플 → 권총 → 칼 순환, 총마다 탄창 따로,
 총 카드는 든 총의 표에 덧씌움, 라이플 좌우 그림(정지/반동/걷기)과 총구 = 발사 시작점. 숫자만."""
+import os
+os.environ["BUSAN_AREA"] = "alley"   # 이 점검은 예전 골목 게임(무기 3종)을 본다. 새 벌판 모드는 check_horde
 import sys
 from math import hypot
 from pathlib import Path

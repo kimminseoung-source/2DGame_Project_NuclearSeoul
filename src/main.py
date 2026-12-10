@@ -11,6 +11,9 @@ The earlier 2.5D street game and the prototypes are kept in src/legacy/ (not imp
 import os
 import sys
 
+# 2026-12-10: 기본은 벌판의 뱀서 모드. BUSAN_AREA=alley로 켜면 예전 골목 게임.
+os.environ.setdefault("BUSAN_AREA", "field")
+
 import pico2d
 import sdl2
 from pico2d import pico2d as canvas
@@ -29,6 +32,10 @@ import demo_mode
 demo_mode.apply()        # 3차 발표 시연 모드: BUSAN_DEMO=1일 때만 (기본 꺼짐)
 if os.environ.get("BUSAN_HERO") != "sword":   # red-jacket hero, gun + melee swap (2026-11-25)
     from pistol_hero import RedJacketGame as Game
+    if os.environ["BUSAN_AREA"] == "field":
+        import horde
+        horde.activate()
+        from horde import HordeGame as Game
 from settings import EXPOSURE_ON, HEIGHT, WIDTH
 
 DEV_MODE = os.environ.get("BUSAN_DEV") == "1"     # 개발용 키 F1~F8은 BUSAN_DEV=1일 때만 (2026-12-10)

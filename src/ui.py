@@ -216,10 +216,26 @@ def frame_image(name):
     return _frame_imgs[name]
 
 
+UNIFIED = False        # 2026-12-10 뱀서 모드: 모든 틀을 갈색+주황 하나로 (타이틀 화면에 맞춤)
+UNI_FILL, UNI_OUT, UNI_EDGE, UNI_LIT = (36, 27, 20), (18, 12, 8), (150, 104, 52), (74, 54, 36)
+
+
+def panel(l, t, r, b, hot=False):
+    """The one frame of the unified look: dark brown, a dark outline, an orange-brown inner edge."""
+    import pixel_ui as px
+    px.rect(l, t, r, b, UNI_FILL)
+    px.frame(l, t, r, b, UNI_OUT)
+    px.frame(l + 1, t + 1, r - 1, b - 1, HOT if hot else UNI_EDGE)
+    px.rect(l + 2, t + 2, r - 2, t + 2, UNI_LIT)
+
+
 def frame9(l, t, r, b, name="hud", hot=False):
     """A frame filling canvas pixels l..r, t..b (pixel_ui canvas, top-left origin). `hot` = the
     accent edge (a hovered menu board). Returns how it was drawn: "art" or the stand-in's name."""
     import pixel_ui as px
+    if UNIFIED:
+        panel(l, t, r, b, hot)
+        return "unified"
     img = frame_image(name)
     if img is not None:
         c = FRAME_CORNER

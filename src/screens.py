@@ -63,6 +63,16 @@ HELP_KEYS = (("WASD", "이동"), ("마우스 왼쪽", "쏘기 · 공격"), ("마
              ("R", "장전"), ("Space", "구르기 (잠깐 무적)"), ("Q", "총 / 칼 바꾸기"),
              ("F", "줍기 · 기차 기다리기"), ("E", "탄 종류 바꾸기"), ("1", "붕대 감기"),
              ("Tab", "배낭"), ("Esc", "멈춤"))
+# 뱀서 모드 (horde.py, 2026-12-10)
+HORDE_GOAL = "부산행 헬기가 올 때까지 10분을 버텨라"
+HORDE_HELP_GOAL = ("1. 총은 가까운 좀비를 알아서 쏜다. 너는 움직여서 피하면 된다",
+                   "2. 초록 결정을 주우면 레벨업. 숫자 1·2·3이나 클릭으로 하나 고른다",
+                   "3. 10분에 나오는 거대한 놈을 쓰러뜨리면 헬기를 타고 탈출")
+HORDE_HELP_KEYS = (("WASD", "이동"), ("마우스 왼쪽 누르기", "직접 조준해서 쏘기"), ("마우스 오른쪽", "정밀 조준"),
+                   ("Space", "구르기 (잠깐 무적)"), ("R", "장전"), ("E", "탄 종류 바꾸기"),
+                   ("마우스 휠", "화면 확대·축소"), ("Esc", "멈춤"))
+HORDE_CREDITS = ("AI 환경음 AudioLDM2 (CC BY-NC-SA 4.0)",
+                 "대학 과제용 비상업 게임 · 전체 출처: docs/references/ASSETS.md")
 CREDITS = ("지도 © OpenStreetMap contributors (ODbL) · AI 환경음 AudioLDM2 (CC BY-NC-SA 4.0)",
            "대학 과제용 비상업 게임 · 전체 출처: docs/references/ASSETS.md")
 
@@ -105,12 +115,27 @@ def fitted_parts(game):
     return [growth.GUN_CARDS[k]["name"] for _, k in sorted(grow.slots.items(), key=lambda kv: [s for s, _ in growth.SLOTS].index(kv[0])) if k]
 
 
+def _gun_cards():
+    import growth
+    return growth.GUN_CARDS
+
+
+def horde_mode(game):
+    return getattr(game, "horde", False)
+
+
 def result_lines(game):
     """The result paper's lines (label, value), from the run that just ended (death or the train)."""
     won = game.left and not game.hero.dead
     secs = int(game.clock if won else game.death_time)
     parts = fitted_parts(game)
-    saved = [("함께 탄 사람", f"{sum(1 for s in game.people if s.alive)}/{len(game.people)}")] if won else []
+    saved = [("함께 탄 사람", f"{sum(1 for s in game.people if s.alive)}/{len(game.people)}")] if won and game.people else []
+    if horde_mode(game):
+        grow = game.growth
+        names = [f"{c['name']}" + (f" {grow.taken[k]}" if c.get("stat") and c["max"] > 1 else "")
+                 for k, c in _gun_cards().items() if grow.taken.get(k) and k != "medkit"]
+        return [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"), ("처치", f"{game.kills}"),
+                ("레벨", f"{grow.level + 1}"), ("가진 강화", f"{len(names)}가지")]
     return saved + [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"),
             ("처치", f"{game.kills}"),
             ("머리 명중률", f"{round(head_rate(game) * 100)}% ({game.head_hits}/{game.shots_fired})"),
@@ -139,7 +164,7 @@ class App:
         self.won = False
         self.result_shown = None               # the lines, frozen when the paper is laid
         self.tag = None                        # [text, x, y, alpha]
-        self.guide_on = True                   # only the first run
+        self.guide_on = not horde_mode(game)   # only the first run (뱀서 모드는 시작 알림이 대신한다)
         self.guide_t = 0.0
         self.guide_used = set()
         self.runs = 1 if skip_title else 0
@@ -458,6 +483,7 @@ class App:
 
     def draw_game(self):
         g = self.game
+        g.menu_open = self.paused or self.settings     # 멈춘 화면에는 게임 알림을 안 겹친다
         g.draw()
         self.draw_tag()
         self.draw_guide()
@@ -484,9 +510,10 @@ class App:
         px.text(320, 90, "부산까지", PAPER, bold=True, anchor="m", scale=4)
         px.rect(250, 150, 390, 150, (122, 96, 72))
         if not self.settings:
-            w = px.width(GOAL, False) // 2 + 8
+            goal = HORDE_GOAL if horde_mode(self.game) else GOAL
+            w = px.width(goal, False) // 2 + 8
             px.rect(320 - w, 161, 320 + w, 178, (12, 14, 18, 200))
-            px.text(320, 164, GOAL, PAPER, anchor="m")
+            px.text(320, 164, goal, PAPER, anchor="m")
         if not self.settings:
             draw_boards(self.title_boards(), self.hover(), self.pressed, self.clock)
         else:
@@ -519,15 +546,16 @@ class App:
         px.text(320, 254, "클릭 올리기 · 우클릭 내리기", DIM, anchor="m")
 
     def draw_help(self):
-        px.rect(0, 0, 639, 359, (10, 12, 16, 244))
+        px.rect(0, 0, 639, 359, (10, 12, 16, 255))
         px.text(320, 14, "조작법", PAPER, bold=True, anchor="m", scale=2)
-        for i, line in enumerate(HELP_GOAL):
+        horde = horde_mode(self.game)
+        for i, line in enumerate(HORDE_HELP_GOAL if horde else HELP_GOAL):
             px.text(320, 50 + i * 15, line, PAPER, anchor="m")
-        for i, (key, what) in enumerate(HELP_KEYS):
+        for i, (key, what) in enumerate(HORDE_HELP_KEYS if horde else HELP_KEYS):
             y = 108 + i * 17
             px.text(300, y, key, HOT, bold=True, anchor="r")
             px.text(318, y, what, PAPER)
-        for i, line in enumerate(CREDITS):
+        for i, line in enumerate(HORDE_CREDITS if horde else CREDITS):
             px.text(320, 306 + i * 13, line, DIM, anchor="m")
         px.text(320, 340, "클릭하거나 Esc를 누르면 닫힘", HOT, anchor="m")
 
@@ -538,19 +566,24 @@ class App:
         if self.result_shown is None:
             return
         px.text(320, 14, "탈출 성공" if self.won else "사망", PAPER, bold=True, anchor="m", scale=2)
-        px.text(320, 48, "부산행 기차에 올랐다" if self.won else self.game.death_cause, PAPER, anchor="m")
+        escaped = "부산행 헬기에 올랐다" if horde_mode(self.game) else "부산행 기차에 올랐다"
+        px.text(320, 48, escaped if self.won else self.game.death_cause, PAPER, anchor="m")
         since = self.clock - self.paper_at
         drop = max(0, round(30 * (1 - min(1.0, since / 0.25))))       # the paper is laid down
-        l, t, r, b = 200, 70 + drop, 440, 276 + drop
+        l, t, r, b = 200, 70 + drop, 440, (200 if horde_mode(self.game) else 276) + drop
+        if horde_mode(self.game):
+            t = 112 + drop
+            b = t + 38 + 26 * len(self.result_shown)
+        ink, soft = (PAPER, (190, 170, 140)) if ui.UNIFIED else (INK, (90, 80, 70))
         ui.frame9(l, t, r, b, "paper")
-        px.text(320, t + 10, "기록", INK, bold=True, anchor="m", outline=False)
+        px.text(320, t + 10, "기록", ink, bold=True, anchor="m", outline=False)
         px.rect(300, t + 25, 340, t + 25, BLOOD)
         for i, (label, value) in enumerate(self.result_shown):
             if since < 0.25 + RESULT_LINE_GAP * i:                    # 한 줄씩 0.2초 간격
                 break
             y = t + 38 + i * 26
-            px.text(l + 14, y, label, (90, 80, 70), outline=False)
-            px.text(r - 14, y, value, INK, bold=True, anchor="r", outline=False)
+            px.text(l + 14, y, label, soft, outline=False)
+            px.text(r - 14, y, value, ink, bold=True, anchor="r", outline=False)
         if since >= 0.25 + RESULT_LINE_GAP * len(self.result_shown):
             draw_boards(self.result_boards(), self.hover(), self.pressed, self.clock)
             px.text(320, 318, "R 다시", DIM, anchor="m")

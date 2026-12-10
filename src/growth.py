@@ -303,10 +303,18 @@ class Growth:
     def fit(self, game, key):
         """A gun card taken: a part into its slot (the old one comes off), a tune, or new rounds."""
         card = GUN_CARDS[key]
+        if card.get("stat"):                               # 능력 카드 (horde.py)
+            self.taken[key] += 1
+            if key == "medkit":
+                game.hero.hp = min(100.0, game.hero.hp + 40)
+            return card["name"] if card["max"] > 9 else f"{card['name']} {self.taken[key]}단계"
         if "ammo" in card:
             self.kinds.append(card["ammo"])
             self.taken[key] = 1
-            return f"{card['name']}: 휠로 바꾸기"
+            if getattr(game, "horde", False):              # 뱀서 모드: 받자마자 그 탄을 쓴다
+                self.kind = card["ammo"]
+                return f"{card['name']} 장전"
+            return f"{card['name']}: E로 바꾸기"
         slot = card["slot"]
         old = self.slots[slot]
         if old == key:
@@ -325,7 +333,10 @@ class Growth:
         """총 카드 one could be dealt now: a free or other part, a tune not at the most, rounds not owned."""
         out = []
         for key, card in GUN_CARDS.items():
-            if "ammo" in card:
+            if card.get("stat"):
+                if self.taken.get(key, 0) < card["max"]:
+                    out.append(key)
+            elif "ammo" in card:
                 if card["ammo"] not in self.kinds:
                     out.append(key)
             elif self.slots[card["slot"]] != key:
@@ -337,7 +348,7 @@ class Growth:
     def card_line(self, key):
         """What the card says now (a swap or a tune says so)."""
         card = GUN_CARDS[key]
-        if "ammo" in card:
+        if "ammo" in card or card.get("stat"):
             return card["text"][0]
         old = self.slots[card["slot"]]
         if old == key:
@@ -368,6 +379,7 @@ class Growth:
     def apply_gun(self, game, gun, base):
         shot, bs = gun["shot"], base["shot"]
         pace = BURST_PACE if self.has("burst") else RAPID_PACE[1] if self.has("rapid") else 1.0
+        pace *= 1 - 0.11 * self.taken.get("hands", 0)       # 빠른 손
         for key in ("time", "hit", "cooldown"):
             gun[key] = base[key] * pace
         sil, bar, las = (gun_k(self.taken[k]) for k in ("silencer", "barrel", "laser2"))
@@ -379,7 +391,8 @@ class Growth:
         shot["spread_aim"] = REFLEX_SPREAD if self.has("reflex") else bs["spread_aim"] * spread
         shot["aim_time"] = REFLEX_AIM_TIME if self.has("reflex") else bs["aim_time"] * (BARREL_AIM if bar else 1.0)
         shot["torso_hits"] = bs["torso_hits"]
-        game.hero.speed_up = (DUALMAG_SPEED if self.has("dualmag") else 1.0) * (ADREN_SPEED if self.adren > 0 else 1.0)
+        game.hero.speed_up = ((DUALMAG_SPEED if self.has("dualmag") else 1.0) * (ADREN_SPEED if self.adren > 0 else 1.0)
+                              * (1 + 0.1 * self.taken.get("legs", 0)))
 
     def blow_scale(self):
         """Share a blow is multiplied by (피의 대가: 17% -> 21%)."""
@@ -430,7 +443,7 @@ class Growth:
             c.age += dt
             dx, dy = hero.x - c.x, hero.y + 6 - c.y
             d = hypot(dx, dy)
-            if c.pull <= 0 and d <= MAGNET and not hero.dead:
+            if c.pull <= 0 and d <= MAGNET * (1 + 0.7 * self.taken.get("magnet", 0)) and not hero.dead:
                 c.pull = PULL
             if c.pull > 0:
                 c.pull += PULL_GAIN * dt
@@ -596,7 +609,7 @@ class Growth:
     def draw_slots(self, game):
         """The four part slots and the rounds above the weapon plate (hud.draw_status): a short
         initial in each fitted slot; it flashes orange the moment a part goes in ("딸깍")."""
-        if "shot" not in game.hero.weapon:
+        if "shot" not in game.hero.weapon or getattr(game, "horde", False):
             return
         import hud                                    # 2026-12-01: inside the gun plate, bottom right
         gl, gt, gr, gb = hud.gun_rect(game)
@@ -625,6 +638,13 @@ class Growth:
 
     def draw_bar(self, game):
         """Experience: a ticked bar at the top (ART_BIBLE 6 막대), the level beside it."""
+        if getattr(game, "horde", False):             # 뱀서 모드: 화면 맨 위를 가로지르는 경험치 막대
+            share = min(1.0, self.xp / self.need())
+            px.rect(0, 0, 639, 3, (24, 18, 12))
+            if share > 0:
+                px.rect(0, 0, round(639 * share), 3, GREEN_LIGHT if share >= 0.97 else GREEN)
+            px.text(210, 10, f"레벨 {self.level + 1}", PAPER, bold=True, anchor="r")
+            return
         import hud                                    # 2026-12-01: a thin bar along the body plate's foot
         bl, bt, br, bb = hud.body_rect(game)
         ticks = 30
@@ -729,6 +749,8 @@ class Growth:
             iy += dy - round((1 - p) * 14) - (2 if hot else 0)
             if not icon(key, 24, ix, iy, 2):
                 px.rect(ix, iy, ix + 47, iy + 47, PLATE)
+                px.frame(ix, iy, ix + 47, iy + 47, PLATE_EDGE)   # 그림 없는 카드: 이름 첫 두 글자
+                px.text(ix + 24, iy + 12, CARDS[key]["name"].replace(" ", "")[:2], ORANGE, bold=True, anchor="m", scale=2)
             if hot:
                 px.frame(ix - 2, iy - 2, ix + 49, iy + 49, ORANGE)
             sway = round(sin((self.clock - self.cards_at) * 18)) if hot else 0
@@ -755,7 +777,7 @@ class Growth:
                 size = 24 if t < .5 else 11
                 icon(key, size, round(x0 + (x1 - x0) * e), round(y0 + (y1 - y0) * e))
         t = (self.clock - self.closed_at) / BENCH_DROP
-        if 0 <= t < 1 and getattr(self, "bench_rect", None):
+        if 0 <= t < 1 and not getattr(game, "menu_open", False) and getattr(self, "bench_rect", None):
             l, tp, r, b = self.bench_rect
             d = round(t * 240)
             px.rect(l, tp + d, r, b + d, BENCH_C)
