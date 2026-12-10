@@ -44,9 +44,9 @@ FAR = 760                  # world px: 이보다 멀어진 놈은 주인공 앞�
 
 # 종류: soft = 받는 피해 배수 (라이플 몸통 3발 기준: 1.5 → 2발), scale = 그리는 크기
 KINDS = {
-    "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": None, "gems": 1},
-    "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (255, 150, 120), "gems": 1},
-    "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (170, 215, 140), "gems": 7},
+    "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (158, 172, 186), "gems": 1},
+    "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (200, 160, 140), "gems": 1},
+    "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (140, 172, 130), "gems": 7},
     "boss":   {"soft": 0.018, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 CORPSE_TINT = (112, 96, 92)
@@ -66,13 +66,14 @@ CONTACT_R = 15             # world px (그리는 크기를 곱한다)
 XP = (5, 3.5, 0.28)
 AUTO_RANGE = 330           # world px: 알아서 쏘는 거리
 BOSS_FIRST = 90            # world px: 이보다 가까운 놈이 없으면 보스를 쏜다
-APART = 17                 # world px: 좀비끼리 이만큼은 떨어진다
+APART = 22                 # world px: 좀비끼리 이만큼은 떨어진다
 GRENADE_EVERY = (7.0, 5.5, 4.0)
 GRENADE_R = 70
 BARREL_R = 85              # world px: 폭발통이 터지는 범위
 BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
-NUMBER_LIFE, NUMBER_MAX = 0.55, 28    # 피해 숫자
+NUMBER_LIFE, NUMBER_MAX = 0.55, 8     # 피해 숫자 (큰 피해와 큰 놈만, 한 놈에 하나로 합친다)
+NUMBER_BIG = 20
 STREAK_WINDOW, STREAK_FROM = 3.0, 8   # 이 시간 안에 이만큼 쓰러뜨리면 "N연속!"
 STAINS_MAX = 140           # 바닥에 남기는 핏자국 점 수
 CRATE_GEMS = 6
@@ -230,7 +231,7 @@ class Waves:
         hx, hy = game.hero.x, game.hero.y
         for i in range(5):
             a = i / 5 * 2 * pi + 0.4
-            out.append(HordeZombie(game.zombie_look, hx + cos(a) * 340, hy + sin(a) * 230, "walker"))
+            out.append(HordeZombie(game.kind_looks.get("walker", game.zombie_look), hx + cos(a) * 340, hy + sin(a) * 230, "walker"))
         return out
 
     def spot(self, game, angle=None, spread=pi):
@@ -312,6 +313,7 @@ class HordeGame(RedJacketGame):
         self.ground_tile = pico2d.load_image(str(folder / "ground_tile.png"))
         self.decals = [pico2d.load_image(str(folder / f"decal_{k}.png"))
                        for k in ("rubble", "blood", "papers", "grass", "grass")]
+        self.hero_disc = pico2d.load_image(str(folder / "hero_disc.png"))
         self.ground_img = None
         self.outline_hero(self.gun_looks["rifle"])
         self.reset()
@@ -358,6 +360,9 @@ class HordeGame(RedJacketGame):
         self.auto_target = None
         self.news = None                     # [title, sub, age]
         self.won_in = None
+        for z in self.zombies:                       # 첫 무리도 같은 색
+            if getattr(z, "kind", None) in self.kind_looks:
+                z.look = self.kind_looks[z.kind]
         self.big_news("부산행 헬기가 올 때까지 버텨라", "WASD 이동 · 총은 알아서 쏜다 · 초록 결정을 모아라")
 
     def big_news(self, title, sub, ):
@@ -674,12 +679,9 @@ class HordeGame(RedJacketGame):
 
     def draw_world(self, cx, cy):
         u = 1 / DOT
-        if not self.hero.dead:                          # 발밑의 고리: 내가 어디 있는지
-            hx, hy = self.hero.x - cx, self.hero.y - cy + 2
-            for k in range(28):
-                a = k / 28 * 2 * pi
-                x, y = hx + cos(a) * 17, hy + sin(a) * 8
-                pico2d.draw_rectangle(x - u, y - u, x + u, y + u, 255, 214, 120, 200, filled=True)
+        if not self.hero.dead:                          # 발밑의 밝은 발판: 내가 어디 있는지
+            img = self.hero_disc
+            img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w * u, img.h * u)
         for x, y, age in self.heals:                    # 회복약: 흰 상자에 빨간 십자
             if age > 20 and int(age * 8) % 2:
                 continue
@@ -714,7 +716,7 @@ class HordeGame(RedJacketGame):
                 w = (r * r - (k / 0.6) ** 2) ** 0.5 if r * r > (k / 0.6) ** 2 else 0
                 for dy in (k, -k):
                     pico2d.draw_rectangle(x - cx - w, y - cy + dy - 2, x - cx + w, y - cy + dy + 2,
-                                          255, 150 + k % 60, 50, a // 2, filled=True)
+                                          255, 150 + k % 60, 50, a // 3, filled=True)
 
     def laser_ends(self):
         """(총구, 겨누는 곳, 겨눈 좀비 또는 None) 또는 None. 자동 조준은 대상까지, 직접 조준은 마우스까지."""
@@ -768,21 +770,27 @@ class HordeGame(RedJacketGame):
         self.zombies[:] = [z for z in self.zombies if z.alive or z.rot < CORPSE_STAY]
 
     def update_numbers(self, dt):
-        """맞은 만큼의 숫자가 튀어 오른다. 보통 총알 한 발 = 10, 강화하면 커진다."""
+        """강화된 한 방과 큰 놈에게 준 피해만 숫자로. 연달아 맞히면 같은 숫자에 더한다
+        (작은 숫자가 화면을 덮으면 주인공이 안 보인다)."""
         for n in self.numbers:
             n[4] += dt
         self.numbers = [n for n in self.numbers if n[4] < NUMBER_LIFE]
         for z in self.zombies:
             seen = getattr(z, "seen_hp", z.full_health)
-            if z.health < seen - 1e-6:
-                points = max(1, round((seen - z.health) / getattr(z, "soft", 1.0) * 30 / z.full_health))
-                z.seen_hp = z.health
-                x, y = z.x + random.uniform(-8, 8), z.y + 52 * getattr(z, "scale", 1.0)
-                for n in sorted(self.numbers, key=lambda n: n[1]):      # 겹치면 그 위에
-                    if abs(n[0] - x) < 28 and abs(n[1] + 26 * min(1.0, n[4] / 0.35) - y) < 14:
-                        y = n[1] + 26 * min(1.0, n[4] / 0.35) + 15
-                self.numbers.append([x, y,
-                                     str(min(points, 999)), points >= 20, 0.0])
+            if z.health >= seen - 1e-6:
+                continue
+            points = max(1, round((seen - z.health) / getattr(z, "soft", 1.0) * 30 / z.full_health))
+            z.seen_hp = z.health
+            heavy = getattr(z, "kind", None) in ("brute", "boss")
+            if not heavy and points < NUMBER_BIG:
+                continue
+            x, y = z.x, z.y + 52 * getattr(z, "scale", 1.0)
+            old = next((n for n in self.numbers if n[5] is z), None)
+            if old is not None:
+                total = min(int(old[2]) + points, 999)
+                old[:5] = [x, y, str(total), total >= NUMBER_BIG * 2, min(old[4], 0.2)]
+            else:
+                self.numbers.append([x, y, str(min(points, 999)), points >= NUMBER_BIG * 2, 0.0, z])
         del self.numbers[:-NUMBER_MAX]
 
     def on_screen(self, x, y):
@@ -794,7 +802,7 @@ class HordeGame(RedJacketGame):
         haze.draw(self)                      # 먼 곳은 흐리고 어둡게 (글자·HUD보다 먼저)
         calm = not (getattr(self, "menu_open", False) or self.left or (self.growth and self.growth.paused))
         if calm:
-            for x, y, text, big, age in self.numbers:
+            for x, y, text, big, age, _ in self.numbers:
                 sx, sy = self.on_screen(x, y + 26 * min(1.0, age / 0.35))
                 px.text(sx, sy, text, (255, 208, 70) if big else (244, 238, 222), bold=True, anchor="m")
             hero = self.hero

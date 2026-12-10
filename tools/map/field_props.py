@@ -130,7 +130,17 @@ def shadow():
     return img
 
 
+def hero_disc():
+    """주인공 발밑 발판: 어두운 테 안에 밝은 주황(아트 바이블 불빛·강조색) 고리와 옅은 빛."""
+    img, d = new(48, 24)
+    d.ellipse((0, 0, 47, 23), fill=(20, 24, 30, 150))
+    d.ellipse((2, 1, 45, 22), fill=(242, 181, 68, 255))
+    d.ellipse((5, 3, 42, 20), fill=(250, 222, 150, 120))
+    return img
+
+
 if __name__ == "__main__":
+    hero_disc().save(OUT / "hero_disc.png")
     for name, img in PROPS.items():
         img.save(OUT / f"prop_{name}.png")
     shadow().save(OUT / "shadow.png")
