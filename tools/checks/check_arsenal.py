@@ -25,7 +25,8 @@ for key in arsenal.CARDS:
 
 # 1. 보조 무기·폭발탄·진화가 일을 한다
 for key, n in (("drone", 3), ("mine", 3), ("bolt", 3), ("giant", 2), ("blast", 3), ("armor", 3),
-               ("swarm", 1), ("thunder", 1)):
+               ("swarm", 1), ("thunder", 1),
+               ("turret", 3), ("flash", 3), ("fortress", 1)):
     g.growth.taken[key] = n
 kills = g.kills
 g.clock = 200.0
@@ -34,7 +35,27 @@ for _ in range(20):
     while sum(z.alive for z in g.zombies) < 25:
         g.spawner.make(g, *g.spawner.spot(g))
 print("arsenal", g.arsenal.counts, "kills in 20 s", g.kills - kills)
-assert all(v > 0 for v in g.arsenal.counts.values()), g.arsenal.counts
+assert all(g.arsenal.counts[k] > 0 for k in ("drone", "bolt", "blast", "turret")), g.arsenal.counts
+# 지뢰·섬광탄은 좀비가 가까이 와야 하므로 따로: 코앞에 몇 놈 세워 둔다
+before = dict(g.arsenal.counts)
+g.zombies[:] = []
+near = [g.spawner.make(g, g.hero.x + 90 + 12 * i, g.hero.y + 8 * i, kind="walker") for i in range(5)]
+for z in near:
+    z.health = z.full_health = 10 ** 6
+g.arsenal.flash_in = g.arsenal.mine_in = 0.0
+g.arsenal.update(g, 1 / 60)
+assert g.arsenal.counts["flash"] > before["flash"] and all(z.state == "stagger" for z in near), [z.state for z in near]
+mine = g.arsenal.mines[-1]
+near[0].x, near[0].y, mine[2] = mine[0], mine[1], 1.0
+g.arsenal.update(g, 1 / 60)
+assert g.arsenal.counts["mine"] > before["mine"], g.arsenal.counts
+print("flash stun and mine ok")
+for z in near:
+    z.health = z.full_health = 1.0
+for _ in range(12):
+    g.spawner.make(g, *g.spawner.spot(g))
+g.arsenal.turret_in = 0.0
+frames(70, draw_every=6, bot=True)
 assert len(g.arsenal.drone_spots(g)) == 4
 save("arsenal")
 

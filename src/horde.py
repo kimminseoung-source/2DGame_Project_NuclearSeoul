@@ -124,19 +124,19 @@ VICTORY_WAIT = 2.5         # s: 보스가 쓰러지고 결과 화면까지
 # 총 부품 카드(growth.GUN_CARDS)에 더하는 능력 카드: 여러 번 고를 수 있다
 # 화력 단계 (2026-12-11 "주인공도 강해지는 게 느껴지도록"): 공격 강화를 모은 만큼 불꽃·탄·총소리가 커진다
 MIGHT_CARDS = ("power", "hands", "split", "giant", "blast", "crit", "ap", "burst", "headboom", "grenade",
-               "drone", "mine", "bolt", "blades")
-EVOLUTIONS = ("storm", "chain", "shock", "swarm", "thunder")
+               "drone", "mine", "bolt", "turret", "flash")
+EVOLUTIONS = ("storm", "chain", "swarm", "thunder", "fortress")
 MIGHT_STEPS = (2, 5, 9, 13)           # 이만큼 모으면 1~4단계 (진화 하나는 3으로 친다)
 MIGHT_NAMES = ("", "화력 1단계", "화력 2단계", "화력 3단계", "화력 최대!")
 
 STAT_CARDS = {
     "power":   {"name": "강화 화약", "stat": True, "max": 5, "text": ("총알 피해 +25%",)},
-    "hands":   {"name": "빠른 손", "stat": True, "max": 4, "text": ("연사 +12%",)},
-    "legs":    {"name": "가벼운 운동화", "stat": True, "max": 3, "text": ("이동 +10%",)},
+    "hands":   {"name": "전술 장갑", "stat": True, "max": 4, "text": ("연사 +12%",)},
+    "legs":    {"name": "전투화", "stat": True, "max": 3, "text": ("이동 +10%",)},
     "magnet":  {"name": "결정 자석", "stat": True, "max": 3, "text": ("결정을 더 멀리서 끌어옴",)},
-    "split":   {"name": "갈래 사격", "stat": True, "max": 3, "text": ("옆의 좀비 한 놈을 더 맞힘",)},
-    "grenade": {"name": "사제 수류탄", "stat": True, "max": 3, "text": ("몇 초마다 몰린 곳에 자동 폭발",)},
-    "medkit":  {"name": "응급 처치", "stat": True, "max": 99, "text": ("체력 40 회복",)},
+    "split":   {"name": "산탄 사격", "stat": True, "max": 3, "text": ("옆의 좀비 한 놈을 더 맞힘",)},
+    "grenade": {"name": "유탄 발사기", "stat": True, "max": 3, "text": ("몇 초마다 몰린 곳에 자동 폭발",)},
+    "medkit":  {"name": "응급 주사", "stat": True, "max": 99, "text": ("체력 40 회복",)},
 }
 
 
@@ -163,6 +163,7 @@ def activate():
     STAT_CARDS.update(arsenal.CARDS)
     growth.Growth.deal = horde_cards.deal
     spitter.ATTACK_RANGE = SPITTER_RANGE
+    growth.CARDS["ap"] = {**growth.CARDS["ap"], "name": "관통 저격탄"}
     growth.ICONS.update({k: f"stat_{k}" for k in STAT_CARDS})     # tools/map/stat_icons.py
     growth.Growth.card_rects = horde_cards.card_rects              # 레벨업 화면 (큰 카드 세 장)
     growth.Growth.draw_cards = horde_cards.draw

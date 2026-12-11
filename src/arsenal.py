@@ -2,8 +2,10 @@
 
 보조 무기는 모두 알아서 움직인다(손이 갈 단추를 늘리지 않는다):
 - 경비 드론: 따라다니며 가까운 좀비를 쏜다.   진화 '드론 편대' = 드론 2 + 결정 자석 2
-- 발밑 지뢰: 지나간 자리에 놓고, 밟으면 터진다.
-- 낙뢰: 몇 초마다 화면의 좀비에게 번개.       진화 '천둥 폭풍' = 낙뢰 2 + 급소 사격 2
+- 투척 지뢰: 다가오는 좀비 길목에 던지고, 밟으면 터진다.
+- 박격포 지원: 빨간 원이 뜨고 곧 포탄.        진화 '융단 포격' = 박격포 2 + 급소 사격 2
+- 자동 포탑: 서 있던 자리에 세워 두면 쏜다.    진화 '중화기 포탑' = 포탑 2 + 전투화 2
+- 섬광탄: 둘레 좀비를 잠깐 기절시킨다.
 총·몸 강화: 대구경 탄, 폭발탄, 방호 패드."""
 import random
 from math import cos, hypot, pi, sin
@@ -18,25 +20,34 @@ U = 1 / DOT
 # 카드 (horde.STAT_CARDS 에 더해진다)
 CARDS = {
     "drone":  {"name": "경비 드론", "stat": True, "max": 3, "text": ("드론이 따라다니며 대신 쏜다",)},
-    "mine":   {"name": "발밑 지뢰", "stat": True, "max": 3, "text": ("지나간 자리에 지뢰를 놓는다",)},
-    "bolt":   {"name": "낙뢰", "stat": True, "max": 3, "text": ("몇 초마다 좀비에게 번개가 떨어진다",)},
+    "mine":   {"name": "투척 지뢰", "stat": True, "max": 3, "text": ("좀비가 오는 길목에 지뢰를 던진다",)},
+    "bolt":   {"name": "박격포 지원", "stat": True, "max": 3, "text": ("몇 초마다 좀비 머리 위로 포탄",)},
+    "turret": {"name": "자동 포탑", "stat": True, "max": 3, "text": ("포탑을 세워 두면 알아서 쏜다",)},
+    "flash":  {"name": "섬광탄", "stat": True, "max": 3, "text": ("둘레 좀비를 잠깐 기절시킨다",)},
     "giant":  {"name": "대구경 탄", "stat": True, "max": 3, "text": ("총알 피해 +15% · 탄이 굵어진다",)},
     "blast":  {"name": "폭발탄", "stat": True, "max": 3, "text": ("맞은 자리가 가끔 터진다",)},
-    "armor":  {"name": "방호 패드", "stat": True, "max": 3, "text": ("받는 피해 -15%",)},
+    "armor":  {"name": "전술 방탄판", "stat": True, "max": 3, "text": ("받는 피해 -15%",)},
     "swarm":  {"name": "드론 편대", "stat": True, "max": 1, "needs": {"drone": 2, "magnet": 2},
                "text": ("진화! 드론 넷이 쉬지 않고 쏜다",)},
-    "thunder": {"name": "천둥 폭풍", "stat": True, "max": 1, "needs": {"bolt": 2, "crit": 2},
-                "text": ("진화! 번개가 옆의 좀비로 번진다",)},
+    "thunder": {"name": "융단 포격", "stat": True, "max": 1, "needs": {"bolt": 2, "crit": 2},
+                "text": ("진화! 포탄이 세 발씩 쏟아진다",)},
+    "fortress": {"name": "중화기 포탑", "stat": True, "max": 1, "needs": {"turret": 2, "legs": 2},
+                 "text": ("진화! 포탑 둘이 기관총처럼 쏜다",)},
 }
 
 DRONE_EVERY = (0.9, 0.7, 0.52)
 DRONE_SHARE, DRONE_REACH, DRONE_ORBIT = 0.65, 320, 86
 SWARM_EVERY, SWARM_SHARE = 0.32, 0.55
 MINE_EVERY = (3.2, 2.5, 1.9)
-MINE_R, MINE_SHARE, MINE_TOUCH, MINE_MAX, MINE_ARM = 62, 1.3, 20, 8, 0.5
-BOLT_EVERY = (3.4, 2.7, 2.1)
-BOLT_SHARE, BOLT_LIFE = 2.2, 0.22
-THUNDER_JUMPS, THUNDER_REACH = 3, 90
+MINE_R, MINE_SHARE, MINE_TOUCH, MINE_MAX, MINE_ARM = 62, 1.3, 20, 8, 0.4
+MINE_THROW = 130                                   # world px: 이만큼 앞까지 던진다
+BOLT_EVERY = (3.8, 3.0, 2.3)                     # 박격포
+BOLT_SHARE, MORTAR_R, MORTAR_FALL = 2.0, 62, 0.75
+TURRET_EVERY = (11.0, 9.0, 7.5)
+TURRET_LIFE, TURRET_BEAT, TURRET_SHARE, TURRET_REACH = 7.0, 0.38, 0.5, 330
+FORTRESS_BEAT = 0.17
+FLASH_EVERY = (10.0, 8.0, 6.5)
+FLASH_R, FLASH_STUN, FLASH_NEED = 170, 1.4, 3     # 둘레에 이만큼은 있어야 터뜨린다
 GIANT_UP = 0.15
 BLAST_CHANCE, BLAST_R, BLAST_SHARE = 0.07, 46, 0.7
 ARMOR_CUT = 0.15
@@ -49,8 +60,11 @@ class Arsenal:
         self.mine_in = 1.0
         self.bolt_in = 1.5
         self.mines = []          # [x, y, age]
-        self.bolts = []          # [[(x, y), ...], age]
-        self.counts = {"drone": 0, "mine": 0, "bolt": 0, "blast": 0}      # 점검용
+        self.shells = []         # 떨어지는 중인 포탄 [x, y, 남은 시간]
+        self.turret_in = 2.0
+        self.turrets = []        # [x, y, 남은 시간, 다음 발사, 겨눈 방향 x]
+        self.flash_in = 3.0
+        self.counts = {"drone": 0, "mine": 0, "bolt": 0, "blast": 0, "turret": 0, "flash": 0}      # 점검용
 
     def level(self, game, key):
         return game.growth.taken.get(key, 0) if game.growth is not None else 0
@@ -72,7 +86,9 @@ class Arsenal:
         alive = [z for z in game.zombies if z.alive]
         self.update_drones(game, dt, alive)
         self.update_mines(game, dt, alive)
-        self.update_bolts(game, dt, alive)
+        self.update_mortar(game, dt, alive)
+        self.update_turrets(game, dt, alive)
+        self.update_flash(game, dt, alive)
 
     def update_drones(self, game, dt, alive):
         lv = self.level(game, "drone")
@@ -108,7 +124,7 @@ class Arsenal:
             self.mine_in -= dt
             if self.mine_in <= 0:
                 self.mine_in += MINE_EVERY[lv - 1]
-                self.mines.append([game.hero.x, game.hero.y, 0.0])
+                self.mines.append([*self.mine_spot(game, alive), 0.0])
                 del self.mines[:-MINE_MAX]
         for m in self.mines:
             m[2] += dt
@@ -119,10 +135,23 @@ class Arsenal:
                 self.counts["mine"] += 1
                 game.explode(m[0], m[1], MINE_R, MINE_SHARE)
 
-    def update_bolts(self, game, dt, alive):
-        for b in self.bolts:
-            b[1] += dt
-        self.bolts = [b for b in self.bolts if b[1] < BOLT_LIFE]
+    def mine_spot(self, game, alive):
+        """가장 가까이 다가오는 좀비의 길목에 던진다 (좀비가 없으면 발밑)."""
+        h = game.hero
+        if not alive:
+            return h.x, h.y
+        z = min(alive, key=lambda z: hypot(z.x - h.x, z.y - h.y))
+        d = hypot(z.x - h.x, z.y - h.y) or 1
+        k = min(MINE_THROW, d * 0.6) / d
+        return h.x + (z.x - h.x) * k, h.y + (z.y - h.y) * k
+
+    def update_mortar(self, game, dt, alive):
+        for s in self.shells:
+            s[2] -= dt
+        for s in [s for s in self.shells if s[2] <= 0]:
+            self.shells.remove(s)
+            self.counts["bolt"] += 1
+            game.explode(s[0], s[1], MORTAR_R, BOLT_SHARE)
         lv = self.level(game, "bolt")
         if not lv:
             return
@@ -130,42 +159,73 @@ class Arsenal:
         if self.bolt_in > 0:
             return
         hero = game.hero
-        seen = [z for z in alive if z.alive and abs(z.x - hero.x) < 280 and abs(z.y - hero.y) < 150]
+        seen = [z for z in alive if z.alive and abs(z.x - hero.x) < 470 and abs(z.y - hero.y) < 260]
         if not seen:
             self.bolt_in = 0.3
             return
         self.bolt_in += BOLT_EVERY[lv - 1]
-        for z in random.sample(seen, min(lv, len(seen))):
-            top = (z.x + random.uniform(-30, 30), z.y + 230)
-            self.strike(game, z, top)
+        for i, z in enumerate(random.sample(seen, min(lv, len(seen)))):
+            wait = MORTAR_FALL + i * 0.14
+            self.shells.append([z.x, z.y, wait])
             if self.level(game, "thunder"):
-                last, hit = z, {id(z)}
-                for _ in range(THUNDER_JUMPS):
-                    next_ = [o for o in seen if o.alive and id(o) not in hit
-                             and hypot(o.x - last.x, o.y - last.y) < THUNDER_REACH]
-                    if not next_:
-                        break
-                    o = min(next_, key=lambda o: hypot(o.x - last.x, o.y - last.y))
-                    hit.add(id(o))
-                    self.strike(game, o, (last.x, last.y + 24))
-                    last = o
-        game.sounds.play("head", 0.6)
-        game.juice.shake(game, 3, 0.12)
+                for k in (1, 2):
+                    self.shells.append([z.x + random.uniform(-80, 80), z.y + random.uniform(-55, 55), wait + k * 0.2])
+        game.sounds.play("warn", 0.35)
 
-    def strike(self, game, z, start):
-        end = (z.x, z.y + 14)
-        points = [start]
-        for i in range(1, 6):
-            k = i / 6
-            points.append((start[0] + (end[0] - start[0]) * k + random.uniform(-12, 12),
-                           start[1] + (end[1] - start[1]) * k + random.uniform(-8, 8)))
-        points.append(end)
-        self.bolts.append([points, 0.0])
-        self.counts["bolt"] += 1
-        z.flash = 0.14
-        game.juice.rings.append([z.x, z.y + 6, 0.0, 30, (170, 220, 255), 0.22])
-        game.juice.burst(z.x, z.y + 20, 8, ((220, 244, 255), (130, 190, 255)), 150, 1.2)
-        game.damage(z, BOLT_SHARE, z.x, z.y + 40)
+    def update_turrets(self, game, dt, alive):
+        lv = self.level(game, "turret")
+        heavy = self.level(game, "fortress")
+        if lv:
+            self.turret_in -= dt
+            if self.turret_in <= 0:
+                self.turret_in += TURRET_EVERY[lv - 1]
+                h = game.hero
+                for side in ((-34, 34) if heavy else (0,)):
+                    self.turrets.append([h.x + side, h.y - 6, TURRET_LIFE, 0.3, 1.0])
+                game.sounds.play("reload", 0.5)
+        for t in self.turrets:
+            t[2] -= dt
+            t[3] -= dt
+            if t[3] > 0:
+                continue
+            t[3] += FORTRESS_BEAT if heavy else TURRET_BEAT
+            near = [z for z in alive if z.alive and hypot(z.x - t[0], z.y - t[1]) < TURRET_REACH]
+            if not near:
+                continue
+            z = min(near, key=lambda z: hypot(z.x - t[0], z.y - t[1]))
+            x, y = t[0], t[1] + 26
+            dx, dy = z.x - x, z.y + 22 - y
+            d = hypot(dx, dy) or 1
+            t[4] = dx / d
+            game.bullets.append(Bullet(x + dx / d * 16, y + dy / d * 16, dx / d, dy / d, max(1.0, d - 16), None))
+            game.juice.impact(z.x, z.y + 22, 0.8)
+            z.flash = 0.08
+            game.damage(z, TURRET_SHARE, x, y)
+            self.counts["turret"] += 1
+        self.turrets = [t for t in self.turrets if t[2] > 0]
+
+    def update_flash(self, game, dt, alive):
+        lv = self.level(game, "flash")
+        if not lv:
+            return
+        self.flash_in -= dt
+        if self.flash_in > 0:
+            return
+        hero = game.hero
+        near = [z for z in alive if z.alive and hypot(z.x - hero.x, z.y - hero.y) < FLASH_R]
+        if len(near) < FLASH_NEED:
+            self.flash_in = 0.3
+            return
+        self.flash_in += FLASH_EVERY[lv - 1]
+        self.counts["flash"] += 1
+        for z in near:
+            z.reel(hero.x, hero.y, 6, "stagger", FLASH_STUN + 0.2 * lv)
+            z.stunned = FLASH_STUN + 0.2 * lv
+            z.flash = 0.25
+        for delay, r in ((0.0, FLASH_R * 0.6), (-0.06, FLASH_R)):
+            game.juice.rings.append([hero.x, hero.y + 20, delay, r, (255, 255, 235), 0.3])
+        game.juice.white, game.juice.white_colour = 0.14, (255, 255, 240)
+        game.sounds.play("head", 0.7)
 
     def on_shot(self, game, struck, ox, oy):
         """총알이 맞은 직후: 대구경 탄의 추가 피해, 폭발탄."""
@@ -184,6 +244,19 @@ class Arsenal:
 
     # ---- 그리기 ----
     def draw_ground(self, game, cx, cy):
+        for x, y, wait in self.shells:                    # 포탄이 떨어질 자리
+            if wait > MORTAR_FALL:
+                continue
+            x, y = x - cx, y - cy
+            for r, size, alpha in ((MORTAR_R, 2.0, 220), (MORTAR_R * max(0.0, wait / MORTAR_FALL), 1.6, 255)):
+                for k in range(28):
+                    ang = k / 28 * 2 * pi
+                    qx, qy = x + cos(ang) * r, y + sin(ang) * r * 0.55
+                    pico2d.draw_rectangle(qx - size * U, qy - size * U, qx + size * U, qy + size * U,
+                                          255, 70, 40, alpha, filled=True)
+            for dx, dy in ((10, 0), (0, 6)):
+                pico2d.draw_rectangle(x - (dx or 1.5), y - (dy or 1.5), x + (dx or 1.5), y + (dy or 1.5),
+                                      255, 90, 50, 220, filled=True)
         for x, y, age in self.mines:
             x, y = x - cx, y - cy
             pico2d.draw_rectangle(x - 7 * U, y - 3 * U, x + 7 * U, y + 3 * U, 28, 28, 30, 255, filled=True)
@@ -202,12 +275,25 @@ class Arsenal:
             for w, h2, colour in ((8, 6, (22, 20, 20)), (6.5, 4.5, (242, 150, 44)), (3, 2.5, (20, 40, 54)),
                                   (1.8, 1.4, (140, 235, 255))):
                 pico2d.draw_rectangle(x - w * U, y - h2 * U, x + w * U, y + h2 * U, *colour, 255, filled=True)
-        for points, age in self.bolts:
-            a = round(255 * (1 - age / BOLT_LIFE))
-            for (x0, y0), (x1, y1) in zip(points, points[1:]):
-                n = max(2, int(hypot(x1 - x0, y1 - y0) / (2.4 * U)))
-                for k in range(n):
-                    x, y = x0 + (x1 - x0) * k / n - cx, y0 + (y1 - y0) * k / n - cy
-                    pico2d.draw_rectangle(x - 2.6 * U, y - 2.6 * U, x + 2.6 * U, y + 2.6 * U,
-                                          110, 170, 255, a // 2, filled=True)
-                    pico2d.draw_rectangle(x - U, y - U, x + U, y + U, 240, 250, 255, a, filled=True)
+        for x, y, wait in self.shells:                    # 떨어지는 포탄
+            if wait > MORTAR_FALL:
+                continue
+            sx, sy = x - cx, y - cy + 12 + wait * 520
+            pico2d.draw_rectangle(sx - 1.5 * U, sy + 4 * U, sx + 1.5 * U, sy + 22 * U, 255, 200, 90, 150, filled=True)
+            pico2d.draw_rectangle(sx - 4 * U, sy - 5 * U, sx + 4 * U, sy + 5 * U, 18, 20, 16, 255, filled=True)
+            pico2d.draw_rectangle(sx - 2.5 * U, sy - 3.5 * U, sx + 2.5 * U, sy + 3.5 * U, 110, 128, 82, 255, filled=True)
+        for t in self.turrets:                            # 포탑: 삼각대 + 몸통 + 총신
+            x, y = t[0] - cx, t[1] - cy
+            face = 1 if t[4] >= 0 else -1
+            pico2d.draw_rectangle(x - 13 * U, y - 3 * U, x + 13 * U, y, 0, 0, 0, 90, filled=True)
+            for leg in (-9, 0, 9):
+                for k in range(5):
+                    lx, ly = x + leg * U * k / 4, y + (14 - 3.5 * k) * U
+                    pico2d.draw_rectangle(lx - 1.5 * U, ly - 2 * U, lx + 1.5 * U, ly + 2 * U, 40, 44, 48, 255, filled=True)
+            for l, b, r, top, colour in ((-8, 13, 8, 27, (18, 20, 18)), (-6.5, 14.5, 6.5, 25.5, (112, 132, 80)),
+                                         (-6.5, 22, 6.5, 25.5, (156, 176, 110))):
+                pico2d.draw_rectangle(x + l * U, y + b * U, x + r * U, y + top * U, *colour, 255, filled=True)
+            bx0, bx1 = sorted((x + face * 6 * U, x + face * 20 * U))
+            pico2d.draw_rectangle(bx0, y + 17 * U, bx1, y + 22 * U, 20, 20, 22, 255, filled=True)
+            lamp = (120, 255, 120) if t[2] > 1.5 or int(t[2] * 8) % 2 else (255, 80, 60)
+            pico2d.draw_rectangle(x - 2 * U, y + 27 * U, x + 2 * U, y + 30 * U, *lamp, 255, filled=True)

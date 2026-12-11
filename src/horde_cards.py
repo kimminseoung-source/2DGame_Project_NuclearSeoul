@@ -13,11 +13,11 @@ GRADES = {"common": ("일반", (170, 176, 180), (40, 38, 38)),
           "rare":   ("희귀", (84, 170, 245), (24, 36, 52)),
           "epic":   ("영웅", (190, 112, 240), (40, 26, 52)),
           "evo":    ("진화", (255, 200, 60), (58, 40, 16))}
-EPIC = {"split", "grenade", "blades", "crit", "headboom", "drone", "mine", "bolt"}
+EPIC = {"split", "grenade", "turret", "flash", "crit", "headboom", "drone", "mine", "bolt"}
 RARE = {"power", "frost", "regen", "burst", "ap", "hollow", "deadeye", "giant", "blast", "armor"}
 PAPER, DIM, GOLD = (238, 232, 218), (170, 160, 146), (255, 208, 70)
 WEIGHT = {"common": 1.0, "rare": 0.8, "epic": 0.65, "evo": 1.0}    # 뽑힐 무게
-AUX = ("drone", "mine", "bolt", "blades")     # 보조 무기: 초반에 하나는 보이게
+AUX = ("drone", "mine", "bolt", "turret")     # 보조 무기: 초반에 하나는 보이게
 REROLLS = 2                                   # 한 판에 다시 뽑기 횟수
 SKIP_HEAL = 25.0                              # 건너뛰면 차는 체력
 BUTTONS = {"reroll": (146, 300, 306, 318), "skip": (334, 300, 494, 318)}

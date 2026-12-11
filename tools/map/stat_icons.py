@@ -160,8 +160,36 @@ def mine(d):       # 지뢰
         d.line(a + b, fill=YELLOW, width=2)
 
 
-def bolt(d):       # 번개
-    d.polygon([(14, 1), (5, 13), (11, 13), (8, 22), (19, 9), (13, 9), (18, 1)], fill=YELLOW)
+def bolt(d):       # 박격포 포탄이 떨어진다
+    d.polygon([(8, 9), (16, 9), (12, 21)], fill=(130, 150, 86, 255))
+    d.ellipse((8, 5, 16, 13), fill=(130, 150, 86, 255))
+    d.polygon([(7, 2), (12, 7), (17, 2), (17, 6), (12, 9), (7, 6)], fill=ORANGE)
+    d.line((3, 22, 21, 22), fill=RED, width=2)
+
+
+def turret(d):     # 삼각대 위의 총
+    d.line((12, 13, 5, 22), fill=STEEL, width=2)
+    d.line((12, 13, 19, 22), fill=STEEL, width=2)
+    d.rectangle((5, 6, 15, 14), fill=(130, 150, 86, 255))
+    d.rectangle((15, 8, 22, 11), fill=WHITE)
+    d.rectangle((9, 3, 11, 5), fill=RED)
+
+
+def flash(d):      # 터지는 섬광탄
+    for end in ((12, 0), (21, 3), (23, 12), (21, 21), (3, 21), (1, 12), (3, 3), (12, 23)):
+        d.line((12, 12) + end, fill=YELLOW, width=1)
+    d.rectangle((8, 8, 16, 17), fill=STEEL)
+    d.rectangle((10, 5, 14, 8), fill=WHITE)
+    d.rectangle((8, 11, 16, 13), fill=LINE)
+
+
+def fortress(d):   # 포탑 둘
+    for x in (1, 13):
+        d.rectangle((x, 9, x + 8, 16), fill=ORANGE)
+        d.line((x + 4, 16, x + 1, 22), fill=STEEL, width=2)
+        d.line((x + 4, 16, x + 7, 22), fill=STEEL, width=2)
+        d.rectangle((x + 6, 5, x + 8, 9), fill=WHITE)
+    d.polygon([(12, 0), (14, 4), (10, 4)], fill=YELLOW)
 
 
 def giant(d):      # 큰 총알
@@ -188,14 +216,14 @@ def swarm(d):      # 드론 넷
     d.line((12, 8, 12, 16), fill=YELLOW, width=2)
 
 
-def thunder(d):    # 번개 둘
-    for dx in (0, 9):
-        d.polygon([(8 + dx, 2), (1 + dx, 13), (6 + dx, 13), (3 + dx, 22), (12 + dx, 9), (7 + dx, 9), (11 + dx, 2)], fill=YELLOW)
-    d.line((2, 23, 22, 23), fill=CYAN, width=2)
-
+def thunder(d):    # 융단 포격: 포탄 셋
+    for x, y in ((1, 4), (9, 1), (17, 5)):
+        d.ellipse((x, y, x + 6, y + 6), fill=(130, 150, 86, 255))
+        d.polygon([(x, y + 4), (x + 6, y + 4), (x + 3, y + 13)], fill=(130, 150, 86, 255))
+    d.polygon([(0, 23), (5, 17), (9, 21), (12, 16), (16, 21), (20, 17), (23, 23)], fill=ORANGE)
 
 ICONS = {"drone": drone, "mine": mine, "bolt": bolt, "giant": giant, "blast": blast, "armor": armor,
-         "swarm": swarm, "thunder": thunder, "deadeye": deadeye, "headboom": headboom, "power": power, "hands": hands, "legs": legs, "magnet": magnet, "split": split,
+         "swarm": swarm, "thunder": thunder, "turret": turret, "flash": flash, "fortress": fortress, "deadeye": deadeye, "headboom": headboom, "power": power, "hands": hands, "legs": legs, "magnet": magnet, "split": split,
          "grenade": grenade, "medkit": medkit, "crit": crit, "frost": frost, "regen": regen,
          "blades": blades, "storm": storm, "chain": chain, "shock": shock}
 

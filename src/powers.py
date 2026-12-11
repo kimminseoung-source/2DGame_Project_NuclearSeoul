@@ -15,15 +15,12 @@ U = 1 / DOT
 # 카드 (horde.STAT_CARDS 에 더해진다). needs = 진화 재료 {카드: 단계}
 CARDS = {
     "crit":   {"name": "급소 사격", "stat": True, "max": 3, "text": ("12% 확률로 큰 추가 피해",)},
-    "frost":  {"name": "냉동 탄", "stat": True, "max": 3, "text": ("맞은 좀비가 느려진다",)},
-    "regen":  {"name": "재생", "stat": True, "max": 3, "text": ("체력이 조금씩 찬다",)},
-    "blades": {"name": "회전 칼날", "stat": True, "max": 3, "text": ("둘레를 도는 칼날이 벤다",)},
-    "storm":  {"name": "탄환 폭풍", "stat": True, "max": 1, "needs": {"split": 2, "hands": 2},
+    "frost":  {"name": "테이저 탄", "stat": True, "max": 3, "text": ("맞은 좀비가 느려진다",)},
+    "regen":  {"name": "구급 키트", "stat": True, "max": 3, "text": ("체력이 조금씩 찬다",)},
+    "storm":  {"name": "제압 사격", "stat": True, "max": 1, "needs": {"split": 2, "hands": 2},
                "text": ("진화! 주기적으로 사방에 난사",)},
     "chain":  {"name": "연쇄 폭발", "stat": True, "max": 1, "needs": {"grenade": 2, "power": 2},
                "text": ("진화! 쓰러진 좀비가 터진다",)},
-    "shock":  {"name": "전기 방벽", "stat": True, "max": 1, "needs": {"blades": 2, "legs": 2},
-               "text": ("진화! 다가오는 좀비를 지진다",)},
 }
 
 CRIT_CHANCE, CRIT_SHARE = 0.12, 0.9
