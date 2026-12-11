@@ -113,5 +113,18 @@ for a, b in zip(rows["rifle"][1], rows["pistol"][1]):
     frames_out.append(f.resize((f.width * 2, f.height * 2), Image.NEAREST))
 frames_out[0].save(SHOTS / "hero_compare.gif", save_all=True, append_images=frames_out[1:], duration=90, loop=0)
 assert g.pistol_look is g.gun_looks["pistol"] and g.hero.weapon["shot"]
+# 겨눌 상대가 있으면 걷든 서든 총을 든 자세이고, 한 발마다 몸이 뒤로 밀렸다 돌아온다
+g.zombies[:] = []
+z = g.spawner.make(g, g.hero.x + 420, g.hero.y, kind="walker")      # 예전 사거리(330)보다 먼 놈
+z.off, z.pace = 420, 0.0
+seen, kicks = set(), []
+tick(30, zombie=z)
+for _ in range(90):
+    tick(1, zombie=z)
+    seen.add(g.pistol_look.sprite)
+    kicks.append(g.hero_offset()[0])
+assert g.auto_target is z and not (seen - {"aim", "recoil"}), seen
+assert min(kicks) < -2 and max(kicks) == 0, (min(kicks), max(kicks))
+print("aim poses", sorted(seen), "kick", round(min(kicks), 1))
 assert g.pistol_look.gun_shift() == 0 and all(s.startswith("aim_walk") for s in sprites), sprites
 print("check_hero_compare: OK", len(frames_out), "frames")

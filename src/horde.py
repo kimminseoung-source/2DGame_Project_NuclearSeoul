@@ -74,6 +74,8 @@ KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (special
 WALKER_PACE = 0.88          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
 CORPSE_TINT = (112, 96, 92)
 CORPSE_STAY = 3.5          # s: 시체가 많으면 산 놈이 안 보인다
+AIM_KICK = 5.0             # world px: 한 발마다 몸이 뒤로 밀리는 반동
+RECOIL_SHOWN = 0.11        # s: pistol_hero 가 반동 그림을 보이는 시간
 BOB = 1.0                  # 걷는 출렁임 (world). 2026-12-10 사용자 "캐릭터가 너무 흔들린다": 3.2 -> 1.0
 FACE_SIDE = 26             # 겨눈 곳이 이만큼은 옆이어야 돌아본다
 KEEP_TARGET = 1.2          # 새 좀비가 이 배수 넘게 가깝지 않으면 겨누던 놈을 계속
@@ -492,10 +494,12 @@ class HordeGame(RedJacketGame):
         look.draw = outlined
 
     def hero_offset(self):
-        """걸을 때 아주 조금만 위아래로 (판정은 그대로). 쏘는 느낌은 총구 불꽃과 탄피가 맡는다."""
-        if getattr(self, "walking", False) and not self.hero.dead:
-            return 0.0, abs(sin(self.clock * 11)) * BOB
-        return 0.0, 0.0
+        """걸을 때 아주 조금만 위아래로, 쏠 때는 뒤로 툭 밀렸다 돌아온다 (그림만, 판정은 그대로)."""
+        if self.hero.dead:
+            return 0.0, 0.0
+        recoil = max(0.0, self.pistol_look.recoil) / RECOIL_SHOWN
+        back = -self.hero.facing * AIM_KICK * recoil
+        return back, abs(sin(self.clock * 11)) * BOB if getattr(self, "walking", False) else 0.0
 
     def hero_hit_fx(self, *args, **kwargs):
         super().hero_hit_fx(*args, **kwargs)
@@ -769,6 +773,8 @@ class HordeGame(RedJacketGame):
                 self.hitstop = 0.0
             self.gun_beat(dt)
         hero = self.hero
+        if not hero.dead and (self.holding or self.auto_target is not None):
+            self.pistol_look.linger = max(self.pistol_look.linger, 0.3)    # 겨눌 상대가 있으면 총을 계속 든다
         before = [(b, b.x, b.y) for b in [hero] + [z for z in self.zombies if z.alive]]
         hp_before = hero.hp
         super().update(dt, keys)
