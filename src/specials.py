@@ -34,6 +34,8 @@ SCHEDULE = (
     (230.0, "splitter", 0.04, 3, "새 위험: 분열 좀비", "쓰러뜨리면 셋으로 갈라진다"),
     (320.0, "armored", 0.04, 3, "새 위험: 장갑 좀비", "몸은 단단하다 · 머리를 겨눠라"),
 )
+LATE_FROM = 420.0            # 7분부터 후반 압박: 돌진·엘리트를 더 자주
+LATE_BOOST = {"charger": 1.0, "bomber": 0.5, "splitter": 0.5, "armored": 0.6}
 GROW = 600.0              # s마다 몫이 처음만큼 더해진다
 ARMOR_BODY = 0.45         # 장갑: 머리가 아니면 이만큼만
 ELITE_FROM, ELITE_EVERY = 110.0, (65.0, 45.0)     # 첫 엘리트, 간격(처음 → 10분)
@@ -60,10 +62,11 @@ class Specials:
     def pick(self, game, t):
         """이번에 나올 놈이 특수 종류면 그 이름, 아니면 None."""
         roll = random.random()
+        late = max(0.0, min(1.0, (t - LATE_FROM) / 180.0))
         for since, kind, share, most, _, _ in SCHEDULE:
             if t < since:
                 continue
-            share *= 1 + (t - since) / GROW
+            share *= (1 + (t - since) / GROW) * (1 + LATE_BOOST.get(kind, 0.3) * late)
             if roll < share:
                 if sum(1 for z in game.zombies if z.alive and getattr(z, "kind", "") == kind) < most:
                     return kind
@@ -87,7 +90,8 @@ class Specials:
                     waves.make(game, *waves.spot(game, a, 0.25), kind=kind)
                 game.edge_warn = [a, 0.0]
         if t >= self.elite_at:
-            self.elite_at = t + ELITE_EVERY[0] + (ELITE_EVERY[1] - ELITE_EVERY[0]) * min(1.0, t / 600)
+            self.elite_at = (t + ELITE_EVERY[0] + (ELITE_EVERY[1] - ELITE_EVERY[0]) * min(1.0, t / 600)
+                             - 14.0 * max(0.0, min(1.0, (t - LATE_FROM) / 180.0)))
             kinds = ["walker", "runner"] + [k for since, k, *_ in SCHEDULE if t >= since]
             a = random.uniform(-pi, pi)
             self.make_elite(game, waves.make(game, *waves.spot(game, a, 0.2), kind=random.choice(kinds)))

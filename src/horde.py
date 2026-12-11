@@ -52,17 +52,19 @@ from spitter import Spitter
 
 # ---- 시간표 ----------------------------------------------------------------------------------
 BOSS_AT = 600.0            # s: 마지막 큰 놈이 나온다
-ALIVE = ((0, 18), (30, 28), (60, 40), (120, 56), (180, 68), (300, 82), (450, 90), (600, 98))   # 동시에 살아 있는 수
-GAP = ((0, 0.52), (30, 0.48), (60, 0.42), (120, 0.36), (300, 0.27), (600, 0.2))   # s: 한 마리 나오는 간격
+ALIVE = ((0, 18), (30, 28), (60, 40), (120, 56), (180, 68), (300, 82), (420, 90), (540, 100), (600, 106))   # 동시에 살아 있는 수
+GAP = ((0, 0.52), (30, 0.48), (60, 0.42), (120, 0.36), (300, 0.27), (420, 0.24), (600, 0.18))   # s: 한 마리 나오는 간격
 NEAR = ((0, 7), (60, 9), (180, 13), (300, 17), (600, 22))   # 화면 둘레에 늘 이만큼은 있다 (빈 구역 없게)
 NEAR_EVERY = 0.7           # s: 모자라면 이 간격으로 채운다
 ALIVE_HARD = 120            # 무리가 와도 이보다 많이는 안 둔다 (속도)
-RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 55.0
+RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 130.0      # 침 뱉는 놈은 2분 넘어서부터 (초반 1~2분은 원거리로 죽지 않게)
+LATE_FROM, LATE_FULL = 420.0, 600.0     # 7분부터 엘리트·돌진·침 비중이 오른다
 RUNNER_SHARE, BRUTE_SHARE, SPITTER_SHARE = 0.14, 0.06, 0.09
 # 보통 좀비 대신 섞여 나오는 것: (나오는 때 s, 종류, 몫). 감염견은 주로 떼로 온다 (waves.py).
 EXTRAS = ((25.0, "imp", 0.07), (90.0, "crawler", 0.09), (130.0, "dog", 0.03))
 IMP_COLOURS = ("green", "brown", "pale")
 SPITTERS_AT_ONCE = 6
+SPIT_CAP = ((0, 1), (200, 2), (320, 3), (420, 5), (520, 6))     # 한꺼번에 침 뱉는 놈 수 (시간에 따라)
 SPITTER_RANGE = 340         # world px: 이 거리에서 멈춰 뱉는다
 # ---- 강해지면 따라 어려워진다 (2026-12-10 사용자 "유저의 강함에 따라 바뀌어야") ----
 # 열기 heat: -0.3(밀리는 중) ~ 1.2(압도하는 중). 레벨이 시간표보다 앞서고, 체력이 넉넉하고,
@@ -111,7 +113,7 @@ KIND_RING = {"bomber": (255, 130, 30), "charger": (255, 55, 45), "splitter": (19
 HERO_PACE = 1.1              # 벌판의 걸음 (2026-12-12 "그냥 움직일 때는 이속 살짝 올리기")
 AIM_MOVE = 0.7               # 직접 조준 중에 더 곱한다. 실제 걸음이 알아서 쏠 때의 0.65배가 된다
                              # (2026-12-12 "조준하면 공속이 빨라지니 이속은 느려져야")
-ZOMBIE_PACE = 1.15           # 주인공이 빨라진 만큼 좀비 걸음도 (안 그러면 도망이 너무 쉽다)
+ZOMBIE_PACE = 1.06           # 주인공이 빨라진 만큼 좀비 걸음도 (안 그러면 도망이 너무 쉽다)
 HERO_OVER = 1.0            # 좀비 위에 겹쳐 그리는 주인공의 진하기
 TRAIL_LIFE = 0.28          # s: 구르기 잔상
 ROLL_SPEED = 175           # world px/s: 이보다 빠르면 구르는 중
@@ -141,7 +143,8 @@ GEM_FLY = 1.1                # s
 GOT_SHOW = 1.4               # s: 방금 고른 강화 이름을 크게 보이는 시간
 AUTO_RANGE = 520           # world px: 알아서 쏘는 거리 (화면 가장자리 근처까지)
 BOSS_FIRST = 90            # world px: 이보다 가까운 놈이 없으면 보스를 쏜다
-APART = 27                 # world px: 좀비끼리 이만큼은 떨어진다
+HIT_NUDGE = 5.0               # world px: 총알 맞은 졸개가 밀리는 거리
+APART = 36                 # world px: 좀비끼리 이만큼은 떨어진다
 GRENADE_EVERY = (7.0, 5.5, 4.0)
 GRENADE_R = 70
 BARREL_R = 85              # world px: 폭발통이 터지는 범위
@@ -345,7 +348,14 @@ class HordeZombie(Zombie):
             self.flash, self.bar_hit = 0.09, 0.15
         if self.kind == "armored" and part != "head":
             damage *= specials.ARMOR_BODY
-        return super().hurt(from_x, from_y, damage, part, *args, **kwargs)
+        dead = super().hurt(from_x, from_y, damage, part, *args, **kwargs)
+        if not dead and self.alive:                # 맞은 놈은 하얗게 번쩍하고 총 반대로 살짝 밀린다 (화면 흔들림 아님)
+            self.flash = max(getattr(self, "flash", 0.0), 0.1)
+            if not self.heavy:
+                dx, dy = self.x - from_x, self.y - from_y
+                d = hypot(dx, dy) or 1.0
+                self.x += dx / d * HIT_NUDGE; self.y += dy / d * HIT_NUDGE
+        return dead
 
     def reel(self, from_x, from_y, push, state, time):
         if state == "flinch" and getattr(self, "atk", None) is not None:
@@ -473,9 +483,12 @@ class Waves:
         if kind is None:
             roll = random.random()
             spitting = sum(1 for z in game.zombies if z.alive and getattr(z, "ranged", False))
-            if t >= BRUTE_FROM and roll < BRUTE_SHARE:
+            late = max(0.0, min(1.0, (t - LATE_FROM) / (LATE_FULL - LATE_FROM)))
+            brute_share = BRUTE_SHARE * (1 + 0.8 * late)
+            if t >= BRUTE_FROM and roll < brute_share:
                 kind = "brute"
-            elif t >= SPITTER_FROM and roll < BRUTE_SHARE + SPITTER_SHARE and spitting < SPITTERS_AT_ONCE:
+            elif (t >= SPITTER_FROM and roll < brute_share + SPITTER_SHARE * (1 + 1.2 * late)
+                  and spitting < min(SPITTERS_AT_ONCE, curve(SPIT_CAP, t))):
                 kind = "spitter"
             elif t >= RUNNER_FROM and roll > 1 - RUNNER_SHARE:
                 kind = "runner"
@@ -507,6 +520,7 @@ class Waves:
             z.pace *= ZOMBIE_PACE
             z.soft /= (1 + t / TOUGHER) * tough
             z.pace *= (1 + QUICKER * min(1.0, t / BOSS_AT)) * (1 + HEAT_QUICK * self.heat)
+            z.pace *= 1 + 0.1 * max(0.0, min(1.0, (t - LATE_FROM) / (LATE_FULL - LATE_FROM)))     # 후반은 걸음도 조금 더
         else:
             z.soft /= tough
         game.zombies.append(z)
@@ -1427,28 +1441,36 @@ class HordeGame(RedJacketGame):
                 return
 
     def apart(self):
-        """좀비가 한 점에 겹치지 않게 살짝 밀어낸다."""
+        """좀비끼리 한 점에 겹치지 않게 밀어낸다(공간 격자). 큰 놈(보스·브루트)은 거의 안 밀리고 졸개가 비켜난다."""
         cells = {}
+        wide = any(z.alive and getattr(z, "bulk", 1.0) > 2 for z in self.zombies)   # 보스가 있으면 이웃을 넓게 훑는다
+        reach = (-2, -1, 0, 1, 2) if wide else (-1, 0, 1)
         for z in self.zombies:
             if not z.alive:
                 continue
+            zb = getattr(z, "bulk", 1.0)
             cx, cy = int(z.x // APART), int(z.y // APART)
-            for i in (cx - 1, cx, cx + 1):
-                for j in (cy - 1, cy, cy + 1):
+            for i in [cx + k for k in reach]:
+                for j in [cy + k for k in reach]:
                     for o in cells.get((i, j), ()):
                         dx, dy = z.x - o.x, z.y - o.y
-                        d = hypot(dx, dy)
-                        need = APART * (getattr(z, "bulk", 1.0) + getattr(o, "bulk", 1.0)) / 2
-                        if d < need:
-                            if d < 0.1:
-                                dx, dy, d = random.uniform(-1, 1), random.uniform(-1, 1), 1.0
-                            push = (need - d) * 0.25
-                            mz = 0.2 if getattr(z, "bulk", 1.0) > 1.2 else 1.0
-                            mo = 0.2 if getattr(o, "bulk", 1.0) > 1.2 else 1.0
-                            z.x += dx / d * push * mz; z.y += dy / d * push * mz
-                            o.x -= dx / d * push * mo; o.y -= dy / d * push * mo
+                        ob = getattr(o, "bulk", 1.0)
+                        need = APART * (zb + ob) / 2 * (0.92 if max(zb, ob) < 2 else 1.1)
+                        if abs(dx) < need and abs(dy) < need:
+                            d = hypot(dx, dy)
+                            if d < need:
+                                if d < 0.1:
+                                    dx, dy, d = random.uniform(-1, 1), random.uniform(-1, 1), 1.0
+                                push = min(need - d, 12.0) * 0.7
+                                mz = 0.03 if zb > 2 else (0.2 if zb > 1.2 else 1.0)
+                                mo = 0.03 if ob > 2 else (0.2 if ob > 1.2 else 1.0)
+                                if mz < 0.1:
+                                    mo = 1.6
+                                elif mo < 0.1:
+                                    mz = 1.6
+                                z.x += dx / d * push * mz; z.y += dy / d * push * mz
+                                o.x -= dx / d * push * mo; o.y -= dy / d * push * mo
             cells.setdefault((cx, cy), []).append(z)
-
     def heal(self, amount):
         """회복 보상: 체력이 가득이면 남는 만큼 경험치가 된다. 알림에 쓸 글자를 돌려준다."""
         if HEARTS:                                      # 반 칸 단위
@@ -1739,6 +1761,9 @@ class HordeGame(RedJacketGame):
             return
         if ring:
             x, y = self.hero.x - cx, self.hero.y - cy + 2
+            crowd = sum(1 for z in self.zombies if z.alive and abs(z.x - self.hero.x) < 90 and abs(z.y - self.hero.y) < 90)
+            if crowd >= 5:                              # 덩어리 속: 어두운 받침 위에 주인공이 또렷하게
+                rescue.disc(x, y + 20, 26, 22, (6, 4, 4), min(110, 40 + crowd * 8))
             map_events.ring(x, y, 27, (10, 6, 4), 235, 28, 3.8)
             map_events.ring(x, y, 27, (90, 238, 255), 255, 28, 2.3)
         if self.hero_edge is not None:                  # 어두운 외곽선 + 밝은 테두리
@@ -1859,7 +1884,8 @@ class HordeGame(RedJacketGame):
         if calm:
             if self.edge_warn is not None:
                 self.draw_edge_warn()
-            for x, y, text, big, age, side, *_ in self.numbers:
+            placed = []
+            for x, y, text, big, age, side, *_ in sorted(self.numbers, key=lambda n: -n[4]):
                 k = age / NUMBER_LIFE
                 # 위로 튀어 올랐다가 살짝 떨어진다
                 sx, sy = self.on_screen(x + side * k, y + 44 * k - 28 * k * k)
@@ -1868,8 +1894,15 @@ class HordeGame(RedJacketGame):
                 if far < NUMBER_CLEAR:
                     ux, uy = ((sx - hx) / far, (sy - hy) / far) if far > 1 else (side / (abs(side) or 1), -0.3)
                     sx, sy = round(hx + ux * NUMBER_CLEAR), round(hy + uy * NUMBER_CLEAR)
+                half = 3 * len(text) + 4
+                for _ in range(4):                    # 이미 놓인 숫자와 겹치면 위로 엇갈려 올린다(붙어서 한 숫자로 읽히지 않게)
+                    hit = next((q for q in placed if abs(q[0] - sx) < q[2] + half and abs(q[1] - sy) < 11), None)
+                    if hit is None:
+                        break
+                    sy = hit[1] - 12
                 if sy < 94 or sy > 338 or (sx < 266 and sy > 296):      # 위 상자·알림 띠 · 강화 아이콘 줄 자리
                     continue
+                placed.append((sx, sy, half))
                 seen = 0.5 if hypot(x - self.hero.x, y - self.hero.y - 30) < juice.CLEAR_R else 1.0
                 if big:                               # 큰 피해: 노랗게
                     px.text(sx, sy - (3 if age < 0.12 else 0), text, (255, 208, 70), anchor="m", alpha=seen)
@@ -1927,7 +1960,7 @@ class HordeGame(RedJacketGame):
         if boss is None or not boss.alive:
             return
         sx, sy = self.on_screen(boss.x, boss.y + 30 * boss.scale)
-        if -10 < sx < 650 and 30 < sy < 380:
+        if map_events.SAFE_L < sx < map_events.SAFE_R and map_events.SAFE_T + 20 < sy < map_events.SAFE_B:
             _, top = self.on_screen(boss.x, boss.y + 50 * boss.scale)
             x = max(48, min(592, sx))
             y = max(94, min(318, top - 8))
@@ -1938,16 +1971,7 @@ class HordeGame(RedJacketGame):
             px.rect(x - 34, y + 2, x - 34 + round(68 * self.boss_lag(share)), y + 4, (255, 240, 200))
             px.rect(x - 34, y + 2, x - 34 + round(68 * share), y + 4, (238, 58, 40))
             return
-        dx, dy = sx - 320, sy - 180
-        n = hypot(dx, dy) or 1
-        k = min(300 / (abs(dx) or 1e-6), (62 if dy < 0 else 130) / (abs(dy) or 1e-6))
-        ax, ay = 320 + dx * k, 180 + dy * k
-        for back in (0, 13 + 2 * sin(self.clock * 9)):
-            map_events.arrow(ax - dx / n * back, ay - dy / n * back, atan2(dy, dx), (255, 60, 42))
-        metres = hypot(boss.x - self.hero.x, boss.y - self.hero.y) / map_events.METRE
-        label, lx = f"보스 {metres:.0f}m", int(ax - dx / n * 60)
-        px.text(lx, ticker.outside(lx, int(ay - dy / n * 32) - 6, label), label, (255, 120, 96),
-                bold=True, anchor="m")
+        map_events.edge_mark(self, boss.x, boss.y, "보스", (255, 60, 42), [], 30 * boss.scale)
 
     def record(self):
         """이번 판을 최고 기록과 견줘 저장하고 결과 화면에 쓸 글자를 돌려준다."""

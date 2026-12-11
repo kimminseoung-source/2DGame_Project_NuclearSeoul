@@ -289,32 +289,46 @@ class MapEvents:
             marks.append((self.saved.x, self.saved.y, "구조", (150, 240, 160)))
         if not fighting:
             marks += game.missions.marks(game)
-        placed = []                                      # 이미 놓은 화살표 자리: 겹치면 세로로 비킨다
+        placed = []                                      # 이미 놓은 화살표 자리: 겹치면 비킨다
         marks.sort(key=lambda m: hypot(m[0] - game.hero.x, m[1] - game.hero.y))
-        for x, y, name, colour in marks:
-            if len(placed) >= ARROWS_MAX:
-                break
-            sx = (x - game.cam[0]) / game.view_w * 640
-            sy = 360 - (y - game.cam[1]) / game.view_h * 360
-            if 12 < sx < 628 and 12 < sy < 348:
-                continue
-            dx, dy = sx - 320, sy - 180
-            k = min(304 / (abs(dx) or 1e-6), (62 if dy < 0 else 142) / (abs(dy) or 1e-6))       # 가장자리에 붙인다
-            ax, ay = 320 + dx * k, 180 + dy * k
-            for ox, oy in placed:
-                if abs(ax - ox) < 100 and abs(ay - oy) < 36:
-                    if ay < 150 or ay > 230:              # 위·아래 가장자리: 옆으로 비킨다 (가운데로 밀지 않는다)
-                        ax = ox + (100 if ox < 320 else -100)
-                    else:
-                        ay = oy + (38 if oy < 180 else -38)
-            if ay > 270 and (ax > 440 or ax < 200):       # 아래 구석의 총 칸·강화 아이콘 위로
-                ay = 270
-            placed.append((ax, ay))
-            arrow(ax, ay, atan2(dy, dx), colour)
-            metres = hypot(x - game.hero.x, y - game.hero.y) / METRE
-            n = hypot(dx, dy) or 1
-            label, lx = f"{name} {metres:.0f}m", int(ax - dx / n * 52)
-            px.text(lx, ticker.outside(lx, int(ay - dy / n * 22) - 6, label), label, colour, bold=True, anchor="m")
+        edges = 0
+        for x, y, name, colour, *rest in marks:
+            if edge_mark(game, x, y, name, colour, placed, rest[0] if rest else 40.0, edges < ARROWS_MAX):
+                edges += 1
+
+
+# 화면 안쪽 안전 칸(640x360 글자 좌표): 위 상자·알림 띠, 아래 총 칸·강화 아이콘을 피한다
+SAFE_L, SAFE_T, SAFE_R, SAFE_B = 26, 74, 614, 322
+
+
+def edge_mark(game, x, y, name, colour, placed, lift=40.0, allow=True):
+    """목표 하나의 표시. 안전 칸 안에 보이면 목표 위의 작은 화살표, 밖이면 가장자리(안전 칸 경계)에 고정한
+    화살표와 이름·거리를 옆에 붙인다(가운데로 밀지 않는다). 가장자리 화살표를 그렸으면 True."""
+    sx = (x - game.cam[0]) / game.view_w * 640
+    sy = 360 - (y + lift - game.cam[1]) / game.view_h * 360
+    if SAFE_L < sx < SAFE_R and SAFE_T < sy < SAFE_B:
+        arrow(round(sx), round(sy) - 8 + round(2 * sin(game.clock * 8)), pi / 2, colour)
+        return False
+    if not allow:
+        return False
+    dx, dy = sx - 320, sy - 180
+    k = min((SAFE_R - 320) / (abs(dx) or 1e-6), ((180 - SAFE_T) if dy < 0 else (SAFE_B - 180)) / (abs(dy) or 1e-6))
+    ax, ay = 320 + dx * k, 180 + dy * k
+    for ox, oy in placed:
+        if abs(ax - ox) < 100 and abs(ay - oy) < 24:
+            if ay < 150 or ay > 230:                  # 위·아래 가장자리: 옆으로 비킨다
+                ax = ox + (100 if ox < 320 else -100)
+            else:
+                ay = oy + (26 if oy < 180 else -26)
+    ax, ay = max(SAFE_L, min(SAFE_R, ax)), max(SAFE_T, min(SAFE_B, ay))
+    placed.append((ax, ay))
+    arrow(round(ax), round(ay), atan2(dy, dx), colour)
+    label = f"{name} {hypot(x - game.hero.x, y - game.hero.y) / METRE:.0f}m"
+    if ax > 470:
+        px.text(round(ax) - 14, round(ay) - 6, label, colour, bold=True, anchor="r")
+    else:
+        px.text(round(ax) + 14, round(ay) - 6, label, colour, bold=True, anchor="l")
+    return True
 
 
 ARROWS_MAX = 2             # 가장자리 화살표는 가까운 것부터 이만큼

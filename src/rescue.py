@@ -6,7 +6,7 @@ import pico2d
 
 from settings import DOT, ROOT
 
-U = 1.35 / DOT           # 헬기의 그림 점 크기 (world): 좀비의 점 크기와 같다
+U = 0.97 / DOT           # 헬기의 그림 점 크기 (world): 몸체가 차 길이의 2.5배쯤 (예전 1.35/DOT 는 3.5배라 너무 컸다)
 W, H = 192, 96
 PIVOT, TAIL, DOOR = (78, 11), (178, 28), (80, 65)      # 그림 안의 자리 (왼쪽 위 기준)
 _body = None
@@ -56,14 +56,14 @@ def draw(game, cx, cy, k, at=None):
     mid = left + 82 * U
     # 바닥 그림자 (가까울수록 진하다)
     for share, a in ((1.0, 40), (0.72, 50), (0.42, 55)):
-        disc(mid + 8, ground - 8, 105 * share, 28 * share, (0, 0, 0), round(a * (0.35 + 0.65 * ease)))
+        disc(mid + 6, ground - 8, 76 * share, 20 * share, (0, 0, 0), round(a * (0.35 + 0.65 * ease)))
     # 날개 바람: 바깥으로 퍼지는 먼지 고리 세 겹
     for n in range(3):
         f = (t * 1.4 + n / 3) % 1
         for i in range(30):
             a = i / 30 * 2 * pi + n * 0.7
             wob = 1 + 0.12 * sin(i * 5.3 + n)
-            r = (45 + 120 * f) * wob
+            r = (32 + 86 * f) * wob
             size = (3.6 - 2.4 * f) * (1 + (i % 3) * 0.35)
             box(mid + cos(a) * r, ground - 8 + sin(a) * r * 0.36 + 7 * f * (i % 2), -size, -size * 0.6, size,
                 size * 0.6, (206, 192, 162) if i % 3 else (150, 136, 112), round(190 * ease * (1 - f)))

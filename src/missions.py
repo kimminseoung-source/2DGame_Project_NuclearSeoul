@@ -287,7 +287,7 @@ class Missions:
         if m is None:
             return []
         if m.kind == "elite" and m.target.alive:
-            return [(m.target.x, m.target.y, "임무", COLOUR)]
+            return [(m.target.x, m.target.y, "임무", COLOUR, 62 * m.target.scale)]
         if m.kind == "supply" and m.spots:
             near = min(m.spots, key=lambda s: hypot(s[0] - game.hero.x, s[1] - game.hero.y))
             return [(near[0], near[1], "물자", COLOUR)]
@@ -296,15 +296,8 @@ class Missions:
         return []
 
     def draw_screen(self, game):
-        """표시된 엘리트의 머리 위 화살표."""
-        m = self.active
-        if m is None or m.kind != "elite" or not m.target.alive:
-            return
-        z = m.target
-        sx, sy = game.on_screen(z.x, z.y + 62 * z.scale)
-        if 12 < sx < 628 and 80 < sy < 340:
-            bob = round(3 * sin(game.clock * 8))
-            map_events.arrow(sx, sy - 6 + bob, pi / 2, COLOUR)
+        """표시(화살표)는 map_events.draw_screen 이 marks()로 한 번에 그린다."""
+        return
 
     def draw_hud(self, game):
         """시계 아래의 작은 칸: 제목, 남은 시간, 진행. 끝난 것은 알림 띠가 말한다."""
