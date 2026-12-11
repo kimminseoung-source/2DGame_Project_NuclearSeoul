@@ -13,6 +13,7 @@ import pico2d
 import sdl2
 from sdl2 import sdlttf
 
+import fast_rects
 from settings import HEIGHT, WIDTH
 
 CW, CH = 640, 360
@@ -21,13 +22,33 @@ ROOT = Path(__file__).resolve().parents[1]
 FONTS = {False: ROOT / "assets/fonts/galmuri/Galmuri11.ttf", True: ROOT / "assets/fonts/galmuri/Galmuri11-Bold.ttf"}
 EDGE = (8, 8, 10)
 
-_fonts, _texts, _images = {}, {}, {}
+_fonts, _texts, _images, _sprites = {}, {}, {}, {}
 
 
 def rect(l, t, r, b, colour):
     """Fill canvas pixels l..r, t..b inclusive."""
-    pico2d.draw_rectangle(l * K, HEIGHT - (b + 1) * K, (r + 1) * K - 1, HEIGHT - t * K - 1,
-                          *colour[:3], colour[3] if len(colour) > 3 else 255, filled=True)
+    fast_rects.one(l * K, HEIGHT - (b + 1) * K, (r + 1) * K - 1, HEIGHT - t * K - 1,
+                   colour[0], colour[1], colour[2], colour[3] if len(colour) > 3 else 255)
+
+
+def sprite(rows, x, y, colours, k=1):
+    """Dot art from strings (colours: letter -> RGB), its top-left at canvas (x, y), `k` times.
+    Built into a texture once: drawing it pixel by pixel every frame was the slowest part of the HUD."""
+    key = (rows, tuple(sorted(colours.items())))
+    img = _sprites.get(key)
+    if img is None:
+        w, h = len(rows[0]), len(rows)
+        surface = sdl2.SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, sdl2.SDL_PIXELFORMAT_ARGB8888)
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch in colours:
+                    r, g, b = colours[ch][:3]
+                    sdl2.SDL_FillRect(surface, sdl2.SDL_Rect(i, j, 1, 1), 0xFF000000 | r << 16 | g << 8 | b)
+        texture = sdl2.SDL_CreateTextureFromSurface(pico2d.pico2d.renderer, surface)
+        sdl2.SDL_SetTextureBlendMode(texture, sdl2.SDL_BLENDMODE_BLEND)
+        sdl2.SDL_FreeSurface(surface)
+        img = _sprites[key] = pico2d.Image(texture)
+    pico2d.Image.draw(img, (x + img.w * k / 2) * K, HEIGHT - (y + img.h * k / 2) * K, img.w * k * K, img.h * k * K)
 
 
 def frame(l, t, r, b, colour):

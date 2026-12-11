@@ -102,6 +102,8 @@ def body_rect(game):
 
 def gun_rect(game):
     """The gun plate (l, t, r, b), bottom right: the part slots on top, the weapon row under them."""
+    if getattr(game, "horde", False):
+        return horde_gun_rect(game)
     w = {**game.hero.weapon, **getattr(game, "gun_show", {})}     # 그림만 바꾼 총은 이름·그림도
     img = px.image(f"../weapons/{w['sprite']}.png")
     gun = magazine_width(game) + 4 if "shot" in w else 0
@@ -141,17 +143,101 @@ def fold_mark(x, y, right):
             px.rect(col, y + j, col, y + j, INK_C if edge else FOLD_SHADE)
 
 
+# 총 다섯 가지의 그림 (22 x 10 점). m 밝은 쇠, d 어두운 쇠, w 나무, c 그 총의 색
+GUN_ART = (
+    ("......................",
+     ".....mmmmmmmmmmm......",
+     ".....mddddddddddcc....",
+     ".....mmmmmmmmmmm......",
+     "......wwwdd...........",
+     "......www.d...........",
+     ".....wwwdd............",
+     ".....www..............",
+     "......................",
+     "......................"),
+    ("...mmmmmmmmm..........",
+     "...mddddddddcc........",
+     "....wwdmmmm...........",
+     "....ww.d..............",
+     "...ww.....mmmmmmmmm...",
+     "..........mddddddddcc.",
+     "...........wwdmmmm....",
+     "...........ww.d.......",
+     "..........ww..........",
+     "......................"),
+    ("......................",
+     "..........ccccccccccc.",
+     "...mmmmmmmmmmmmmmmmmm.",
+     "wwwmddddddddddddddddc.",
+     "wwwmmmmmmwwwwwwwmmmmm.",
+     "wwww..dd.wwwwwww......",
+     "www...dd..............",
+     "ww....................",
+     "......................",
+     "......................"),
+    ("........dccccd........",
+     "........ddddd.........",
+     "....mmmmmmmmmmmm......",
+     "mmmmmccccccccccccccccc",
+     "mddmmmmmmmmmmmmmmm....",
+     "md...dd..mmm..........",
+     "mm...dd..mm...........",
+     ".....d...mm...........",
+     "......................",
+     "......................"),
+    ("......................",
+     ".......mmmmmmmmmmmm...",
+     "......mccccccccccccmm.",
+     "wwwmmmmcdddddddddccdm.",
+     "wwwddddcdddddddddccdm.",
+     "wwwmmmmccccccccccccmm.",
+     "ww...dd..dddd.mmm.....",
+     ".....dd..dccd.........",
+     ".........dddd.........",
+     "......................"),
+)
+GUN_COLOUR = ((255, 176, 60), (255, 226, 60), (255, 112, 60), (110, 220, 255), (255, 110, 180))
+
+
+def gun_icon(tier, x, y, k=2):
+    """그 단계 총의 그림 (22k x 10k)."""
+    px.sprite(GUN_ART[tier], x, y, {"m": (196, 200, 208), "d": (104, 108, 118), "w": (150, 100, 60),
+                                    "c": GUN_COLOUR[tier]}, k)
+
+
 def horde_gun_note(game):
-    """총 칸 아래 한 줄: 장전 중이면 그것, 탄 종류가 여럿이면 지금 것과 바꾸는 키."""
+    """총 칸 아래 작은 글: 장전 중이면 그것, 아니면 다음 총까지 남은 조건 (+ 바꿀 수 있는 탄)."""
     grow = game.growth
     if grow is None or grow.paused:                 # 카드 화면 뒤에는 "장전 중"을 안 보인다
         return ""
     if grow.reload is not None:
         return "장전 중"
+    after = game.next_gun()
+    note = "마지막 단계" if after is None else f"다음 무기 Lv {after[0]}  {after[1]}"
     if len(grow.kinds) > 1:
         import growth
-        return f"E 탄: {growth.AMMO[grow.kind][0]}"
-    return "기본 탄"
+        note += f" · E {growth.AMMO[grow.kind][0]}"
+    return note
+
+
+def horde_gun_rect(game):
+    name = game.gun_show.get("name") or game.hero.weapon["name"]
+    top = px.width(name) + magazine_width(game) + 10
+    width = 54 + max(top, px.width(horde_gun_note(game)), 120) + 8
+    return GUN_R - width, GUN_B - 36, GUN_R, GUN_B
+
+
+def draw_horde_gun(game):
+    """오른쪽 아래 무기칸: 총 그림 + 이름 + 탄 + 다음 총."""
+    tier = game.juice.might
+    l, t, r, b = horde_gun_rect(game)
+    changed = tier > 0 and game.clock - getattr(game, "gun_changed_at", -9) < 1.2
+    ui.panel(l, t, r, b, hot=changed and int(game.clock * 8) % 2 == 0)
+    gun_icon(tier, l + 6, t + 8)
+    name = game.gun_show.get("name") or game.hero.weapon["name"]
+    px.text(l + 56, t + 5, name, GUN_COLOUR[tier])          # 보통 글꼴: 굵은 "총"은 "층"처럼 보인다
+    draw_magazine(game, l + 62 + px.width(name), t + 8)
+    px.text(l + 56, t + 20, horde_gun_note(game), (190, 182, 166))
 
 
 def draw_hud(game):
@@ -229,9 +315,8 @@ def draw_hud(game):
         draw_cursor_ammo(game)
     # the latest message, a hard outline, gone after a while
     age = game.clock - game.message_at
-    quiet = horde and (game.message == "머리!" or getattr(game, "won_in", None) is not None
-                       or getattr(game, "got_card", None) is not None)
-    if game.message and not quiet and (age < MESSAGE_TIME or game.left):
+    quiet = False
+    if game.message and not horde and not quiet and (age < MESSAGE_TIME or game.left):      # 벌판은 알림 띠(ticker.py)
         if BIBLE_HUD:                                   # on a small plate (ART_BIBLE 6)
             half = px.width(game.message, True) // 2 + 8
             metal_plate(320 - half, 281, 320 + half, 300)
@@ -430,6 +515,9 @@ def draw_status(game):
     hero, cond = game.hero, game.condition
     if getattr(game, "horde", False) and game.growth is not None and game.growth.paused:
         return draw_body_status(game)                   # 카드 화면 뒤: 총 칸(탄 0·장전)은 숨긴다
+    if getattr(game, "horde", False):
+        draw_horde_gun(game)
+        return draw_body_and_states(game, hero, cond)
     w = {**hero.weapon, **getattr(game, "gun_show", {})}  # the weapon in hand: the gun plate, bottom right
     img = px.image(f"../weapons/{w['sprite']}.png")
     gl, gt, gr, gb = gun_rect(game)
@@ -444,7 +532,12 @@ def draw_status(game):
         draw_magazine(game, wx + img.w * 2 + 8 + px.width(w["name"]), y + 5)
     if "shot" in w and not BIBLE_HUD:                   # a gun: its rounds (bible: by the cursor instead)
         px.text(wx + img.w * 2 + 8 + px.width(w["name"]), y + 2, f"{game.ammo}발", BLOOD if game.ammo <= 0 else ORANGE, bold=True)
-    px.text(wx + img.w * 2 + 4, y + 16, horde_gun_note(game) if getattr(game, "horde", False) else "Q 바꾸기", GREY_C)
+    px.text(wx + img.w * 2 + 4, y + 16, "Q 바꾸기", GREY_C)
+    draw_body_and_states(game, hero, cond)
+
+
+def draw_body_and_states(game, hero, cond):
+    """왼쪽의 체력 틀과 그 아래 상태 줄."""
     pct = max(0, round(hero.hp / HERO_HP * 100))
     shown, trail = health_shares(game)
     bl, bt, br, bb = body_rect(game)
@@ -488,10 +581,7 @@ SKULL = ("0111110", "1111111", "1001001", "1111111", "0110110", "0101010")
 
 def pixel_icon(rows, x, y, colour, k=1):
     """작은 그림 글자: 1인 칸만 k배로 찍는다."""
-    for j, row in enumerate(rows):
-        for i, on in enumerate(row):
-            if on == "1":
-                px.rect(x + i * k, y + j * k, x + i * k + k - 1, y + j * k + k - 1, colour)
+    px.sprite(tuple(rows), x, y, {"1": tuple(colour[:3])}, k)
 
 
 BIG_HEART = ("01110001110", "11111011111", "11111111111", "11111111111", "01111111110",

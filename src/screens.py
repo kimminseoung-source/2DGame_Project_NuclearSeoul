@@ -85,7 +85,7 @@ HORDE_CREDITS = ("효과음·음악: 직접 합성 · 글꼴 Galmuri (SIL OFL)",
 CREDITS = ("지도 © OpenStreetMap contributors (ODbL) · 글꼴 Galmuri (SIL OFL)",
            "대학 과제 게임 · 전체 출처: docs/references/ASSETS.md")
 # 첫 판 안내 (벌판 모드): (시작 뒤 몇 초에, 글자). 시작하고 10초 동안 한 번만.
-HORDE_TIPS = ((0.5, "WASD 이동 · 총은 알아서 쏜다 (누르면 직접 조준 · 조준 중엔 느리게)\nSpace 구르기 · 휠 또는 +/- 확대·축소 · Esc 조작법"),)
+HORDE_TIPS = ((0.5, "WASD 이동 · Space 구르기 · Esc 조작법\n총은 알아서 쏜다 (누르면 직접 조준)"),)
 TIP_TIME = 10.0
 
 
@@ -542,10 +542,10 @@ class App:
             return
         lines = text.split("\n")
         w = max(px.width(line, True) for line in lines) // 2 + 10
-        top = 274 - 15 * len(lines)
+        top = 310 - 15 * len(lines)                 # 아래쪽: 화면 가운데를 비운다
         ui.panel(320 - w, top, 320 + w, top + 15 * len(lines) + 5)
         for i, line in enumerate(lines):
-            px.text(320, top + 4 + 15 * i, line, PAPER, bold=True, anchor="m")
+            px.text(320, top + 4 + 15 * i, line, PAPER, anchor="m")
 
     # ---- drawing ----
     def draw(self):
@@ -676,9 +676,11 @@ class App:
         since = self.clock - self.paper_at
         drop = max(0, round(30 * (1 - min(1.0, since / 0.25))))       # the paper is laid down
         l, t, r, b = 200, 70 + drop, 440, (200 if horde_mode(self.game) else 276) + drop
+        gap = 22 if horde_mode(self.game) else 26
         if horde_mode(self.game):
-            t = 80 + drop
-            b = t + 38 + 26 * len(self.result_shown)
+            t = 66 + drop
+            b = t + 38 + gap * len(self.result_shown) + 40           # 아래 줄: 마지막 총과 모은 강화
+            ui.panel(l - 3, t - 3, r + 3, b + 3, hot=self.won)
         ink, soft = (PAPER, (190, 170, 140)) if ui.UNIFIED else (INK, (90, 80, 70))
         ui.frame9(l, t, r, b, "paper")
         px.text(320, t + 10, "기록", ink, bold=True, anchor="m", outline=False)
@@ -686,12 +688,26 @@ class App:
         for i, (label, value) in enumerate(self.result_shown):
             if since < 0.25 + RESULT_LINE_GAP * i:                    # 한 줄씩 0.2초 간격
                 break
-            y = t + 38 + i * 26
+            y = t + 36 + i * gap
             px.text(l + 14, y, label, soft, outline=False)
             px.text(r - 14, y, value, ink, bold=True, anchor="r", outline=False)
+        if horde_mode(self.game) and since >= 0.25 + RESULT_LINE_GAP * len(self.result_shown):
+            self.draw_result_build(l, r, b - 36)
         if since >= 0.25 + RESULT_LINE_GAP * len(self.result_shown):
             draw_boards(self.result_boards(), self.hover(), self.pressed, self.clock)
             px.text(320, 318, "R 다시", DIM, anchor="m")
+
+    def draw_result_build(self, l, r, y):
+        """결과표 맨 아래: 마지막에 든 총(크게)과 모은 강화 아이콘."""
+        import growth
+        g = self.game
+        px.rect(l + 10, y - 3, r - 10, y - 3, ui.UNI_EDGE)
+        hud.gun_icon(g.juice.might, l + 12, y + 5)
+        for i, (key, n) in enumerate(g.build_list()[:7]):
+            x = l + 66 + i * 24
+            px.rect(x, y + 5, x + 21, y + 26, (18, 14, 12))
+            px.frame(x, y + 5, x + 21, y + 26, (110, 90, 66))
+            growth.icon(key, 24, x - 1, y + 4, 1)
 
     def lines_written(self):
         """How many of the result lines are on the paper now (checks)."""

@@ -40,7 +40,7 @@ REWARD_HEAL = 30.0
 HURT_ENOUGH = 55.0            # 체력이 이보다 낮으면 보상이 회복
 COLOUR = (120, 214, 255)      # 보급(금색)·구조(초록)와 다른 하늘색
 DONE_SHOW = 1.6               # s: 완료 표시가 칸에 남는 시간
-PANEL = (205, 43, 434, 73)    # 640x360 글자 좌표: 시계 바로 아래
+PANEL = (222, 41, 417, 69)    # 640x360 글자 좌표: 시계 바로 아래
 
 
 class Mission:
@@ -67,8 +67,8 @@ class Missions:
 
     @property
     def showing(self):
-        """위 칸이 떠 있는가 (다른 글자들이 아래로 비킨다)."""
-        return self.active is not None or self.flash is not None
+        """임무 칸이 떠 있는가."""
+        return self.active is not None
 
     # ---- 진행 ----
     def update(self, game, dt):
@@ -165,8 +165,7 @@ class Missions:
         self.given += 1
         self.next_at = game.clock + random.uniform(*EVERY)
         title = m.title if kind != "kills" else f"좀비 {m.need}마리 소탕"
-        game.big_news(f"임무: {title}", f"{m.left:.0f}초 안에 · 보상 {REWARD_TEXT[reward]}")
-        game.news[2] = 1.0                                   # 2.5초만
+        game.big_news(f"임무: {title}", f"{m.left:.0f}초 안에 · 보상 {REWARD_TEXT[reward]}", colour=COLOUR, urgent=True)
         game.sounds.play("alert", 0.6)
 
     def run_elite(self, game, m, dt):
@@ -231,7 +230,7 @@ class Missions:
         game.juice.burst(hero.x, hero.y + 36, 52, ((255, 214, 90), (255, 255, 255), COLOUR), 300, 1.7)
         game.juice.white, game.juice.white_colour = 0.3, (190, 232, 255)
         game.card_wave()
-        game.big_news("임무 완료!", got)
+        game.big_news("임무 완료!", got, urgent=True)
 
     def reward(self, game, what):
         grow = game.growth
@@ -306,20 +305,13 @@ class Missions:
         if 12 < sx < 628 and 80 < sy < 340:
             bob = round(3 * sin(game.clock * 8))
             map_events.arrow(sx, sy - 6 + bob, pi / 2, COLOUR)
-            px.text(sx, sy - 28 + bob, "목표", COLOUR, bold=True, anchor="m")
 
     def draw_hud(self, game):
-        """시계 아래의 작은 칸: 제목, 남은 시간, 진행."""
-        if not self.showing:
-            return
-        l, t, r, b = PANEL
+        """시계 아래의 작은 칸: 제목, 남은 시간, 진행. 끝난 것은 알림 띠가 말한다."""
         m = self.active
         if m is None:
-            title, age = self.flash
-            ui.panel(l, t, r, b, hot=True)
-            px.text(320, t + 3, "임무 완료!", (255, 214, 90), bold=True, anchor="m")
-            px.text(320, t + 16, title, (236, 228, 206), anchor="m")
             return
+        l, t, r, b = PANEL
         ui.panel(l, t, r, b)
         px.rect(l + 4, t + 5, l + 6, t + 13, COLOUR)
         title = m.title if m.kind != "kills" else f"좀비 {m.need}마리 소탕"

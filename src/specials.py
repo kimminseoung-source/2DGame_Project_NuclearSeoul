@@ -80,7 +80,7 @@ class Specials:
         for since, kind, _, _, title, sub in SCHEDULE:
             if since <= t < since + 20 and kind not in self.told:
                 self.told.add(kind)
-                game.big_news(title, sub)
+                game.big_news(title, sub, colour=(255, 150, 90), urgent=True)
                 game.sounds.play("ai_infected_scream", 0.7)
                 a = random.uniform(-pi, pi)
                 for _ in range(2):

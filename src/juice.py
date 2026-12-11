@@ -27,12 +27,15 @@ COMBO_BIG = (10, 25, 50, 100, 200)
 SHAKE_SHARE = 0.2          # 화면 흔들림 세기 (2026-12-10, 12-11 "너무 흔들린다": 두 번 절반 아래로)
 
 
-# 화력 0..4: (바깥 빛, 줄기, 속심)
+# 화력 0..4 = 총 다섯 가지: (바깥 빛, 줄기, 속심). 권총 주황 · 쌍권총 노랑 · 산탄총 빨강 · 관통 소총 청백 · 폭발 소총 분홍
 FIRE = (((255, 130, 40), (255, 176, 60), (255, 248, 214)),
-        ((255, 130, 40), (255, 190, 60), (255, 250, 220)),
         ((255, 190, 20), (255, 226, 60), (255, 255, 225)),
-        ((30, 150, 255), (80, 215, 255), (235, 253, 255)),
-        ((170, 60, 255), (225, 120, 255), (255, 240, 255)))
+        ((255, 64, 24), (255, 116, 44), (255, 226, 180)),
+        ((30, 140, 255), (90, 215, 255), (240, 254, 255)),
+        ((255, 36, 130), (255, 104, 176), (255, 232, 244)))
+BEAM_LIFE = 0.2            # s: 관통 소총의 굵은 선
+PELLET_LIFE = 0.14         # s: 산탄 한 알
+SHELL_LIFE = 0.09          # s: 폭발탄이 날아가는 시간
 
 
 def box(x, y, r, colour, a=255):
@@ -45,12 +48,33 @@ def glow(x, y, r, colour, a):
         pico2d.draw_rectangle(x - r * w, y + r * (dy - 0.2), x + r * w, y + r * (dy + 0.2), *colour, a, filled=True)
 
 
+class Batch:
+    """같은 색·진하기의 네모를 모아 한 번에 그린다 (조각이 많으면 하나씩 그리기는 느리다)."""
+
+    def __init__(self):
+        self.groups = {}
+
+    def add(self, rect, colour, a=255):
+        self.groups.setdefault((colour, min(255, max(0, a)) | 7), []).append(rect)
+
+    def box(self, x, y, r, colour, a=255):
+        self.add((x - r, y - r, x + r, y + r), colour, a)
+
+    def flush(self):
+        for (colour, a), rects in self.groups.items():
+            fast_rects.fill(rects, *colour, a)
+        self.groups = {}
+
+
 class Juice:
     def __init__(self):
         self.shake_on = True
         self.muzzle = None          # [x, y, angle, age]
         self.side_flash = []        # 곁줄기 총구 불꽃 [x, y, angle, age]
         self.tracers = []           # [x0, y0, x1, y1, age]
+        self.beams = []             # 관통선 [x0, y0, x1, y1, age]
+        self.pellets = []           # 산탄 [x0, y0, x1, y1, age]
+        self.shells = []            # 폭발탄 [x0, y0, x1, y1, age]
         self.impacts = []           # [x, y, age, 크기]
         self.marks = []             # 처치 확정 [x, y, age, 크기]
         self.might = 0              # 주인공이 얼마나 세졌나 0..4: 불꽃·빛줄기가 커진다
@@ -80,7 +104,11 @@ class Juice:
     def shot(self, game, x, y, tx, ty):
         angle = atan2(ty - y, tx - x)
         self.muzzle = [x, y, angle, 0.0]
-        self.tracers.append([x + cos(angle) * 10, y + sin(angle) * 10, tx, ty, 0.0])
+        line = [x + cos(angle) * 10, y + sin(angle) * 10, tx, ty, 0.0]
+        if self.might < 2:                      # 산탄·관통선은 horde.evolved_shot 이 그린다
+            self.tracers.append(line)
+        elif self.might >= 4:
+            self.shells.append(line)
         self.casing(x, y, angle)
 
     def impact(self, x, y, size=1.0):
@@ -190,6 +218,10 @@ class Juice:
         for t in self.tracers:
             t[4] += dt
         self.tracers = [t for t in self.tracers if t[4] < TRACER_LIFE]
+        for lines, life in ((self.beams, BEAM_LIFE), (self.pellets, PELLET_LIFE), (self.shells, SHELL_LIFE)):
+            for t in lines:
+                t[4] += dt
+            lines[:] = [t for t in lines if t[4] < life]
         for p in self.impacts:
             p[2] += dt
         self.impacts = [p for p in self.impacts if p[2] < IMPACT_LIFE][-30:]
@@ -234,12 +266,15 @@ class Juice:
 
     # ---- 그리기 ----
     def draw_ground(self, cx, cy):
+        batch = Batch()
         for x, y, vx, vy, h, vh, age, colour, w, t in self.litter:
             a = round(255 * min(1.0, (LITTER_LIFE - age) / 1.0))
             gx, gy = x - cx, y - cy + max(0.0, h)
-            pico2d.draw_rectangle(gx - w * U, gy - t * U, gx + w * U, gy + t * U, *colour, a, filled=True)
+            batch.add((gx - w * U, gy - t * U, gx + w * U, gy + t * U), colour, a)
+        batch.flush()
 
     def draw(self, cx, cy):
+        batch = Batch()
         for x, y, age, radius, colour, life in self.rings:
             if age < 0:
                 continue
@@ -251,22 +286,11 @@ class Juice:
             n = max(18, int(r * 0.7))
             for i in range(n):
                 t = i / n * 2 * pi
-                box(x - cx + cos(t) * r, y - cy + sin(t) * r * 0.62, (2.6 - 1.6 * k) * U, colour, a)
+                batch.box(x - cx + cos(t) * r, y - cy + sin(t) * r * 0.62, (2.6 - 1.6 * k) * U, colour, a)
         for x, y, vx, vy, age, colour, size in self.shards:
-            box(x - cx, y - cy, size * U, colour, round(255 * (1 - (age / SHARD_LIFE) ** 3)))
-        for x0, y0, x1, y1, age in self.tracers:          # 굵은 빛줄기: 꼬리부터 사라진다
-            k = age / TRACER_LIFE
-            length = hypot(x1 - x0, y1 - y0)
-            n = max(2, int(length / (3.0 * U)))
-            wide = (1.6 + 0.85 * self.might) * (1 - k * 0.6)
-            outer, body, core = FIRE[min(4, int(self.might))]
-            points = [(i, x0 + (x1 - x0) * i / n - cx, y0 + (y1 - y0) * i / n - cy)
-                      for i in range(int(n * k * 0.8), n + 1)]
-            for r, colour, a, every in ((wide * 2.1 * U, outer, round(70 * (1 - k)), 2 if self.might >= 2 else 0),
-                                        (wide * U, body, round(200 * (1 - k)), 1),
-                                        (wide * 0.45 * U, core, round(255 * (1 - k * 0.5)), 1)):
-                if every:                                         # 화력 2단계부터 바깥에 옅은 빛
-                    fast_rects.fill([(x - r, y - r, x + r, y + r) for i, x, y in points if i % every == 0], *colour, a)
+            batch.box(x - cx, y - cy, size * U, colour, round(255 * (1 - (age / SHARD_LIFE) ** 3)))
+        batch.flush()
+        self.draw_lines(cx, cy)
         for x, y, age, size in self.impacts:
             k = age / IMPACT_LIFE
             r = (4.5 + 4 * k) * size * U * (1 + 0.16 * self.might)
@@ -274,20 +298,62 @@ class Juice:
             glow(x - cx, y - cy, r * 0.5, core, round(235 * (1 - k)))
             for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):       # 가늘어지는 네 갈래
                 for step, thick in ((0.65, 0.2), (0.95, 0.14), (1.25, 0.08)):
-                    box(x - cx + dx * r * step, y - cy + dy * r * step, r * thick, body, round(255 * (1 - k)))
+                    batch.box(x - cx + dx * r * step, y - cy + dy * r * step, r * thick, body, round(255 * (1 - k)))
         for x, y, age, size in self.marks:
             k = age / MARK_LIFE
             r = (7 + 7 * k) * size
             for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
                 for i in range(3):
                     d = r + i * 3.2 * U
-                    box(x - cx + dx * d * 0.7, y - cy + dy * d * 0.7, 1.6 * U,
-                        (255, 255, 240) if k < 0.4 else (255, 190, 70), round(255 * (1 - k ** 2)))
+                    batch.box(x - cx + dx * d * 0.7, y - cy + dy * d * 0.7, 1.6 * U,
+                              (255, 255, 240) if k < 0.4 else (255, 190, 70), round(255 * (1 - k ** 2)))
         for x, y, angle, age in self.sparks:
             d = 5 + age * 120
             for k in range(3):
-                box(x - cx + cos(angle) * (d + k * 3), y - cy + sin(angle) * (d + k * 3),
-                    (1.6 - k * 0.4) * U, (255, 240, 200), 255 - k * 60)
+                batch.box(x - cx + cos(angle) * (d + k * 3), y - cy + sin(angle) * (d + k * 3),
+                          (1.6 - k * 0.4) * U, (255, 240, 200), 255 - k * 60)
+        batch.flush()
+
+    def draw_lines(self, cx, cy):
+        """총마다 다른 탄: 얇은 빛줄기(권총·쌍권총), 산탄 알, 굵은 청백 관통선, 날아가는 폭발탄."""
+        thin = FIRE[min(1, int(self.might))]
+        for x0, y0, x1, y1, age in self.tracers:          # 빛줄기: 꼬리부터 사라진다
+            k = age / TRACER_LIFE
+            n = max(2, int(hypot(x1 - x0, y1 - y0) / (3.0 * U)))
+            wide = (1.7 + 0.4 * min(1, self.might)) * (1 - k * 0.6)
+            outer, body, core = thin
+            points = [(x0 + (x1 - x0) * i / n - cx, y0 + (y1 - y0) * i / n - cy)
+                      for i in range(int(n * k * 0.8), n + 1)]
+            for r, colour, a in ((wide * U, body, round(200 * (1 - k))),
+                                 (wide * 0.45 * U, core, round(255 * (1 - k * 0.5)))):
+                fast_rects.fill([(x - r, y - r, x + r, y + r) for x, y in points], *colour, a)
+        outer, body, core = FIRE[2]
+        for x0, y0, x1, y1, age in self.pellets:          # 짧은 꼬리의 둥근 알이 날아간다
+            head = min(1.0, 0.25 + age / (PELLET_LIFE * 0.6))
+            fade = 1 - max(0.0, age / PELLET_LIFE - 0.6) / 0.4
+            for i in range(6):
+                f = max(0.0, head - i * 0.07)
+                x, y = x0 + (x1 - x0) * f - cx, y0 + (y1 - y0) * f - cy
+                r = (5.4 - i * 0.65) * U
+                fast_rects.fill([(x - r, y - r, x + r, y + r)], *(body if i else outer), round((235 - i * 30) * fade))
+            x, y = x0 + (x1 - x0) * head - cx, y0 + (y1 - y0) * head - cy
+            fast_rects.fill([(x - 2.6 * U, y - 2.6 * U, x + 2.6 * U, y + 2.6 * U)], *core, round(255 * fade))
+        outer, body, core = FIRE[3]
+        for x0, y0, x1, y1, age in self.beams:            # 한 줄을 통째로 뚫는 굵은 선
+            k = age / BEAM_LIFE
+            n = max(2, int(hypot(x1 - x0, y1 - y0) / (3.0 * U)))
+            points = [(x0 + (x1 - x0) * i / n - cx, y0 + (y1 - y0) * i / n - cy) for i in range(n + 1)]
+            for r, colour, a in ((12.0, outer, 95), (6.5, body, 215), (2.8, core, 255)):
+                r *= (1 - k * 0.75) * U
+                fast_rects.fill([(x - r, y - r, x + r, y + r) for x, y in points], *colour, round(a * (1 - k ** 2)))
+        outer, body, core = FIRE[4]
+        for x0, y0, x1, y1, age in self.shells:           # 불덩이 하나가 날아가 터진다
+            f = min(1.0, age / (SHELL_LIFE * 0.7))
+            for i in range(5, -1, -1):
+                g = max(0.0, f - i * 0.08)
+                x, y = x0 + (x1 - x0) * g - cx, y0 + (y1 - y0) * g - cy
+                glow(x, y, (8.5 - i) * U, outer if i > 2 else body, 235 - i * 30)
+            glow(x0 + (x1 - x0) * f - cx, y0 + (y1 - y0) * f - cy, 3.6 * U, core, 255)
 
     def draw_muzzle(self, cx, cy):
         if self.muzzle is not None:
@@ -296,26 +362,55 @@ class Juice:
             self.flame(f, cx, cy, 0.8)
 
     def flame(self, muzzle, cx, cy, size):
+        """총구 불꽃: 총마다 모양이 다르다."""
         x, y, angle, age = muzzle
         x, y = x - cx, y - cy
-        grow = (1 - age / FLASH_LIFE * 0.5) * (1 + 0.16 * self.might) * size
-        outer, body, core = FIRE[min(4, int(self.might))]
-        glow(x, y, 16 * U * grow, outer, 105)
-        for spread, length in ((0.0, 38), (0.28, 24), (-0.28, 24), (0.75, 18), (-0.75, 18), (1.6, 10), (-1.6, 10)):
-            for i in range(1, 7):
-                d = length * grow * i / 6
-                box(x + cos(angle + spread) * d, y + sin(angle + spread) * d, (4.6 - i * 0.6) * U * size,
-                    core if i < 4 else body)
-        glow(x, y, 7 * U * grow, core, 255)
+        tier = min(4, int(self.might))
+        grow = (1 - age / FLASH_LIFE * 0.5) * size
+        outer, body, core = FIRE[tier]
+        batch = Batch()
+
+        def spikes(shape, thick):
+            for spread, length in shape:
+                for i in range(1, 7):
+                    d = length * grow * i / 6
+                    batch.box(x + cos(angle + spread) * d, y + sin(angle + spread) * d,
+                              (thick - i * thick / 8) * U * size, core if i < 4 else body)
+
+        if tier <= 1:                            # 권총·쌍권총: 작은 별
+            glow(x, y, 13 * U * grow, outer, 105)
+            spikes(((0.0, 28 + 6 * tier), (0.5, 15), (-0.5, 15), (1.6, 8), (-1.6, 8)), 3.8)
+            glow(x, y, 6 * U * grow, core, 255)
+        elif tier == 2:                          # 산탄총: 넓게 퍼지는 부채꼴 불꽃과 연기
+            glow(x, y, 24 * U * grow, outer, 120)
+            spikes(tuple((a * 0.22, 46 - abs(a) * 6) for a in range(-3, 4)), 6.0)
+            batch.flush()
+            for turn in (-0.5, 0.0, 0.5):
+                d = (34 + age * 260) * size
+                glow(x + cos(angle + turn) * d, y + sin(angle + turn) * d, 9 * U, (190, 176, 160), 90)
+            glow(x, y, 10 * U * grow, core, 255)
+        elif tier == 3:                          # 관통 소총: 푸른 고리 + 앞으로 긴 창
+            glow(x, y, 18 * U * grow, outer, 130)
+            spikes(((0.0, 66), (1.57, 24), (-1.57, 24)), 4.6)
+            for i in range(14):
+                a = i / 14 * 2 * pi
+                batch.box(x + cos(a) * 19 * grow, y + sin(a) * 19 * grow, 2.0 * U, body)
+            batch.flush()
+            glow(x, y, 9 * U * grow, core, 255)
+        else:                                    # 폭발 소총: 둥근 불덩이
+            glow(x, y, 26 * U * grow, outer, 120)
+            glow(x + cos(angle) * 8, y + sin(angle) * 8, 17 * U * grow, body, 220)
+            spikes(((0.9, 22), (-0.9, 22), (2.4, 16), (-2.4, 16)), 5.0)
+            batch.flush()
+            glow(x + cos(angle) * 10, y + sin(angle) * 10, 10 * U * grow, core, 255)
+        batch.flush()
 
     def draw_screen(self):
         if self.combo >= COMBO_SHOW and self.combo_left > 0 and self.total - self.combo > 5:
-            big = self.combo_pop > 0
             colour = (255, 214, 70) if self.combo >= 25 else (255, 240, 214)
-            y = 40 - (3 if big else 0)
-            px.text(626, y, f"{self.combo}", colour, bold=True, anchor="r", scale=3 if big else 2)
-            px.text(626, 74, "연속 처치", (236, 220, 196), anchor="r")
-            w = round(56 * self.combo_left / COMBO_GAP)
-            px.rect(626 - w, 89, 626, 91, (236, 150, 44, 230))
+            y = 15 - (2 if self.combo_pop > 0 else 0)            # 오른쪽 위에 본문 크기 한 줄
+            px.text(628, y, f"연속 {self.combo}", colour, bold=True, anchor="r")
+            w = round(48 * self.combo_left / COMBO_GAP)
+            px.rect(628 - w, 30, 628, 31, (236, 150, 44, 230))
         if self.white > 0:
             px.rect(0, 0, 639, 359, (*self.white_colour, min(150, round(430 * self.white))))

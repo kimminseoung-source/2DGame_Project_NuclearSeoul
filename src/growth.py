@@ -12,6 +12,7 @@ from math import cos, hypot, pi, sin
 
 import pico2d
 
+import fast_rects
 import pixel_ui as px
 import weapons
 from settings import HEIGHT, WIDTH
@@ -572,6 +573,8 @@ class Growth:
         """Crystals on the world canvas (world units, 1 dot px = 1/DOT)."""
         from settings import DOT
         u = 1 / DOT
+        layers = ((27, 32, 38), GREEN_DARK, GREEN, GREEN_LIGHT)
+        boxes = [[] for _ in layers]                       # 색마다 모아 한 번에 (결정이 많으면 느리다)
         for c in self.crystals:
             if c.age > CRYSTAL_LIFE - CRYSTAL_BLINK and int(c.age * 8) % 2:
                 continue                                   # fading: blinks
@@ -580,9 +583,11 @@ class Growth:
             y = round((c.y - cy) * DOT + bob) / DOT
             value = getattr(c, "value", 1)                 # 합쳐진 결정은 크게
             k = u * (1.9 if value >= 8 else 1.4 if value >= 3 else 1.0)
-            pico2d.draw_rectangle(x - k, y - 2 * k, x + 2 * k - .01, y - k - .01, 27, 32, 38, filled=True)   # shadow
-            for dx, dy, w, h, col in ((0, 0, 1, 5, GREEN_DARK), (-1, 1, 3, 3, GREEN), (0, 2, 1, 2, GREEN_LIGHT)):
-                pico2d.draw_rectangle(x + dx * k, y + dy * k, x + (dx + w) * k - .01, y + (dy + h) * k - .01, *col, filled=True)
+            boxes[0].append((x - k, y - 2 * k, x + 2 * k - .01, y - k - .01))                # shadow
+            for i, (dx, dy, w, h) in enumerate(((0, 0, 1, 5), (-1, 1, 3, 3), (0, 2, 1, 2)), 1):
+                boxes[i].append((x + dx * k, y + dy * k, x + (dx + w) * k - .01, y + (dy + h) * k - .01))
+        for rects, colour in zip(boxes, layers):
+            fast_rects.fill(rects, *colour)
 
     def _to_canvas(self, game, x, y):
         sx = (x - game.cam[0]) * WIDTH / game.view_w
@@ -593,12 +598,18 @@ class Growth:
         """Over the dark: crystal glow, the light ring, the XP bar, the reload, the cards."""
         from mood_fx import night_amount
         night = night_amount(game.daylight.light)
-        for c in self.crystals:                            # glow: they shine in the dark
+        a = round(40 + 140 * night)                        # glow: they shine in the dark
+        wide, near, core = [], [], []
+        k = px.K
+        for c in self.crystals:
             x, y = self._to_canvas(game, c.x, c.y + 3)
-            a = round(40 + 140 * night)
-            px.rect(round(x) - 2, round(y) - 2, round(x) + 2, round(y) + 2, (*GREEN, a // 3))
-            px.rect(round(x) - 1, round(y) - 1, round(x) + 1, round(y) + 1, (*GREEN, a // 2))
-            px.rect(round(x), round(y) - 1, round(x), round(y), (*GREEN_LIGHT, a))
+            x, y = round(x), round(y)
+            for rects, l, t, r, b in ((wide, x - 2, y - 2, x + 2, y + 2), (near, x - 1, y - 1, x + 1, y + 1),
+                                      (core, x, y - 1, x, y)):
+                rects.append((l * k, HEIGHT - (b + 1) * k, (r + 1) * k - 1, HEIGHT - t * k - 1))
+        fast_rects.fill(wide, *GREEN, a // 3)
+        fast_rects.fill(near, *GREEN, a // 2)
+        fast_rects.fill(core, *GREEN_LIGHT, a)
         if self.wave is not None:                          # the spreading light
             wx, wy, t = self.wave
             x0, y0 = self._to_canvas(game, wx, wy)

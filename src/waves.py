@@ -11,10 +11,9 @@
     rest     잠깐 쉬는 구간: 새 좀비가 거의 안 나온다
 """
 import random
-from math import ceil, cos, hypot, pi, sin
+from math import cos, hypot, pi, sin
 
 import map_events
-import pixel_ui as px
 
 # (시작 s, 이름). 간격 50~70초. 새 종류 알림(specials.SCHEDULE: 75·150·230·320)과 겹치지 않게.
 TABLE = ((42.0, "rush"), (100.0, "dogs"), (165.0, "ring"), (215.0, "rest"), (265.0, "bombers"),
@@ -64,7 +63,11 @@ class Show:
             angle = 0.0 if cos(angle) >= 0 else pi
         self.coming = [name, angle, at]
         self.banner = self.coming
-        game.sounds.play("alert" if name == "rest" else "warn", 0.7)
+        title, colour = TITLE[name]
+        rest = name == "rest"
+        game.big_news(title, "숨을 돌려라" if rest else "곧 몰려온다", colour=colour, urgent=True,
+                      arrow=None if rest else angle)               # 화살표 = 오는 쪽 (포위는 틈 쪽)
+        game.sounds.play("alert" if rest else "warn", 0.7)
 
     def room(self, game, n, most):
         """n 마리 자리를 만든다: 꽉 찼으면 화면 밖의 평범한 놈을 먼 것부터 치운다."""
@@ -130,23 +133,3 @@ class Show:
         if name != "rest":
             game.edge_warn = [angle, 0.0]
             game.sounds.play("ai_infected_scream", 0.8)
-
-    def draw(self, game):
-        """화면 위 가운데의 짧은 예고 (좌표는 640x360, 아래가 +y)."""
-        if self.banner is None:
-            return
-        name, angle, at = self.banner
-        title, colour = TITLE[name]
-        left = at - game.clock
-        if left > 0 and name != "rest":
-            title = f"{title}  {ceil(left)}"
-        y = 132 if game.news is not None else 92
-        arrow = name != "rest"
-        w = px.width(title, True) * 2 + (34 if arrow else 0) + 20
-        l = 320 - w // 2
-        px.rect(l, y - 4, l + w, y + 28, (18, 12, 10))
-        px.rect(l + 2, y - 2, l + w - 2, y + 26, (46, 30, 24))
-        px.text(l + 10, y, title, colour, bold=True, scale=2)
-        if arrow:                                            # 오는 쪽 (포위는 틈 쪽)
-            nudge = 2 * sin(game.clock * 10)
-            map_events.arrow(l + w - 22 + cos(angle) * nudge, y + 12 - sin(angle) * nudge, -angle, colour)

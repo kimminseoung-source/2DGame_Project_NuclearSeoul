@@ -4,12 +4,15 @@ import zombie_attacks
 import random
 from math import cos, pi, sin
 
+import arsenal
 import growth
 import hud
 import pixel_ui as px
+import powers
+import skills
 import ui
 
-W, H, GAP, TOP = 150, 176, 14, 96
+W, H, GAP, TOP = 156, 212, 12, 82
 
 # (이름, 테두리 색, 카드 바탕)
 GRADES = {"common": ("일반", (190, 156, 112), ui.UNI_FILL),
@@ -23,7 +26,7 @@ WEIGHT = {"common": 1.0, "rare": 0.8, "epic": 0.65, "evo": 1.0}    # 뽑힐 무�
 AUX = ("drone", "mine", "bolt", "turret")     # 보조 무기: 초반에 하나는 보이게
 REROLLS = 2                                   # 한 판에 다시 뽑기 횟수
 SKIP_HEAL = 16.7                              # 건너뛰면 차는 체력 (하트 1칸)
-BUTTONS = {"reroll": (146, 300, 306, 318), "skip": (334, 300, 494, 318)}
+BUTTONS = {"reroll": (146, 310, 306, 328), "skip": (334, 310, 494, 328)}
 
 
 def deal(grow, avoid=()):
@@ -73,7 +76,7 @@ def skip(grow, game):
         return False
     got = game.heal(SKIP_HEAL)
     grow.choice = None
-    game.message = f"건너뜀: {got}"
+    game.big_news(f"건너뜀: {got}", colour=(150, 240, 160), urgent=True)
     game.sounds.play("pickup", 0.8)
     return True
 
@@ -115,7 +118,7 @@ def card_rects(grow):
 
 def part_at(grow, i):
     l, t, r, b = card_rects(grow)[i]
-    return (l + r) // 2 - 24, t + 22
+    return (l + r) // 2 - 36, t + 21
 
 
 def level_line(grow, key):
@@ -139,6 +142,92 @@ def hint(grow, key):
     return None
 
 
+def change_line(grow, game, key):
+    """"지금 → 고른 뒤"를 숫자 한 줄로."""
+    n = grow.taken.get(key, 0)
+
+    def every(label, table, what="마다"):
+        if n >= len(table):
+            return ""
+        return f"{label} 없음 → {table[n]:g}초{what}" if n == 0 else f"{label} {table[n - 1]:g}초 → {table[n]:g}초{what}"
+
+    def percent(label, base, step):
+        return f"{label} {base + step * n:.0f}% → {base + step * (n + 1):.0f}%"
+
+    if key == "power":
+        return percent("총 피해", 100, 25)
+    if key == "giant":
+        return percent("총 피해", 100, arsenal.GIANT_UP * 100)
+    if key == "hands":
+        return percent("연사", 100, 12)
+    if key == "legs":
+        return percent("이동", 100, 10)
+    if key == "magnet":
+        return percent("경험치", 100, 15)
+    if key == "crit":
+        return percent("치명타", 0, powers.CRIT_CHANCE * 100)
+    if key == "frost":
+        return percent("맞은 놈 속도", 100, -powers.FROST_SLOW * 100)
+    if key == "armor":
+        return percent("받는 피해", 100, -arsenal.ARMOR_CUT * 100)
+    if key == "deadeye":
+        return percent("조준 피해", skills.AIM_POWER * 100, skills.DEADEYE * 100)
+    if key == "blast":
+        return percent("폭발 확률", 0, arsenal.BLAST_CHANCE * 100)
+    if key == "regen":
+        heart = 100 / 6 / powers.REGEN
+        return f"하트 1칸: {'안 참' if n == 0 else f'{heart / n:.0f}초'} → {heart / (n + 1):.0f}초"
+    if key == "split":
+        return f"한 번에 {1 + n}마리 → {2 + n}마리"
+    if key == "grenade":
+        return every("유탄", (7.0, 5.5, 4.0))
+    if key == "drone":
+        return every("드론 사격", arsenal.DRONE_EVERY, "")
+    if key == "mine":
+        return every("지뢰", arsenal.MINE_EVERY, "")
+    if key == "bolt":
+        return every("포격", arsenal.BOLT_EVERY, "")
+    if key == "turret":
+        return every("포탑", arsenal.TURRET_EVERY, "")
+    if key == "flash":
+        return every("섬광", arsenal.FLASH_EVERY, "")
+    if key == "medkit":
+        have = zombie_attacks.halves_of(game.hero.hp)
+        return f"하트 {have / 2:g}칸 → {min(zombie_attacks.HEARTS_MAX * 2, have + 4) / 2:g}칸"
+    if key == "bigmag":
+        more = growth.BIGMAG_UP * (growth.gun_k(n + 1) - growth.gun_k(n))
+        return f"탄창 {grow.mag()}발 → {grow.mag() + int(more + 0.5)}발"
+    if key == "barrel":
+        reach = growth.BARREL_RANGE * 100
+        return f"사거리 {100 + reach * growth.gun_k(n):.0f}% → {100 + reach * growth.gun_k(n + 1):.0f}%"
+    return {"dualmag": "즉시 장전 0번 → 2번 중 1번", "burst": "당길 때 1발 → 3발",
+            "hollow": "맞은 놈: 달려옴 → 멈칫", "ap": "뚫는 좀비 0 → 1마리",
+            "headboom": "머리 명중 → 폭발", "storm": "난사 없음 → 12방향",
+            "chain": "쓰러질 때 폭발 0% → 20%", "swarm": "드론 2대 → 4대",
+            "thunder": "포탄 1발 → 3발", "fortress": "포탑 1대 → 2대"}.get(key, "")
+
+
+def gun_after(grow, game, key=None):
+    """이 카드를 고르면(key=None이면 무엇을 골라도) 바뀌는 총의 단계. 안 바뀌면 None."""
+    if key is not None:
+        had = grow.taken.get(key, 0)
+        grow.taken[key] = had + 1
+    after = game.might()
+    if key is not None:
+        grow.taken[key] = had
+    return after if after > game.juice.might else None
+
+
+def gun_banner(game, tier):
+    """카드 위의 띠: 총 그림 + 이름 + 왜 좋아지나."""
+    name, why = game.gun_info(tier)
+    text = f"고르면 총이 진화: {name} — {why}"
+    half = (px.width(text) + 62) // 2
+    ui.panel(320 - half, 59, 320 + half, 77, hot=True)
+    hud.gun_icon(tier, 320 - half + 5, 58)
+    px.text(320 - half + 54, 62, text, hud.GUN_COLOUR[tier])
+
+
 def draw(grow, game):
     age = grow.clock - grow.cards_at if grow.cards_at is not None else 9.0
     px.rect(0, 0, 639, 359, (8, 10, 18, min(185, round(900 * age))))
@@ -150,12 +239,15 @@ def draw(grow, game):
         a = i / 14 * 2 * pi + grow.clock * 0.35
         for k in range(3, 22):
             d = k * 11
-            x, y = round(320 + cos(a) * d), round(60 + sin(a) * d * 0.6)
+            x, y = round(320 + cos(a) * d), round(40 + sin(a) * d * 0.6)
             if 0 <= x <= 636 and 0 <= y <= 356:
                 px.rect(x, y, x + 2, y + 2, (120, 220, 255, max(0, 70 - k * 3)))
     pop = 3 if age < 0.12 else 2
-    px.text(320, 42 - (pop - 2) * 6, f"레벨 {grow.level + 1}!", GOLD, bold=True, anchor="m", scale=pop)
-    px.text(320, 72, "하나 고르세요", PAPER, anchor="m")
+    px.text(320, 16 - (pop - 2) * 6, f"레벨 {grow.level + 1}!", GOLD, bold=True, anchor="m", scale=pop)
+    px.text(320, 46, "하나 고르세요", PAPER, anchor="m")
+    sure = gun_after(grow, game)
+    if sure is not None:                          # 레벨이 차서 총이 바뀐다: 무엇이 좋아지는지 미리
+        gun_banner(game, sure)
     if game.aim[0] is not None:
         grow.hover = grow.card_at(*game.aim)
     if grow.hover != getattr(grow, "heard_hover", None):     # 카드에 올리면 작은 소리
@@ -185,18 +277,18 @@ def draw(grow, game):
         px.text(mid, t + 2, name, (20, 16, 14), bold=True, anchor="m", outline=False)
         px.frame(l, t, r, b, edge)
         px.frame(l + 1, t + 1, r - 1, b - 1, edge if hot else (*edge, 110))
-        ix, iy = mid - 24, t + 22 - (2 if hot else 0)
-        px.rect(ix - 3, iy - 3, ix + 50, iy + 50, (12, 12, 16))
-        px.frame(ix - 3, iy - 3, ix + 50, iy + 50, (*edge, 150))
-        if not growth.icon(key, 24, ix, iy, 2):
-            px.text(mid, iy + 12, growth.CARDS[key]["name"][:2], edge, bold=True, anchor="m", scale=2)
+        ix, iy = mid - 36, t + 21 - (2 if hot else 0)           # 아이콘은 크게
+        px.rect(ix - 3, iy - 2, ix + 74, iy + 73, (12, 12, 16))
+        px.frame(ix - 3, iy - 2, ix + 74, iy + 73, (*edge, 150))
+        if not growth.icon(key, 24, ix, iy, 3):
+            px.text(mid, iy + 24, growth.CARDS[key]["name"][:2], edge, bold=True, anchor="m", scale=2)
         if age < growth.BENCH_INTRO + 0.35 and p >= 1:      # 놓일 때 반짝
             x = l + round((age * 520 + i * 20) % W)
             px.rect(x, t + 16, min(r - 1, x + 5), b - 1, (255, 255, 255, 38))
-        y = t + 78
+        y = t + 98
         for line in growth.wrap(growth.CARDS[key]["name"], W - 14, True):
             px.text(mid, y, line, edge if hot else PAPER, bold=True, anchor="m")
-            y += 14
+            y += 13
         steps = level_line(grow, key)
         if steps is not None:                      # 단계 칸: 가진 것은 채우고 이번 것은 깜빡
             have, most = steps
@@ -204,25 +296,38 @@ def draw(grow, game):
             for k in range(most):
                 on = k < have
                 new = k == have and int(grow.clock * 4) % 2 == 0
-                px.rect(x0 + k * 12, y + 2, x0 + k * 12 + 8, y + 7,
+                px.rect(x0 + k * 12, y + 2, x0 + k * 12 + 8, y + 6,
                         edge if on else GOLD if new else (70, 68, 66))
-            y += 13
-        y += 3
+            y += 10
+        y += 2
         effect, down = (growth.CARDS[key]["text"][0].split(" / ") + [""])[:2]
         if steps is not None and not growth.CARDS[key].get("stat") and steps[0]:
             effect, down = "효과 절반만큼 더", ""
-        for text, colour in ((effect, PAPER), (down, growth.DOWN_C)):
-            for line in growth.wrap(text, W - 14) if text else ():
-                px.text(mid, y, line, colour, anchor="m")
-                grow.drawn_text.append(((mid - px.width(line) // 2, y, mid + px.width(line) // 2, y + 12,
+
+        def write(text, colour, y, bold=False):
+            for line in growth.wrap(text, W - 14, bold) if text else ():
+                px.text(mid, y, line, colour, bold=bold, anchor="m")
+                grow.drawn_text.append(((mid - px.width(line, bold) // 2, y, mid + px.width(line, bold) // 2, y + 12,
                                          (l, t, r, b), line)))
                 y += 13
+            return y
+        y = write(effect, PAPER, y)
+        write(down, growth.DOWN_C, y)
+        change = change_line(grow, game, key)
+        if change:                                  # 지금 → 바뀐 후
+            px.rect(l + 4, b - 53, r - 4, b - 37, (10, 26, 34, 235))
+            write(change, (150, 232, 255), b - 51)
+        tier = None if sure is not None else gun_after(grow, game, key)
         tip = hint(grow, key)
-        if tip is not None:
-            px.rect(l + 4, b - 32, r - 4, b - 4, (14, 12, 10, 200))
-            px.text(mid, b - 30, tip[0], GOLD, anchor="m")
-            px.text(mid, b - 17, tip[1], DIM, anchor="m")
-        px.text(mid, b + 6, f"[{i + 1}]", GOLD if hot else DIM, bold=hot, anchor="m")
+        if tier is not None:                        # 이 카드가 총을 바꾼다
+            px.rect(l + 4, b - 34, r - 4, b - 4, (46, 32, 8, 235))
+            hud.gun_icon(tier, mid - 22, b - 36)
+            write(f"총 진화 → {game.gun_info(tier)[0]}", GOLD, b - 17)
+        elif tip is not None:
+            px.rect(l + 4, b - 34, r - 4, b - 4, (14, 12, 10, 200))
+            write(tip[0], GOLD, b - 32)
+            write(tip[1], DIM, b - 18)
+        px.text(mid, b + 3, f"[{i + 1}]", GOLD if hot else DIM, bold=hot, anchor="m")
     draw_buttons(grow, game)
 
 

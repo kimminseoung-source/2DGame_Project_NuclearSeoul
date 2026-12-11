@@ -9,6 +9,7 @@ from math import atan2, cos, hypot, pi, sin
 import pico2d
 
 import pixel_ui as px
+import ticker
 import rescue
 from settings import DOT, ROOT
 from survivors import Survivor
@@ -47,7 +48,7 @@ class Waiting:
     def __init__(self, x, y):
         self.x, self.y = x, y
         self.body = Survivor("civilian", x, y)
-        self.body.name = "살려 줘!"
+        self.body.name = ""                   # 머리 위 말은 없다: 알림 띠·초록 원·화살표가 알린다
         self.state, self.age, self.held, self.t = "wait", 0.0, 0.0, 0.0
 
     def draw(self, look, cx, cy):                    # play.draw_world가 앞뒤 순서에 맞춰 부른다
@@ -79,6 +80,7 @@ class MapEvents:
         if here is not None and here[0] != self.zone:
             self.zone = here[0]
             self.label = [here[2], 0.0]
+            game.big_news(here[2], colour=(244, 232, 204), idle=True)      # 구역 이름: 띠가 비었을 때만
         if self.label is not None:
             self.label[1] += dt
             if self.label[1] > NAME_TIME:
@@ -112,8 +114,7 @@ class MapEvents:
                 if self.drop_in <= 0:
                     self.drop = Drop(*self.far_spot(game))
                     self.drop_in = random.uniform(*DROP_EVERY)
-                    game.big_news("보급이 떨어진다!", "화살표를 따라가기")
-                    game.news[2] = 1.5
+                    game.big_news("보급이 떨어진다!", "화살표를 따라가기", urgent=True)
                     game.sounds.play("evolve", 0.5)
             return
         d.age += dt
@@ -175,7 +176,7 @@ class MapEvents:
         else:
             game.explode(d.x, d.y, 230, 2.0)
             extra = "충격파로 주변 정리"
-        game.big_news(f"보급 획득! {got}", extra)
+        game.big_news(f"보급 획득! {got}", extra, urgent=True)
 
     def update_saved(self, game, dt, calm):
         s = self.saved
@@ -185,8 +186,7 @@ class MapEvents:
                 if self.save_in <= 0:
                     self.saved = Waiting(*self.far_spot(game))
                     self.save_in = random.uniform(*SAVE_EVERY)
-                    game.big_news("살려 달라는 소리가 들린다", "곁에서 잠깐 지키면 구조")
-                    game.news[2] = 1.5
+                    game.big_news("살려 달라는 소리가 들린다", "곁에서 잠깐 지키면 구조", colour=(150, 240, 160))
             return
         s.age += dt
         s.body.time += dt
@@ -203,7 +203,7 @@ class MapEvents:
         s.held = s.held + dt if dist < SAVE_R else max(0.0, s.held - dt)
         if s.held >= SAVE_NEED:
             s.state, s.t = "fly", 0.0
-            s.body.name = "고마워!"
+            s.body.name = ""
             self.rescued += 1
             self.fountain(game, s.x, s.y, GEMS)
             got = game.heal(HEAL)
@@ -296,31 +296,22 @@ class MapEvents:
             if 12 < sx < 628 and 12 < sy < 348:
                 continue
             dx, dy = sx - 320, sy - 180
-            k = min(304 / (abs(dx) or 1e-6), (122 if dy < 0 else 142) / (abs(dy) or 1e-6))      # 가장자리에 붙인다
+            k = min(304 / (abs(dx) or 1e-6), (62 if dy < 0 else 142) / (abs(dy) or 1e-6))       # 가장자리에 붙인다
             ax, ay = 320 + dx * k, 180 + dy * k
-            if game.missions.showing and ay < 96 and 120 < ax < 560:      # 위의 임무 칸·상자들 아래로
-                ay = 96
             for ox, oy in placed:
-                if abs(ax - ox) < 120 and abs(ay - oy) < 36:
-                    ay = oy + (38 if oy < 180 else -38)
+                if abs(ax - ox) < 100 and abs(ay - oy) < 36:
+                    if ay < 150 or ay > 230:              # 위·아래 가장자리: 옆으로 비킨다 (가운데로 밀지 않는다)
+                        ax = ox + (100 if ox < 320 else -100)
+                    else:
+                        ay = oy + (38 if oy < 180 else -38)
             if ay > 270 and (ax > 440 or ax < 200):       # 아래 구석의 총 칸·강화 아이콘 위로
                 ay = 270
             placed.append((ax, ay))
             arrow(ax, ay, atan2(dy, dx), colour)
             metres = hypot(x - game.hero.x, y - game.hero.y) / METRE
             n = hypot(dx, dy) or 1
-            px.text(int(ax - dx / n * 52), int(ay - dy / n * 22) - 6, f"{name} {metres:.0f}m", colour,
-                    bold=True, anchor="m")
-        if self.label is not None and game.news is None:
-            age = self.label[1]
-            slide = int(8 * max(0.0, 1 - age / 0.15))
-            wide = px.width(self.label[0], True) / 2 + 14
-            y = (80 if game.missions.showing else 62) - slide
-            fade = min(1.0, (NAME_TIME - age) / 0.3)
-            px.rect(int(320 - wide), y - 3, int(320 + wide), y + 15, (16, 14, 12, int(150 * fade)))
-            px.rect(int(320 - wide), y + 15, int(320 + wide), y + 16, (214, 178, 84, int(220 * fade)))
-            if fade > 0.35:
-                px.text(320, y, self.label[0], (244, 232, 204), bold=True, anchor="m")
+            label, lx = f"{name} {metres:.0f}m", int(ax - dx / n * 52)
+            px.text(lx, ticker.outside(lx, int(ay - dy / n * 22) - 6, label), label, colour, bold=True, anchor="m")
 
 
 def ring(x, y, r, colour, alpha, count=28, size=2.5):
