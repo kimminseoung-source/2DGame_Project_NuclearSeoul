@@ -37,6 +37,7 @@ from infected import Zombie
 from pistol_hero import Bullet, RedJacketGame, K as PISTOL_K
 from settings import CHEST, DOT, HEIGHT, ROOT, WIDTH, ZOMBIE_REACH
 from slash_fx import Blood, Spark
+import spitter
 from spitter import Spitter
 
 # ---- 시간표 ----------------------------------------------------------------------------------
@@ -47,9 +48,10 @@ WAVE_EVERY = 60.0          # s: 한쪽에서 몰려오는 무리
 WAVE_SIZE = (8, 3)         # 첫 무리 수, 무리마다 늘어나는 수
 WAVE_MAX = 26
 ALIVE_HARD = 100            # 무리가 와도 이보다 많이는 안 둔다 (속도)
-RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 180.0
-RUNNER_SHARE, BRUTE_SHARE, SPITTER_SHARE = 0.18, 0.07, 0.05
-SPITTERS_AT_ONCE = 3
+RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 55.0
+RUNNER_SHARE, BRUTE_SHARE, SPITTER_SHARE = 0.14, 0.06, 0.09
+SPITTERS_AT_ONCE = 6
+SPITTER_RANGE = 340         # world px: 이 거리에서 멈춰 뱉는다
 # ---- 강해지면 따라 어려워진다 (2026-12-10 사용자 "유저의 강함에 따라 바뀌어야") ----
 # 열기 heat: -0.3(밀리는 중) ~ 1.2(압도하는 중). 레벨이 시간표보다 앞서고, 체력이 넉넉하고,
 # 나온 놈을 바로바로 치우면 오른다.
@@ -59,7 +61,7 @@ HEAT_SPEED = 0.12          # 1초에 움직이는 열기
 HEAT_MORE = 0.4           # 열기 1이면 동시에 나오는 수 +55%
 HEAT_TOUGH = 0.55           # 열기 1이면 맷집 +75%
 HEAT_QUICK = 0.12          # 열기 1이면 속도 +12%
-FAR = 760                  # world px: 이보다 멀어진 놈은 주인공 앞쪽으로 다시 보낸다
+FAR = 1100                 # world px: 이보다 멀어진 놈은 주인공 앞쪽으로 다시 보낸다
 
 # 종류: soft = 받는 피해 배수 (라이플 몸통 3발 기준: 1.5 → 2발), scale = 그리는 크기
 KINDS = {
@@ -69,6 +71,7 @@ KINDS = {
     "boss":   {"soft": 0.013, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
+WALKER_PACE = 0.88          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
 CORPSE_TINT = (112, 96, 92)
 CORPSE_STAY = 3.5          # s: 시체가 많으면 산 놈이 안 보인다
 BOB = 1.0                  # 걷는 출렁임 (world). 2026-12-10 사용자 "캐릭터가 너무 흔들린다": 3.2 -> 1.0
@@ -85,7 +88,7 @@ HERO_OVER = 0.72           # 좀비 위에 겹쳐 그리는 주인공의 진하�
 TRAIL_LIFE = 0.28          # s: 구르기 잔상
 ROLL_SPEED = 175           # world px/s: 이보다 빠르면 구르는 중
 HURT_FLASH = 0.22          # s
-KNOCK = 8.0                # world px: 총에 맞으면 뒤로 밀리는 거리
+KNOCK = 12.0               # world px: 총에 맞으면 뒤로 밀리는 거리
 KILL_PUSH = 1.7            # 총에 쓰러질 때는 더 멀리 나가떨어진다
 BOSS_CALL = 7.0            # s: 보스가 달리는 놈들을 부르는 간격
 BOSS_CALLS = 4
@@ -100,7 +103,7 @@ CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
 CONTACT_R = 15             # world px (그리는 크기를 곱한다)
 # 레벨업에 드는 결정: XP[0] + XP[1] * n + XP[2] * n²
 XP = (5, 3.5, 0.28)
-AUTO_RANGE = 330           # world px: 알아서 쏘는 거리
+AUTO_RANGE = 520           # world px: 알아서 쏘는 거리 (화면 가장자리 근처까지)
 BOSS_FIRST = 90            # world px: 이보다 가까운 놈이 없으면 보스를 쏜다
 APART = 22                 # world px: 좀비끼리 이만큼은 떨어진다
 GRENADE_EVERY = (7.0, 5.5, 4.0)
@@ -157,6 +160,7 @@ def activate():
     STAT_CARDS.update(skills.CARDS)
     STAT_CARDS.update(arsenal.CARDS)
     growth.Growth.deal = horde_cards.deal
+    spitter.ATTACK_RANGE = SPITTER_RANGE
     growth.ICONS.update({k: f"stat_{k}" for k in STAT_CARDS})     # tools/map/stat_icons.py
     growth.Growth.card_rects = horde_cards.card_rects              # 레벨업 화면 (큰 카드 세 장)
     growth.Growth.draw_cards = horde_cards.draw
@@ -335,6 +339,8 @@ class Waves:
         look = game.kind_looks.get(kind, game.zombie_look)
         z = HordeZombie(look, x, y, kind)
         tough = 1 + HEAT_TOUGH * max(0.0, self.heat)
+        if kind == "walker":
+            z.pace *= WALKER_PACE
         if kind != "boss":
             z.soft /= (1 + t / TOUGHER) * tough
             z.pace *= (1 + QUICKER * min(1.0, t / BOSS_AT)) * (1 + HEAT_QUICK * self.heat)
