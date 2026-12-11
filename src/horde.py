@@ -34,6 +34,7 @@ import powers
 import rescue
 import skills
 import specials
+import waves
 import infected
 import pixel_ui as px
 import ui
@@ -51,12 +52,12 @@ ALIVE = ((0, 18), (30, 28), (60, 40), (120, 56), (180, 68), (300, 82), (450, 90)
 GAP = ((0, 0.52), (30, 0.48), (60, 0.42), (120, 0.36), (300, 0.27), (600, 0.2))   # s: 한 마리 나오는 간격
 NEAR = ((0, 7), (60, 9), (180, 13), (300, 17), (600, 22))   # 화면 둘레에 늘 이만큼은 있다 (빈 구역 없게)
 NEAR_EVERY = 0.7           # s: 모자라면 이 간격으로 채운다
-WAVE_EVERY = 60.0          # s: 한쪽에서 몰려오는 무리
-WAVE_SIZE = (8, 3)         # 첫 무리 수, 무리마다 늘어나는 수
-WAVE_MAX = 26
 ALIVE_HARD = 120            # 무리가 와도 이보다 많이는 안 둔다 (속도)
 RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 55.0
 RUNNER_SHARE, BRUTE_SHARE, SPITTER_SHARE = 0.14, 0.06, 0.09
+# 보통 좀비 대신 섞여 나오는 것: (나오는 때 s, 종류, 몫). 감염견은 주로 떼로 온다 (waves.py).
+EXTRAS = ((25.0, "imp", 0.07), (90.0, "crawler", 0.09), (130.0, "dog", 0.03))
+IMP_COLOURS = ("green", "brown", "pale")
 SPITTERS_AT_ONCE = 6
 SPITTER_RANGE = 340         # world px: 이 거리에서 멈춰 뱉는다
 # ---- 강해지면 따라 어려워진다 (2026-12-10 사용자 "유저의 강함에 따라 바뀌어야") ----
@@ -75,11 +76,16 @@ FAR = 760                  # world px: 이보다 멀어진 놈은 주인공 앞�
 # bulk = 몸싸움 크기(닿는 거리·접촉 피해·서로 밀기·장애물). 그림을 키워도 난이도는 그대로 두려고 따로 둔다.
 KINDS = {
     "walker": {"soft": 4.2, "scale": 1.33, "bulk": 1.0, "pace": None, "tint": (222, 232, 204), "gems": 1},
-    "runner": {"soft": 4.2, "scale": 1.2, "bulk": 0.88, "pace": 1.65, "tint": (232, 196, 176), "gems": 1},
-    "brute":  {"soft": 0.28, "scale": 1.95, "bulk": 1.55, "pace": 0.72, "tint": (178, 218, 164), "gems": 7},
+    "runner": {"soft": 4.2, "scale": 1.2, "bulk": 0.88, "pace": 1.65, "tint": (238, 214, 200), "gems": 1},
+    "brute":  {"soft": 0.28, "scale": 1.95, "bulk": 1.55, "pace": 0.72, "tint": (206, 232, 192), "gems": 7},
     "boss":   {"soft": 0.0145, "scale": 3.4, "bulk": 2.9, "pace": 0.85, "tint": (255, 168, 150), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
+KINDS.update({                         # bite = 닿았을 때 피해 배수 (작은 놈은 덜 아프다)
+    "crawler": {"soft": 3.6, "scale": 1.34, "bulk": 0.85, "pace": 0.8, "tint": (214, 226, 190), "gems": 1, "bite": 0.8},
+    "imp":     {"soft": 5.0, "scale": 1.1, "bulk": 0.8, "pace": 1.18, "tint": (240, 240, 232), "gems": 1, "bite": 0.8},
+    "dog":     {"soft": 5.2, "scale": 1.12, "bulk": 0.78, "pace": 1.78, "tint": (240, 238, 230), "gems": 1, "bite": 0.6},
+})
 WALKER_PACE = 0.93          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
 CORPSE_TINT = (66, 54, 58)
 CORPSE_FADE = 0.6           # 시체는 비쳐 보이게
@@ -350,8 +356,8 @@ class Waves:
     def __init__(self):
         self.next_in = 0.5
         self.near_in = 0.5
-        self.wave_at = WAVE_EVERY
-        self.waves = 0
+        self.show = waves.Show()
+        self.hard_limit = ALIVE_HARD
         self.boss = None
         self.boss_call = BOSS_CALL
         self.boss_born = 0.0
@@ -403,16 +409,27 @@ class Waves:
             if t >= BRUTE_FROM and roll < BRUTE_SHARE:
                 kind = "brute"
             elif t >= SPITTER_FROM and roll < BRUTE_SHARE + SPITTER_SHARE and spitting < SPITTERS_AT_ONCE:
-                z = Spitter(game.spitter_look, x, y)
-                z.state, z.seen_time, z.gems, z.kind = "chase", 1.0, 3, "spitter"
-                z.soft = 1.0 / ((1 + t / TOUGHER) * (1 + HEAT_TOUGH * max(0.0, self.heat)))
-                game.zombies.append(z)
-                return z
+                kind = "spitter"
             elif t >= RUNNER_FROM and roll > 1 - RUNNER_SHARE:
                 kind = "runner"
             else:
                 kind = "walker"
+                roll = random.random()
+                for since, extra, share in EXTRAS:
+                    if t >= since:
+                        if roll < share:
+                            kind = extra
+                            break
+                        roll -= share
+        if kind == "spitter":
+            z = Spitter(game.spitter_look, x, y)
+            z.state, z.seen_time, z.gems, z.kind = "chase", 1.0, 3, "spitter"
+            z.soft = 1.0 / ((1 + t / TOUGHER) * (1 + HEAT_TOUGH * max(0.0, self.heat)))
+            game.zombies.append(z)
+            return z
         look = game.kind_looks.get(kind, game.zombie_look)
+        if kind == "imp":
+            look = random.choice(game.imp_looks)
         z = HordeZombie(look, x, y, kind)
         tough = 1 + HEAT_TOUGH * max(0.0, self.heat)
         if kind == "walker":
@@ -447,18 +464,10 @@ class Waves:
                 a = random.uniform(-pi, pi)
                 for _ in range(BOSS_CALLS):
                     self.make(game, *self.spot(game, a, 0.35), kind="runner")
-        if t >= self.wave_at and self.boss is None:
-            self.wave_at += WAVE_EVERY
-            size = min(WAVE_MAX, WAVE_SIZE[0] + WAVE_SIZE[1] * self.waves)
-            self.waves += 1
-            ahead = game.events.come_from()[0]               # 가끔 가려는 앞길에서
-            a = random.uniform(-pi, pi) if ahead is None else ahead
-            for _ in range(max(0, min(size, ALIVE_HARD - len(alive)))):
-                self.make(game, *self.spot(game, a, 0.45))
-            game.edge_warn = [a, 0.0]                        # 글자 없이: 그쪽 가장자리가 붉게
-            game.sounds.play("ai_infected_scream", 0.8)
+        self.show.update(dt, game)                           # 시간표형 웨이브 (waves.py)
+        resting = self.show.rest > 0                         # 쉬는 구간: 새로 안 보낸다
         self.near_in -= dt
-        if self.near_in <= 0 and self.boss is None:          # 어디를 가든 곁에 좀비가 있다
+        if self.near_in <= 0 and self.boss is None and not resting:          # 어디를 가든 곁에 좀비가 있다
             self.near_in = NEAR_EVERY
             w, h = getattr(game, "view_w", 720) / 2 + 80, getattr(game, "view_h", 405) / 2 + 100
             far = [z for z in alive if abs(z.x - game.hero.x) > w or abs(z.y - game.hero.y) > h]
@@ -473,7 +482,7 @@ class Waves:
                         if z is not self.boss:
                             z.x, z.y = self.spot(game)
         self.next_in -= dt
-        if self.next_in <= 0:
+        if self.next_in <= 0 and not resting:
             more = 1 + HEAT_MORE * self.heat
             self.next_in = curve(GAP, t) / more
             if self.boss is not None and self.boss.alive:
@@ -542,6 +551,13 @@ class HordeGame(RedJacketGame):
         self.boss_sheet = SheetLook(folder / "boss_sheet")        # 보스 전용: 두 배 해상도 + 붉은 테
         self.boss_sheet.plain = self.zombie_look
         self.spitter_look = spitter.SpitterLook(folder / "spitter_edge")
+        names = ("runner", "brute", "bomber", "splitter", "armored", "charger", "crawler", "dog")
+        self.mon_looks = {name: SheetLook(folder / f"mon_{name}") for name in names}   # 종류별 실루엣
+        self.mon_looks["spawnling"] = self.mon_looks["crawler"]                        # 갈라진 새끼는 기어 온다
+        imps = [SheetLook(folder / f"mon_imp_{colour}") for colour in IMP_COLOURS]
+        for look in (*self.mon_looks.values(), *imps):
+            look.plain = look                                    # 시체도 같은 실루엣
+        self.imp_sheets = imps
         self.glow_img = pico2d.load_image(str(folder / "glow.png"))
         self.reset()
 
@@ -652,8 +668,10 @@ class HordeGame(RedJacketGame):
         self.gun_show = {"name": "권총", "sprite": "pistol"} if self.hero_choice == "pistol" else {}
         self.pistol_look = self.gun_looks[self.hero_choice]
         self.pistol_look.reset()
-        self.kind_looks = {k: TintLook(self.boss_sheet if k == "boss" else self.zombie_edge, v["tint"])
+        self.kind_looks = {k: TintLook(self.boss_sheet if k == "boss" else self.mon_looks.get(k, self.zombie_edge),
+                                       v["tint"])
                            for k, v in KINDS.items() if v["tint"]}
+        self.imp_looks = [TintLook(sheet, KINDS["imp"]["tint"]) for sheet in self.imp_sheets]
         spitter.EXTRA_BLOCKS = self.field_walls          # 침은 건물·차에 막힌다
         self.senses = False                  # 숨기·소리 없이 모두 달려든다
         self.vision = OpenView()
@@ -1191,7 +1209,8 @@ class HordeGame(RedJacketGame):
             s = getattr(z, "bulk", 1.0)
             if not z.alive or z.state in ("flinch", "stagger") or hypot(z.x - hero.x, z.y - hero.y) > CONTACT_R * s:
                 continue
-            hero.hp = max(0.0, hero.hp - CONTACT * max(1.0, s))
+            bite = KINDS.get(getattr(z, "kind", ""), {}).get("bite", 1.0)
+            hero.hp = max(0.0, hero.hp - CONTACT * max(1.0, s) * bite)
             hero.hurt = CONTACT_SAFE
             self.hurt_flash = 0.25
             self.sounds.play("hurt", 0.8)
@@ -1588,6 +1607,8 @@ class HordeGame(RedJacketGame):
         if calm:
             if self.edge_warn is not None:
                 self.draw_edge_warn()
+            if self.won_in is None:
+                self.spawner.show.draw(self)
             for x, y, text, big, age, side, *_ in self.numbers:
                 k = age / NUMBER_LIFE
                 # 위로 튀어 올랐다가 살짝 떨어진다
