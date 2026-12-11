@@ -70,9 +70,9 @@ def reroll(grow, game):
 def skip(grow, game):
     if not grow.choice or grow.freeze > 0:
         return False
-    game.hero.hp = min(100.0, game.hero.hp + SKIP_HEAL)
+    got = game.heal(SKIP_HEAL)
     grow.choice = None
-    game.message = f"건너뜀: 체력 +{SKIP_HEAL:.0f}"
+    game.message = f"건너뜀: {got}"
     game.sounds.play("pickup", 0.8)
     return True
 

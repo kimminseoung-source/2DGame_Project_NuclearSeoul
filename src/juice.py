@@ -6,6 +6,7 @@ from math import atan2, cos, hypot, pi, sin
 
 import pico2d
 
+import fast_rects
 import pixel_ui as px
 from settings import DOT
 
@@ -48,6 +49,7 @@ class Juice:
     def __init__(self):
         self.shake_on = True
         self.muzzle = None          # [x, y, angle, age]
+        self.side_flash = []        # 곁줄기 총구 불꽃 [x, y, angle, age]
         self.tracers = []           # [x0, y0, x1, y1, age]
         self.impacts = []           # [x, y, age, 크기]
         self.marks = []             # 처치 확정 [x, y, age, 크기]
@@ -132,16 +134,18 @@ class Juice:
                                 random.choice(colours), random.choice((1.0, 1.5, 2.2)) * size])
         del self.shards[:-PARTS_MAX]
 
-    def kill(self, game, x, y, scale, kind):
-        self.burst(x, y, int(9 * scale), ((190, 224, 96), (122, 168, 58), (110, 30, 30), (232, 246, 160)),
-                   150 * scale ** 0.5, min(1.8, scale))
+    def kill(self, game, x, y, scale, kind, heavy=False):
+        self.burst(x, y, int(14 * scale), ((190, 224, 96), (122, 168, 58), (110, 30, 30), (232, 246, 160)),
+                   185 * scale ** 0.5, min(2.0, scale * 1.15))
         self.rings.append([x, y, 0.0, 22 * scale, (236, 250, 190), 0.18])
         game.sounds.play("pop", min(1.0, 0.4 * scale), at=(x, y))
-        self.scraps(x, y - 14 * scale, int(2 + scale * 2))
+        self.scraps(x, y - 14 * scale, int(3 + scale * 3))
         self.count_kill(game)
-        if kind == "brute":
-            self.stop(game, 0.07)
-            self.shake(game, 4, 0.22)
+        if heavy and kind != "boss":                 # 큰 놈만: 아주 짧게 멈칫 (화면은 안 흔든다)
+            if self.slow <= 0:
+                self.slow, self.slow_share = 0.09, 0.15
+            self.burst(x, y, 22, ((255, 232, 170), (190, 224, 96), (110, 30, 30)), 260, 1.7)
+            self.rings.append([x, y, 0.0, 52, (255, 232, 170), 0.25])
         elif kind == "boss":
             self.stop(game, 0.35)
             self.shake(game, 8, 0.8)
@@ -152,13 +156,13 @@ class Juice:
             game.sounds.play("boss_die", 1.0)
             self.burst(x, y, 60, ((255, 214, 120), (190, 224, 96), (255, 244, 214)), 300, 2.0)
 
-    def explosion(self, game, x, y, radius):
+    def explosion(self, game, x, y, radius, shake=False):
         self.rings.append([x, y, 0.0, radius * 1.15, (255, 236, 190), RING_LIFE])
         self.rings.append([x, y, -0.07, radius * 0.8, (255, 160, 50), RING_LIFE])
         self.burst(x, y + 8, 26, ((255, 214, 110), (255, 140, 40), (90, 80, 74), (255, 244, 214)), 240, 1.4)
         game.sounds.play("boom", 0.9, at=(x, y))
-        self.shake(game, 6, 0.3)
-        self.stop(game, 0.045)
+        if shake:
+            self.shake(game, 7, 0.32)
 
     def levelup(self, game):
         hero = game.hero
@@ -179,6 +183,9 @@ class Juice:
             self.muzzle[3] += dt
             if self.muzzle[3] > FLASH_LIFE:
                 self.muzzle = None
+        for f in self.side_flash:
+            f[3] += dt
+        self.side_flash = [f for f in self.side_flash if f[3] < FLASH_LIFE]
         for t in self.tracers:
             t[4] += dt
         self.tracers = [t for t in self.tracers if t[4] < TRACER_LIFE]
@@ -251,14 +258,14 @@ class Juice:
             length = hypot(x1 - x0, y1 - y0)
             n = max(2, int(length / (3.0 * U)))
             wide = (1.6 + 0.85 * self.might) * (1 - k * 0.6)
-            for i in range(int(n * k * 0.8), n + 1):
-                s = i / n
-                x, y = x0 + (x1 - x0) * s - cx, y0 + (y1 - y0) * s - cy
-                outer, body, core = FIRE[min(4, int(self.might))]
-                if self.might >= 2 and i % 2 == 0:                # 화력 2단계부터 바깥에 옅은 빛
-                    box(x, y, wide * 2.1 * U, outer, round(70 * (1 - k)))
-                box(x, y, wide * U, body, round(200 * (1 - k)))
-                box(x, y, wide * 0.45 * U, core, round(255 * (1 - k * 0.5)))
+            outer, body, core = FIRE[min(4, int(self.might))]
+            points = [(i, x0 + (x1 - x0) * i / n - cx, y0 + (y1 - y0) * i / n - cy)
+                      for i in range(int(n * k * 0.8), n + 1)]
+            for r, colour, a, every in ((wide * 2.1 * U, outer, round(70 * (1 - k)), 2 if self.might >= 2 else 0),
+                                        (wide * U, body, round(200 * (1 - k)), 1),
+                                        (wide * 0.45 * U, core, round(255 * (1 - k * 0.5)), 1)):
+                if every:                                         # 화력 2단계부터 바깥에 옅은 빛
+                    fast_rects.fill([(x - r, y - r, x + r, y + r) for i, x, y in points if i % every == 0], *colour, a)
         for x, y, age, size in self.impacts:
             k = age / IMPACT_LIFE
             r = (4.5 + 4 * k) * size * U * (1 + 0.16 * self.might)
@@ -282,19 +289,23 @@ class Juice:
                     (1.6 - k * 0.4) * U, (255, 240, 200), 255 - k * 60)
 
     def draw_muzzle(self, cx, cy):
-        if self.muzzle is None:
-            return
-        x, y, angle, age = self.muzzle
+        if self.muzzle is not None:
+            self.flame(self.muzzle, cx, cy, 1.0)
+        for f in self.side_flash:
+            self.flame(f, cx, cy, 0.8)
+
+    def flame(self, muzzle, cx, cy, size):
+        x, y, angle, age = muzzle
         x, y = x - cx, y - cy
-        grow = (1 - age / FLASH_LIFE * 0.5) * (1 + 0.16 * self.might)
+        grow = (1 - age / FLASH_LIFE * 0.5) * (1 + 0.16 * self.might) * size
         outer, body, core = FIRE[min(4, int(self.might))]
-        glow(x, y, 9 * U * grow, outer, 105)
-        for spread, length in ((0.0, 24), (0.55, 13), (-0.55, 13), (1.6, 7), (-1.6, 7)):
-            for i in range(1, 6):
-                d = length * grow * i / 5
-                box(x + cos(angle + spread) * d, y + sin(angle + spread) * d, (3.4 - i * 0.5) * U,
-                    core if i < 3 else body)
-        glow(x, y, 4 * U, core, 255)
+        glow(x, y, 16 * U * grow, outer, 105)
+        for spread, length in ((0.0, 38), (0.28, 24), (-0.28, 24), (0.75, 18), (-0.75, 18), (1.6, 10), (-1.6, 10)):
+            for i in range(1, 7):
+                d = length * grow * i / 6
+                box(x + cos(angle + spread) * d, y + sin(angle + spread) * d, (4.6 - i * 0.6) * U * size,
+                    core if i < 4 else body)
+        glow(x, y, 7 * U * grow, core, 255)
 
     def draw_screen(self):
         if self.boss_in > 0:                         # 위아래 검은 띠 + 붉은 테두리

@@ -308,7 +308,10 @@ class Growth:
         if card.get("stat"):                               # 능력 카드 (horde.py)
             self.taken[key] += 1
             if key == "medkit":
-                game.hero.hp = min(100.0, game.hero.hp + 40)
+                if hasattr(game, "heal"):
+                    game.heal(40)                          # 가득이면 경험치로 (horde.py)
+                else:
+                    game.hero.hp = min(100.0, game.hero.hp + 40)
             return card["name"] if card["max"] > 9 else f"{card['name']} {self.taken[key]}단계"
         if "ammo" in card:
             self.kinds.append(card["ammo"])

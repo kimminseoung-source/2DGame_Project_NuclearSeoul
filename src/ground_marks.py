@@ -8,6 +8,7 @@ from math import cos, hypot, sin
 
 import pico2d
 
+import fast_rects
 from settings import DOT
 
 # The world canvas has DOT canvas px per world unit (< 1), so a 1-unit line falls between pixels and
@@ -22,15 +23,22 @@ def dot(x, y, colour):
 
 def line(x0, y0, x1, y1, colour, gap=1):
     n = max(1, int(hypot(x1 - x0, y1 - y0) * DOT / gap))
-    for i in range(n + 1):
-        dot(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, colour)
+    dots(((x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(n + 1)), colour)
+
+
+def dots(points, colour):
+    """dot() 여러 개를 한 번에."""
+    size, out = PIXEL * 0.99, []
+    for x, y in points:
+        qx, qy = round(x * DOT) / DOT, round(y * DOT) / DOT
+        out.append((qx, qy, qx + size, qy + size))
+    fast_rects.fill(out, *colour)
 
 
 def arc(x, y, radius, a0, a1, colour, gap=1):
     n = max(2, int(radius * abs(a1 - a0) * DOT / gap))
-    for i in range(n + 1):
-        a = a0 + (a1 - a0) * i / n
-        dot(x + cos(a) * radius, y + sin(a) * radius, colour)
+    step = (a1 - a0) / n
+    dots(((x + cos(a0 + step * i) * radius, y + sin(a0 + step * i) * radius) for i in range(n + 1)), colour)
 
 
 def wedge(x, y, radius, ang, half, colour, gap=1):

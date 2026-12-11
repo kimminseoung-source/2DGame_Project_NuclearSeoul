@@ -11,6 +11,8 @@ from math import cos, hypot, pi, sin
 
 import pico2d
 
+import fast_rects
+
 from settings import DOT
 
 U = 1 / DOT
@@ -259,7 +261,6 @@ def blob(x, y, r, colour):
 
 def ring(x, y, r, colour, size):
     n = max(14, int(r * 0.9))
-    for i in range(n):
-        a = i / n * 2 * pi
-        px_, py_ = x + cos(a) * r, y + sin(a) * r * 0.55
-        pico2d.draw_rectangle(px_ - size * U, py_ - size * U, px_ + size * U, py_ + size * U, *colour, 235, filled=True)
+    d = size * U
+    points = [(x + cos(i / n * 2 * pi) * r, y + sin(i / n * 2 * pi) * r * 0.55) for i in range(n)]
+    fast_rects.fill([(a - d, b - d, a + d, b + d) for a, b in points], *colour, 235)

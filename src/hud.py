@@ -142,7 +142,7 @@ def fold_mark(x, y, right):
 def horde_gun_note(game):
     """총 칸 아래 한 줄: 장전 중이면 그것, 탄 종류가 여럿이면 지금 것과 바꾸는 키."""
     grow = game.growth
-    if grow is None:
+    if grow is None or grow.paused:                 # 카드 화면 뒤에는 "장전 중"을 안 보인다
         return ""
     if grow.reload is not None:
         return "장전 중"
@@ -219,7 +219,8 @@ def draw_hud(game):
                 px.text(l + 1, t - 13, key, GREY_C)
     if not horde:
         px.text(left + n * 30 + 2, 336, "Tab", GREY_C)
-    draw_cursor_ammo(game)
+    if not (horde and game.growth is not None and game.growth.paused):
+        draw_cursor_ammo(game)
     # the latest message, a hard outline, gone after a while
     age = game.clock - game.message_at
     quiet = horde and (game.message == "머리!" or getattr(game, "won_in", None) is not None
@@ -411,10 +412,18 @@ def draw_cursor_ammo(game):
         draw_ring(cx, cy, 1.0, RING_FLASH_C)
 
 
+def draw_body_status(game):
+    """카드 화면 뒤에는 체력만."""
+    shown, _ = health_shares(game)
+    draw_horde_health(game, 0, shown)
+
+
 def draw_status(game):
     """Bottom left: health (number + a square pixel bar with the pale trail) and only the statuses
     that ask for something - bleeding (bandage), slowed - plus sneaking. Wounds are in the bag."""
     hero, cond = game.hero, game.condition
+    if getattr(game, "horde", False) and game.growth is not None and game.growth.paused:
+        return draw_body_status(game)                   # 카드 화면 뒤: 총 칸(탄 0·장전)은 숨긴다
     w = {**hero.weapon, **getattr(game, "gun_show", {})}  # the weapon in hand: the gun plate, bottom right
     img = px.image(f"../weapons/{w['sprite']}.png")
     gl, gt, gr, gb = gun_rect(game)

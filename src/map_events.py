@@ -25,6 +25,7 @@ FALL = 1.1                        # s
 FALL_H = 175.0
 OPEN_R = 46.0
 SAVE_R = 80.0
+SAVE_APART = 34.0                 # world px: 구할 사람과 이만큼은 떨어져 선다
 SAVE_NEED = 1.8                   # s
 FLY = 3.2                         # s: 헬기가 데려가는 시간
 GEMS = 14
@@ -162,7 +163,7 @@ class MapEvents:
         hero = game.hero
         self.opened += 1
         self.fountain(game, d.x, d.y, GEMS)
-        hero.hp = min(100.0, hero.hp + HEAL)
+        got = game.heal(HEAL)
         game.sounds.play("pickup", 1.0)
         game.sounds.play("evolve", 0.8)
         game.juice.rings.append([d.x, d.y + 10, 0.0, 90, (255, 214, 90), 0.5])
@@ -176,7 +177,7 @@ class MapEvents:
         else:
             game.explode(d.x, d.y, 230, 2.0)
             extra = "충격파로 주변 정리"
-        game.big_news(f"보급 획득! 체력 +{HEAL:.0f}", extra)
+        game.big_news(f"보급 획득! {got}", extra)
 
     def update_saved(self, game, dt, calm):
         s = self.saved
@@ -198,17 +199,20 @@ class MapEvents:
             return
         dist = hypot(s.x - game.hero.x, s.y - game.hero.y)
         s.body.facing = 1 if game.hero.x >= s.x else -1
+        if dist < SAVE_APART:                        # 겹쳐 서지 않게 주인공을 옆으로
+            ux, uy = ((game.hero.x - s.x) / dist, (game.hero.y - s.y) / dist) if dist > 1 else (1.0, 0.0)
+            game.hero.x, game.hero.y = s.x + ux * SAVE_APART, s.y + uy * SAVE_APART
         s.held = s.held + dt if dist < SAVE_R else max(0.0, s.held - dt)
         if s.held >= SAVE_NEED:
             s.state, s.t = "fly", 0.0
             s.body.name = "고마워!"
             self.rescued += 1
             self.fountain(game, s.x, s.y, GEMS)
-            game.hero.hp = min(100.0, game.hero.hp + HEAL)
+            got = game.heal(HEAL)
             game.sounds.play("evolve", 1.0)
             game.juice.rings.append([s.x, s.y + 20, 0.0, 150, (150, 240, 160), 0.6])
             game.card_wave()
-            game.big_news(f"생존자 구조! 체력 +{HEAL:.0f}", "")
+            game.big_news(f"생존자 구조! {got}", "")
         elif s.age > SAVE_LAST and dist > 600:
             self.saved = None
 
@@ -279,9 +283,11 @@ class MapEvents:
     # ---- 그리기 (화면: 640x360 글자 좌표) ----
     def draw_screen(self, game):
         marks = []
-        if self.drop is not None:
+        boss = game.spawner.boss
+        fighting = boss is not None and boss.alive      # 보스전에는 화살표를 치운다 (위 체력바·알림과 겹침)
+        if self.drop is not None and not fighting:
             marks.append((self.drop.x, self.drop.y, "보급", (255, 214, 90)))
-        if self.saved is not None and self.saved.state == "wait":
+        if self.saved is not None and self.saved.state == "wait" and not fighting:
             marks.append((self.saved.x, self.saved.y, "구조", (150, 240, 160)))
         for x, y, name, colour in marks:
             sx = (x - game.cam[0]) / game.view_w * 640
@@ -289,7 +295,7 @@ class MapEvents:
             if 12 < sx < 628 and 12 < sy < 348:
                 continue
             dx, dy = sx - 320, sy - 180
-            k = min(278 / (abs(dx) or 1e-6), (112 if dy < 0 else 118) / (abs(dy) or 1e-6))
+            k = min(304 / (abs(dx) or 1e-6), (122 if dy < 0 else 142) / (abs(dy) or 1e-6))      # 가장자리에 붙인다
             ax, ay = 320 + dx * k, 180 + dy * k
             arrow(ax, ay, atan2(dy, dx), colour)
             metres = hypot(x - game.hero.x, y - game.hero.y) / METRE

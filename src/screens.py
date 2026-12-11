@@ -206,7 +206,7 @@ class App:
                       x=170 if horde_mode(self.game) else 320)
 
     def result_boards(self):
-        return [(label, (x - 50, 288, x + 50, 288 + BOARD_H)) for label, x in (("다시", 270), ("처음으로", 370))]
+        return [(label, (x - 50, 288, x + 50, 288 + BOARD_H)) for label, x in (("다시", 256), ("처음으로", 384))]
 
     def settings_rows(self):
         """(key, label, (l, t, r, b)) of the settings board's rows."""
