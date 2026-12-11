@@ -316,7 +316,7 @@ class Growth:
             self.taken[key] += 1
             if key == "medkit":
                 if hasattr(game, "heal"):
-                    game.heal(40)                          # 가득이면 경험치로 (horde.py)
+                    game.heal(40 if not getattr(game, "horde", False) else 33.4)   # 하트 2칸. 가득이면 경험치로 (horde.py)
                 else:
                     game.hero.hp = min(100.0, game.hero.hp + 40)
             return card["name"] if card["max"] > 9 else f"{card['name']} {self.taken[key]}단계"
@@ -527,7 +527,10 @@ class Growth:
         if self.choice is None or self.freeze > 0:
             return False
         if not self.choice:                                # nothing left to take: a bandage of health
-            game.hero.hp = min(100.0, game.hero.hp + 20)
+            if getattr(game, "horde", False):
+                game.heal(16.7)                            # 하트 1칸
+            else:
+                game.hero.hp = min(100.0, game.hero.hp + 20)
         elif not 0 <= i < len(self.choice):
             return False
         else:

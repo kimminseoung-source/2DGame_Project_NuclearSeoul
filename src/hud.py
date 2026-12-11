@@ -14,6 +14,8 @@ Everything scales with the window (settings.UI_SCALE). Item icons are drawn here
 shapes so any new supply kind only needs an entry in supplies.KINDS.
 """
 
+from math import pi, sin
+import zombie_attacks
 import pico2d
 
 import bag_grid
@@ -165,7 +167,7 @@ def draw_hud(game):
     # the screen edge goes red, dithered: while bleeding, and for a moment when hit (2026-11-16 C:
     # the old "긁힘! 체력 -12%" line is gone, the hit is felt instead)
     if getattr(game, "horde", False):                  # 벌판: 붉은 테두리는 "체력 절반 이하"라는 한 가지 뜻만
-        edge = hero.hp <= 50
+        edge = hero.hp <= (zombie_attacks.LOW if zombie_attacks.ON else 50)
     else:
         edge = game.condition.bleeding or game.hurt_flash > 0
     if edge and not hero.dead:
@@ -492,8 +494,54 @@ def pixel_icon(rows, x, y, colour, k=1):
                 px.rect(x + i * k, y + j * k, x + i * k + k - 1, y + j * k + k - 1, colour)
 
 
+BIG_HEART = ("01110001110", "11111011111", "11111111111", "11111111111", "01111111110",
+             "00111111100", "00011111000", "00001110000", "00000100000")
+POP_TIME = 0.55              # s: 잃은 하트 조각이 튀는 시간
+
+
+def heart(x, y, halves, colour, empty=(70, 40, 38)):
+    """도트 하트 (2배). halves: 0 빈 칸, 1 반, 2 가득."""
+    for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2)):
+        pixel_icon(BIG_HEART, x + dx, y + dy, (22, 10, 10), 2)
+    pixel_icon(BIG_HEART, x, y, empty, 2)
+    if halves:
+        rows = BIG_HEART if halves >= 2 else tuple(row[:6] + "00000" for row in BIG_HEART)
+        pixel_icon(rows, x, y, colour, 2)
+        px.rect(x + 4, y + 2, x + 7, y + 3, (255, 188, 174))
+
+
+def draw_hearts(game, jolt):
+    """왼쪽 위 하트 6칸. 잃은 하트는 튀어 오르며 희게 번쩍이고, 1칸 남으면 두근거린다."""
+    l, t, r, b = body_rect(game)
+    l, r = l + jolt, r + jolt
+    have = zombie_attacks.halves_of(game.hero.hp)
+    low = have <= 2 and not game.hero.dead
+    ui.panel(l, t, r, b, hot=low and int(game.clock * 6) % 2 == 0)
+    pops = [(i, game.clock - at) for i, at in getattr(game, "heart_pops", ()) if 0 <= game.clock - at < POP_TIME]
+    for n in range(zombie_attacks.HEARTS_MAX):
+        x, y = l + 6 + n * 26, t + 6
+        fill = max(0, min(2, have - n * 2))
+        hit = [age for i, age in pops if i // 2 == n]
+        colour = (232, 56, 50)
+        if hit and min(hit) < 0.3:
+            y -= round(5 * sin(min(hit) / 0.3 * pi))
+            if min(hit) < 0.1:
+                colour = (255, 255, 255)
+        elif low and fill and (game.clock * 2.4) % 1 < 0.25:
+            y -= 2
+            colour = (255, 110, 90)
+        heart(x, y, fill, colour)
+    for i, age in pops:                                  # 떨어져 나간 반쪽
+        f = age / POP_TIME
+        x = l + 6 + i // 2 * 26 + (12 if i % 2 else 0) + round((8 if i % 2 else -8) * f)
+        y = t + 8 + round(-16 * f + 44 * f * f)
+        px.rect(x, y, x + 7, y + 7, (255, 90, 70, round(255 * (1 - f))))
+
+
 def draw_horde_health(game, jolt, shown):
     """왼쪽 위 큰 체력바: 하트 + 막대 + 가운데 숫자. 잃은 만큼은 잠깐 흰 조각으로 남는다."""
+    if zombie_attacks.ON:
+        return draw_hearts(game, jolt)
     l, t, r, b = body_rect(game)
     l, r = l + jolt, r + jolt
     hp = max(0, round(game.hero.hp))

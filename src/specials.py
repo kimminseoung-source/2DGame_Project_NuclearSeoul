@@ -12,6 +12,7 @@ from math import cos, hypot, pi, sin
 import pico2d
 
 import fast_rects
+import zombie_attacks
 
 from settings import DOT
 
@@ -39,10 +40,11 @@ ELITE_FROM, ELITE_EVERY = 110.0, (65.0, 45.0)     # 첫 엘리트, 간격(처음
 ELITE_TOUGH, ELITE_SCALE, ELITE_GEMS = 3.0, 1.28, 8
 ELITE_KINDS = ("walker", "runner", "bomber", "charger", "splitter", "armored")
 
-FUSE_NEAR, FUSE_TIME = 52, 0.75
-BLAST_R, BLAST_HURT, BLAST_SHARE = 72, 10.0, 2.0
-CHARGE_NEAR, CHARGE_AIM, CHARGE_TIME, CHARGE_SPEED, CHARGE_REST = 330, 0.8, 1.0, 360, 4.0
-CHARGE_HURT = 9.0
+FUSE_NEAR, FUSE_TIME = 48, 0.95
+BLAST_R, BLAST_HURT, BLAST_SHARE = 62, 4, 2.0       # HURT 는 반 칸 수 (4 = 하트 2칸)
+CHARGE_NEAR, CHARGE_AIM, CHARGE_TIME, CHARGE_SPEED, CHARGE_REST = 330, 0.9, 1.0, 360, 5.0
+CHARGE_HURT = 4           # 반 칸 수
+CHARGE_STUN = 0.9         # s: 달린 뒤 비틀거린다 (반격할 틈)
 SPLIT_INTO = 3
 
 
@@ -122,7 +124,8 @@ class Specials:
                 game.sounds.play("warn", 0.8, at=(z.x, z.y))
             return
         z.fuse = fuse - dt
-        z.flash = 0.05 if int(z.fuse * 12) % 2 == 0 else 0.0
+        gone = FUSE_TIME - z.fuse
+        z.flash = 0.05 if int(gone * (7 + 14 * gone)) % 2 == 0 else 0.0      # 점점 빠르게 번쩍
         if z.fuse <= 0:
             z.kill(0, 1)
             game.kills += 1
@@ -154,28 +157,21 @@ class Specials:
                 phase[0], phase[1] = "run", CHARGE_TIME
                 z.charge_hit = False
                 self.charges += 1
+        elif phase[0] == "stun":
+            if phase[1] <= 0:
+                z.phase, z.pace, z.charge_rest = None, z.walk_pace, CHARGE_REST
         else:
             z.x += phase[2] * CHARGE_SPEED * dt
             z.y += phase[3] * CHARGE_SPEED * dt
-            if not z.charge_hit and hypot(z.x - hero.x, z.y - hero.y) < 26:
+            if not z.charge_hit and hypot(z.x - hero.x, z.y - hero.y) < 22:
                 z.charge_hit = True
                 self.hurt_hero(game, z, CHARGE_HURT, "돌진 좀비에게 치였다")
             if phase[1] <= 0:
-                z.phase, z.pace, z.charge_rest = None, z.walk_pace, CHARGE_REST
+                phase[0], phase[1] = "stun", CHARGE_STUN
+                game.juice.burst(z.x, z.y + 6, 12, ((150, 128, 100), (200, 176, 140)), 130, 1.2)
 
-    def hurt_hero(self, game, z, amount, cause):
-        hero = game.hero
-        if hero.dead or hero.invulnerable or game.dev.god or game.won_in is not None:
-            return
-        hero.hp = max(0.0, hero.hp - amount)
-        hero.hurt = 0.7
-        game.hurt_flash = 0.3
-        game.sounds.play("hurt", 1.0)
-        game.hero_hit_fx(z)
-        if hero.hp <= 0:
-            hero.dead = 0.001
-            game.deaths += 1
-            game.death_cause, game.death_time = cause, game.clock
+    def hurt_hero(self, game, z, halves, cause):
+        zombie_attacks.hurt_hero(game, halves, z, cause)
 
     def killed(self, game, z):
         kind = getattr(z, "kind", "")

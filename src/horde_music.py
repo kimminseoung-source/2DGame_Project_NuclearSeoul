@@ -4,6 +4,7 @@
 여기서는 같은 층 wav 를 쓰고 켜는 규칙만 다르다:
   처음: 바람 + 작은 북 -> 1분: 북이 커짐 -> 2분 반 또는 몰림: 저음 -> 7분 또는 크게 몰림: 높은 떨림
   보스: 전용 층(mus_boss) 추가 · 체력이 낮으면 심장 · 죽거나 이기면 서서히 꺼짐."""
+import zombie_attacks
 from math import hypot
 
 import music
@@ -39,7 +40,9 @@ class HordeMusic(music.Music):
             t["bass"] = 1.0
         if clock >= 420 or self.near >= CROWD_HIGH:
             t["high"] = 1.0
-        if game.hero.hp / HERO_HP < music.LOW_HP:
+        low = (game.hero.hp <= zombie_attacks.LOW if zombie_attacks.ON         # 하트 1칸 남으면 심장 소리
+               else game.hero.hp / HERO_HP < music.LOW_HP)
+        if low:
             t["heart"] = 1.0
             t["drum"] *= 0.6
         return t

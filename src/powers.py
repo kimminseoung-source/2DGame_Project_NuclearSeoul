@@ -2,6 +2,7 @@
 (2026-12-10 사용자 "지금 금방 질릴 수도 있을 것 같음" → 종류와 조합을 늘린다.)
 
 진화는 재료 카드 두 가지를 각각 2단계 모으면 다음 레벨업에 반드시 나온다."""
+import zombie_attacks
 import random
 from math import atan2, cos, hypot, pi, sin
 
@@ -65,7 +66,13 @@ class Powers:
             return
         alive = [z for z in game.zombies if z.alive]
         regen = self.level(game, "regen")
-        if regen:
+        if regen and zombie_attacks.ON:                    # 모아서 반 칸씩
+            full = hero.hp >= 99.9
+            game.regen_bank = 0.0 if full else game.regen_bank + REGEN * regen * dt
+            if game.regen_bank >= zombie_attacks.HALF:
+                game.regen_bank -= zombie_attacks.HALF
+                hero.hp = min(100.0, (zombie_attacks.halves_of(hero.hp) + 1) * zombie_attacks.HALF)
+        elif regen:
             hero.hp = min(100.0, hero.hp + REGEN * regen * dt)
 
         self.turn += BLADE_TURN * dt

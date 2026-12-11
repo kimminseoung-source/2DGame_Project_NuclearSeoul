@@ -1,5 +1,6 @@
 """벌판 모드의 레벨업 화면: 큰 카드 세 장, 희귀도 색, 아이콘, 지금 단계 → 다음 단계, 진화 안내.
 (2026-12-10 사용자 "업글하는 걸 UI를 더 좋게". growth.Growth 의 card_rects·draw_cards 를 갈아 끼운다.)"""
+import zombie_attacks
 import random
 from math import cos, pi, sin
 
@@ -21,7 +22,7 @@ PAPER, DIM, GOLD = (238, 232, 218), (170, 160, 146), (255, 208, 70)
 WEIGHT = {"common": 1.0, "rare": 0.8, "epic": 0.65, "evo": 1.0}    # 뽑힐 무게
 AUX = ("drone", "mine", "bolt", "turret")     # 보조 무기: 초반에 하나는 보이게
 REROLLS = 2                                   # 한 판에 다시 뽑기 횟수
-SKIP_HEAL = 25.0                              # 건너뛰면 차는 체력
+SKIP_HEAL = 16.7                              # 건너뛰면 차는 체력 (하트 1칸)
 BUTTONS = {"reroll": (146, 300, 306, 318), "skip": (334, 300, 494, 318)}
 
 
@@ -84,7 +85,7 @@ def button_at(sx, sy):
 
 def draw_buttons(grow, game):
     over = button_at(*game.aim) if game.aim[0] is not None else None
-    for key, label in (("reroll", f"R  다시 뽑기 ({rerolls(grow)})"), ("skip", f"X  건너뛰기 (체력 +{SKIP_HEAL:.0f})")):
+    for key, label in (("reroll", f"R  다시 뽑기 ({rerolls(grow)})"), ("skip", "X  건너뛰기 (" + ("하트 1칸" if zombie_attacks.ON else f"체력 +{SKIP_HEAL:.0f}") + ")")):
         l, t, r, b = BUTTONS[key]
         off = key == "reroll" and rerolls(grow) <= 0
         hot = over == key and not off
@@ -142,7 +143,7 @@ def draw(grow, game):
     age = grow.clock - grow.cards_at if grow.cards_at is not None else 9.0
     px.rect(0, 0, 639, 359, (8, 10, 18, min(185, round(900 * age))))
     if not grow.choice:
-        px.text(320, 140, "다 골랐다: 체력 +20 (클릭)", PAPER, anchor="m")
+        px.text(320, 140, "다 골랐다: 하트 1칸 회복 (클릭)", PAPER, anchor="m")
         return
     # 뒤에서 도는 빛줄기
     for i in range(14):

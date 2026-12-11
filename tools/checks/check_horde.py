@@ -147,6 +147,11 @@ if "--play" in sys.argv:                       # 봇이 무적 없이 한 판
     print(f"end {g.clock:.0f}s won={g.left} dead={bool(g.hero.dead)} kills={g.kills} level={g.growth.level + 1} "
           f"boss={'-' if boss is None else f'{max(0, boss.health / boss.full_health):.0%}'} "
           f"real {time.perf_counter() - start:.0f}s")
+    from collections import Counter
+    lost = Counter()
+    for _, halves, cause in g.hits_taken:
+        lost[cause] += halves
+    print("lost half hearts:", dict(lost.most_common()))
     sys.exit(0)
 
 # 1) 가만히 있어도 총이 알아서 쏘고, 처치 -> 결정 -> 레벨업

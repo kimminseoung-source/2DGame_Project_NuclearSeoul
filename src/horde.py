@@ -36,12 +36,13 @@ import rescue
 import skills
 import specials
 import waves
+import zombie_attacks
 import infected
 import pixel_ui as px
 import ui
 from infected import Zombie
 from pistol_hero import Bullet, RedJacketGame, K as PISTOL_K
-from settings import CHEST, DOT, HEIGHT, ROOT, WIDTH, ZOMBIE_REACH
+from settings import CHEST, DOT, HEIGHT, ROOT, WIDTH
 from slash_fx import Blood, Spark
 import spitter
 from character_look import SheetLook
@@ -82,10 +83,10 @@ KINDS = {
     "boss":   {"soft": 0.0145, "scale": 3.4, "bulk": 2.9, "pace": 0.85, "tint": (255, 168, 150), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
-KINDS.update({                         # bite = 닿았을 때 피해 배수 (작은 놈은 덜 아프다)
-    "crawler": {"soft": 3.6, "scale": 1.34, "bulk": 0.85, "pace": 0.8, "tint": (214, 226, 190), "gems": 1, "bite": 0.8},
-    "imp":     {"soft": 5.0, "scale": 1.1, "bulk": 0.8, "pace": 1.18, "tint": (240, 240, 232), "gems": 1, "bite": 0.8},
-    "dog":     {"soft": 5.2, "scale": 1.12, "bulk": 0.78, "pace": 1.78, "tint": (240, 238, 230), "gems": 1, "bite": 0.6},
+KINDS.update({
+    "crawler": {"soft": 3.6, "scale": 1.34, "bulk": 0.85, "pace": 0.8, "tint": (214, 226, 190), "gems": 1},
+    "imp":     {"soft": 5.0, "scale": 1.1, "bulk": 0.8, "pace": 1.18, "tint": (240, 240, 232), "gems": 1},
+    "dog":     {"soft": 5.2, "scale": 1.12, "bulk": 0.78, "pace": 1.78, "tint": (240, 238, 230), "gems": 1},
 })
 WALKER_PACE = 0.93          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
 CORPSE_TINT = (66, 54, 58)
@@ -122,14 +123,12 @@ BOSS_FOCUS = 25.0          # s: 보스가 나온 뒤 이동안은 총이 보스�
 BOSS_FOCUS_CLEAR = 70      # world px: 이보다 가까운 놈이 있으면 그놈부터
 BOSS_THROUGH = 0.35        # 보스전 초반: 잡몹에 둘러싸여도 총알 하나는 보스까지 뚫고 가는 몫
 
-HEAL_CHANCE = 0.01        # 처치 때 회복약이 떨어질 확률
-BRUTE_HEAL = 0.3           # 덩치를 쓰러뜨리면
-HEAL_AMOUNT = 20.0
+HEAL_CHANCE = 0.028       # 처치 때 회복약이 떨어질 확률
+BRUTE_HEAL = 0.5           # 덩치를 쓰러뜨리면
+HEAL_AMOUNT = 2 * zombie_attacks.HALF      # 회복약 = 하트 1칸
 TOUGHER = 95.0             # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 7배, 보스는 그대로)
 QUICKER = 0.45             # 10분째 좀비는 이만큼 더 빠르다
-CONTACT = 6.7               # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
-CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
-CONTACT_R = 15             # world px (그리는 크기를 곱한다)
+HEARTS = True              # 하트 6칸 체력 (False: 예전 숫자 체력). 좀비의 공격은 zombie_attacks.py
 # 레벨업에 드는 결정: XP[0] + XP[1] * n + XP[2] * n²
 # 2026-12-11: 거리 전투 뒤로 결정이 멀리 떨어져 2분에 레벨 3~6에 머물렀다 -> 결정이 저절로 날아온다(GEM_FLY)
 XP = (4, 6.5, 1.7)
@@ -144,7 +143,7 @@ GRENADE_R = 70
 BARREL_R = 85              # world px: 폭발통이 터지는 범위
 PUMP_R = 130                # world px: 주유기가 터지는 범위
 CACHE_GEMS, CACHE_HEAL = 8, 15   # 장소의 보상 상자
-BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
+BARREL_HURT = 2            # 가까이 있다가 터지면 깎이는 반 칸 수 (이것으로 죽지는 않는다)
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
 LASER_MAX = 125            # world px (화면에서 약 150px)
 NUMBER_MERGE, NUMBER_MERGE_AGE = 40, 0.25      # 같은 놈, 또는 이만큼 가까운 갓 뜬 숫자는 더해서 하나로
@@ -159,7 +158,7 @@ CAMP_BONUS = 2             # 보급 캠프의 상자는 결정 두 배, 회복�
 CAR_HITS = 9               # 버려진 차에 총알이 이만큼 맞으면 불붙는다
 CAR_BURN = 1.5             # s: 불타다가 터진다
 CAR_R = 125                # world px: 차가 터지는 범위
-CAR_HURT = 8.0
+CAR_HURT = 2               # 반 칸 수
 CAR_CROWD = 5              # 둘레에 이만큼 몰려 있으면 총이 차를 겨눈다
 GEM_MERGE = 26             # world px: 이보다 가까운 결정은 하나로 합친다
 WARN_TIME = 1.3            # s: 무리가 오는 쪽 가장자리가 붉게 번쩍이는 시간
@@ -230,6 +229,12 @@ def activate():
     growth.Growth.part_at = horde_cards.part_at
     # 결정은 하늘색: 초록은 좀비·웅덩이(피폭)의 색이라 주울 것이 묻힌다
     growth.GREEN_DARK, growth.GREEN, growth.GREEN_LIGHT = (28, 104, 150), (74, 200, 240), (200, 246, 255)
+    zombie_attacks.ON = HEARTS
+    if HEARTS:                                    # 회복 문구를 하트 단위로
+        STAT_CARDS["medkit"] = {**STAT_CARDS["medkit"], "text": ("하트 2칸 회복",)}
+        STAT_CARDS["regen"] = {**STAT_CARDS["regen"], "text": ("하트가 조금씩 찬다",)}
+        missions.REWARD_TEXT["heal"] = "하트 2칸 회복"
+        growth.Growth.vest_cut = lambda grow: 0.0      # 반 칸 단위가 깨지지 않게
     growth.GUN_CARDS.update(STAT_CARDS)
     growth.CARDS.update(STAT_CARDS)
 
@@ -294,7 +299,12 @@ class HordeZombie(Zombie):
 
     @property
     def reach(self):
-        return ZOMBIE_REACH * max(1.0, self.bulk * 0.8)
+        return -1.0                    # 골목 게임의 휘두르기는 안 쓴다: 공격은 zombie_attacks
+
+    def update(self, dt, hero, game):
+        if zombie_attacks.step(self, dt, hero, game):
+            return None
+        return super().update(dt, hero, game)
 
     @property
     def heavy(self):
@@ -313,10 +323,26 @@ class HordeZombie(Zombie):
         return super().hurt(from_x, from_y, damage, part, *args, **kwargs)
 
     def reel(self, from_x, from_y, push, state, time):
+        if state == "flinch" and getattr(self, "atk", None) is not None:
+            return                                  # 팔을 든 놈은 총알 한 발에 안 멈춘다 (충격파는 끊는다)
         if not self.heavy:                          # 큰 놈은 안 밀리고 안 멈칫한다
             super().reel(from_x, from_y, push, state, time)
 
     def draw(self, cx, cy):
+        atk = getattr(self, "atk", None)
+        if atk is None or not self.alive or atk["phase"] != "wind" or not isinstance(self.look, TintLook):
+            return self.draw_sized(cx, cy)
+        look = self.look                            # 예고 중: 몸이 붉어지며 점점 빠르게 번쩍
+        if "angry" not in look.__dict__:
+            look.angry = (TintLook(look.base, (255, 112, 92)), TintLook(look.base, (255, 56, 40)))
+        done = 1 - max(0.0, atk["t"]) / atk["spec"]["wind"]
+        self.look = look.angry[int(done * done * 7) % 2]
+        try:
+            self.draw_sized(cx, cy)
+        finally:
+            self.look = look
+
+    def draw_sized(self, cx, cy):
         s = self.scale
         if s == 1.0:
             return super().draw(cx, cy)
@@ -389,7 +415,7 @@ class Waves:
         for i in range(9):
             a = i / 9 * 2 * pi + 0.4
             far = 1.0 if i % 2 else 0.72
-            out.append(HordeZombie(game.kind_looks.get("walker", game.zombie_look), hx + cos(a) * 340 * far,
+            out.append(HordeZombie(random.choice(game.walker_looks), hx + cos(a) * 340 * far,
                                    hy + sin(a) * 230 * far, "walker"))
         return out
 
@@ -437,6 +463,8 @@ class Waves:
         look = game.kind_looks.get(kind, game.zombie_look)
         if kind == "imp":
             look = random.choice(game.imp_looks)
+        elif kind == "walker":
+            look = random.choice(game.walker_looks)
         z = HordeZombie(look, x, y, kind)
         tough = 1 + HEAT_TOUGH * max(0.0, self.heat)
         if kind == "walker":
@@ -555,9 +583,12 @@ class HordeGame(RedJacketGame):
         self.scale_muzzle(self.gun_looks["pistol"], "muzzle")
         self.scale_muzzle(self.gun_looks["rifle"], "_at")
         self.zombie_edge = SheetLook(folder / "zombie_edge")      # 어두운 1px 외곽선 (tools/map/horde_art.py)
-        self.zombie_edge.plain = self.zombie_look
+        self.zombie_edge.plain = self.zombie_edge                  # 시체도 같은 그림
+        self.walker_sheets = [self.zombie_edge] + [SheetLook(folder / f"zombie_edge_{v}") for v in "bc"]   # 옷 색 변형
+        for look in self.walker_sheets[1:]:
+            look.plain = look
         self.boss_sheet = SheetLook(folder / "boss_sheet")        # 보스 전용: 두 배 해상도 + 붉은 테
-        self.boss_sheet.plain = self.zombie_look
+        self.boss_sheet.plain = self.boss_sheet
         self.spitter_look = spitter.SpitterLook(folder / "spitter_edge")
         names = ("runner", "brute", "bomber", "splitter", "armored", "charger", "crawler", "dog")
         self.mon_looks = {name: SheetLook(folder / f"mon_{name}") for name in names}   # 종류별 실루엣
@@ -614,11 +645,20 @@ class HordeGame(RedJacketGame):
                     for gx, gy, age in self.trail:        # 구르기 잔상
                         draw(pose, time, gx - self.draw_cam[0], gy - self.draw_cam[1], facing,
                              **{"alpha": max(0.0, 0.3 * (1 - age / TRAIL_LIFE))})
+            if self.blinking():                   # 맞은 뒤 무적: 깜빡인다
+                kwargs = {**kwargs, "alpha": kwargs.get("alpha", 1.0) * 0.25}
             return draw(pose, time, x, feet_y, facing, *args, **kwargs)
         look.draw = outlined
 
+    def blinking(self):
+        return getattr(self, "blink", 0.0) > 0 and int(self.blink * 12) % 2 == 1
+
+    def spit_hit(self, shot):
+        zombie_attacks.hurt_hero(self, 1, shot, "침에 맞았다")
+
     def hero_hit_fx(self, *args, **kwargs):
         super().hero_hit_fx(*args, **kwargs)
+        self.hit_red = getattr(self, "hit_red", 0.0) * 0.45          # 화면 붉어짐은 옅게: 하트와 깜빡임이 알려 준다
         self.shake_amp = min(self.shake_amp, SHAKE_MAX if self.shake_on else 0.0)
         if not self.shake_on:
             self.shake = 0.0
@@ -647,8 +687,8 @@ class HordeGame(RedJacketGame):
         if hero.hp < self.last_hp - 0.5:                  # 맞았다: 주인공이 번쩍, 붉은 조각
             self.hurt_flash = HURT_FLASH
             self.juice.burst(hero.x, hero.y + 24, 10, ((255, 90, 70), (150, 24, 20), (255, 200, 180)), 140, 1.2)
-            self.juice.white, self.juice.white_colour = 0.22, (255, 30, 20)
-            self.juice.shake(self, 4, 0.18)
+            self.juice.white, self.juice.white_colour = 0.09, (255, 30, 20)
+            self.juice.shake(self, SHAKE_MAX, 0.12)
         self.last_hp = hero.hp
         self.hurt_flash = max(0.0, self.hurt_flash - dt)
         self.glow = max(0.0, self.glow - dt)
@@ -680,6 +720,7 @@ class HordeGame(RedJacketGame):
                                        v["tint"])
                            for k, v in KINDS.items() if v["tint"]}
         self.imp_looks = [TintLook(sheet, KINDS["imp"]["tint"]) for sheet in self.imp_sheets]
+        self.walker_looks = [TintLook(sheet, KINDS["walker"]["tint"]) for sheet in self.walker_sheets]
         spitter.EXTRA_BLOCKS = self.field_walls          # 침은 건물·차에 막힌다
         self.senses = False                  # 숨기·소리 없이 모두 달려든다
         self.vision = OpenView()
@@ -692,6 +733,7 @@ class HordeGame(RedJacketGame):
         self.trickle = True
         self.zombies = self.spawner.place(self)
         self.heals = []                      # [x, y, age]
+        zombie_attacks.reset(self)
         self.trail = []                      # 구르기 잔상 [x, y, age]
         self.walking = False
         self.face_shown, self.face_at = 1, -9.0
@@ -968,7 +1010,6 @@ class HordeGame(RedJacketGame):
             self.pistol_look.linger = max(self.pistol_look.linger, 0.3)    # 겨눌 상대가 있으면 총을 계속 든다
         hero.move_k = HERO_PACE * (AIM_MOVE if self.holding else 1.0)
         before = [(b, b.x, b.y) for b in [hero] + [z for z in self.zombies if z.alive]]
-        hp_before = hero.hp
         super().update(dt, keys)
         if self.hero is not hero:
             return
@@ -1023,9 +1064,7 @@ class HordeGame(RedJacketGame):
             del self.stains[:len(self.stains) - STAINS_MAX]
         self.apart()
         self.terrain(before)
-        self.contact()
-        if hero.hp < hp_before and not hero.dead:
-            hero.hp += (hp_before - hero.hp) * self.arsenal.armor_share(self)
+        zombie_attacks.update(self, dt)
         self.update_pickups(dt)
         self.events.update(self, dt)
         self.missions.update(self, dt)
@@ -1108,11 +1147,8 @@ class HordeGame(RedJacketGame):
             self.scorches.append((t.x, t.y))
             del self.scorches[:-12]
         hero = self.hero
-        if hypot(hero.x - t.x, hero.y - t.y) < radius * (0.5 if pump else 0.7) and not (
-                hero.invulnerable or self.dev.god):
-            hero.hp = max(1.0, hero.hp - BARREL_HURT)
-            hero.hurt = CONTACT_SAFE
-            self.hurt_flash = 0.25
+        if hypot(hero.x - t.x, hero.y - t.y) < radius * (0.5 if pump else 0.7):
+            zombie_attacks.hurt_hero(self, BARREL_HURT, t, "폭발에 휘말렸다", lethal=False)
         for other in list(self.field.near(t.x, t.y, radius, radius)):
             if other.breakable:
                 self.break_thing(other)                  # 이어서 터진다
@@ -1174,10 +1210,8 @@ class HordeGame(RedJacketGame):
             self.scorches.append((t.x, t.y))
             del self.scorches[:-12]
             hero = self.hero
-            if hypot(hero.x - t.x, hero.y - t.y) < CAR_R * 0.65 and not (hero.invulnerable or self.dev.god):
-                hero.hp = max(1.0, hero.hp - CAR_HURT)
-                hero.hurt = CONTACT_SAFE
-                self.hurt_flash = 0.25
+            if hypot(hero.x - t.x, hero.y - t.y) < CAR_R * 0.65:
+                zombie_attacks.hurt_hero(self, CAR_HURT, t, "차 폭발에 휘말렸다", lethal=False)
             for other in list(self.field.near(t.x, t.y, CAR_R, CAR_R)):
                 if other.breakable:
                     self.break_thing(other)
@@ -1233,27 +1267,6 @@ class HordeGame(RedJacketGame):
                 self.break_thing(t)
                 return
 
-    def contact(self):
-        """몸이 닿으면 물린다 (구르기 중에는 안 닿는다). 휘두르는 공격은 그대로 따로 있다."""
-        hero = self.hero
-        if hero.dead or hero.invulnerable or self.dev.god or self.won_in is not None:
-            return
-        for z in self.zombies:
-            s = getattr(z, "bulk", 1.0)
-            if not z.alive or z.state in ("flinch", "stagger") or hypot(z.x - hero.x, z.y - hero.y) > CONTACT_R * s:
-                continue
-            bite = KINDS.get(getattr(z, "kind", ""), {}).get("bite", 1.0)
-            hero.hp = max(0.0, hero.hp - CONTACT * max(1.0, s) * bite)
-            hero.hurt = CONTACT_SAFE
-            self.hurt_flash = 0.25
-            self.sounds.play("hurt", 0.8)
-            self.hero_hit_fx(z)
-            if hero.hp <= 0:
-                hero.dead = 0.001
-                self.deaths += 1
-                self.death_cause, self.death_time = "좀비 떼에 휩쓸렸다", self.clock
-            return
-
     def apart(self):
         """좀비가 한 점에 겹치지 않게 살짝 밀어낸다."""
         cells = {}
@@ -1279,12 +1292,22 @@ class HordeGame(RedJacketGame):
 
     def heal(self, amount):
         """회복 보상: 체력이 가득이면 남는 만큼 경험치가 된다. 알림에 쓸 글자를 돌려준다."""
-        used = max(0.0, min(amount, 100.0 - self.hero.hp))
-        self.hero.hp += used
+        if HEARTS:                                      # 반 칸 단위
+            half = zombie_attacks.HALF
+            want = max(1, zombie_attacks.halves_of(amount))
+            have = zombie_attacks.halves_of(self.hero.hp)
+            got = max(0, min(want, zombie_attacks.HEARTS_MAX * 2 - have))
+            self.hero.hp = (have + got) * half
+            amount, used = want * half, got * half
+            label = f"{zombie_attacks.text(got)} 회복"
+        else:
+            used = max(0.0, min(amount, 100.0 - self.hero.hp))
+            self.hero.hp += used
+            label = f"체력 +{used:.0f}"
         spare = 1 - used / amount
         if spare > 0.05 and self.growth is not None:
-            self.growth.xp += self.growth.need() * 0.3 * spare * amount / 30
-        return f"체력 +{used:.0f}" if used >= amount * 0.5 else "경험치 보너스!"
+            self.growth.xp += self.growth.need() * (0.12 if HEARTS else 0.3) * spare * amount / 30      # 회복약이 흔해진 만큼 덜
+        return label if used >= amount * 0.5 else "경험치 보너스!"
 
     def update_pickups(self, dt):
         hero = self.hero
@@ -1292,12 +1315,12 @@ class HordeGame(RedJacketGame):
             h[2] += dt
             dx, dy = hero.x - h[0], hero.y - h[1]
             d = hypot(dx, dy)
-            if d < 60:
+            if d < 85:
                 h[0] += dx / (d or 1) * 220 * dt
                 h[1] += dy / (d or 1) * 220 * dt
             if d < 14 and not hero.dead:
                 got = self.heal(HEAL_AMOUNT)
-                if got.startswith("체력"):               # 가득 찼을 때의 "경험치 보너스!"는 알리지 않는다
+                if not got.startswith("경험치"):               # 가득 찼을 때의 "경험치 보너스!"는 알리지 않는다
                     self.message = got
                 self.sounds.play("pickup", 0.8)
                 h[2] = 999
@@ -1377,6 +1400,8 @@ class HordeGame(RedJacketGame):
                 if struck.alive:                         # 하얗게 번쩍이며 뒤로 밀린다
                     struck.flash = 0.09
                     k = KNOCK * (0.2 if getattr(struck, "heavy", False) else 1.0)
+                    if getattr(struck, "atk", None) is not None:
+                        k *= 0.2                             # 때리려는 놈은 버틴다
                     struck.x += cos(angle) * k
                     struck.y += sin(angle) * k
                 self.powers.shot(self, struck, ox, oy)
@@ -1491,6 +1516,7 @@ class HordeGame(RedJacketGame):
         if fighting:
             self.arsenal.draw_ground(self, cx, cy)
             self.specials.draw_ground(self, cx, cy)
+            zombie_attacks.draw_ground(self, cx, cy)
         self.events.draw_ground(self, cx, cy)
         if fighting:
             self.missions.draw_ground(self, cx, cy)
@@ -1526,7 +1552,7 @@ class HordeGame(RedJacketGame):
                 img.composite_draw(0, flip, x, y, size, size)
         if self.hero_again is not None and not self.hero.dead:     # 그 위에 주인공: 늘 맨 앞에 보인다
             draw, args, kwargs = self.hero_again
-            draw(*args, **{**kwargs, "alpha": HERO_OVER})
+            draw(*args, **{**kwargs, "alpha": 0.3 if self.blinking() else HERO_OVER})
             self.glow_hero()
         if not self.hero.dead:                          # 발판 테두리는 좀비에 가려도 비친다
             img = self.hero_ring
@@ -1534,6 +1560,7 @@ class HordeGame(RedJacketGame):
             img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w / DOT * HERO_SCALE, img.h / DOT * HERO_SCALE)
             img.opacify(1.0)
         if fighting:
+            zombie_attacks.draw(self, cx, cy)            # "!"와 할퀸 자국은 주인공 위에도 보이게
             self.draw_laser(cx, cy)
             self.juice.draw_muzzle(cx, cy)
         if self.won_in is not None:
@@ -1685,7 +1712,11 @@ class HordeGame(RedJacketGame):
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
                 share = max(0.0, hero.hp / 100)
                 px.rect(sx - 15, sy, sx + 15, sy + 3, (20, 14, 10))
-                if share > 0:
+                if HEARTS:                                # 반 칸 12개를 두 개씩
+                    for i in range(zombie_attacks.halves_of(hero.hp)):
+                        x = sx - 14 + i // 2 * 5 + i % 2 * 2
+                        px.rect(x, sy + 1, x + 1, sy + 2, (240, 72, 60))
+                elif share > 0:
                     px.rect(sx - 14, sy + 1, sx - 14 + round(28 * share), sy + 2,
                             (120, 206, 76) if share > 0.5 else (240, 176, 50) if share > 0.25 else (232, 60, 44))
         super().draw_screen()
