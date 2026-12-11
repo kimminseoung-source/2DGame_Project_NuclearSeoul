@@ -22,6 +22,8 @@ import growth
 import haze
 import horde_cards
 import juice
+import play as play_rules
+import user_data
 import horde_music
 import powers
 import skills
@@ -362,7 +364,11 @@ class Waves:
 
 class HordeGame(RedJacketGame):
     horde = True
-    shake_on = True                  # V 키로 화면 흔들림 끄기
+
+    @property
+    def shake_on(self):
+        """설정창의 "화면 흔들림"과 V 키가 같은 값을 쓴다."""
+        return play_rules.SHAKE_ON
 
     def __init__(self):
         self.ground_tile = None
@@ -542,7 +548,8 @@ class HordeGame(RedJacketGame):
 
     def key_down(self, key, keys):
         if key == sdl2.SDLK_v:
-            self.shake_on = self.juice.shake_on = not self.juice.shake_on
+            play_rules.SHAKE_ON = self.juice.shake_on = not play_rules.SHAKE_ON
+            user_data.save()
             self.big_news("화면 흔들림 " + ("켬" if self.shake_on else "끔"), "")
             return
         if not (self.growth is not None and self.growth.paused):
@@ -616,6 +623,7 @@ class HordeGame(RedJacketGame):
             return
         self.juice.update(dt)
         self.juice.update_later(self, dt)
+        self.juice.shake_on = self.shake_on
         if not self.juice.shake_on:
             self.shake = 0.0
         if self.growth is not None and self.growth.level > self.last_level:
@@ -1082,7 +1090,7 @@ class HordeGame(RedJacketGame):
             return self.recorded
         won = self.left and not self.hero.dead
         secs = int(self.clock if won else self.death_time)
-        path = Path(os.environ.get("BUSAN_RECORD") or ROOT / "record.json")
+        path = Path(os.environ.get("BUSAN_RECORD") or user_data.path("record.json"))
         try:
             best = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -1130,7 +1138,7 @@ class HordeGame(RedJacketGame):
             title, sub, age = self.news
             drop = round(max(0.0, 1 - age / 0.2) * 10)
             half = max(px.width(title, True) * 2, px.width(sub)) // 2 + 14
-            top = 44 - drop
+            top = 80 - drop                       # 왼쪽 위 체력 상자 아래
             bottom = top + (44 if sub else 30)
             px.rect(320 - half, top, 320 + half, bottom, (30, 22, 16, 200))
             px.frame(320 - half, top, 320 + half, bottom, (242, 181, 68))

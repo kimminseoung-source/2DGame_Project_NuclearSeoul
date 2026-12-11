@@ -1,5 +1,6 @@
 """Shared colours, fonts and drawing helpers so every panel looks the same."""
 
+import sys
 from math import cos, pi, radians, sin
 from pathlib import Path
 
@@ -9,6 +10,8 @@ from pico2d import pico2d as canvas
 
 
 FONT_PATH = Path(pico2d.__file__).parent / "data" / "ConsolaMalgun.ttf"
+if getattr(sys, "frozen", False):      # 배포판: 다시 나눠 줘도 되는 글꼴(OFL)만 담는다
+    FONT_PATH = Path(__file__).resolve().parents[1] / "assets" / "fonts" / "galmuri" / "Galmuri11.ttf"
 
 # Palette ------------------------------------------------------------------
 PANEL = (14, 20, 27)

@@ -23,6 +23,7 @@ import dev_tools
 import perf_hud
 import screens
 import ui
+import user_data
 from play import Game
 import growth
 growth.ON = True       # the real game: endless rounds + crystals + level-up cards (2026-11-27)
@@ -60,8 +61,12 @@ def main(window_x=None):
         sdl2.SDL_SetWindowPosition(canvas.window, window_x, 120)
     sdl2.SDL_SetWindowTitle(canvas.window, "부산까지".encode("utf-8"))
     ui.enable_blending()
+    user_data.load()                     # 지난번 소리 크기·화면 흔들림·전체 화면
+    if user_data.fullscreen:
+        screens.set_fullscreen(True)
     game = Game()
     app = screens.App(game)              # 시작·일시정지·결과 화면 (2026-12-01, BUSAN_SKIP_TITLE=1 건너뜀)
+    focused = False
     last = pico2d.get_time()
     running = True
     while running:
@@ -69,6 +74,10 @@ def main(window_x=None):
         dt = min(0.05, now - last)
         last = now
         keys = sdl2.SDL_GetKeyboardState(None)
+        has_focus = bool(sdl2.SDL_GetWindowFlags(canvas.window) & sdl2.SDL_WINDOW_INPUT_FOCUS)
+        if focused and not has_focus:
+            app.focus_lost()
+        focused = has_focus
         for event in pico2d.get_events():
             if event.type == sdl2.SDL_QUIT:
                 running = False

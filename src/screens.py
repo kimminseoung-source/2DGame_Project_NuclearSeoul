@@ -19,6 +19,7 @@ from math import hypot, sin
 
 import pico2d
 import sdl2
+from pico2d import pico2d as canvas
 
 import hud
 import perf_hud
@@ -27,7 +28,8 @@ import play
 import sound
 import supplies as supply_rules
 import ui
-from settings import DOT, HEIGHT
+import user_data
+from settings import DOT, HEIGHT, WIDTH
 
 DEATH_SLOW = 0.3          # 2026-12-02 죽을 때 슬로모션: game speed
 DEATH_SLOW_TIME = 0.5     # s (real) of slow motion after the death
@@ -71,11 +73,25 @@ HORDE_HELP_GOAL = ("1. 총은 알아서 쏘지만, 마우스를 눌러 직접 �
                    "상자는 부수면 보급 · 붉은 통은 쏘면 폭발 · 초록 웅덩이는 느려진다")
 HORDE_HELP_KEYS = (("WASD", "이동"), ("마우스 왼쪽 누르기", "조준 사격 (머리를 겨누면 치명타)"), ("마우스 오른쪽", "폭탄 던지기"), ("Q", "밀쳐내기"),
                    ("Space", "구르기 (잠깐 무적)"), ("R", "장전 (흰 칸에서 한 번 더: 즉시+강화)"), ("E", "탄 종류 바꾸기"),
-                   ("마우스 휠", "화면 확대·축소"), ("V", "화면 흔들림 켜기·끄기"), ("Esc", "멈춤"))
-HORDE_CREDITS = ("AI 환경음 AudioLDM2 (CC BY-NC-SA 4.0)",
-                 "대학 과제용 비상업 게임 · 전체 출처: docs/references/ASSETS.md")
-CREDITS = ("지도 © OpenStreetMap contributors (ODbL) · AI 환경음 AudioLDM2 (CC BY-NC-SA 4.0)",
-           "대학 과제용 비상업 게임 · 전체 출처: docs/references/ASSETS.md")
+                   ("마우스 휠", "화면 확대·축소"), ("V", "화면 흔들림 켜기·끄기"), ("F11", "전체 화면"), ("Esc", "멈춤"))
+HORDE_CREDITS = ("효과음·음악: 직접 합성 · 글꼴 Galmuri (SIL OFL)",
+                 "대학 과제 게임 · 전체 출처: docs/references/ASSETS.md")
+CREDITS = ("지도 © OpenStreetMap contributors (ODbL) · 글꼴 Galmuri (SIL OFL)",
+           "대학 과제 게임 · 전체 출처: docs/references/ASSETS.md")
+# 첫 판 팁 (벌판 모드): (시작 뒤 몇 초에, 글자). 하나씩 TIP_TIME초 보인다.
+HORDE_TIPS = ((6.0, "마우스를 누른 채 겨누면 훨씬 세다 (머리 = 치명타)"),
+              (13.0, "파란 결정을 주우면 레벨업"),
+              (20.0, "둘러싸이면: Space 구르기 · Q 밀치기"),
+              (27.0, "몰려 있으면 우클릭 폭탄 · 붉은 통을 쏘면 폭발"),
+              (34.0, "장전 막대가 흰 칸일 때 R = 즉시 장전 + 강화"))
+TIP_TIME = 5.0
+
+
+def set_fullscreen(on):
+    """창 ↔ 전체 화면. 그림은 1280x720 비율을 지켜 늘리고, 마우스 좌표도 따라온다."""
+    user_data.fullscreen = on
+    sdl2.SDL_RenderSetLogicalSize(canvas.renderer, WIDTH, HEIGHT)
+    sdl2.SDL_SetWindowFullscreen(canvas.window, sdl2.SDL_WINDOW_FULLSCREEN_DESKTOP if on else 0)
 
 
 def boards(labels, top, x=320):
@@ -169,6 +185,7 @@ class App:
         self.guide_on = not horde_mode(game)   # only the first run (뱀서 모드는 시작 알림이 대신한다)
         self.guide_t = 0.0
         self.guide_used = set()
+        self.tips_on = horde_mode(game)        # 첫 판에만
         self.runs = 1 if skip_title else 0
         self.quit = False
         self.fade = None                       # [t, action to run at the dark middle]
@@ -186,12 +203,15 @@ class App:
 
     def settings_rows(self):
         """(key, label, (l, t, r, b)) of the settings board's rows."""
-        rows = [("all", "전체 소리"), ("sfx", "효과음"), ("music", "배경음"), ("shake", "화면 흔들림"), ("back", "뒤로")]
-        return [(k, label, (200, 120 + i * 26, 440, 120 + i * 26 + 20)) for i, (k, label) in enumerate(rows)]
+        rows = [("all", "전체 소리"), ("sfx", "효과음"), ("music", "배경음"), ("shake", "화면 흔들림"),
+                ("full", "전체 화면"), ("back", "뒤로")]
+        return [(k, label, (200, 116 + i * 23, 440, 116 + i * 23 + 20)) for i, (k, label) in enumerate(rows)]
 
     def value_text(self, key):
         if key == "shake":
             return "켜기" if play.SHAKE_ON else "끄기"
+        if key == "full":
+            return "켜기" if user_data.fullscreen else "끄기"
         if key == "back":
             return ""
         return f"{round(sound.VOL[key] * 100)}%"
@@ -199,10 +219,13 @@ class App:
     def change(self, key, step):
         if key == "shake":
             play.SHAKE_ON = not play.SHAKE_ON
+        elif key == "full":
+            set_fullscreen(not user_data.fullscreen)
         elif key in sound.VOL:
             sound.VOL[key] = round(max(0.0, min(1.0, sound.VOL[key] + step * VOL_STEP)), 2)
         elif key == "back":
             self.settings = False
+        user_data.save()
         self.log.append((self.clock, f"setting {key}"))
 
     def hover(self):
@@ -270,12 +293,17 @@ class App:
         self.tag = None
         if self.runs:                              # the key guide is the first run's only
             self.guide_on = False
+            self.tips_on = False
         self.runs += 1
 
     # ---- input ----
     def key(self, key, keys=None):
         """One key press. Returns True when the screens took it (the game must not see it)."""
         g = self.game
+        if key == sdl2.SDLK_F11:
+            set_fullscreen(not user_data.fullscreen)
+            user_data.save()
+            return True
         if self.help:
             if key in (sdl2.SDLK_ESCAPE, sdl2.SDLK_RETURN, sdl2.SDLK_SPACE):
                 self.help = False
@@ -309,6 +337,15 @@ class App:
         if self.guide_on and key in GUIDE_KEYS:
             self.guide_used.add(GUIDE_KEYS[key])
         return False
+
+    def focus_lost(self):
+        """다른 창으로 가면 저절로 멈춘다 (그동안 죽지 않게)."""
+        g = self.game
+        if self.world_runs() and self.result_at is None and not g.hero.dead:
+            self.paused = True
+            if getattr(g, "holding", False):
+                g.set_aiming(False)
+            self.log.append((self.clock, "pause (focus)"))
 
     def mouse_down(self, sx, sy, right=False):
         """A press on the screens' boards. True when taken."""
@@ -470,6 +507,23 @@ class App:
             px.text(8, y, label, (214, 208, 190))
             y += 12
 
+    def tip(self):
+        """지금 보일 첫 판 팁, 없으면 None."""
+        g = self.game
+        if not self.tips_on or not self.world_runs() or g.hero.dead or g.left:
+            return None
+        if g.growth is not None and g.growth.paused:        # 카드 고르는 중
+            return None
+        return next((text for at, text in HORDE_TIPS if at <= g.clock < at + TIP_TIME), None)
+
+    def draw_tip(self):
+        text = self.tip()
+        if text is None:
+            return
+        w = px.width(text, True) // 2 + 8
+        px.rect(320 - w, 286, 320 + w, 302, (12, 14, 18, 200))
+        px.text(320, 288, text, PAPER, bold=True, anchor="m")
+
     # ---- drawing ----
     def draw(self):
         g = self.game
@@ -489,6 +543,7 @@ class App:
         g.draw()
         self.draw_tag()
         self.draw_guide()
+        self.draw_tip()
         if self.result_at is not None:
             self.draw_result()
         if self.paused:
@@ -530,8 +585,8 @@ class App:
         draw_boards(self.pause_boards(), self.hover(), self.pressed, self.clock)
 
     def draw_settings(self):
-        ui.frame9(184, 92, 456, 274, "cloth")
-        px.text(320, 100, "설정", PAPER, bold=True, anchor="m")
+        ui.frame9(184, 90, 456, 280, "cloth")
+        px.text(320, 98, "설정", PAPER, bold=True, anchor="m")
         hover = self.hover()
         for key, label, (l, t, r, b) in self.settings_rows():
             hot = key == hover
@@ -545,7 +600,7 @@ class App:
                 px.text(r - 8, t + 4, value, PAPER, anchor="r")
             elif value:
                 px.text(r - 8, t + 4, value, PAPER, anchor="r")
-        px.text(320, 254, "클릭 올리기 · 우클릭 내리기", DIM, anchor="m")
+        px.text(320, 262, "클릭 올리기 · 우클릭 내리기", DIM, anchor="m")
 
     def draw_help(self):
         px.rect(0, 0, 639, 359, (10, 12, 16, 255))
