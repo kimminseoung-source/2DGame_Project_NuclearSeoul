@@ -521,7 +521,7 @@ class HordeGame(RedJacketGame):
         for z in self.zombies:                       # 첫 무리도 같은 색
             if getattr(z, "kind", None) in self.kind_looks:
                 z.look = self.kind_looks[z.kind]
-        self.big_news("부산행 헬기가 올 때까지 버텨라", "WASD 이동 · 마우스로 조준하면 더 세다 · 우클릭 폭탄 · Q 밀치기")
+        self.big_news("부산행 헬기가 올 때까지 버텨라", "WASD 이동 · 마우스를 눌러 겨누면 더 세다 · Space 구르기")
 
     def big_news(self, title, sub, ):
         self.news = [title, sub, 0.0]
@@ -531,9 +531,7 @@ class HordeGame(RedJacketGame):
         return None
 
     def right_click(self, sx, sy):
-        if self.growth is not None and self.growth.paused:
-            return
-        self.skills.throw(self, *self.mouse_world(sx, sy))
+        return                               # 우클릭에는 아무것도 없다 (2026-12-11 폭탄 뺌)
 
     def click(self, sx, sy):
         """누르는 것은 겨눌 곳만 바꾼다: 실제 발사는 박자(gun_beat)가 정한다."""
@@ -593,12 +591,9 @@ class HordeGame(RedJacketGame):
             self.big_news("화면 흔들림 " + ("켬" if self.shake_on else "끔"), "")
             return
         if not (self.growth is not None and self.growth.paused):
-            if key == sdl2.SDLK_q:
-                self.skills.push(self)
-                return
             if key == sdl2.SDLK_r and self.skills.press_reload(self):
                 return
-            if key in (sdl2.SDLK_TAB, sdl2.SDLK_f, sdl2.SDLK_1):
+            if key in (sdl2.SDLK_TAB, sdl2.SDLK_f, sdl2.SDLK_1, sdl2.SDLK_q):
                 return                       # 배낭·무기 바꾸기·줍기·붕대는 이 모드에 없다
         super().key_down(key, keys)
 
@@ -1104,7 +1099,6 @@ class HordeGame(RedJacketGame):
             hero = self.hero
             if not hero.dead:
                 self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70))
-                self.skills.draw_hud(self)
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
                 share = max(0.0, hero.hp / 100)

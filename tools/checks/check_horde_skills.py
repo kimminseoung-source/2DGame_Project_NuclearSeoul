@@ -1,4 +1,4 @@
-"""벌판 모드의 손 기술 점검: 직접 조준(머리 치명), 폭탄, 밀쳐내기, 타이밍 장전, 관련 카드.
+"""벌판 모드의 손 기술 점검: 직접 조준(머리 치명), 폭탄·밀치기 없음, 타이밍 장전, 관련 카드.
 
     .venv\Scripts\python.exe tools/checks/run_hidden.py tools/checks/check_horde_skills.py
 """
@@ -31,17 +31,13 @@ for i in range(240):
 g.release(*g.aim)
 print("aim: heads", g.skills.heads, "kills", g.kills-k0, "auto power", g.skills.power(g))
 assert g.skills.heads > 0 and not g.holding
-# 2. bomb
-frames(60*3, draw_every=10, bot=True)
-z = nearest(); k0 = g.kills
-g.right_click(*g.screen_at(z.x, z.y)); step(10); step(20)
-print("bomb: thrown", g.skills.bombs_thrown, "kills", g.kills-k0, "cd", round(g.skills.bomb_in,1))
-assert g.skills.bombs_thrown == 1 and g.skills.bomb_in > 0
-g.right_click(*g.screen_at(z.x, z.y)); assert g.skills.bombs_thrown == 1
-# 3. push
-g.key_down(sdl2.SDLK_q, keys); step(5)
-assert g.skills.pushes == 1 and g.skills.push_in > 0
+# 2. 폭탄·밀치기는 없다: 우클릭과 Q는 아무것도 안 한다
+n0 = len(g.zombies); g.right_click(640, 200); g.key_down(sdl2.SDLK_q, keys); step(5)
+assert not hasattr(g.skills, "throw") and not hasattr(g.skills, "push")
 # 4. perfect reload
+g.growth.need = lambda: 10 ** 9                  # 카드 화면이 뜨면 장전이 멈춘다
+frames(30)
+while g.growth.reload is not None: step()
 g.growth.start_reload(g, left=3); step(1)
 for i in range(400):
     s = g.skills.reload_share(g)
@@ -52,12 +48,12 @@ for i in range(400):
 step(5)
 print("perfect", g.skills.perfects, "hot", g.skills.hot)
 assert g.skills.perfects == 1 and g.skills.hot
-for k in ("deadeye", "headboom", "bomber"):
+for k in ("deadeye", "headboom"):
     g.growth.taken[k] = 1
 frames(60*5, draw_every=5, bot=True)
 # 소리: 기술마다 다른 소리, 총소리 변주, 배경음이 상황 따라 바뀐다
 names = {n for _, n, _ in g.sounds.log}
-for need in ("hit_flesh", "throw", "push", "reload_perfect", "shot"):
+for need in ("hit_flesh", "reload_perfect", "shot"):
     assert need in names, need
 shots = {r for (_, n, _), r in zip(g.sounds.log, g.sounds.real) if n == "shot"}
 assert len(shots) >= 5 and any(r.startswith("hshot") for r in shots), shots

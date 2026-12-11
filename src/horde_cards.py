@@ -14,7 +14,7 @@ GRADES = {"common": ("일반", (170, 176, 180), (40, 38, 38)),
           "epic":   ("영웅", (190, 112, 240), (40, 26, 52)),
           "evo":    ("진화", (255, 200, 60), (58, 40, 16))}
 EPIC = {"split", "grenade", "blades", "crit", "headboom"}
-RARE = {"power", "frost", "regen", "burst", "ap", "hollow", "deadeye", "bomber"}
+RARE = {"power", "frost", "regen", "burst", "ap", "hollow", "deadeye"}
 PAPER, DIM, GOLD = (238, 232, 218), (170, 160, 146), (255, 208, 70)
 
 
