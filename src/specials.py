@@ -26,21 +26,21 @@ KINDS = {
 
 # 등장표: (나오는 때 s, 종류, 나올 몫, 한꺼번에 최대, 알림 제목, 알림 설명)
 SCHEDULE = (
-    (75.0, "bomber", 0.07, 4, "새 위험: 자폭 좀비", "깜빡이면 물러나라 · 멀리서 쏘면 무리째 터진다"),
-    (150.0, "charger", 0.06, 3, "새 위험: 돌진 좀비", "빨간 줄 밖으로 비켜라"),
-    (230.0, "splitter", 0.06, 4, "새 위험: 분열 좀비", "쓰러뜨리면 셋으로 갈라진다"),
-    (320.0, "armored", 0.07, 5, "새 위험: 장갑 좀비", "몸은 단단하다 · 머리를 겨눠라"),
+    (75.0, "bomber", 0.045, 3, "새 위험: 자폭 좀비", "깜빡이면 물러나라 · 멀리서 쏘면 무리째 터진다"),
+    (150.0, "charger", 0.035, 2, "새 위험: 돌진 좀비", "빨간 줄 밖으로 비켜라"),
+    (230.0, "splitter", 0.04, 3, "새 위험: 분열 좀비", "쓰러뜨리면 셋으로 갈라진다"),
+    (320.0, "armored", 0.04, 3, "새 위험: 장갑 좀비", "몸은 단단하다 · 머리를 겨눠라"),
 )
-GROW = 420.0              # s마다 몫이 처음만큼 더해진다
+GROW = 600.0              # s마다 몫이 처음만큼 더해진다
 ARMOR_BODY = 0.45         # 장갑: 머리가 아니면 이만큼만
-ELITE_FROM, ELITE_EVERY = 100.0, (50.0, 28.0)     # 첫 엘리트, 간격(처음 → 10분)
-ELITE_TOUGH, ELITE_SCALE, ELITE_GEMS = 5.0, 1.28, 6
+ELITE_FROM, ELITE_EVERY = 110.0, (65.0, 45.0)     # 첫 엘리트, 간격(처음 → 10분)
+ELITE_TOUGH, ELITE_SCALE, ELITE_GEMS = 3.0, 1.28, 8
 ELITE_KINDS = ("walker", "runner", "bomber", "charger", "splitter", "armored")
 
 FUSE_NEAR, FUSE_TIME = 52, 0.75
-BLAST_R, BLAST_HURT, BLAST_SHARE = 74, 16.0, 1.6
-CHARGE_NEAR, CHARGE_AIM, CHARGE_TIME, CHARGE_SPEED, CHARGE_REST = 215, 0.7, 0.75, 330, 3.0
-CHARGE_HURT = 14.0
+BLAST_R, BLAST_HURT, BLAST_SHARE = 72, 10.0, 2.0
+CHARGE_NEAR, CHARGE_AIM, CHARGE_TIME, CHARGE_SPEED, CHARGE_REST = 215, 0.8, 0.75, 320, 4.0
+CHARGE_HURT = 9.0
 SPLIT_INTO = 3
 
 

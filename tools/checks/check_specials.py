@@ -55,7 +55,7 @@ print("schedule ok")
 z = alone("bomber", 45)
 g.hero.hp = 100.0
 step(70)
-assert not z.alive and g.specials.blasts >= 1 and g.hero.hp < 90, (z.alive, g.hero.hp)
+assert not z.alive and g.specials.blasts >= 1 and g.hero.hp <= 90, (z.alive, g.hero.hp)
 print("bomber: hp", g.hero.hp)
 
 # 3. 돌진: 예고 후 빠르게 달려온다
@@ -93,7 +93,7 @@ print(f"armored: body {body:.0f} head {head:.0f}")
 z = alone("walker", 200)
 soft, gems = z.soft, z.gems
 g.specials.make_elite(g, z)
-assert z.soft < soft / 4 and z.gems > gems and z.heavy
+assert z.soft < soft / 2.5 and z.gems > gems and z.heavy
 heals = len(g.heals)
 z.health = 0.001
 g.damage(z, 5.0, g.hero.x, g.hero.y)
