@@ -362,6 +362,12 @@ class Waves:
                 self.make(game, *self.spot(game))
 
 
+# 총의 박자 (2026-12-11 "총 쏘는 속도가 일정하지 않고"): 서 있으면 0.64초, 걸으면 0.28초에 한 발이었고
+# 큰 놈이 죽거나 터질 때마다 총까지 멈췄다. 이제 발사 시점은 이 박자 하나가 정한다.
+BEAT_SHARE = 0.45             # 박자 = (총의 한 동작 + 쉼) x 이것  -> 자동 약 0.28초, 직접 조준은 AIM_PACE 배
+STOP_KEEP = 0.2               # 이보다 짧은 '멈칫'은 쓰지 않는다 (보스 처치의 긴 멈춤만 남음)
+
+
 class HordeGame(RedJacketGame):
     horde = True
 
@@ -507,6 +513,7 @@ class HordeGame(RedJacketGame):
         self.numbers = []                    # 피해 숫자 [x, y, 글자, 큰가, age]
         self.recorded = None
         self.holding = False                 # 마우스를 누르고 있다 = 직접 조준
+        self.beat, self.beat_now = 0.0, False
         self.auto_target = None
         self.edge_warn = None                # [무리가 오는 각도, age]
         self.news = None                     # [title, sub, age]
@@ -527,6 +534,39 @@ class HordeGame(RedJacketGame):
         if self.growth is not None and self.growth.paused:
             return
         self.skills.throw(self, *self.mouse_world(sx, sy))
+
+    def click(self, sx, sy):
+        """누르는 것은 겨눌 곳만 바꾼다: 실제 발사는 박자(gun_beat)가 정한다."""
+        if self.beat_now:
+            return super().click(sx, sy)
+        self.aim = (sx, sy)
+
+    def beat_period(self):
+        w = self.hero.weapon
+        return (w["time"] + w["cooldown"]) * BEAT_SHARE      # 빠른 손·직접 조준은 w에 이미 곱해져 있다
+
+    def gun_beat(self, dt):
+        """시간을 모아 박자마다 한 발. 남은 시간은 다음 박자로 넘겨서 프레임 속도와 상관없이 일정하다."""
+        hero = self.hero
+        period = self.beat_period()
+        self.beat += dt
+        ready = (self.aim[0] is not None and (self.holding or self.auto_target is not None)
+                 and self.ammo > 0 and not hero.dead and hero.roll <= 0 and hero.pickup <= 0
+                 and (self.growth is None or self.growth.reload is None))
+        if not ready or self.beat < period:
+            self.beat = min(self.beat, period)              # 쉬는 동안에는 '다음 발 준비됨'까지만 쌓인다
+            return
+        self.beat -= period
+        if self.beat > period * 0.5:
+            self.beat = 0.0
+        hero.slash, hero.slash_cooldown = None, 0.0         # 앞 발의 뒷동작은 끊는다
+        stunned, hero.reeling, hero.grabbed = (hero.reeling, hero.grabbed), 0.0, 0.0
+        self.beat_now = True
+        self.click(*self.aim)
+        self.beat_now = False
+        hero.reeling, hero.grabbed = stunned
+        if hero.slash is not None:
+            hero.slash["time"] = hero.slash["hit_at"]       # 이번 프레임에 바로 나간다
 
     def press(self, sx, sy):
         if self.growth is not None and self.growth.paused:
@@ -605,8 +645,6 @@ class HordeGame(RedJacketGame):
             if target is None:
                 return
             self.aim = self.screen_at(target.x, target.y + CHEST * getattr(target, "scale", 1.0))
-        if self.aim[0] is not None and self.ammo > 0 and hero.slash is None and hero.free:
-            self.click(*self.aim)
 
     # ---- 진행 ----
     def update(self, dt, keys):
@@ -616,6 +654,9 @@ class HordeGame(RedJacketGame):
             dt *= self.juice.slow_share
         if not (paused or self.left):
             self.auto_fire()
+            if self.hitstop < STOP_KEEP:
+                self.hitstop = 0.0
+            self.gun_beat(dt)
         hero = self.hero
         before = [(b, b.x, b.y) for b in [hero] + [z for z in self.zombies if z.alive]]
         super().update(dt, keys)
