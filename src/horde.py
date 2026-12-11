@@ -406,6 +406,8 @@ class HordeGame(RedJacketGame):
         self.ground_img = None
         self.outline_hero(self.gun_looks["rifle"])
         self.outline_hero(self.gun_looks["pistol"], pistol=True)
+        self.gun_looks["pistol"].gun_shift = lambda: 0    # 총 끝 밀기는 다리까지 잘라 옮겨 왼쪽에서 끊겨 보였다
+        self.gun_looks["pistol"].LINGER = 0.4             # 박자(0.25~0.3초) 사이에 총을 내리지 않게
         # 2026-12-11 사용자 "그게(권총) 더 완성도가 있어 보이긴 하던데": 권총 주인공이 기본. 총 성능은 그대로.
         self.hero_choice = "rifle" if os.environ.get("BUSAN_LOOK") == "rifle" else "pistol"   # 되돌리기: BUSAN_LOOK=rifle
         self.reset()

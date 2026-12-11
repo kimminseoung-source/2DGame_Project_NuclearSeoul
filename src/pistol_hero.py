@@ -99,6 +99,7 @@ class PistolLook:
     """D refined (the F10 '수정 후' path of the comparison trial)."""
     FRAME_TIME = .12
     WALK_KEYS = 8
+    LINGER = .18             # s: 쏜 뒤 총을 든 채로 있는 시간
     keys = {}
 
     def __init__(self, base):
@@ -149,7 +150,7 @@ class PistolLook:
         self.settling = max(0., self.settling - dt)
         shot = hero.slash if hero.slash and hero.slash["weapon"].get("shot") else None
         if shot is not None and shot.get("hit") and shot is not self.seen_shot:
-            self.seen_shot = shot; self.recoil = .11; self.linger = .18
+            self.seen_shot = shot; self.recoil = .11; self.linger = self.LINGER
         aimed = hero.ready is not None or hero.aiming is not None or shot is not None or self.linger > 0
         self.raise_amount = max(0., min(1., self.raise_amount + (1 if aimed else -1) * dt / .12))
         moving = hero.moving and hero.roll <= 0 and hypot(dx, dy) > 1e-6

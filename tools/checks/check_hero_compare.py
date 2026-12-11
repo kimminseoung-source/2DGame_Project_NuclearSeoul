@@ -55,6 +55,7 @@ def scene(choice):
     g.zombies[:] = []
     tick(30)
     stills, moving = [], []
+    sprites.clear()
     z = g.spawner.make(g, g.hero.x + 300, g.hero.y, kind="walker")
     z.off, z.pace = 260, 0.0
     tick(40, zombie=z)
@@ -71,6 +72,7 @@ def scene(choice):
         app.draw()
         stills.append(grab())
         moving.append(stills[-1])
+        sprites.append(g.pistol_look.sprite)
     keys[sdl2.SDL_SCANCODE_D] = 0
     z.off = -260
     tick(40, zombie=z)
@@ -86,6 +88,7 @@ def scene(choice):
 
 import sdl2
 
+sprites = []
 rows = {c: scene(c) for c in ("rifle", "pistol")}
 font = ImageFont.truetype(str(ROOT / "assets/fonts/galmuri/Galmuri11.ttf"), 22)
 labels = ["겨누기", "걷기 1", "걷기 2", "걷기 3", "걷기 4", "왼쪽"]
@@ -110,4 +113,5 @@ for a, b in zip(rows["rifle"][1], rows["pistol"][1]):
     frames_out.append(f.resize((f.width * 2, f.height * 2), Image.NEAREST))
 frames_out[0].save(SHOTS / "hero_compare.gif", save_all=True, append_images=frames_out[1:], duration=90, loop=0)
 assert g.pistol_look is g.gun_looks["pistol"] and g.hero.weapon["shot"]
+assert g.pistol_look.gun_shift() == 0 and all(s.startswith("aim_walk") for s in sprites), sprites
 print("check_hero_compare: OK", len(frames_out), "frames")
