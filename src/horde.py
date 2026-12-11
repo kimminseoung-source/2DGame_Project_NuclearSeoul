@@ -69,7 +69,7 @@ KINDS = {
     "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (238, 252, 204), "gems": 1},
     "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (245, 196, 170), "gems": 1},
     "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (178, 218, 164), "gems": 7},
-    "boss":   {"soft": 0.016, "scale": 2.9, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
+    "boss":   {"soft": 0.0148, "scale": 2.9, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
 WALKER_PACE = 0.93          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
