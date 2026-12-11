@@ -18,8 +18,14 @@ _img, _pivot = {}, None
 on = True                                            # VFX_SPRITES=0 turns them off (comparisons)
 
 
+_have = None                                         # 폴더가 있는지는 한 번만 본다 (프레임마다 디스크를 읽지 않게)
+
+
 def ok():
-    return on and FOLDER.is_dir()
+    global _have
+    if _have is None:
+        _have = FOLDER.is_dir()
+    return on and _have
 
 
 def _load(name):

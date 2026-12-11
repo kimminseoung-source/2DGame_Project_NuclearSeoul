@@ -137,11 +137,9 @@ class MapEvents:
                 self.drop = None
 
     def land(self, game, d):
-        """쿵: 먼지, 흔들림, 가까운 좀비가 밀려난다."""
+        """쿵: 먼지, 가까운 좀비가 밀려난다 (2026-12-11 "보급 떨어질 때 화면 너무 흔들린다": 화면은 안 흔든다)."""
         game.sounds.play("slash_hit", 1.0)
         game.sounds.play("hurt", 0.25)
-        if game.shake_on:
-            game.shake = max(game.shake, 5.0)
         game.juice.rings.append([d.x, d.y, 0.0, 110, (214, 200, 170), 0.45])
         game.juice.burst(d.x, d.y + 6, 34, ((176, 160, 132), (128, 116, 96), (214, 204, 180)), 190, 1.2)
         for z in game.zombies:
@@ -289,6 +287,7 @@ class MapEvents:
             marks.append((self.drop.x, self.drop.y, "보급", (255, 214, 90)))
         if self.saved is not None and self.saved.state == "wait" and not fighting:
             marks.append((self.saved.x, self.saved.y, "구조", (150, 240, 160)))
+        placed = []                                      # 이미 놓은 화살표 자리: 겹치면 세로로 비킨다
         for x, y, name, colour in marks:
             sx = (x - game.cam[0]) / game.view_w * 640
             sy = 360 - (y - game.cam[1]) / game.view_h * 360
@@ -297,6 +296,12 @@ class MapEvents:
             dx, dy = sx - 320, sy - 180
             k = min(304 / (abs(dx) or 1e-6), (122 if dy < 0 else 142) / (abs(dy) or 1e-6))      # 가장자리에 붙인다
             ax, ay = 320 + dx * k, 180 + dy * k
+            for ox, oy in placed:
+                if abs(ax - ox) < 120 and abs(ay - oy) < 36:
+                    ay = oy + (38 if oy < 180 else -38)
+            if ay > 270 and (ax > 440 or ax < 200):       # 아래 구석의 총 칸·강화 아이콘 위로
+                ay = 270
+            placed.append((ax, ay))
             arrow(ax, ay, atan2(dy, dx), colour)
             metres = hypot(x - game.hero.x, y - game.hero.y) / METRE
             n = hypot(dx, dy) or 1

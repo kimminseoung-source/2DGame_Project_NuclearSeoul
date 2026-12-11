@@ -164,7 +164,11 @@ def draw_hud(game):
         return
     # the screen edge goes red, dithered: while bleeding, and for a moment when hit (2026-11-16 C:
     # the old "긁힘! 체력 -12%" line is gone, the hit is felt instead)
-    if (game.condition.bleeding or game.hurt_flash > 0) and not hero.dead:
+    if getattr(game, "horde", False):                  # 벌판: 붉은 테두리는 "체력 절반 이하"라는 한 가지 뜻만
+        edge = hero.hp <= 50
+    else:
+        edge = game.condition.bleeding or game.hurt_flash > 0
+    if edge and not hero.dead:
         px.blit("bleed_edge.png", 0, 0)
     # goal: a taped, torn note; a click folds it to a small tab and opens it again
     # (2026-11-16 "쪽지를 접고 펼 수 있게": open, it hid what was drawn over the hero in a corner)
@@ -427,7 +431,7 @@ def draw_status(game):
     w = {**hero.weapon, **getattr(game, "gun_show", {})}  # the weapon in hand: the gun plate, bottom right
     img = px.image(f"../weapons/{w['sprite']}.png")
     gl, gt, gr, gb = gun_rect(game)
-    kick = 1 if game.clock - getattr(game, "shot_at", -9) < 0.08 else 0   # 쏠 때 틀이 1도트 뒤로
+    kick = 1 if game.clock - getattr(game, "shot_at", -9) < 0.08 and not getattr(game, "horde", False) else 0   # 쏠 때 틀이 1도트 뒤로 (벌판은 안 흔든다)
     gl, gr = gl + kick, gr + kick
     if BIBLE_HUD:                                       # the weapon on its own plate (ART_BIBLE 6)
         ui.frame9(gl, gt, gr, gb, "gun")

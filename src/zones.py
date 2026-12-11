@@ -322,8 +322,8 @@ def paint(seed, i, j):
         for w, h in ((40, 10), (28, 18), (14, 24)):
             fill(s, x + (40 - w) // 2, y + (24 - h) // 2, w, h, (8, 8, 8), 45)
     img = to_image(s)
-    shade = {"park": (196, 200, 190), "camp": (200, 188, 172), "ruins": (186, 178, 170),
-             "street": (190, 190, 190), "parking": (205, 205, 208)}[kind]
+    shade = {"park": (244, 230, 188), "camp": (255, 218, 172), "ruins": (244, 208, 172),
+             "street": (246, 218, 184), "parking": (252, 226, 196)}[kind]      # 따뜻하게: 풀색 좀비가 도드라진다
     sdl2.SDL_SetTextureColorMod(img.texture, *shade)
     return img
 

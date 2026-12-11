@@ -134,6 +134,8 @@ class PistolLook:
     def blade_lines(self, *args, **kwargs):
         return None
 
+    STEADY = False          # True: 쏠 때 몸 자세가 안 바뀐다 (벌판 모드, 어지러움)
+
     def reset(self):
         self.phase = 0.; self.raise_amount = 0.; self.settling = 0.; self.recoil = 0.; self.linger = 0.
         self.was_moving = False; self.seen_shot = None; self.sprite = "low"; self.contacts = []
@@ -170,9 +172,9 @@ class PistolLook:
         elif moving:
             gait = "aim_walk" if aimed else "walk"
             self.sprite = f"{gait}_{int(self.phase * self.WALK_KEYS) % self.WALK_KEYS}"
-        elif self.recoil > 0:
+        elif self.recoil > 0 and not self.STEADY:
             self.sprite = "recoil"
-        elif self.settling > 0:
+        elif self.settling > 0 and not self.STEADY:
             self.sprite = "settle"
         elif .12 < self.raise_amount < .88:
             self.sprite = "raise"
@@ -191,7 +193,8 @@ class PistolLook:
         return hero.x + (px - 32) / K * hero.facing, hero.y + (58 - py) / K
 
     def firing_muzzle(self, hero):
-        key = f"aim_walk_{int(self.phase * self.WALK_KEYS) % self.WALK_KEYS}" if hero.moving else "recoil"
+        key = (f"aim_walk_{int(self.phase * self.WALK_KEYS) % self.WALK_KEYS}" if hero.moving
+               else "aim" if self.STEADY else "recoil")
         return self.muzzle(hero, key)
 
     def draw(self, pose, time, x, feet_y, facing, contact=None, distance=None, alpha=1., held=None,

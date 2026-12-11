@@ -1,0 +1,7 @@
+CC0 1.0 Universal (public domain dedication). 2026-12-11 itch.io 공식 다운로드.
+
+zombie_*       : "Zombie" by CazBee          https://caz-bee.itch.io/zombie         (CC0)
+infected_dog_* : "Dog" by inmenus            https://inmenus.itch.io/dog            (CC0)
+turret_*       : "Simple Turret" by CazBee   https://caz-bee.itch.io/simple-turret  (CC0)
+
+수정: 팔레트 변경, 어두운 외곽선, 좀비 눈빛/색 변형, 개 좌우 반전·0.75배·붉은 눈, 포탑 3배(Scale3x)·음영.

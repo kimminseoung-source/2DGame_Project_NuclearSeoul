@@ -13,10 +13,18 @@ from math import cos, hypot, pi, sin
 import pico2d
 
 from pistol_hero import Bullet
-from settings import DOT
+from settings import ROOT, DOT
 
 U = 1 / DOT
-BIG = 1.7 * U              # 드론·지뢰·포탑의 그림 점 (화면이 넓어져 작게 보였다)
+_sprites = {}
+
+
+def sprite(name, x, y, flip=""):
+    """보조 무기 그림 (tools/map/horde_art.py): (x, y)는 아래 가운데. 키는 주인공의 40~60%."""
+    img = _sprites.get(name)
+    if img is None:
+        img = _sprites[name] = pico2d.load_image(str(ROOT / f"assets/areas/field/aux_{name}.png"))
+    img.composite_draw(0, flip, x, y + img.h * U / 2, img.w * U, img.h * U)
 
 # 카드 (horde.STAT_CARDS 에 더해진다)
 CARDS = {
@@ -194,11 +202,11 @@ class Arsenal:
             if not near:
                 continue
             z = min(near, key=lambda z: hypot(z.x - t[0], z.y - t[1]))
-            x, y = t[0], t[1] + 26
+            x, y = t[0], t[1] + 18
             dx, dy = z.x - x, z.y + 22 - y
             d = hypot(dx, dy) or 1
             t[4] = dx / d
-            game.bullets.append(Bullet(x + dx / d * 16, y + dy / d * 16, dx / d, dy / d, max(1.0, d - 16), None))
+            game.bullets.append(Bullet(x + dx / d * 12, y + dy / d * 12, dx / d, dy / d, max(1.0, d - 12), None))
             game.juice.impact(z.x, z.y + 22, 0.8)
             z.flash = 0.08
             game.damage(z, TURRET_SHARE, x, y)
@@ -259,23 +267,14 @@ class Arsenal:
                 pico2d.draw_rectangle(x - (dx or 1.5), y - (dy or 1.5), x + (dx or 1.5), y + (dy or 1.5),
                                       255, 90, 50, 220, filled=True)
         for x, y, age in self.mines:
-            x, y = x - cx, y - cy
-            pico2d.draw_rectangle(x - 7 * BIG, y - 3 * BIG, x + 7 * BIG, y + 3 * BIG, 28, 28, 30, 255, filled=True)
-            pico2d.draw_rectangle(x - 5 * BIG, y - 2 * BIG, x + 5 * BIG, y + 4 * BIG, 96, 108, 74, 255, filled=True)
-            if age > MINE_ARM and int(age * 4) % 2 == 0:
-                pico2d.draw_rectangle(x - 1.5 * BIG, y + 2 * BIG, x + 1.5 * BIG, y + 5 * BIG, 255, 80, 50, 255, filled=True)
+            lit = age > MINE_ARM and int(age * 4) % 2 == 0
+            sprite("mine_a" if lit else "mine_b", x - cx, y - cy)
 
     def draw(self, game, cx, cy):
         for dx, dy in self.drone_spots(game):
             x, y = dx - cx, dy - cy + sin(self.turn * 5 + dx) * 2
-            pico2d.draw_rectangle(x - 9 * BIG, y - 22 * BIG, x + 9 * BIG, y - 19 * BIG, 0, 0, 0, 80, filled=True)   # 그림자
-            for side in (-12 * BIG, 12 * BIG):          # 팔과 도는 날개
-                pico2d.draw_rectangle(min(x, x + side), y + U, max(x, x + side), y + 3 * BIG, 60, 66, 74, 255, filled=True)
-                spin = 8 * BIG * abs(cos(self.turn * 22))
-                pico2d.draw_rectangle(x + side - spin, y + 5 * BIG, x + side + spin, y + 7 * BIG, 225, 235, 240, 235, filled=True)
-            for w, h2, colour in ((8, 6, (22, 20, 20)), (6.5, 4.5, (242, 150, 44)), (3, 2.5, (20, 40, 54)),
-                                  (1.8, 1.4, (140, 235, 255))):
-                pico2d.draw_rectangle(x - w * BIG, y - h2 * BIG, x + w * BIG, y + h2 * BIG, *colour, 255, filled=True)
+            pico2d.draw_rectangle(x - 6 * U, y - 22 * U, x + 6 * U, y - 20 * U, 0, 0, 0, 80, filled=True)   # 그림자
+            sprite("drone_a" if int(self.turn * 18) % 2 else "drone_b", x, y - 7 * U)
         for x, y, wait in self.shells:                    # 떨어지는 포탄
             if wait > MORTAR_FALL:
                 continue
@@ -283,18 +282,11 @@ class Arsenal:
             pico2d.draw_rectangle(sx - 1.5 * U, sy + 4 * U, sx + 1.5 * U, sy + 22 * U, 255, 200, 90, 150, filled=True)
             pico2d.draw_rectangle(sx - 4 * U, sy - 5 * U, sx + 4 * U, sy + 5 * U, 18, 20, 16, 255, filled=True)
             pico2d.draw_rectangle(sx - 2.5 * U, sy - 3.5 * U, sx + 2.5 * U, sy + 3.5 * U, 110, 128, 82, 255, filled=True)
-        for t in self.turrets:                            # 포탑: 삼각대 + 몸통 + 총신
+        for t in self.turrets:                            # 포탑
             x, y = t[0] - cx, t[1] - cy
             face = 1 if t[4] >= 0 else -1
-            pico2d.draw_rectangle(x - 13 * BIG, y - 3 * BIG, x + 13 * BIG, y, 0, 0, 0, 90, filled=True)
-            for leg in (-9, 0, 9):
-                for k in range(5):
-                    lx, ly = x + leg * BIG * k / 4, y + (14 - 3.5 * k) * BIG
-                    pico2d.draw_rectangle(lx - 1.5 * BIG, ly - 2 * BIG, lx + 1.5 * BIG, ly + 2 * BIG, 40, 44, 48, 255, filled=True)
-            for l, b, r, top, colour in ((-8, 13, 8, 27, (18, 20, 18)), (-6.5, 14.5, 6.5, 25.5, (112, 132, 80)),
-                                         (-6.5, 22, 6.5, 25.5, (156, 176, 110))):
-                pico2d.draw_rectangle(x + l * BIG, y + b * BIG, x + r * BIG, y + top * BIG, *colour, 255, filled=True)
-            bx0, bx1 = sorted((x + face * 6 * BIG, x + face * 20 * BIG))
-            pico2d.draw_rectangle(bx0, y + 17 * BIG, bx1, y + 22 * BIG, 20, 20, 22, 255, filled=True)
-            lamp = (120, 255, 120) if t[2] > 1.5 or int(t[2] * 8) % 2 else (255, 80, 60)
-            pico2d.draw_rectangle(x - 2 * BIG, y + 27 * BIG, x + 2 * BIG, y + 30 * BIG, *lamp, 255, filled=True)
+            pico2d.draw_rectangle(x - 9 * U, y - 2 * U, x + 9 * U, y + U, 0, 0, 0, 90, filled=True)
+            sprite("turret", x + 3 * face * U, y - 2 * U, "" if face > 0 else "h")
+            if not (t[2] > 1.5 or int(t[2] * 8) % 2):         # 곧 사라진다: 빨간 불
+                pico2d.draw_rectangle(x - 5 * face * U - U, y + 13 * U, x - 5 * face * U + U, y + 15 * U,
+                                      255, 80, 60, 255, filled=True)

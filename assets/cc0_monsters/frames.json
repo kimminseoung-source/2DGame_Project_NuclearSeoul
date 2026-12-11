@@ -1,0 +1,182 @@
+{
+ "_unit": "1 sprite px = 1 dot-canvas px = 54/32 world units (settings.DOT). hero 60 world = 35.6 px",
+ "zombie_green_idle.png": {
+  "cell": [
+   48,
+   48
+  ],
+  "frames": 7,
+  "frame_sec": 0.14,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 32
+ },
+ "zombie_green_walk.png": {
+  "cell": [
+   48,
+   48
+  ],
+  "frames": 4,
+  "frame_sec": 0.16,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 33
+ },
+ "zombie_brown_idle.png": {
+  "cell": [
+   48,
+   48
+  ],
+  "frames": 7,
+  "frame_sec": 0.14,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 32
+ },
+ "zombie_brown_walk.png": {
+  "cell": [
+   48,
+   48
+  ],
+  "frames": 4,
+  "frame_sec": 0.16,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 33
+ },
+ "zombie_pale_idle.png": {
+  "cell": [
+   48,
+   48
+  ],
+  "frames": 7,
+  "frame_sec": 0.14,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 32
+ },
+ "zombie_pale_walk.png": {
+  "cell": [
+   48,
+   48
+  ],
+  "frames": 4,
+  "frame_sec": 0.16,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 33
+ },
+ "infected_dog_bark.png": {
+  "cell": [
+   48,
+   34
+  ],
+  "frames": 4,
+  "frame_sec": 0.14,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 26
+ },
+ "infected_dog_walk.png": {
+  "cell": [
+   48,
+   34
+  ],
+  "frames": 6,
+  "frame_sec": 0.11,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 26
+ },
+ "infected_dog_run.png": {
+  "cell": [
+   48,
+   34
+  ],
+  "frames": 5,
+  "frame_sec": 0.09,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 28
+ },
+ "infected_dog_sitdown.png": {
+  "cell": [
+   48,
+   34
+  ],
+  "frames": 3,
+  "frame_sec": 0.14,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 25
+ },
+ "infected_dog_sit.png": {
+  "cell": [
+   48,
+   34
+  ],
+  "frames": 4,
+  "frame_sec": 0.2,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 26
+ },
+ "infected_dog_idle.png": {
+  "cell": [
+   48,
+   34
+  ],
+  "frames": 4,
+  "frame_sec": 0.2,
+  "facing": "right",
+  "feet_from_bottom": 3,
+  "content_px_h": 26
+ },
+ "turret_idle.png": {
+  "cell": [
+   48,
+   48
+  ],
+  "frames": 1,
+  "frame_sec": 0.06,
+  "facing": "right",
+  "view": "top-down, rotate to aim",
+  "pivot_px_from_topleft": [
+   21,
+   24
+  ],
+  "content_px": [
+   27,
+   18
+  ]
+ },
+ "turret_shoot.png": {
+  "cell": [
+   48,
+   48
+  ],
+  "frames": 4,
+  "frame_sec": 0.06,
+  "facing": "right",
+  "view": "top-down, rotate to aim",
+  "pivot_px_from_topleft": [
+   21,
+   24
+  ],
+  "content_px": [
+   27,
+   18
+  ]
+ },
+ "turret_bullet.png": {
+  "cell": [
+   6,
+   6
+  ],
+  "frames": 1,
+  "pivot_px_from_topleft": [
+   3,
+   3
+  ]
+ }
+}

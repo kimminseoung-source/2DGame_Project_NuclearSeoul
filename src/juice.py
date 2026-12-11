@@ -22,9 +22,9 @@ U = 1 / DOT                # 캔버스 점 하나의 world 크기
 LITTER_LIFE = 3.5          # s: 탄피·살점이 바닥에 남는 시간
 LITTER_MAX = 90
 COMBO_GAP = 1.4            # s 안에 또 잡으면 연속 처치
-COMBO_SHOW = 5             # 이만큼부터 화면에 보인다
+COMBO_SHOW = 10            # 이만큼부터 화면에 보인다 (처치 수와 거의 같으면 안 보인다)
 COMBO_BIG = (10, 25, 50, 100, 200)
-SHAKE_SHARE = 0.45         # 화면 흔들림 세기 (2026-12-10 "너무 흔들린다": 절반 아래로)
+SHAKE_SHARE = 0.2          # 화면 흔들림 세기 (2026-12-10, 12-11 "너무 흔들린다": 두 번 절반 아래로)
 
 
 # 화력 0..4: (바깥 빛, 줄기, 속심)
@@ -64,6 +64,7 @@ class Juice:
         self.combo, self.combo_left, self.combo_pop = 0, 0.0, 0.0
         self.best_combo = 0
         self.slow, self.slow_share = 0.0, 1.0      # 느린 화면 (보스)
+        self.total = 0              # 이번 판의 처치 수
         self.boss_in = 0.0          # 보스 등장 띠
         self.later = []             # 보스가 연달아 터진다 [기다림, x, y]
 
@@ -308,13 +309,7 @@ class Juice:
         glow(x, y, 7 * U * grow, core, 255)
 
     def draw_screen(self):
-        if self.boss_in > 0:                         # 위아래 검은 띠 + 붉은 테두리
-            k = min(1.0, (2.2 - self.boss_in) * 4, self.boss_in * 2.5)
-            h = round(16 * k)
-            if h > 0:
-                px.rect(0, 0, 639, h // 8 + 1, (200, 30, 24, 220))
-                px.rect(0, 358 - h // 8, 639, 359, (200, 30, 24, 220))
-        if self.combo >= COMBO_SHOW and self.combo_left > 0:
+        if self.combo >= COMBO_SHOW and self.combo_left > 0 and self.total - self.combo > 5:
             big = self.combo_pop > 0
             colour = (255, 214, 70) if self.combo >= 25 else (255, 240, 214)
             y = 40 - (3 if big else 0)

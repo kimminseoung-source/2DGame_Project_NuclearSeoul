@@ -42,6 +42,7 @@ def ray_circle_entry(x, y, ux, uy, cx, cy, radius):
     return max(0., along - sqrt(disc))
 
 
+EXTRA_BLOCKS = None           # (l, b, r, t) -> 막는 상자들. 벌판 모드가 건물·차를 넣는다
 SPLASH = 18.0                 # px: landing within this of the hero hits him (= the tell's ring)
 MOUTH = 40.0                  # px above the ground the gob leaves from (bodies are drawn +40)
 POP_TIME = .28                # s the splat lasts where it lands
@@ -56,6 +57,9 @@ def landing(x, y, aim):
     far = min(length, SHOT_RANGE)
     walls = near_blocks(min(x, x + ux * far) - SpitShot.radius, min(y, y + uy * far) - SpitShot.radius,
                         max(x, x + ux * far) + SpitShot.radius, max(y, y + uy * far) + SpitShot.radius)
+    if EXTRA_BLOCKS is not None:
+        walls = list(walls) + EXTRA_BLOCKS(min(x, x + ux * far), min(y, y + uy * far),
+                                           max(x, x + ux * far), max(y, y + uy * far))
     wall = min((ray_rect_entry(x, y, ux, uy, (l - SpitShot.radius, b - SpitShot.radius,
                                               r + SpitShot.radius, t + SpitShot.radius))
                 for l, b, r, t in walls), default=float('inf'))

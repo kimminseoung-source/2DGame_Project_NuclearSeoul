@@ -150,10 +150,17 @@ def wrap(text, w, bold=False):
     return lines
 
 
+_have_icon = {}
+
+
 def icon(key, size, x, y, scale=1):
     """Draws the card/ammo key's icon (size 11 or 24) top-left at canvas (x, y); False if there is none."""
     name = ICONS.get(key)
-    if name is None or not (px.ROOT / "assets/ui/icons" / str(size) / f"{name}.png").exists():
+    if name is None:
+        return False
+    if (name, size) not in _have_icon:               # 프레임마다 디스크를 읽지 않게
+        _have_icon[name, size] = (px.ROOT / "assets/ui/icons" / str(size) / f"{name}.png").exists()
+    if not _have_icon[name, size]:
         return False
     px.blit(f"icons/{size}/{name}.png", x, y, scale)
     return True
@@ -460,7 +467,8 @@ class Growth:
                 c.y += dy / (d or 1) * step
                 if d - step <= GRAB:
                     c.taken = True
-                    self.xp += CRYSTAL_VALUE * (1 + self.XP_PER_MAGNET * self.taken.get("magnet", 0))
+                    self.xp += (CRYSTAL_VALUE * getattr(c, "value", 1)
+                                * (1 + self.XP_PER_MAGNET * self.taken.get("magnet", 0)))
                     self.collected += 1
                     # 손맛 ③: one after another, each a step higher; a pause starts it over
                     self.chain = min(CHAIN_STEPS - 1, self.chain + 1) if self.clock - self.chain_at <= CHAIN_GAP else 0
@@ -567,9 +575,11 @@ class Growth:
             bob = 1 if int(c.age * 3) % 2 else 0
             x = round((c.x - cx) * DOT) / DOT
             y = round((c.y - cy) * DOT + bob) / DOT
-            pico2d.draw_rectangle(x - u, y - 2 * u, x + 2 * u - .01, y - u - .01, 27, 32, 38, filled=True)   # shadow
+            value = getattr(c, "value", 1)                 # 합쳐진 결정은 크게
+            k = u * (1.9 if value >= 8 else 1.4 if value >= 3 else 1.0)
+            pico2d.draw_rectangle(x - k, y - 2 * k, x + 2 * k - .01, y - k - .01, 27, 32, 38, filled=True)   # shadow
             for dx, dy, w, h, col in ((0, 0, 1, 5, GREEN_DARK), (-1, 1, 3, 3, GREEN), (0, 2, 1, 2, GREEN_LIGHT)):
-                pico2d.draw_rectangle(x + dx * u, y + dy * u, x + (dx + w) * u - .01, y + (dy + h) * u - .01, *col, filled=True)
+                pico2d.draw_rectangle(x + dx * k, y + dy * k, x + (dx + w) * k - .01, y + (dy + h) * k - .01, *col, filled=True)
 
     def _to_canvas(self, game, x, y):
         sx = (x - game.cam[0]) * WIDTH / game.view_w
@@ -599,7 +609,7 @@ class Growth:
         if 0 <= flash < LEVEL_FLASH:
             px.rect(0, 0, 639, 359, (255, 250, 230, round(LEVEL_FLASH_A * (1 - flash / LEVEL_FLASH))))
         self.draw_bar(game)
-        if self.adren > 0:                                 # 아드레날린: the screen edge beats
+        if self.adren > 0 and not (getattr(game, "horde", False) and game.hero.hp > 50):   # 아드레날린: the edge beats
             beat = abs(sin((self.clock - self.adren_at) * pi * 2.2))
             a = round(150 * beat * min(1.0, self.adren / 0.5))
             for k in range(4):

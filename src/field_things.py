@@ -58,6 +58,10 @@ class Field:
         self.images = {}
         self.ground = {}                   # (i, j) -> 바닥 그림 (오래 안 쓴 것부터 버림)
         self.shadow = pico2d.load_image(str(ROOT / "assets/areas/field/shadow.png"))
+        self.scorches = []                 # 터진 차의 그을음 (x, y)
+        # 시작 화면: 모닥불 하나와 가로등 하나 (따뜻한 빛, 막지 않는다)
+        self.put(Thing("fire", start[0] - 150, start[1] + 86))
+        self.put(Thing("deco", start[0] + 178, start[1] - 52, "lamp", None, 6))
 
     # ---- 구역 ----
     def zone_of(self, x, y):
@@ -164,6 +168,9 @@ class Field:
     def draw_flat(self, cx, cy, view_w, view_h):
         """바닥에 깔리는 것: 웅덩이·모닥불, 그리고 서 있는 것들의 발밑 그림자(떠 보이지 않게)."""
         now = pico2d.get_time()
+        for x, y in self.scorches:
+            for w, h, a in ((88, 30, 80), (66, 44, 80), (40, 22, 140)):
+                pico2d.draw_rectangle(x - cx - w, y - cy - h, x - cx + w, y - cy + h, 10, 8, 6, a, filled=True)
         for t in self.near(cx + view_w / 2, cy + view_h / 2, view_w / 2 + 170, view_h / 2 + 100):
             if t.kind == "puddle":
                 img = self.image("puddle")

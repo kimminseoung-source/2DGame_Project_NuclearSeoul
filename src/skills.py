@@ -110,9 +110,9 @@ class Skills:
         share = self.reload_share(game)
         if share is None:
             return
-        w = 64
-        l, t = sx - w // 2, bar_y
-        px.rect(l - 2, t - 2, l + w + 2, t + 8, (14, 10, 8))
-        px.rect(l, t, l + w, t + 6, (88, 76, 62))
-        mark = l + round(w * max(0.0, min(1.0, share)))
-        px.rect(mark - 1, t - 4, mark + 1, t + 10, (242, 150, 44))
+        w = 20                                       # 화면 40 x 4px: 체력 막대 바로 아래, 장전 중에만
+        l, t = sx - w // 2, bar_y - 4
+        px.rect(l - 1, t - 1, l + w, t + 2, (14, 10, 8))
+        done = round(w * max(0.0, min(1.0, share)))
+        if done > 0:
+            px.rect(l, t, l + done - 1, t + 1, (242, 150, 44))

@@ -42,6 +42,7 @@ from pistol_hero import Bullet, RedJacketGame, K as PISTOL_K
 from settings import CHEST, DOT, HEIGHT, ROOT, WIDTH, ZOMBIE_REACH
 from slash_fx import Blood, Spark
 import spitter
+from character_look import SheetLook
 from spitter import Spitter
 
 # ---- 시간표 ----------------------------------------------------------------------------------
@@ -73,27 +74,27 @@ FAR = 760                  # world px: 이보다 멀어진 놈은 주인공 앞�
 # scale = 그리는 크기·맞는 자리. 서 있는 그림 높이: 1.33 이 주인공의 104% (작은 놈 90% 이상, 덩치·보스만 크게)
 # bulk = 몸싸움 크기(닿는 거리·접촉 피해·서로 밀기·장애물). 그림을 키워도 난이도는 그대로 두려고 따로 둔다.
 KINDS = {
-    "walker": {"soft": 4.2, "scale": 1.33, "bulk": 1.0, "pace": None, "tint": (238, 252, 204), "gems": 1},
-    "runner": {"soft": 4.2, "scale": 1.2, "bulk": 0.88, "pace": 1.65, "tint": (245, 196, 170), "gems": 1},
+    "walker": {"soft": 4.2, "scale": 1.33, "bulk": 1.0, "pace": None, "tint": (222, 232, 204), "gems": 1},
+    "runner": {"soft": 4.2, "scale": 1.2, "bulk": 0.88, "pace": 1.65, "tint": (232, 196, 176), "gems": 1},
     "brute":  {"soft": 0.28, "scale": 1.95, "bulk": 1.55, "pace": 0.72, "tint": (178, 218, 164), "gems": 7},
-    "boss":   {"soft": 0.0155, "scale": 3.8, "bulk": 2.9, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
+    "boss":   {"soft": 0.0145, "scale": 3.4, "bulk": 2.9, "pace": 0.85, "tint": (255, 168, 150), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
 WALKER_PACE = 0.93          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
-CORPSE_TINT = (92, 78, 76)
-CORPSE_STAY = 1.4          # s: 시체가 많으면 산 놈이 안 보인다
-AIM_KICK = 5.0             # world px: 한 발마다 몸이 뒤로 밀리는 반동
-RECOIL_SHOWN = 0.11        # s: pistol_hero 가 반동 그림을 보이는 시간
-BOB = 1.0                  # 걷는 출렁임 (world). 2026-12-10 사용자 "캐릭터가 너무 흔들린다": 3.2 -> 1.0
+CORPSE_TINT = (66, 54, 58)
+CORPSE_FADE = 0.6           # 시체는 비쳐 보이게
+CORPSE_STAY = 0.9          # s: 시체가 많으면 산 놈이 안 보인다
+FACE_WAIT = 0.35           # s: 한 번 돌아본 뒤 이동안은 다시 안 돈다 (팔랑거리면 어지럽다)
 FACE_SIDE = 26             # 겨눈 곳이 이만큼은 옆이어야 돌아본다
 KEEP_TARGET = 1.2          # 새 좀비가 이 배수 넘게 가깝지 않으면 겨누던 놈을 계속
 TURN_COST = 1.15           # 등 뒤의 좀비는 이만큼 먼 것으로 친다 (자꾸 돌아보지 않게)
 TURN_ALWAYS = 120          # 이보다 가까우면 뒤라도 바로 쏜다
+SHADES = (1.0, 0.8, 1.14, 0.9)   # 개체마다 밝기가 달라 겹쳐도 낱개로 보인다
 # 소리 균형: 늘 나는 것(총·터짐)은 낮추고, 알아야 하는 것(맞음·기술·보상)은 그대로
 MIX = {"shot": 0.55, "kill_thud": 0.8, "pop": 0.55, "hit_flesh": 0.8, "infected_down": 0.4, "slash_hit": 0.6, "pickup": 0.7,
        "boom": 0.9, "ai_infected_scream": 0.75, "reload": 0.8}
 LEVEL_PAUSE = 0.5          # s: 레벨업 순간 느려지는 시간
-SHAKE_MAX = 3.0            # 화면 흔들림의 가장 큰 폭 (캔버스 점)
+SHAKE_MAX = 1.2            # 화면 흔들림의 가장 큰 폭 (캔버스 점)
 WAVE_R, WAVE_PUSH = 150.0, 55.0     # world px: 강화를 고를 때의 충격파
 KIND_RING = {"bomber": (255, 130, 30), "charger": (255, 55, 45), "splitter": (190, 110, 255),
              "armored": (110, 190, 255), "spitter": (130, 255, 90)}      # 발밑 고리: 위험한 놈 구분
@@ -106,13 +107,16 @@ KILL_PUSH = 1.7            # 총에 쓰러질 때는 더 멀리 나가떨어진�
 BOSS_CALL = 9.0            # s: 보스가 달리는 놈들을 부르는 간격
 BOSS_CALLS = 4
 BOSS_CROWD = 0.7           # 보스전 동안 잡몹 수
+BOSS_FOCUS = 25.0          # s: 보스가 나온 뒤 이동안은 총이 보스를 먼저 겨눈다
+BOSS_FOCUS_CLEAR = 70      # world px: 이보다 가까운 놈이 있으면 그놈부터
+BOSS_THROUGH = 0.35        # 보스전 초반: 잡몹에 둘러싸여도 총알 하나는 보스까지 뚫고 가는 몫
 
 HEAL_CHANCE = 0.01        # 처치 때 회복약이 떨어질 확률
 BRUTE_HEAL = 0.3           # 덩치를 쓰러뜨리면
 HEAL_AMOUNT = 20.0
 TOUGHER = 95.0             # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 7배, 보스는 그대로)
 QUICKER = 0.45             # 10분째 좀비는 이만큼 더 빠르다
-CONTACT = 6.6              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
+CONTACT = 6.25              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
 CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
 CONTACT_R = 15             # world px (그리는 크기를 곱한다)
 # 레벨업에 드는 결정: XP[0] + XP[1] * n + XP[2] * n²
@@ -123,20 +127,28 @@ NEWS_TIME = 3.5              # s: 큰 알림이 떠 있는 시간
 GOT_SHOW = 1.4               # s: 방금 고른 강화 이름을 크게 보이는 시간
 AUTO_RANGE = 520           # world px: 알아서 쏘는 거리 (화면 가장자리 근처까지)
 BOSS_FIRST = 90            # world px: 이보다 가까운 놈이 없으면 보스를 쏜다
-APART = 22                 # world px: 좀비끼리 이만큼은 떨어진다
+APART = 27                 # world px: 좀비끼리 이만큼은 떨어진다
 GRENADE_EVERY = (7.0, 5.5, 4.0)
 GRENADE_R = 70
 BARREL_R = 85              # world px: 폭발통이 터지는 범위
 BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
 LASER_MAX = 125            # world px (화면에서 약 150px)
-NUMBER_MERGE, NUMBER_MERGE_AGE = 30, 0.3      # 같은 놈, 또는 이만큼 가까운 갓 뜬 숫자는 더해서 하나로
+NUMBER_MERGE, NUMBER_MERGE_AGE = 40, 0.25      # 같은 놈, 또는 이만큼 가까운 갓 뜬 숫자는 더해서 하나로
 NUMBER_CLEAR = 52           # 캔버스 점: 주인공 둘레 이 안의 숫자는 바깥으로 민다
-NUMBER_LIFE, NUMBER_MAX = 0.45, 6      # 피해 숫자: 맞을 때마다 작게 튀었다 사라진다 (한꺼번에 6개까지)
+NUMBER_LIFE, NUMBER_MAX = 0.45, 4      # 피해 숫자: 큰 놈·치명타만, 한꺼번에 4개까지
+NUMBER_LEAST = 10                     # 이보다 작은 피해는 모아 뒀다 보인다
 NUMBER_BIG = 20                       # 이 이상이거나 머리에 맞으면 크고 노랗게
-STAINS_MAX = 100           # 바닥에 남기는 핏자국 점 수
+STAINS_MAX = 45            # 바닥에 남기는 핏자국 점 수
 CRATE_GEMS = 6
 CRATE_HEAL = 0.35          # 상자에서 회복약이 나올 확률
+CAMP_BONUS = 2             # 보급 캠프의 상자는 결정 두 배, 회복약도 두 배 확률
+CAR_HITS = 9               # 버려진 차에 총알이 이만큼 맞으면 불붙는다
+CAR_BURN = 1.5             # s: 불타다가 터진다
+CAR_R = 125                # world px: 차가 터지는 범위
+CAR_HURT = 8.0
+CAR_CROWD = 5              # 둘레에 이만큼 몰려 있으면 총이 차를 겨눈다
+GEM_MERGE = 26             # world px: 이보다 가까운 결정은 하나로 합친다
 WARN_TIME = 1.3            # s: 무리가 오는 쪽 가장자리가 붉게 번쩍이는 시간
 VICTORY_WAIT = 3.2         # s: 보스가 쓰러지고 결과 화면까지
 
@@ -224,11 +236,22 @@ def curve(table, t):
     return table[-1][1]
 
 
+def is_car(t):
+    return t.kind == "solid" and bool(t.art) and t.art.startswith(("car_", "taxi_", "red_", "truck"))
+
+
 class TintLook:
     """같은 좀비 그림에 색을 곱해 종류를 구분한다."""
 
-    def __init__(self, base, tint):
-        self.base, self.tint, self.flash = base, tint, 0.0
+    def __init__(self, base, tint, fade=1.0):
+        self.base, self.tint, self.flash, self.fade = base, tint, 0.0, fade
+        self.shades = {}
+
+    def shade(self, k):
+        """같은 색의 밝거나 어두운 사본 (개체별 명암)."""
+        if k not in self.shades:
+            self.shades[k] = TintLook(self.base, tuple(min(255, round(c * k)) for c in self.tint))
+        return self.shades[k]
 
     def __getattr__(self, name):
         return getattr(self.base, name)
@@ -236,6 +259,8 @@ class TintLook:
     def draw(self, *args, **kwargs):
         self.base.flash = self.flash
         kwargs.setdefault("tint", self.tint)
+        if self.fade < 1:
+            kwargs["alpha"] = kwargs.get("alpha", 1.0) * self.fade
         try:
             return self.base.draw(*args, **kwargs)
         finally:
@@ -244,6 +269,8 @@ class TintLook:
 
 class HordeZombie(Zombie):
     def __init__(self, look, x, y, kind="walker"):
+        if isinstance(look, TintLook) and kind != "boss":
+            look = look.shade(random.choice(SHADES))
         super().__init__(look, x, y)
         k = KINDS[kind]
         self.kind, self.soft, self.gems = kind, k["soft"], k["gems"]
@@ -263,7 +290,8 @@ class HordeZombie(Zombie):
     def kill(self, dx, dy, push=1.0):
         super().kill(dx, dy, push * KILL_PUSH)
         base = getattr(self.look, "base", self.look)
-        self.look = TintLook(base, CORPSE_TINT)     # 시체는 어둡게: 산 놈과 헷갈리지 않게
+        base = getattr(base, "plain", base)             # 외곽선 없는 그림으로
+        self.look = TintLook(base, CORPSE_TINT, CORPSE_FADE)     # 어둡고 흐리게: 산 놈과 헷갈리지 않게
 
     def hurt(self, from_x, from_y, damage, part, *args, **kwargs):
         self.last_part = part
@@ -326,6 +354,7 @@ class Waves:
         self.waves = 0
         self.boss = None
         self.boss_call = BOSS_CALL
+        self.boss_born = 0.0
         self.heat = 0.0
 
     def feel_player(self, dt, game, alive):
@@ -406,6 +435,7 @@ class Waves:
         if self.boss is None and t >= BOSS_AT:
             side = random.choice((0.0, pi))          # 옆에서: 위 알림에 가리지 않게
             self.boss = self.make(game, *self.spot(game, side, 0.2), kind="boss")
+            self.boss_born = t
             game.big_news("거대한 놈이 온다!", "쓰러뜨리면 헬기가 내려온다")
             game.news[2] = NEWS_TIME - 2.0                  # 2초만
             game.sounds.play("ai_infected_scream", 1.0)
@@ -499,12 +529,20 @@ class HordeGame(RedJacketGame):
         self.outline_hero(self.gun_looks["rifle"])
         self.outline_hero(self.gun_looks["pistol"], pistol=True)
         self.gun_looks["pistol"].gun_shift = lambda: 0    # 총 끝 밀기는 다리까지 잘라 옮겨 왼쪽에서 끊겨 보였다
-        self.gun_looks["pistol"].LINGER = 0.4             # 박자(0.25~0.3초) 사이에 총을 내리지 않게
+        self.gun_looks["pistol"].LINGER = 1.2             # 쏠 상대가 잠깐 없어도 총을 내리지 않게
+        for look in self.gun_looks.values():
+            look.STEADY = True                            # 2026-12-11 "총 쏠 때 안 흔들리면": 반동 자세 없음
         # 2026-12-11 사용자 "그게(권총) 더 완성도가 있어 보이긴 하던데": 권총 주인공이 기본. 총 성능은 그대로.
         self.hero_choice = "rifle" if os.environ.get("BUSAN_LOOK") == "rifle" else "pistol"   # 되돌리기: BUSAN_LOOK=rifle
         self.zoom, self.zoom_shown = HORDE_ZOOM, float(HORDE_ZOOM)
         self.scale_muzzle(self.gun_looks["pistol"], "muzzle")
         self.scale_muzzle(self.gun_looks["rifle"], "_at")
+        self.zombie_edge = SheetLook(folder / "zombie_edge")      # 어두운 1px 외곽선 (tools/map/horde_art.py)
+        self.zombie_edge.plain = self.zombie_look
+        self.boss_sheet = SheetLook(folder / "boss_sheet")        # 보스 전용: 두 배 해상도 + 붉은 테
+        self.boss_sheet.plain = self.zombie_look
+        self.spitter_look = spitter.SpitterLook(folder / "spitter_edge")
+        self.glow_img = pico2d.load_image(str(folder / "glow.png"))
         self.reset()
 
     def scale_muzzle(self, look, name):
@@ -535,8 +573,6 @@ class HordeGame(RedJacketGame):
         def outlined(pose, time, x, feet_y, facing, *args, **kwargs):
             from rifle_look import FALLBACK
             self.hero_edge = None
-            kick_x, kick_y = self.hero_offset()          # 걷는 출렁임 + 쏠 때 뒤로 밀리는 반동
-            x, feet_y = x + kick_x, feet_y + kick_y
             if look.sprite not in FALLBACK:
                 if pistol:                     # 64점 그림 한 장을 좌우로 뒤집어 쓴다 (pistol_hero._blit 과 같은 자리)
                     self.hero_edge = (edges[look.sprite], "" if facing > 0 else "h",
@@ -557,14 +593,6 @@ class HordeGame(RedJacketGame):
             return draw(pose, time, x, feet_y, facing, *args, **kwargs)
         look.draw = outlined
 
-    def hero_offset(self):
-        """걸을 때 아주 조금만 위아래로, 쏠 때는 뒤로 툭 밀렸다 돌아온다 (그림만, 판정은 그대로)."""
-        if self.hero.dead:
-            return 0.0, 0.0
-        recoil = max(0.0, self.pistol_look.recoil) / RECOIL_SHOWN
-        back = -self.hero.facing * AIM_KICK * recoil
-        return back, abs(sin(self.clock * 11)) * BOB if getattr(self, "walking", False) else 0.0
-
     def hero_hit_fx(self, *args, **kwargs):
         super().hero_hit_fx(*args, **kwargs)
         self.shake_amp = min(self.shake_amp, SHAKE_MAX if self.shake_on else 0.0)
@@ -577,8 +605,9 @@ class HordeGame(RedJacketGame):
         if hero.dead or self.aim[0] is None or not (self.holding or self.auto_target is not None):
             return
         side = self.mouse_world(*self.aim)[0] - hero.x
-        if abs(side) >= FACE_SIDE:
-            self.face_shown = 1 if side > 0 else -1
+        want = 1 if side > 0 else -1
+        if abs(side) >= FACE_SIDE and want != self.face_shown and self.clock - self.face_at >= FACE_WAIT:
+            self.face_shown, self.face_at = want, self.clock
         hero.facing = self.face_shown
 
     def feel_hero(self, dt, before):
@@ -618,12 +647,14 @@ class HordeGame(RedJacketGame):
 
     def reset(self):
         super().reset()
-        if not hasattr(self, "pistol_look"):
+        if not hasattr(self, "zombie_edge"):           # 부모의 __init__ 이 먼저 한 번 부른다
             return
         self.gun_show = {"name": "권총", "sprite": "pistol"} if self.hero_choice == "pistol" else {}
         self.pistol_look = self.gun_looks[self.hero_choice]
         self.pistol_look.reset()
-        self.kind_looks = {k: TintLook(self.zombie_look, v["tint"]) for k, v in KINDS.items() if v["tint"]}
+        self.kind_looks = {k: TintLook(self.boss_sheet if k == "boss" else self.zombie_edge, v["tint"])
+                           for k, v in KINDS.items() if v["tint"]}
+        spitter.EXTRA_BLOCKS = self.field_walls          # 침은 건물·차에 막힌다
         self.senses = False                  # 숨기·소리 없이 모두 달려든다
         self.vision = OpenView()
         self.daylight = Dusk()
@@ -637,7 +668,7 @@ class HordeGame(RedJacketGame):
         self.heals = []                      # [x, y, age]
         self.trail = []                      # 구르기 잔상 [x, y, age]
         self.walking = False
-        self.face_shown = 1
+        self.face_shown, self.face_at = 1, -9.0
         self.auto_target = None
         self.hurt_flash = self.glow = 0.0
         self.last_hp = 100.0
@@ -670,9 +701,10 @@ class HordeGame(RedJacketGame):
         self.edge_warn = None                # [무리가 오는 각도, age]
         self.news = None                     # [title, sub, age]
         self.won_in = None
-        for z in self.zombies:                       # 첫 무리도 같은 색
-            if getattr(z, "kind", None) in self.kind_looks:
-                z.look = self.kind_looks[z.kind]
+        self.burning = []                    # 불타는 차 [Thing, 남은 s]
+        self.scorches = []                   # 터진 자리의 그을음 (x, y)
+        self.car_hits = {}                   # id(차) -> 맞은 수
+        self.field.scorches = self.scorches
         self.big_news("10분 뒤 거대한 놈을 잡으면 헬기 탈출!", "")
 
     def big_news(self, title, sub, ):
@@ -708,7 +740,7 @@ class HordeGame(RedJacketGame):
         name, sub, _, _, _, sound, extra_mag = GUNS[level]
         self.sounds.family["shot"] = self.gun_sounds[sound]
         if self.hero_choice == "pistol":
-            self.gun_show = {"name": name, "sprite": "pistol"}
+            self.gun_show = {"name": name, "sprite": f"horde_gun{level}" if level else "pistol"}
         if self.growth is not None:
             self.growth.extra_mag = extra_mag
         if not up:
@@ -840,6 +872,8 @@ class HordeGame(RedJacketGame):
 
     def nearest_target(self):
         hero = self.hero
+        if self.won_in is not None:
+            return None
         best, best_d = None, AUTO_RANGE
         half_w, half_h = self.view_w / 2 - 8, self.view_h / 2 - 8
         for z in self.zombies:
@@ -856,10 +890,19 @@ class HordeGame(RedJacketGame):
                         z.alive and hypot(z.x - t.x, z.y - t.y) < BARREL_R * 0.8 for z in self.zombies) >= BARREL_CROWD:
                     return t
         boss = self.spawner.boss                 # 코앞에 다른 놈이 없으면 보스부터
-        if (boss is not None and boss.alive and best_d > BOSS_FIRST
+        if (boss is not None and boss.alive and best_d > (BOSS_FOCUS_CLEAR if self.boss_focus() else BOSS_FIRST)
                 and abs(boss.x - hero.x) <= half_w and abs(boss.y - hero.y) <= half_h):
             return boss
+        if best_d > 110:                         # 급하지 않으면: 좀비가 몰린 차를 쏴서 터뜨린다
+            for t in self.field.near(hero.x, hero.y, min(half_w, AUTO_RANGE), half_h):
+                if is_car(t) and hypot(t.x - hero.x, t.y - hero.y) > CAR_R and sum(
+                        z.alive and hypot(z.x - t.x, z.y - t.y) < CAR_R * 0.85 for z in self.zombies) >= CAR_CROWD:
+                    return t
         return best
+
+    def boss_focus(self):
+        boss = self.spawner.boss
+        return boss is not None and boss.alive and self.clock - self.spawner.boss_born < BOSS_FOCUS
 
     def screen_at(self, x, y):
         k = self.zoom * DOT
@@ -872,7 +915,7 @@ class HordeGame(RedJacketGame):
         if not self.holding:
             target = self.nearest_target()
             old = self.auto_target
-            if (target is not None and old is not None and old is not target and old in self.zombies and old.alive
+            if (target is not None and not (self.boss_focus() and target is self.spawner.boss) and old is not None and old is not target and old in self.zombies and old.alive
                     and hypot(old.x - hero.x, old.y - hero.y) < AUTO_RANGE
                     and hypot(old.x - hero.x, old.y - hero.y) < hypot(target.x - hero.x, target.y - hero.y) * KEEP_TARGET
                     and not (hypot(target.x - hero.x, target.y - hero.y) < TURN_ALWAYS)):
@@ -902,6 +945,7 @@ class HordeGame(RedJacketGame):
         if self.hero is not hero:
             return
         self.juice.hero_at = (hero.x, hero.y + 20)
+        self.juice.total = self.kills
         self.juice.update(dt)
         self.juice.update_later(self, dt)
         self.juice.shake_on = self.shake_on
@@ -942,9 +986,10 @@ class HordeGame(RedJacketGame):
             self.grow_stronger()
         self.feel_hero(dt, next((x, y) for b, x, y in before if b is hero))
         self.steady_facing()
-        self.powers.update(self, dt)
-        self.arsenal.update(self, dt)
-        self.specials.update(self, dt)
+        if self.won_in is None:
+            self.powers.update(self, dt)
+            self.arsenal.update(self, dt)
+            self.specials.update(self, dt)
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
         if len(self.stains) > STAINS_MAX:    # 핏자국이 쌓이면 느려진다: 오래된 것부터 지움
             del self.stains[:len(self.stains) - STAINS_MAX]
@@ -958,6 +1003,8 @@ class HordeGame(RedJacketGame):
         self.update_numbers(dt)
         self.clear_corpses(dt)
         self.update_grenade(dt)
+        self.update_cars(dt)
+        self.merge_gems()
         if self.edge_warn is not None:
             self.edge_warn[1] += dt
             if self.edge_warn[1] > WARN_TIME:
@@ -970,10 +1017,19 @@ class HordeGame(RedJacketGame):
         if boss is not None and not boss.alive and self.won_in is None and not hero.dead:
             self.won_in = VICTORY_WAIT
             self.big_news("헬기가 내려온다!", "부산으로")
+            self.auto_target = None
+            self.holding = False
+        if self.won_in is not None:
             for z in self.zombies:           # 남은 놈들도 쓰러진다
                 if z.alive:
                     z.kill(z.x - hero.x, z.y - hero.y)
-        if self.won_in is not None:
+            self.projectiles.clear()         # 탈출 장면에는 총알·빛줄기·침이 남지 않게
+            self.bullets.clear()
+            self.effects.clear()
+            self.blasts.clear()
+            self.juice.tracers.clear()
+            self.juice.side_flash.clear()
+            self.juice.muzzle = None
             self.won_in -= dt
             hero.hurt = 1.0
             if self.won_in <= 0:
@@ -1005,10 +1061,12 @@ class HordeGame(RedJacketGame):
             self.sounds.play("pickup", 0.9)
             self.sounds.play("slash_hit", 0.5, at=(t.x, t.y))
             self.effects.append(Spark(t.x, t.y + 8, big=True))
+            zone = self.field.zone_name(t.x, t.y)
+            rich = CAMP_BONUS if zone is not None and zone[1] == "camp" else 1
             if self.growth is not None:
-                for _ in range(CRATE_GEMS):
+                for _ in range(CRATE_GEMS * rich):
                     self.growth.drop(t)
-            if random.random() < CRATE_HEAL:
+            if random.random() < CRATE_HEAL * rich:
                 self.heals.append([t.x, t.y, 0.0])
             return
         self.explode(t.x, t.y, BARREL_R, 3.0, shake=True)      # 폭발통은 화면이 울린다
@@ -1028,6 +1086,83 @@ class HordeGame(RedJacketGame):
             if z.alive and hypot(z.x - x, z.y - y) < radius:
                 self.damage(z, share, x, y)
 
+    def field_walls(self, left, bottom, right, top):
+        """침을 막는 큰 것들 (건물·차·벽)의 상자."""
+        cx, cy = (left + right) / 2, (bottom + top) / 2
+        out = []
+        for t in self.field.near(cx, cy, (right - left) / 2 + 170, (top - bottom) / 2 + 90):
+            if t.kind == "solid" and t.radius and t.radius[0] >= 20:
+                hw, hh = t.radius
+                out.append((t.x - hw, t.y - hh, t.x + hw, t.y + hh))
+        return out
+
+    def shot_car(self, ox, oy, ux, uy, reach):
+        """총알이 지나는 길의 차: 여러 번 맞으면 불붙는다."""
+        for t in self.field.near(self.hero.x, self.hero.y, 420, 260):
+            if not is_car(t) or any(b[0] is t for b in self.burning):
+                continue
+            dx, dy = t.x - ox, t.y + 8 - oy
+            along = dx * ux + dy * uy
+            if 0 < along <= reach + 30 and abs(dx * uy - dy * ux) <= 18:
+                self.car_hits[id(t)] = n = self.car_hits.get(id(t), 0) + 1
+                self.effects.append(Spark(t.x - ux * 14 + random.uniform(-8, 8), t.y + 10, big=n % 3 == 0))
+                if n >= CAR_HITS:
+                    self.burning.append([t, CAR_BURN])
+                    self.sounds.play("boom", 0.3, at=(t.x, t.y))
+                return
+
+    def update_cars(self, dt):
+        for b in self.burning:
+            b[1] -= dt
+        done = [b[0] for b in self.burning if b[1] <= 0]
+        self.burning = [b for b in self.burning if b[1] > 0]
+        for t in done:
+            t.art = "wreck_1"                             # 타 버린 뼈대만 남는다
+            self.explode(t.x, t.y + 6, CAR_R, 7.0, shake=True)
+            self.juice.burst(t.x, t.y + 16, 40, ((255, 214, 110), (255, 120, 30), (60, 54, 50)), 320, 2.0)
+            self.scorches.append((t.x, t.y))
+            del self.scorches[:-12]
+            hero = self.hero
+            if hypot(hero.x - t.x, hero.y - t.y) < CAR_R * 0.65 and not (hero.invulnerable or self.dev.god):
+                hero.hp = max(1.0, hero.hp - CAR_HURT)
+                hero.hurt = CONTACT_SAFE
+                self.hurt_flash = 0.25
+            for other in list(self.field.near(t.x, t.y, CAR_R, CAR_R)):
+                if other.breakable:
+                    self.break_thing(other)
+
+    def draw_burning(self, cx, cy):
+        now = self.clock
+        for t, left in self.burning:
+            x, y = t.x - cx, t.y - cy
+            for i, (dx, dy) in enumerate(((-18, 8), (2, 20), (18, 6))):
+                self.field.draw_fire(x + dx, y + dy, now + i * 1.7)
+            for i in range(6):                                # 검은 연기
+                f = (now * 0.9 + i / 6) % 1
+                r = 4 + 12 * f
+                sx = x + sin(i * 2.3 + now) * 10 * f
+                pico2d.draw_rectangle(sx - r, y + 28 + 70 * f - r * 0.7, sx + r, y + 28 + 70 * f + r * 0.7,
+                                      36, 32, 30, round(150 * (1 - f)), filled=True)
+            if left < 0.6 and int(left * 14) % 2:             # 터지기 직전에 번쩍
+                pico2d.draw_rectangle(x - 30, y - 6, x + 30, y + 30, 255, 220, 120, 90, filled=True)
+
+    def merge_gems(self):
+        """가까이 흩어진 경험치 결정은 하나로 합친다 (값은 그대로)."""
+        if self.growth is None:
+            return
+        cells, gone = {}, False
+        for c in self.growth.crystals:
+            key = (int(c.x // GEM_MERGE), int(c.y // GEM_MERGE))
+            keep = cells.get(key)
+            if keep is None:
+                cells[key] = c
+            elif c.age > 0.25:
+                keep.value = getattr(keep, "value", 1) + getattr(c, "value", 1)
+                keep.pull = max(keep.pull, c.pull)
+                c.taken, gone = True, True
+        if gone:
+            self.growth.crystals = [c for c in self.growth.crystals if not c.taken]
+
     def shot_things(self, struck):
         """총알이 지나는 길에 상자·폭발통이 있으면 맞는다."""
         ox, oy = self.pistol_look.firing_muzzle(self.hero)
@@ -1037,6 +1172,7 @@ class HordeGame(RedJacketGame):
         d = hypot(ax - ox, ay - oy) or 1
         ux, uy = (ax - ox) / d, (ay - oy) / d
         reach = (hypot(struck.x - ox, struck.y - oy) if struck is not None else d + 40)
+        self.shot_car(ox, oy, ux, uy, reach)
         for t in list(self.field.near(self.hero.x, self.hero.y, 420, 260)):
             if not t.breakable:
                 continue
@@ -1108,7 +1244,9 @@ class HordeGame(RedJacketGame):
                 h[0] += dx / (d or 1) * 220 * dt
                 h[1] += dy / (d or 1) * 220 * dt
             if d < 14 and not hero.dead:
-                self.message = self.heal(HEAL_AMOUNT)
+                got = self.heal(HEAL_AMOUNT)
+                if got.startswith("체력"):               # 가득 찼을 때의 "경험치 보너스!"는 알리지 않는다
+                    self.message = got
                 self.sounds.play("pickup", 0.8)
                 h[2] = 999
         self.heals = [h for h in self.heals if h[2] < 25]
@@ -1167,6 +1305,14 @@ class HordeGame(RedJacketGame):
         ox, oy = self.pistol_look.firing_muzzle(self.hero)
         self.shot_power = self.skills.power(self)       # 조준하면 세고, 자동은 약하다
         struck = super().fire(slash, shot)
+        boss = self.spawner.boss
+        if (self.boss_focus() and not self.holding and struck is not boss
+                and abs(boss.x - self.hero.x) < self.view_w / 2 and abs(boss.y - self.hero.y) < self.view_h / 2):
+            bx, by = boss.x, boss.y + CHEST * boss.scale
+            self.juice.tracers.append([ox, oy, bx, by, 0.0])
+            self.juice.impact(bx + random.uniform(-16, 16), by + random.uniform(-20, 20), 1.4)
+            boss.flash = 0.09
+            self.damage(boss, BOSS_THROUGH, ox, oy)
         if self.aim[0] is not None:
             ax, ay = ((struck.x, struck.y + CHEST * getattr(struck, "scale", 1.0)) if struck is not None
                       else self.mouse_world(*self.aim))
@@ -1221,6 +1367,22 @@ class HordeGame(RedJacketGame):
             if z.alive and getattr(z, "kind", "") != "boss" and hypot(z.x - hx, z.y - hy) < WAVE_R:
                 z.reel(hx, hy, WAVE_PUSH, "stagger", 0.35)
 
+    def draw_lights(self, cx, cy):
+        """가로등·모닥불 아래의 따뜻한 빛 웅덩이."""
+        tex = self.glow_img.texture
+        sdl2.SDL_SetTextureBlendMode(tex, sdl2.SDL_BLENDMODE_ADD)
+        flick = 1 + 0.04 * sin(self.clock * 13)
+        for t in self.field.near(cx + self.view_w / 2, cy + self.view_h / 2,
+                                 self.view_w / 2 + 130, self.view_h / 2 + 100):
+            if t.kind == "fire":
+                self.glow_img.opacify(0.34)
+                self.glow_img.draw(t.x - cx, t.y - cy, 260 * flick, 170 * flick)
+            elif t.art in ("lamp", "lamp2"):
+                self.glow_img.opacify(0.26)
+                self.glow_img.draw(t.x - cx, t.y - t.foot - cy + 4, 200, 120)
+        self.glow_img.opacify(1.0)
+        sdl2.SDL_SetTextureBlendMode(tex, sdl2.SDL_BLENDMODE_BLEND)
+
     def draw_shadows(self, cx, cy):
         """산 좀비의 발밑 그림자: 바닥·시체와 떨어져 보이게."""
         batch = {}                                          # 색 -> 네모들 (한 번에 그려야 많아도 안 느리다)
@@ -1270,10 +1432,13 @@ class HordeGame(RedJacketGame):
             pico2d.draw_rectangle(x - 4 * u, y, x + 4 * u, y + 7 * u, 232, 228, 214, filled=True)
             pico2d.draw_rectangle(x - 1 * u, y + 1 * u, x + 1 * u, y + 6 * u, 200, 48, 40, filled=True)
             pico2d.draw_rectangle(x - 3 * u, y + 3 * u, x + 3 * u, y + 4 * u, 200, 48, 40, filled=True)
+        self.draw_lights(cx, cy)
         self.juice.draw_ground(cx, cy)                  # 탄피·살점
         self.draw_shadows(cx, cy)
-        self.arsenal.draw_ground(self, cx, cy)
-        self.specials.draw_ground(self, cx, cy)
+        fighting = self.won_in is None                  # 탈출 장면에는 무기 효과를 치운다
+        if fighting:
+            self.arsenal.draw_ground(self, cx, cy)
+            self.specials.draw_ground(self, cx, cy)
         self.events.draw_ground(self, cx, cy)
         self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
@@ -1284,17 +1449,18 @@ class HordeGame(RedJacketGame):
         boss = self.spawner.boss
         if boss is not None and boss.alive:             # 보스는 잡몹에 묻히지 않게 한 번 더
             boss.draw(cx, cy)
-        self.powers.draw(self, cx, cy)
-        self.specials.draw(self, cx, cy)
-        self.arsenal.draw(self, cx, cy)
+        self.draw_burning(cx, cy)
+        if fighting:
+            self.powers.draw(self, cx, cy)
+            self.specials.draw(self, cx, cy)
+            self.arsenal.draw(self, cx, cy)
         self.skills.draw_world(self, cx, cy)
         self.events.draw_air(self, cx, cy)
         self.juice.draw(cx, cy)
         if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 밝은 테두리
             img, flip, x, y, size = self.hero_edge
-            with enlarged():                                      # 네 방향으로 한 점씩: 두꺼운 테두리
-                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (0, 0)):
-                    img.composite_draw(0, flip, x + dx / DOT, y + dy / DOT, size, size)
+            with enlarged():
+                img.composite_draw(0, flip, x, y, size, size)
         if self.hero_again is not None and not self.hero.dead:     # 그 위에 주인공: 늘 맨 앞에 보인다
             draw, args, kwargs = self.hero_again
             draw(*args, **{**kwargs, "alpha": HERO_OVER})
@@ -1304,19 +1470,11 @@ class HordeGame(RedJacketGame):
             img.opacify(0.5)
             img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w / DOT * HERO_SCALE, img.h / DOT * HERO_SCALE)
             img.opacify(1.0)
-        self.draw_laser(cx, cy)
-        self.juice.draw_muzzle(cx, cy)
+        if fighting:
+            self.draw_laser(cx, cy)
+            self.juice.draw_muzzle(cx, cy)
         if self.won_in is not None:
             rescue.draw(self, cx, cy, 1 - max(0.0, self.won_in) / VICTORY_WAIT)
-        boss = self.spawner.boss
-        if boss is not None and boss.alive:             # 보스 머리 위의 붉은 화살표
-            x, y = boss.x - cx, boss.y - cy + 68 * boss.scale + 8 + 4 * sin(self.clock * 8)
-            x = max(14.0, min(self.view_w - 14.0, x))   # 화면 밖이면 가장자리에
-            y = max(10.0, min(self.view_h - 50.0, y))
-            for k in range(8):
-                w = (k + 1) * 2.2
-                pico2d.draw_rectangle(x - w, y + k * 2.4, x + w, y + k * 2.4 + 2.4,
-                                      236, 56, 40, 255, filled=True)
         for x, y, age, radius in self.blasts:           # 폭발: 퍼지는 주황 원
             r = radius * min(1.0, age / 0.2)
             a = round(200 * (1 - age / 0.35))
@@ -1395,7 +1553,14 @@ class HordeGame(RedJacketGame):
                 continue
             points = max(1, round((seen - z.health) / getattr(z, "soft", 1.0) * 30 / z.full_health))
             z.seen_hp = z.health
-            big = points >= NUMBER_BIG or getattr(z, "last_part", "") == "head"
+            head = getattr(z, "last_part", "") == "head"
+            if not getattr(z, "heavy", False) and not (head and points >= NUMBER_BIG):
+                continue                                    # 보통 좀비는 쓰러지는 것이 곧 표시
+            points += getattr(z, "unshown", 0)
+            z.unshown = 0 if points >= NUMBER_LEAST else points
+            if points < NUMBER_LEAST:
+                continue
+            big = points >= NUMBER_BIG or head
             z.hits_shown = getattr(z, "hits_shown", 0) + 1
             side = (-1, 1)[z.hits_shown % 2] * (5 + 4 * (z.hits_shown % 3))
             nx, ny = z.x + side, z.y + 48 * getattr(z, "scale", 1.0)
@@ -1444,6 +1609,7 @@ class HordeGame(RedJacketGame):
             if self.won_in is None:
                 self.draw_build()
                 self.events.draw_screen(self)
+                self.draw_boss_mark()
             if self.news is None:
                 self.draw_got_card()
             if not hero.dead and self.won_in is None:
@@ -1459,15 +1625,42 @@ class HordeGame(RedJacketGame):
         super().draw_screen()
 
     def draw_edge_warn(self):
+        """무리가 오는 쪽 가장자리의 주황 화살표 셋 (붉은 테두리는 체력이 낮을 때만 쓴다)."""
         a, age = self.edge_warn
-        strength = (1 - age / WARN_TIME) * (0.65 + 0.35 * cos(age * 14))
+        if int(age * 7) % 3 == 2:
+            return
         side = "r" if abs(a) < pi / 4 else "l" if abs(a) > 3 * pi / 4 else "t" if a > 0 else "b"
-        for i in range(7):                                   # 바깥이 진한 띠
-            alpha = max(0, round(150 * strength * (1 - i / 7)))
-            d = i * 3
-            box = {"l": (d, 0, d + 2, 359), "r": (637 - d, 0, 639 - d, 359),
-                   "t": (0, d, 639, d + 2), "b": (0, 357 - d, 639, 359 - d)}[side]
-            px.rect(*box, (230, 52, 34, alpha))
+        nudge = 4 * sin(age * 12)
+        for i in (-1, 0, 1):
+            x, y, turn = {"l": (16 + nudge, 180 + i * 34, pi), "r": (624 - nudge, 180 + i * 34, 0.0),
+                          "t": (320 + i * 44, 84 + nudge, -pi / 2), "b": (320 + i * 44, 300 - nudge, pi / 2)}[side]
+            map_events.arrow(x, y, turn, (255, 140, 40))
+
+    def draw_boss_mark(self):
+        """보스: 화면 안이면 머리 위에 이름과 체력, 밖이면 가장자리 빨간 화살표와 거리."""
+        boss = self.spawner.boss
+        if boss is None or not boss.alive:
+            return
+        sx, sy = self.on_screen(boss.x, boss.y + 30 * boss.scale)
+        if -10 < sx < 650 and 30 < sy < 380:
+            _, top = self.on_screen(boss.x, boss.y + 50 * boss.scale)
+            x = max(48, min(592, sx))
+            y = max(94, min(318, top - 8))
+            share = max(0.0, boss.health / boss.full_health)
+            px.text(x, y - 15, "거대한 감염체", (255, 150, 126), bold=True, anchor="m")
+            px.rect(x - 36, y, x + 36, y + 6, (16, 8, 8))
+            px.rect(x - 34, y + 2, x + 34, y + 4, (70, 30, 26))
+            px.rect(x - 34, y + 2, x - 34 + round(68 * share), y + 4, (238, 58, 40))
+            return
+        dx, dy = sx - 320, sy - 180
+        n = hypot(dx, dy) or 1
+        k = min(300 / (abs(dx) or 1e-6), (86 if dy < 0 else 130) / (abs(dy) or 1e-6))
+        ax, ay = 320 + dx * k, 180 + dy * k
+        for back in (0, 13 + 2 * sin(self.clock * 9)):
+            map_events.arrow(ax - dx / n * back, ay - dy / n * back, atan2(dy, dx), (255, 60, 42))
+        metres = hypot(boss.x - self.hero.x, boss.y - self.hero.y) / map_events.METRE
+        px.text(int(ax - dx / n * 60), int(ay - dy / n * 32) - 6, f"보스 {metres:.0f}m", (255, 120, 96),
+                bold=True, anchor="m")
 
     def record(self):
         """이번 판을 최고 기록과 견줘 저장하고 결과 화면에 쓸 글자를 돌려준다."""
@@ -1510,10 +1703,11 @@ class HordeGame(RedJacketGame):
         boss = self.spawner.boss
         y = (78 if boss is not None and boss.alive else 48) - round(max(0.0, 1 - age / 0.15) * 4)
         text = f"{name} Lv{level}" if level > 1 else name
-        half = px.width(text, True) + 24
-        ui.panel(320 - half, y, 320 + half, y + 30, hot=True)
-        growth.icon(key, 24, 320 - half + 5, y + 3, 1)
-        px.text(332, y + 3, text, (255, 255, 255), bold=True, anchor="m", scale=2)
+        wide = "관통" in text                     # 굵은 글꼴의 "통"은 "동"처럼 보인다: 가는 글꼴을 크게
+        half = (px.width(text) * 3 // 2 if wide else px.width(text, True)) + 24
+        ui.panel(320 - half, y, 320 + half, y + (42 if wide else 30), hot=True)
+        growth.icon(key, 24, 320 - half + 5, y + (9 if wide else 3), 1)
+        px.text(332, y + 3, text, (255, 255, 255), bold=not wide, anchor="m", scale=3 if wide else 2)
 
     def draw_build(self):
         """왼쪽 아래: 가진 강화 아이콘 줄. 진화는 금색 테두리."""
@@ -1580,12 +1774,20 @@ class HordeGame(RedJacketGame):
                 and not (self.growth is not None and self.growth.paused)):
             title, sub, age = self.news
             drop = round(max(0.0, 1 - age / 0.2) * 10)
-            half = max(px.width(title, True) * 2, px.width(sub)) // 2 + 14
             boss = self.spawner.boss
-            under = 80 if boss is not None and boss.alive else 56 if half <= 140 else 80
+            fighting = boss is not None and boss.alive
+            if fighting and at is None and not (title.startswith("거대한") and age < NEWS_TIME - 1.4):
+                half = px.width(title, True) // 2 + 10            # 보스전: 위의 작은 한 줄 (싸움을 안 가리게)
+                ui.panel(320 - half, 75, 320 + half, 93, hot=True)
+                px.text(320, 78, title, (242, 181, 68), bold=True, anchor="m")
+                return
+            wide = "관통" in title                # 굵은 글꼴의 "통"은 "동"처럼 보인다: 가는 글꼴을 크게
+            k, bold = (3, False) if wide else (2, True)
+            half = max(px.width(title, bold) * k, px.width(sub)) // 2 + 14
+            under = 80 if fighting else 56 if half <= 140 else 80
             top = at if at is not None else under - drop                             # 위 상자들 아래
-            bottom = top + (44 if sub else 30)
-            ui.panel(320 - half, top, 320 + half, bottom, hot=True)
-            px.text(320, top + 3, title, (242, 181, 68), bold=True, anchor="m", scale=2)
+            low = top + (42 if wide else 29)
+            ui.panel(320 - half, top, 320 + half, low + (15 if sub else 1), hot=True)
+            px.text(320, top + 3, title, (242, 181, 68), bold=bold, anchor="m", scale=k)
             if sub:
-                px.text(320, top + 29, sub, (236, 228, 206), anchor="m")
+                px.text(320, low, sub, (236, 228, 206), anchor="m")

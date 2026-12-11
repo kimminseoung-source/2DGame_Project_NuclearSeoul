@@ -156,7 +156,7 @@ def draw(game):
     draw_ash(ren)
     full = sdl2.SDL_Rect(0, 0, WIDTH, HEIGHT)
     sdl2.SDL_RenderCopy(ren, tex["vig"], None, full)
-    red = lowhp_amount(game.hero.hp)
+    red = 0.0 if getattr(game, "won_in", None) is not None else lowhp_amount(game.hero.hp)   # 탈출 장면은 맑게
     if game.hero.dead:                             # the death: edges go deep red over the slow motion
         red = max(red, min(1.0, game.hero.dead / DEATH_RED_TIME))
     if red > 0:
