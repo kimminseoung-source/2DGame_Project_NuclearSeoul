@@ -108,7 +108,7 @@ MIX = {"shot": 0.55, "kill_thud": 0.8, "pop": 0.55, "hit_flesh": 0.8, "infected_
 LEVEL_PAUSE = 0.5          # s: 레벨업 순간 느려지는 시간
 SHAKE_MAX = 1.2            # 화면 흔들림의 가장 큰 폭 (캔버스 점)
 WAVE_R, WAVE_PUSH = 150.0, 55.0     # world px: 강화를 고를 때의 충격파
-KIND_RING = {"bomber": (255, 130, 30), "charger": (255, 55, 45), "splitter": (190, 110, 255),
+KIND_RING = {"charger": (255, 55, 45), "splitter": (190, 110, 255),
              "armored": (110, 190, 255), "spitter": (130, 255, 90)}      # 발밑 고리: 위험한 놈 구분
 HERO_PACE = 1.1              # 벌판의 걸음 (2026-12-12 "그냥 움직일 때는 이속 살짝 올리기")
 AIM_MOVE = 0.7               # 직접 조준 중에 더 곱한다. 실제 걸음이 알아서 쏠 때의 0.65배가 된다
@@ -587,6 +587,7 @@ class Waves:
             self.boss_at = (self.boss.x, self.boss.y)
             game.juice.rings.append([self.boss.x, self.boss.y + 40, 0.0, 130, (255, 80, 60), 0.6])
             self.boss_born = t
+            game.clear_boss(1.0)                       # 등장 순간 졸개를 바깥으로 즉시 (모습이 드러나게)
             game.big_news("거대한 놈이 온다!", "쓰러뜨리면 헬기가 내려온다", colour=(255, 120, 96), urgent=True)
             game.sounds.play("ai_infected_scream", 1.0)
             game.juice.boss_arrives(game)

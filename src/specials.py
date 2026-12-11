@@ -205,13 +205,7 @@ class Specials:
             if not (-80 < x < game.view_w + 80 and -80 < y < game.view_h + 80):
                 continue
             s = getattr(z, "scale", 1.0)
-            colour = ((255, 208, 60) if elite else
-                      {"bomber": (255, 140, 40), "charger": (90, 150, 255), "splitter": (200, 110, 245),
-                       "armored": (190, 205, 220)}.get(kind))
-            if colour:
-                ring(x, y, 17 * s, colour, 3.0 if elite else 2.2)
-                if elite:
-                    ring(x, y, 22 * s, (255, 244, 190), 1.4)
+            # 발밑 고리는 horde.draw_shadows 한 곳에서만 (표식이 겹쳐 무리 속에서 어지럽던 것 정리)
             phase = getattr(z, "phase", None)
             if phase and phase[0] == "aim":
                 reach = CHARGE_SPEED * CHARGE_TIME
@@ -230,12 +224,12 @@ class Specials:
                 continue
             kind = getattr(z, "kind", "")
             elite = getattr(z, "elite", False)
-            if kind not in ("bomber", "armored") and not elite:
+            if kind != "bomber" and not elite:
                 continue
             s = getattr(z, "scale", 1.0)
             x, y = z.x - cx, z.y - cy + 54 * s
-            if elite:                       # 남은 체력
-                share = max(0.0, min(1.0, z.health / z.full_health))
+            share = max(0.0, min(1.0, z.health / z.full_health)) if elite else 1.0
+            if elite and share < 0.999:     # 맞은 엘리트만 남은 체력 (처음엔 고리 하나만)
                 w = 17 * s
                 pico2d.draw_rectangle(x - w - U, y + 5 - U, x + w + U, y + 9 + U, 20, 14, 8, 255, filled=True)
                 pico2d.draw_rectangle(x - w, y + 5, x - w + 2 * w * share, y + 9, 255, 200, 50, 255, filled=True)
@@ -244,13 +238,6 @@ class Specials:
                 blob(x, y + 4, 8.0, (20, 8, 4))
                 blob(x, y + 4, 5.5, (255, 226, 70) if on else (255, 110, 30))
                 blob(x + 6 * U, y + 4 + 9 * U, 2.2, (255, 250, 220) if on else (255, 150, 40))
-            elif kind == "armored":                 # 방패 모양: 검은 테두리 + 밝은 속
-                for grow, colour in ((2.0, (16, 20, 28)), (0.0, (214, 232, 250))):
-                    for dy, w in ((6, 8), (3, 8), (0, 8), (-3, 6), (-6, 4), (-9, 2)):
-                        pico2d.draw_rectangle(x - (w + grow) * U, y + 4 + (dy - grow) * U,
-                                              x + (w + grow) * U, y + 4 + (dy + 3 + grow) * U, *colour, 255, filled=True)
-                pico2d.draw_rectangle(x - 1.5 * U, y + 4 - 6 * U, x + 1.5 * U, y + 4 + 8 * U, 80, 110, 150, 255,
-                                      filled=True)
 
 
 def blob(x, y, r, colour):

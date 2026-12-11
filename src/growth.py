@@ -610,6 +610,20 @@ class Growth:
         fast_rects.fill(wide, *GREEN, a // 3)
         fast_rects.fill(near, *GREEN, a // 2)
         fast_rects.fill(core, *GREEN_LIGHT, a)
+        hx, hy = self._to_canvas(game, game.hero.x, game.hero.y + 6)
+        streaks = 0
+        for c in self.crystals:                            # 빨려 드는 결정: 꼬리처럼 남는 빛 줄
+            if c.pull <= 0 or streaks >= 14:
+                continue
+            x, y = self._to_canvas(game, c.x, c.y + 3)
+            dx, dy = hx - x, hy - y
+            d = hypot(dx, dy)
+            if d < 6 or d > 260:
+                continue
+            streaks += 1
+            for i in range(1, 6):                          # 결정 뒤쪽(왔던 쪽)으로 흐려지는 점
+                px.rect(round(x - dx / d * i * 3), round(y - dy / d * i * 3),
+                        round(x - dx / d * i * 3), round(y - dy / d * i * 3), (*GREEN_LIGHT, 200 - i * 34))
         if self.wave is not None:                          # the spreading light
             wx, wy, t = self.wave
             x0, y0 = self._to_canvas(game, wx, wy)

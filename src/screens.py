@@ -159,11 +159,13 @@ def result_lines(game):
                       key=lambda k: ("needs" in cards[k], grow.taken[k]), reverse=True)[:2]
         import horde
         stage = game.might()
-        return [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"), ("처치", f"{game.kills}"),
-                ("무기", f"{horde.GUNS[stage][0]} ({stage + 1}/5 단계) · 레벨 {grow.level + 1}"),
-                ("주요 강화", " · ".join(cards[k]["name"] for k in best) or "없음"),
-                ("완료한 임무", f"{game.missions.done}개"),
-                ("최고 기록", game.record())]
+        out = [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"), ("처치", f"{game.kills}"),
+               ("무기", f"{horde.GUNS[stage][0]} {stage + 1}/5단계 · Lv{grow.level + 1}"),
+               ("주요 강화", " · ".join(cards[k]["name"].replace(" ", "")[:5] for k in best) or "없음")]
+        if game.missions.done:
+            out.append(("완료한 임무", f"{game.missions.done}개"))
+        out.append(("최고 기록", game.record()))
+        return out
     return saved + [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"),
             ("처치", f"{game.kills}"),
             ("머리 명중률", f"{round(head_rate(game) * 100)}% ({game.head_hits}/{game.shots_fired})"),
@@ -704,6 +706,9 @@ class App:
                 break
             y = t + 36 + i * gap
             px.text(l + 14, y, label, soft, outline=False)
+            room = r - l - 28 - px.width(label) - 6
+            while len(value) > 1 and px.width(value, True) > room:
+                value = value[:-3] + ".."
             px.text(r - 14, y, value, ink, bold=True, anchor="r", outline=False)
         if horde_mode(self.game) and since >= 0.25 + RESULT_LINE_GAP * len(self.result_shown):
             self.draw_result_build(l, r, b - 36)

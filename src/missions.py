@@ -1,10 +1,10 @@
 """판 중간의 작은 임무 (2026-12-12 사용자 "게임 사이사이에 뭔가 미션 주는 것도 나쁘지 않아").
-60~100초마다 하나, 한 번에 하나. 성공하면 크게 알리고 보상, 실패하면 조용히 사라진다. 보스전에는 없다.
+50~80초마다 하나, 한 번에 하나. 성공하면 크게 알리고 보상, 실패하면 조용히 사라진다. 보스전에는 없다.
 화면은 흔들지 않는다(사용자 멀미).
 
     elite    표시된 엘리트를 시간 안에 쓰러뜨리기
-    supply   흩어진 물자 3개 줍기
-    hold     표시된 원 안에서 20초 버티기 (나가도 쌓인 시간은 남는다)
+    supply   흩어진 물자 2개 줍기
+    hold     표시된 원 안에서 12초 버티기 (나가도 쌓인 시간은 남는다)
     kills    40초 안에 좀비 N마리 (N은 지금 처치 속도에 맞춘다)
     rescue   살려 달라는 사람 구하기 (map_events의 구조를 그대로 쓴다)
 """
@@ -19,21 +19,21 @@ import ui
 import waves
 from settings import DOT, ROOT
 
-FIRST = 68.0                  # s: 첫 임무
-EVERY = (60.0, 100.0)         # s: 임무가 시작된 때부터 다음 임무까지
+FIRST = 45.0                  # s: 첫 임무
+EVERY = (50.0, 80.0)         # s: 임무가 시작된 때부터 다음 임무까지
 BREATHE = 18.0                # s: 끝난 뒤 적어도 이만큼은 쉰다
 LAST_START = 540.0            # s: 이 뒤로는 안 준다 (곧 보스)
 # 이름 -> (제목, 제한 시간 s)
-KINDS = {"elite": ("표시된 엘리트 처치", 45.0), "supply": ("흩어진 물자 회수", 60.0),
-         "hold": ("원 안에서 버티기", 65.0), "kills": ("좀비 소탕", 40.0), "rescue": ("생존자 구조", 60.0)}
-SUPPLIES = 3
-SUPPLY_FAR = (330.0, 620.0)
+KINDS = {"elite": ("표시된 엘리트 처치", 45.0), "supply": ("흩어진 물자 회수", 70.0),
+         "hold": ("원 안에서 버티기", 65.0), "kills": ("좀비 소탕", 45.0), "rescue": ("생존자 구조", 60.0)}
+SUPPLIES = 2
+SUPPLY_FAR = (200.0, 380.0)
 GRAB_R = 34.0
-HOLD_FAR = (280.0, 420.0)
+HOLD_FAR = (170.0, 280.0)
 HOLD_R = 120.0
-HOLD_NEED = 20.0
-KILLS_RANGE = (40, 230)
-KILLS_PUSH = 1.12             # 지금 속도보다 이만큼 더 잡아야 한다
+HOLD_NEED = 12.0
+KILLS_RANGE = (30, 200)
+KILLS_PUSH = 0.8             # 지금 속도보다 이만큼 더 잡아야 한다
 REWARD_TEXT = {"card": "강화 카드 1장", "xp": "경험치 대량", "heal": "체력 회복"}
 REWARD_XP = 0.7               # 다음 레벨까지 필요한 경험치의 몫
 REWARD_HEAL = 30.0
@@ -139,7 +139,7 @@ class Missions:
         elif kind == "supply":
             m.need = SUPPLIES
             turn = random.uniform(-pi, pi)
-            for i in range(SUPPLIES):                       # 세 방향으로 흩는다
+            for i in range(SUPPLIES):                       # 두 방향으로 흩는다
                 a = turn + i * 2 * pi / SUPPLIES
                 x = y = 0.0
                 for _ in range(30):
@@ -322,6 +322,13 @@ class Missions:
             label = "곁에 서기"
         else:
             label = "쓰러뜨려라"
+        near = None
+        if m.kind in ("supply", "hold") and m.spots:
+            near = min(m.spots, key=lambda q: hypot(q[0] - game.hero.x, q[1] - game.hero.y))
+        elif m.kind == "elite" and m.target.alive:
+            near = (m.target.x, m.target.y)
+        if near is not None:                                  # 가장 가까운 목표까지의 거리 (한눈에)
+            label += f" · {round(hypot(near[0] - game.hero.x, near[1] - game.hero.y) / 10)}m"
         px.text(l + 8, t + 16, label, (236, 228, 206))
         if m.kind == "elite":
             share = 1 - max(0.0, m.target.health / m.target.full_health)

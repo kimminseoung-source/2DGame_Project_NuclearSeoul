@@ -678,6 +678,8 @@ def draw_xp(game, grow):
     for x in range(64, 640, 64):                                          # 눈금
         px.rect(x, 0, x, XP_H - 2, (18, 12, 8, 150))
     px.rect(0, XP_H - 1, 639, XP_H - 1, ui.UNI_EDGE)
+    px.rect(0, 0, 40, XP_H - 2, (20, 14, 10, 235))                          # 라벨 바탕: 차오른 색 위에서도 읽히게
+    px.text(3, -1, "경험치", (255, 252, 238), anchor="l", outline=False)
     level = grow.level + 1
     if level != getattr(game, "hud_level", level) and level > 1:
         game.hud_level_at = game.clock

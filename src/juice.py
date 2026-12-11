@@ -170,6 +170,8 @@ class Juice:
         self.burst(x, y, int(14 * scale), ((190, 224, 96), (122, 168, 58), (110, 30, 30), (232, 246, 160)),
                    185 * scale ** 0.5, min(2.0, scale * 1.15))
         self.rings.append([x, y, 0.0, 22 * scale, (236, 250, 190), 0.18])
+        self.rings.append([x, y + 8, 0.0, 30 * min(2.0, scale), (255, 255, 255), 0.12])      # 짧은 흰 섬광 링
+        self.burst(x, y + 6, 4 + int(3 * min(2.0, scale)), ((255, 255, 255), (240, 246, 255)), 150, 0.9)
         game.sounds.play("pop", min(1.0, 0.4 * scale), at=(x, y))
         self.scraps(x, y - 14 * scale, int(3 + scale * 3))
         self.count_kill(game)
@@ -419,7 +421,12 @@ class Juice:
         if self.combo >= COMBO_SHOW and self.combo_left > 0 and self.total - self.combo > 5:
             colour = (255, 214, 70) if self.combo >= 25 else (255, 240, 214)
             y = 15 - (2 if self.combo_pop > 0 else 0)            # 오른쪽 위에 본문 크기 한 줄
-            px.text(628, y, f"연속 {self.combo}", colour, bold=True, anchor="r")
+            punch = self.combo_pop > (0.32 if self.combo in COMBO_BIG else 0.09)      # 처치 순간 숫자가 번쩍 커진다
+            if punch:
+                px.text(628, 12, f"{self.combo}", (255, 255, 255), bold=True, anchor="r", scale=2)
+                px.text(628 - px.width(f"{self.combo}", True) * 2 - 3, y, "연속", colour, bold=True, anchor="r")
+            else:
+                px.text(628, y, f"연속 {self.combo}", colour, bold=True, anchor="r")
             w = round(48 * self.combo_left / COMBO_GAP)
             px.rect(628 - w, 30, 628, 31, (236, 150, 44, 230))
         if self.white > 0:
