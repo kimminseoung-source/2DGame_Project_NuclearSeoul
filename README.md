@@ -39,7 +39,10 @@ python src/main.py
 | `E` | 탄 종류 바꾸기 |
 | 마우스 휠 | 화면 확대·축소 |
 | `V` | 화면 흔들림 켜기·끄기 |
-| `Esc` | 멈춤 (조작법 · 소리 설정 · 처음으로 · 게임 끄기) |
+| `F11` | 전체 화면 켜기·끄기 |
+| `Esc` | 멈춤 (조작법 · 설정 · 처음으로 · 게임 끄기). 다른 창으로 가도 저절로 멈춤 |
+
+소리 크기·화면 흔들림·전체 화면 설정은 다음에 켤 때도 남습니다.
 
 게임 안에서도 시작 화면과 멈춤 화면의 **조작법**에서 볼 수 있습니다.
 
@@ -49,7 +52,8 @@ python src/main.py
 
 - 예전 골목·서울역 맵의 지도 데이터 © OpenStreetMap contributors (ODbL)
 - 효과음·배경음 대부분(총소리, 명중, 폭탄, 장전, 연속 처치, 보스, 음악 층): 외부 파일 없이 `tools/sounds/`의 코드로 합성
-- 환경음 일부: [AudioLDM2](https://huggingface.co/cvssp/audioldm2) (CC BY-NC-SA 4.0, 비상업)
+- 바람·사이렌·좀비 목소리도 직접 합성 (비상업 조건이던 AI 환경음은 2026-12-11에 교체)
+- 글꼴: [Galmuri](https://github.com/quiple/galmuri) (SIL Open Font License)
 - 전체 목록: [docs/references/ASSETS.md](docs/references/ASSETS.md)
 - 평가해 주실 분: [플레이 평가지](docs/EVALUATION_2026-12-10.md)
 

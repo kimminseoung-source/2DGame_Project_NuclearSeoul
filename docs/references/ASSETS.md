@@ -38,4 +38,4 @@
 | 파일 | 만든 방법 | 출처·라이선스 |
 |---|---|---|
 | `assets/sounds/*.wav` (ai_로 시작하지 않는 13개) | `tools/sounds/make_sfx.py`로 직접 합성(sfxr 방식) | 우리 것 |
-| `assets/sounds/ai_*.wav` (바람, 먼 사이렌, 지하철 터널, 피폭체 신음 2, 비명) | `tools/sounds/make_ambient_ai.py`로 로컬 AI 모델 생성 후 `finish_ai_sounds.py`로 음량·이음매 정리 | 모델 [AudioLDM2 (cvssp/audioldm2)](https://huggingface.co/cvssp/audioldm2), Haohe Liu 외, **CC BY-NC-SA 4.0**(비상업, 출처 표기, 동일 조건). 학교 과제(비상업)로만 사용 |
+| `assets/sounds/ai_*.wav` (바람, 먼 사이렌, 지하철 터널, 피폭체 신음 2, 비명) | `tools/sounds/make_ambient_synth.py`로 직접 합성 (2026-12-11 교체. 파일 이름의 ai_는 코드 호환용) | 우리 것. 전에 쓰던 AudioLDM2 생성음(CC BY-NC-SA 4.0, 비상업)은 게임에서 뺐다 |
