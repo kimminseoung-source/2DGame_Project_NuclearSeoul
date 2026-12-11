@@ -9,7 +9,7 @@ them are down."""
 
 import os
 import random
-from math import atan2, cos, hypot, pi, sin
+from math import atan2, ceil, cos, hypot, pi, sin
 
 import pico2d
 import sdl2
@@ -225,6 +225,8 @@ class Game:
         self.head_hits = 0           # 결과 화면: 머리에 맞은 탄 수
         self.left = False            # reached the exit: the area is done
 
+    zoom_steps, zoom_default = ZOOM_STEPS, ZOOM_DEFAULT      # 벌판 모드는 자기 단계를 쓴다 (horde.py)
+
     def mouse_world(self, sx, sy):
         k = self.zoom * DOT                          # screen px per world unit
         return sx / k + self.cam[0], (HEIGHT - 1 - sy) / k + self.cam[1]
@@ -233,8 +235,8 @@ class Game:
     def canvas_size(self):
         """The world canvas in canvas px: the screen divided by the zoom, rounded up."""
         z = self.draw_zoom or self.zoom
-        return -(-WIDTH // z) if DOT_LOOK else round(WIDTH / z), \
-            -(-HEIGHT // z) if DOT_LOOK else round(HEIGHT / z)
+        fit = ceil if DOT_LOOK else round         # whole canvas px, also at 1.5x / 2.5x
+        return fit(WIDTH / z), fit(HEIGHT / z)
 
     @property
     def view_w(self):
@@ -245,13 +247,14 @@ class Game:
         return self.canvas_size[1] / DOT
 
     def wheel(self, steps):
-        """Mouse wheel: up zooms in, down zooms out, through ZOOM_STEPS; the camera keeps the hero
+        """Mouse wheel: up zooms in, down zooms out, through zoom_steps; the camera keeps the hero
         in the middle. The picture eases there (zoom_shown, about 0.2 s) and then sits exactly on
         the whole-number zoom, so every pixel is even again (2026-11-16 "휠로 부드럽게")."""
-        i = ZOOM_STEPS.index(self.zoom) if self.zoom in ZOOM_STEPS else ZOOM_STEPS.index(ZOOM_DEFAULT)
-        i = max(0, min(len(ZOOM_STEPS) - 1, i + (1 if steps > 0 else -1)))
-        if ZOOM_STEPS[i] != self.zoom:
-            self.zoom = ZOOM_STEPS[i]
+        zooms = self.zoom_steps
+        i = zooms.index(self.zoom) if self.zoom in zooms else zooms.index(self.zoom_default)
+        i = max(0, min(len(zooms) - 1, i + (1 if steps > 0 else -1)))
+        if zooms[i] != self.zoom:
+            self.zoom = zooms[i]
             self.cam = [self.hero.x - self.view_w / 2, self.hero.y - self.view_h / 2]
             self.clamp_camera()
 
@@ -681,7 +684,7 @@ class Game:
         for z in self.zombies:
             if not z.alive:
                 continue
-            for up in ((6,) if z.prone else (8, CHEST, 40)):      # legs, chest, head: any of the body
+            for up in weapons.body_points(z):                     # legs, chest, head: any of the body
                 dx, dy = z.x - ox, z.y + up - oy
                 t = dx * ux + dy * uy
                 if 0 < t < at and abs(dx * uy - dy * ux) <= shot["width"]:
@@ -1182,11 +1185,12 @@ class Game:
             self.zoom_shown = float(self.zoom)
 
     def draw(self):
-        # While the zoom eases, the canvas is made for the whole-number zoom just below the shown
+        # While the zoom eases, the canvas is made for the zoom step just below the shown
         # one (it covers more) around the same centre, and the middle of it is stretched to fit.
         easing = DOT_LOOK and self.zoom_shown != self.zoom
         centre = (self.cam[0] + self.view_w / 2, self.cam[1] + self.view_h / 2)
-        self.draw_zoom = max(ZOOM_STEPS[0], int(min(self.zoom_shown, self.zoom))) if easing else None
+        below = min(self.zoom_shown, self.zoom)
+        self.draw_zoom = max((s for s in self.zoom_steps if s <= below), default=self.zoom_steps[0]) if easing else None
         cam = (centre[0] - self.view_w / 2, centre[1] - self.view_h / 2) if easing else tuple(self.cam)
         self.draw_canvas(cam)
         self.draw_zoom = None
@@ -1195,13 +1199,14 @@ class Game:
         canvas.canvas_height = HEIGHT
         if easing:
             z = self.draw_zoom_used
-            cw, ch = -(-WIDTH // z), -(-HEIGHT // z)
+            cw, ch = ceil(WIDTH / z), ceil(HEIGHT / z)
             sw, sh = WIDTH / self.zoom_shown, HEIGHT / self.zoom_shown
             src = sdl2.SDL_Rect(round((cw - sw) / 2), round((ch - sh) / 2), round(sw), round(sh))
             sdl2.SDL_RenderCopy(canvas.renderer, self.target, src, sdl2.SDL_Rect(0, 0, WIDTH, HEIGHT))
-        elif DOT_LOOK:                                      # whole-number blow-up of the pixel canvas
+        elif DOT_LOOK:                                      # blow-up of the pixel canvas
             cw, ch = self.canvas_size
-            sdl2.SDL_RenderCopy(canvas.renderer, self.target, None, sdl2.SDL_Rect(0, 0, cw * self.zoom, ch * self.zoom))
+            sdl2.SDL_RenderCopy(canvas.renderer, self.target, None,
+                                sdl2.SDL_Rect(0, 0, round(cw * self.zoom), round(ch * self.zoom)))
         else:
             sdl2.SDL_RenderCopy(canvas.renderer, self.target, None, sdl2.SDL_Rect(0, 0, WIDTH, HEIGHT))
         self.draw_screen()

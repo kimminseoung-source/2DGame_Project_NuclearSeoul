@@ -14,7 +14,7 @@ on the body); anywhere else the blow goes that way at torso height.
 - legs:  little damage, but it loses its legs and crawls from then on (stomp it)
 """
 
-from settings import LEGS_AND_CRAWLERS, TEMPO
+from settings import CHEST, LEGS_AND_CRAWLERS, TEMPO
 
 # Body parts by height above the feet (world units; a person is 54 tall). Generous edges:
 # a blow that lands between two parts counts as the torso.
@@ -247,6 +247,7 @@ def path_part(z, up):
     """The part the path of a blow reaches, passing the infected `up` units above its feet."""
     if z.prone:
         return "ground" if up < 16 else None                     # a crawler: aim low to stomp it
+    up /= getattr(z, "scale", 1.0)
     return next(part for part, low, high in PATH_PARTS if low <= up < high)
 
 
@@ -265,9 +266,10 @@ def image(sprite):
 def part_at(z, wx, wy):
     """The part of infected `z` under the world point (wx, wy), or None when it is not on it.
     Crawlers lie on the ground: the whole of them is one target (they are stomped)."""
-    if abs(wx - z.x) > PART_HALF_WIDTH * (2.2 if z.prone else 1):
+    s = getattr(z, "scale", 1.0)                 # 크게 그린 좀비는 맞는 자리도 크다 (벌판 모드)
+    if abs(wx - z.x) > PART_HALF_WIDTH * s * (2.2 if z.prone else 1):
         return None
-    up = wy - z.y
+    up = (wy - z.y) / s
     if z.prone:
         return "ground" if -4 <= up <= 16 else None
     for part, low, high in PARTS:
@@ -275,13 +277,24 @@ def part_at(z, wx, wy):
             return part
     return None
 
+def body_points(z):
+    """Heights above the feet a bullet is tried against. A body drawn bigger gets more of them,
+    so no gap opens between them."""
+    if z.prone:
+        return (6,)
+    s = getattr(z, "scale", 1.0)
+    if s <= 1.0:
+        return (8, CHEST, 40)
+    return tuple(u * s for u in (8, 15, CHEST, 31, 40))
+
+
 def bullet_part(z, ox, oy, ux, uy, at):
     """The part a bullet from (ox, oy) along (ux, uy) hits on infected `z`, struck `at` along it:
     where the line crosses the body's middle (head or torso; a crawler is all torso)."""
     if z.prone:
         return "torso"
     t = (z.x - ox) / ux if abs(ux) > 0.25 else at
-    up = oy + uy * t - z.y
+    up = (oy + uy * t - z.y) / getattr(z, "scale", 1.0)
     return "head" if up >= next(lo for p, lo, hi in PARTS if p == "head") else "torso"
 
 

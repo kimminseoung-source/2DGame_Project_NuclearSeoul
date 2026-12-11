@@ -521,7 +521,6 @@ class RedJacketGame(Game):
     def fire(self, slash, shot):
         """Same damage/ammo/noise rules as Game.fire, but the bullet leaves the drawn muzzle."""
         import area
-        from settings import CHEST
         from slash_fx import Spark, Tracer
         from vision_cone import ray_hit
         hero = self.hero
@@ -563,7 +562,7 @@ class RedJacketGame(Game):
         for z in self.zombies:
             if not z.alive:
                 continue
-            for up in ((6,) if z.prone else (8, CHEST, 40)):
+            for up in weapons.body_points(z):
                 dx, dy = z.x - ox, z.y + up - oy
                 t = dx * ux + dy * uy
                 if 0 < t < at and abs(dx * uy - dy * ux) <= shot["width"]:
@@ -585,7 +584,7 @@ class RedJacketGame(Game):
             for z in self.zombies:
                 if not z.alive or z is struck:
                     continue
-                for up in ((6,) if z.prone else (8, CHEST, 40)):
+                for up in weapons.body_points(z):
                     dx, dy = z.x - ox, z.y + up - oy
                     tz = dx * ux + dy * uy
                     if at < tz < limit and abs(dx * uy - dy * ux) <= shot["width"]:
@@ -638,7 +637,6 @@ class RedJacketGame(Game):
                 or self.aim[0] is None or hero.dead):
             return None
         import area
-        from settings import CHEST
         from vision_cone import ray_hit
         ox, oy = self.pistol_look.firing_muzzle(hero)
         ax, ay = self.mouse_world(*self.aim)
@@ -649,7 +647,7 @@ class RedJacketGame(Game):
         for z in self.zombies:
             if not z.alive:
                 continue
-            for up in ((6,) if z.prone else (8, CHEST, 40)):
+            for up in weapons.body_points(z):
                 dx, dy = z.x - ox, z.y + up - oy
                 t = dx * ux + dy * uy
                 if 0 < t <= at + 2 and abs(dx * uy - dy * ux) <= 6:
@@ -702,7 +700,8 @@ class RedJacketGame(Game):
         from slash_fx import Blood
         lo, hi = next(((lo, hi) for p, lo, hi in weapons.PARTS if p == part), (0, 14)) if not z.prone else (0, 14)
         up = (self.mouse_world(*self.aim)[1] - z.y) if on_body else (oy + uy * ((z.x - ox) / ux if abs(ux) > .25 else at) - z.y)
-        up = max(lo + 1, min(hi - 1, up))
+        s = getattr(z, "scale", 1.0)
+        up = max(lo * s + 1, min(hi * s - 1, up))
         ang = atan2(uy, ux)
         self.last_hit_fx = (z, up)                   # checks
         self.effects.append(Blood(z.x, z.y, ang, HIT_SPRAY, infected=True, owner=z, height=up))
@@ -865,12 +864,13 @@ class RedJacketGame(Game):
 
             low, high, half = (0, 14, weapons.PART_HALF_WIDTH * 2) if z.prone else next(
                 (lo, hi, weapons.PART_HALF_WIDTH) for p, lo, hi in weapons.PARTS if p == part)
-            left, right = z.x - half - cx, z.x + half - cx
-            bottom, top = z.y + low - cy, z.y + min(high, 56) - cy
+            s = getattr(z, "scale", 1.0)
+            left, right = z.x - half * s - cx, z.x + half * s - cx
+            bottom, top = z.y + low * s - cy, z.y + min(high, 56) * s - cy
             for x0, y0, dx, dy in ((left, top, 1, -1), (right, top, -1, -1), (left, bottom, 1, 1), (right, bottom, -1, 1)):
                 pico2d.draw_rectangle(min(x0, x0 + 5 * dx), y0 - 1, max(x0, x0 + 5 * dx), y0, *colour, filled=True)
                 pico2d.draw_rectangle(x0, min(y0, y0 + 5 * dy), x0 + 1, max(y0, y0 + 5 * dy), *colour, filled=True)
-            ui.world_text_center(z.x - cx, z.y + (24 if z.prone else 62) - cy, weapons.PART_NAMES[part], colour, 12)
+            ui.world_text_center(z.x - cx, z.y + (24 if z.prone else 62 * s) - cy, weapons.PART_NAMES[part], colour, 12)
 
 
     # ---- growth (growth.py, 2026-11-27): the trigger held, the cards, crystals and the bar ----

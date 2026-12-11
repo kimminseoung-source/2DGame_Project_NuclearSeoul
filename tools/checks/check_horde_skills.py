@@ -1,4 +1,4 @@
-"""벌판 모드의 손 기술 점검: 직접 조준(머리 치명), 폭탄·밀치기 없음, 타이밍 장전, 관련 카드.
+"""벌판 모드의 손 기술 점검: 직접 조준(머리 치명), 폭탄·밀치기 없음, 장전 중 R은 효과 없음, 관련 카드, 줌.
 
     .venv\Scripts\python.exe tools/checks/run_hidden.py tools/checks/check_horde_skills.py
 """
@@ -34,26 +34,23 @@ assert g.skills.heads > 0 and not g.holding
 # 2. 폭탄·밀치기는 없다: 우클릭과 Q는 아무것도 안 한다
 n0 = len(g.zombies); g.right_click(640, 200); g.key_down(sdl2.SDLK_q, keys); step(5)
 assert not hasattr(g.skills, "throw") and not hasattr(g.skills, "push")
-# 4. perfect reload
+# 3. 장전 중 R은 아무 효과가 없다 (타이밍 장전은 뺐다)
 g.growth.need = lambda: 10 ** 9                  # 카드 화면이 뜨면 장전이 멈춘다
 frames(30)
 while g.growth.reload is not None: step()
 g.growth.start_reload(g, left=3); step(1)
-for i in range(400):
-    s = g.skills.reload_share(g)
-    if s is None: break
-
-    if 0.5 < s: g.key_down(sdl2.SDLK_r, keys); break
-    step()
-step(5)
-print("perfect", g.skills.perfects, "hot", g.skills.hot)
-assert g.skills.perfects == 1 and g.skills.hot
+while g.growth.reload is not None and g.skills.reload_share(g) < 0.5: step()
+before = (g.growth.reload, g.growth.reloads_begun, g.ammo, g.skills.power(g))
+g.key_down(sdl2.SDLK_r, keys)
+assert (g.growth.reload, g.growth.reloads_begun, g.ammo, g.skills.power(g)) == before, "R changed a reload"
+assert not hasattr(g.skills, "press_reload") and not hasattr(g.skills, "hot")
+print("reload R: no effect, reload left", round(before[0], 2))
 for k in ("deadeye", "headboom"):
     g.growth.taken[k] = 1
 frames(60*5, draw_every=5, bot=True)
 # 소리: 기술마다 다른 소리, 총소리 변주, 배경음이 상황 따라 바뀐다
 names = {n for _, n, _ in g.sounds.log}
-for need in ("hit_flesh", "reload_perfect", "shot"):
+for need in ("hit_flesh", "shot"):
     assert need in names, need
 shots = {r for (_, n, _), r in zip(g.sounds.log, g.sounds.real) if n == "shot"}
 assert len(shots) >= 4 and all(s.startswith("gun") for s in shots), shots
@@ -65,4 +62,35 @@ print("music early", {k: round(v, 1) for k, v in early.items() if v > 0.05})
 print("music boss ", {k: round(v, 1) for k, v in late.items() if v > 0.05}, "boss layer", round(g.music.boss_vol, 2))
 assert late["bass"] > early["bass"] and g.music.boss_vol > 0.8
 print("shot versions", sorted(shots))
+# 줌: 시작 1.5, +/- 키와 휠로 1.5~3, 마우스 좌표 -> 월드 -> 화면이 그대로
+app.state = "play"; g.clock = 30.0; g.left = False
+assert g.zoom_default == 1.5 and g.zoom_steps == (1.5, 2.0, 2.5, 3.0)
+for _ in range(5): g.wheel(-1)
+assert g.zoom == 1.5
+worst = 0.0
+for want in (1.5, 2.0, 2.5, 3.0):
+    assert g.zoom == want, (g.zoom, want)
+    for i in range(30):                          # 부드럽게 옮겨 가는 동안에도 그려진다
+        step()
+    assert g.zoom_shown == g.zoom
+    k = g.zoom * horde.DOT
+    for sx, sy in ((0, 0), (640, 360), (1279, 719), (200, 600)):
+        bx, by = g.screen_at(*g.mouse_world(sx, sy))
+        worst = max(worst, abs(bx - sx), abs(by - sy))
+        # 그리는 쪽(캔버스 점 x 배율)과도 같은 자리인가
+        wx, wy = g.mouse_world(sx, sy)
+        dx = (wx - g.cam[0]) * horde.DOT * g.zoom
+        dy = 720 - (wy - g.cam[1]) * horde.DOT * g.zoom
+        worst_draw = max(abs(dx - sx), abs(dy - sy))
+        assert worst_draw <= 1.001, worst_draw
+    for _ in range(200):                         # 새 좀비는 늘 화면 밖
+        x, y = g.spawner.spot(g)
+        assert abs(x - g.hero.x) > g.view_w / 2 + 30 or abs(y - g.hero.y) > g.view_h / 2 + 30
+    print(f"zoom {g.zoom}: canvas {g.canvas_size} view {g.view_w:.0f}x{g.view_h:.0f} world")
+    g.key_down(sdl2.SDLK_EQUALS, keys)
+assert g.zoom == 3.0
+g.key_down(sdl2.SDLK_MINUS, keys); assert g.zoom == 2.5
+g.wheel(-1); g.wheel(-1); g.wheel(-1); assert g.zoom == 1.5
+print(f"aim round trip error {worst:.3f} px")
+assert worst <= 1.001
 print("check_horde_skills: OK")

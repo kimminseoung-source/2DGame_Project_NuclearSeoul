@@ -17,11 +17,11 @@ U = 1 / DOT
 
 # horde.KINDS 에 더해진다
 KINDS = {
-    "bomber":    {"soft": 1.7, "scale": 1.05, "pace": 1.2, "tint": (255, 168, 84), "gems": 2},
-    "charger":   {"soft": 0.65, "scale": 1.22, "pace": 0.9, "tint": (130, 170, 255), "gems": 4},
-    "splitter":  {"soft": 0.55, "scale": 1.34, "pace": 0.8, "tint": (206, 130, 240), "gems": 3},
-    "spawnling": {"soft": 3.2, "scale": 0.68, "pace": 1.45, "tint": (220, 160, 240), "gems": 1},
-    "armored":   {"soft": 0.38, "scale": 1.18, "pace": 0.75, "tint": (168, 180, 196), "gems": 4},
+    "bomber":    {"soft": 1.7, "scale": 1.36, "bulk": 1.05, "pace": 1.2, "tint": (255, 168, 84), "gems": 2},
+    "charger":   {"soft": 0.65, "scale": 1.42, "bulk": 1.22, "pace": 0.9, "tint": (130, 170, 255), "gems": 4},
+    "splitter":  {"soft": 0.55, "scale": 1.46, "bulk": 1.34, "pace": 0.8, "tint": (206, 130, 240), "gems": 3},
+    "spawnling": {"soft": 3.2, "scale": 1.18, "bulk": 0.68, "pace": 1.45, "tint": (220, 160, 240), "gems": 1},
+    "armored":   {"soft": 0.38, "scale": 1.4, "bulk": 1.18, "pace": 0.75, "tint": (168, 180, 196), "gems": 4},
 }
 
 # 등장표: (나오는 때 s, 종류, 나올 몫, 한꺼번에 최대, 알림 제목, 알림 설명)
@@ -95,6 +95,7 @@ class Specials:
         z.elite = True
         z.soft /= ELITE_TOUGH
         z.scale *= ELITE_SCALE
+        z.bulk = getattr(z, "bulk", 1.0) * ELITE_SCALE
         z.gems = z.gems + ELITE_GEMS
         self.elites += 1
 

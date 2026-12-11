@@ -3,8 +3,7 @@
 
 - 직접 조준(왼쪽 누르기): 더 빨리, 더 세게, 뒤의 한 놈까지 뚫는다. 머리에 커서를 대면 치명타.
   자동 사격은 약하다 — 자동은 편하고, 조준은 세다.
-  (우클릭 폭탄과 Q 밀쳐내기는 2026-12-11 사용자 "없어도 될 듯"으로 뺐다.)
-- 타이밍 장전: 장전 중 흰 칸에서 R → 바로 장전 + 그 탄창은 더 세다."""
+  (우클릭 폭탄과 Q 밀쳐내기는 2026-12-11 사용자 "없어도 될 듯"으로 뺐다. 타이밍 장전도 뺐다.)"""
 from math import atan2, cos, hypot, pi, sin
 
 import pico2d
@@ -20,8 +19,6 @@ AIM_PACE = 0.72                   # 직접 조준은 발사 간격이 이만큼�
 AIM_PIERCE_SHARE = 0.55           # 뚫고 지나간 총알이 뒤의 놈에게
 HEAD_SHARE = 1.0                  # 머리 추가 피해
 DEADEYE = 0.25                    # "명사수" 한 단계
-PERFECT = (0.42, 0.68)            # 장전 막대에서 흰 칸
-HOT_POWER = 1.4                   # 타이밍 장전한 탄창
 
 # 카드 (powers.CARDS 처럼 horde.STAT_CARDS 에 더해진다)
 CARDS = {
@@ -33,11 +30,6 @@ CARDS = {
 class Skills:
     def __init__(self):
         self.heads = 0            # 조준 머리 명중 (점검·결과용)
-        self.reload_seen = 0
-        self.reload_tried = False
-        self.hot = False          # 타이밍 장전한 탄창
-        self.said = None          # [글자, age]
-        self.perfects = 0
 
     def level(self, game, key):
         return game.growth.taken.get(key, 0) if game.growth is not None else 0
@@ -45,8 +37,7 @@ class Skills:
     # ---- 조준 ----
     def power(self, game):
         """총알 피해 배수 (play.py 가 곱한다)."""
-        k = AIM_POWER + DEADEYE * self.level(game, "deadeye") if game.holding else AUTO_POWER
-        return k * (HOT_POWER if self.hot else 1.0)
+        return AIM_POWER + DEADEYE * self.level(game, "deadeye") if game.holding else AUTO_POWER
 
     def on_head(self, game, z):
         """커서가 좀비의 머리 위에 있는가."""
@@ -90,42 +81,13 @@ class Skills:
             if self.level(game, "headboom"):
                 game.powers.booms.append((struck.x, struck.y))
 
-    # ---- 타이밍 장전 ----
+    # ---- 장전 ----
     def reload_share(self, game):
         """장전이 얼마나 됐나 0..1, 장전 중이 아니면 None."""
         g = game.growth
         if g is None or g.reload is None or not getattr(g, "reload_whole", 0):
             return None
         return 1 - g.reload / g.reload_whole
-
-    def press_reload(self, game):
-        """장전 중에 R: 흰 칸이면 바로 끝나고 그 탄창이 세진다. 한 번의 장전에 한 번만."""
-        share = self.reload_share(game)
-        if share is None or self.reload_tried:
-            return False
-        self.reload_tried = True
-        if PERFECT[0] <= share <= PERFECT[1]:
-            game.growth.reload = 0.0001
-            self.hot = True
-            self.perfects += 1
-            self.said = ["완벽한 장전! 피해 +40%", 0.0]
-            game.sounds.play("reload_perfect", 0.9)
-        else:
-            self.said = ["빗나감", 0.0]
-            game.sounds.play("reload_miss", 0.9)
-        return True
-
-    # ---- 시간 ----
-    def update(self, game, dt):
-        g = game.growth
-        if g is not None and g.reloads_begun != self.reload_seen:
-            self.reload_seen = g.reloads_begun
-            self.reload_tried = False
-            self.hot = False
-        if self.said is not None:
-            self.said[1] += dt
-            if self.said[1] > 0.8:
-                self.said = None
 
     # ---- 그리기 ----
     def draw_world(self, game, cx, cy):
@@ -143,22 +105,14 @@ class Skills:
                 pico2d.draw_rectangle(x + dx * r * 0.6 - U, y + dy * r * 0.6 - U,
                                       x + dx * r * 1.5 + U, y + dy * r * 1.5 + U, *colour, 255, filled=True)
 
-    def draw_over_hero(self, game, sx, sy, bar_y):
-        """발밑에 장전 막대(흰 칸에서 R), 머리 위에 방금의 결과."""
+    def draw_over_hero(self, game, sx, bar_y):
+        """발밑에 장전 막대."""
         share = self.reload_share(game)
-        if share is not None:
-            w = 64
-            l, t = sx - w // 2, bar_y
-            px.rect(l - 2, t - 2, l + w + 2, t + 8, (14, 10, 8))
-            px.rect(l, t, l + w, t + 6, (88, 76, 62))
-            if not self.reload_tried:
-                px.rect(l + round(w * PERFECT[0]), t, l + round(w * PERFECT[1]), t + 6, (255, 250, 230))
-            mark = l + round(w * max(0.0, min(1.0, share)))
-            px.rect(mark - 1, t - 4, mark + 1, t + 10, (242, 150, 44))
-            if not self.reload_tried:
-                if self.reload_seen <= 3:
-                    px.text(sx, t + 12, "장전 중 · 흰 칸에서 R", (255, 232, 150), bold=True, anchor="m")
-        if self.said is not None:
-            good = self.said[0].startswith("완벽")
-            px.text(sx, sy - 18 - round(self.said[1] * 16), self.said[0],
-                    (255, 220, 90) if good else (180, 170, 160), bold=True, anchor="m")
+        if share is None:
+            return
+        w = 64
+        l, t = sx - w // 2, bar_y
+        px.rect(l - 2, t - 2, l + w + 2, t + 8, (14, 10, 8))
+        px.rect(l, t, l + w, t + 6, (88, 76, 62))
+        mark = l + round(w * max(0.0, min(1.0, share)))
+        px.rect(mark - 1, t - 4, mark + 1, t + 10, (242, 150, 44))

@@ -71,7 +71,7 @@ class Powers:
         self.turn += BLADE_TURN * dt
         for bx, by in self.blade_spots(game):
             for z in alive:
-                if (z.alive and abs(z.x - bx) < 40 and hypot(z.x - bx, z.y + 18 - by) < BLADE_HIT * getattr(z, "scale", 1.0)
+                if (z.alive and abs(z.x - bx) < 40 and hypot(z.x - bx, z.y + 18 - by) < BLADE_HIT * getattr(z, "bulk", 1.0)
                         and game.clock - getattr(z, "cut_at", -9) > BLADE_AGAIN):
                     z.cut_at = game.clock
                     z.flash = 0.09

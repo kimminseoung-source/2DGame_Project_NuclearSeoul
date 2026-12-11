@@ -64,12 +64,14 @@ HEAT_TOUGH = 0.55           # 열기 1이면 맷집 +75%
 HEAT_QUICK = 0.12          # 열기 1이면 속도 +12%
 FAR = 1100                 # world px: 이보다 멀어진 놈은 주인공 앞쪽으로 다시 보낸다
 
-# 종류: soft = 받는 피해 배수 (라이플 몸통 3발 기준: 1.5 → 2발), scale = 그리는 크기
+# 종류: soft = 받는 피해 배수 (라이플 몸통 3발 기준: 1.5 → 2발)
+# scale = 그리는 크기·맞는 자리. 서 있는 그림 높이: 1.33 이 주인공의 104% (작은 놈 90% 이상, 덩치·보스만 크게)
+# bulk = 몸싸움 크기(닿는 거리·접촉 피해·서로 밀기·장애물). 그림을 키워도 난이도는 그대로 두려고 따로 둔다.
 KINDS = {
-    "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (238, 252, 204), "gems": 1},
-    "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (245, 196, 170), "gems": 1},
-    "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (178, 218, 164), "gems": 7},
-    "boss":   {"soft": 0.0148, "scale": 2.9, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
+    "walker": {"soft": 1.5, "scale": 1.33, "bulk": 1.0, "pace": None, "tint": (238, 252, 204), "gems": 1},
+    "runner": {"soft": 3.0, "scale": 1.2, "bulk": 0.88, "pace": 1.65, "tint": (245, 196, 170), "gems": 1},
+    "brute":  {"soft": 0.28, "scale": 1.95, "bulk": 1.55, "pace": 0.72, "tint": (178, 218, 164), "gems": 7},
+    "boss":   {"soft": 0.0148, "scale": 2.9, "bulk": 2.9, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
 WALKER_PACE = 0.93          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
@@ -224,14 +226,15 @@ class HordeZombie(Zombie):
     def __init__(self, look, x, y, kind="walker"):
         super().__init__(look, x, y)
         k = KINDS[kind]
-        self.kind, self.soft, self.scale, self.gems = kind, k["soft"], k["scale"], k["gems"]
+        self.kind, self.soft, self.gems = kind, k["soft"], k["gems"]
+        self.scale, self.bulk = k["scale"], k["bulk"]
         if k["pace"] is not None:
             self.pace = k["pace"]
         self.state, self.seen_time = "chase", 1.0
 
     @property
     def reach(self):
-        return ZOMBIE_REACH * max(1.0, self.scale * 0.8)
+        return ZOMBIE_REACH * max(1.0, self.bulk * 0.8)
 
     @property
     def heavy(self):
@@ -328,7 +331,7 @@ class Waves:
     def spot(self, game, angle=None, spread=pi):
         """화면 바로 밖의 한 점."""
         a = random.uniform(-pi, pi) if angle is None else angle + random.uniform(-spread, spread)
-        w, h = getattr(game, "view_w", 720) / 2 + 50, getattr(game, "view_h", 405) / 2 + 50
+        w, h = getattr(game, "view_w", 720) / 2 + 70, getattr(game, "view_h", 405) / 2 + 90
         c, s = cos(a), sin(a)
         k = min(w / (abs(c) or 1e-6), h / (abs(s) or 1e-6))
         return game.hero.x + c * k, game.hero.y + s * k
@@ -409,10 +412,13 @@ BEAT_SHARE = 0.45             # 박자 = (총의 한 동작 + 쉼) x 이것  -> 
 STOP_KEEP = 0.2               # 이보다 짧은 '멈칫'은 쓰지 않는다 (보스 처치의 긴 멈춤만 남음)
 
 
-# 화면 넓게 (2026-12-11 "화면 축소를 더 하고"): 배율 3 -> 2 로 보이는 범위가 1.5배. 주인공은 조준 모션이 보이게
-# 조금 크게. 1.5배는 "왜 캐릭터만 커짐?"이라 1.25배.
-HORDE_ZOOM = 2
-HERO_SCALE = 1.25
+# 화면 넓게 (2026-12-11 "화면 축소를 더 하고"): 휠이나 +/- 로 1.5~3배, 시작은 가장 넓은 1.5배.
+# 주인공은 크게 그리지 않는다(1.0). 좀비 크기는 KINDS 의 scale 이 주인공에 맞춘다.
+HORDE_ZOOM = 1.5
+HORDE_ZOOM_STEPS = (1.5, 2.0, 2.5, 3.0)
+HERO_SCALE = 1.0
+ZOOM_IN_KEYS = (sdl2.SDLK_EQUALS, sdl2.SDLK_PLUS, sdl2.SDLK_KP_PLUS)
+ZOOM_OUT_KEYS = (sdl2.SDLK_MINUS, sdl2.SDLK_KP_MINUS)
 
 
 @contextmanager
@@ -431,6 +437,7 @@ def enlarged():
 class HordeGame(RedJacketGame):
     horde = True
     hero_choice = "pistol"          # "rifle": 이전 라이플 그림
+    zoom_steps, zoom_default = HORDE_ZOOM_STEPS, HORDE_ZOOM
 
     @property
     def shake_on(self):
@@ -713,6 +720,9 @@ class HordeGame(RedJacketGame):
             self.growth.apply(self)
 
     def key_down(self, key, keys):
+        if key in ZOOM_IN_KEYS + ZOOM_OUT_KEYS and self.dev.editing is None:    # 개발 창에 숫자 치는 중이 아니면
+            self.wheel(1 if key in ZOOM_IN_KEYS else -1)
+            return
         if key == sdl2.SDLK_v:
             play_rules.SHAKE_ON = self.juice.shake_on = not play_rules.SHAKE_ON
             user_data.save()
@@ -726,8 +736,6 @@ class HordeGame(RedJacketGame):
                 horde_cards.skip(self.growth, self)
                 return
         if not (self.growth is not None and self.growth.paused):
-            if key == sdl2.SDLK_r and self.skills.press_reload(self):
-                return
             if key in (sdl2.SDLK_TAB, sdl2.SDLK_f, sdl2.SDLK_1, sdl2.SDLK_q):
                 return                       # 배낭·무기 바꾸기·줍기·붕대는 이 모드에 없다
         super().key_down(key, keys)
@@ -838,7 +846,6 @@ class HordeGame(RedJacketGame):
         self.powers.update(self, dt)
         self.arsenal.update(self, dt)
         self.specials.update(self, dt)
-        self.skills.update(self, dt)
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
         if len(self.stains) > STAINS_MAX:    # 핏자국이 쌓이면 느려진다: 오래된 것부터 지움
             del self.stains[:len(self.stains) - STAINS_MAX]
@@ -875,8 +882,9 @@ class HordeGame(RedJacketGame):
     def terrain(self, before):
         """웅덩이는 느리게, 막는 것은 돌아가게, 상자는 부딪히면 부서지게."""
         hero = self.hero
+        far_x, far_y = max(500, self.view_w / 2 + 60), max(320, self.view_h / 2 + 90)
         for body, x, y in before:
-            if abs(body.x - hero.x) > 500 or abs(body.y - hero.y) > 320:
+            if abs(body.x - hero.x) > far_x or abs(body.y - hero.y) > far_y:
                 continue
             if self.field.in_puddle(body.x, body.y):
                 body.x = x + (body.x - x) * field_things.PUDDLE_SLOW
@@ -885,7 +893,7 @@ class HordeGame(RedJacketGame):
                 for t in self.field.near(hero.x, hero.y, 24, 18):
                     if t.kind == "crate":
                         self.break_thing(t)
-            self.field.push_out(body, getattr(body, "scale", 1.0))
+            self.field.push_out(body, getattr(body, "bulk", 1.0))
 
     def break_thing(self, t):
         if t.gone:
@@ -942,7 +950,7 @@ class HordeGame(RedJacketGame):
         if hero.dead or hero.invulnerable or self.dev.god or self.won_in is not None:
             return
         for z in self.zombies:
-            s = getattr(z, "scale", 1.0)
+            s = getattr(z, "bulk", 1.0)
             if not z.alive or z.state in ("flinch", "stagger") or hypot(z.x - hero.x, z.y - hero.y) > CONTACT_R * s:
                 continue
             hero.hp = max(0.0, hero.hp - CONTACT * max(1.0, s))
@@ -968,13 +976,13 @@ class HordeGame(RedJacketGame):
                     for o in cells.get((i, j), ()):
                         dx, dy = z.x - o.x, z.y - o.y
                         d = hypot(dx, dy)
-                        need = APART * (getattr(z, "scale", 1.0) + getattr(o, "scale", 1.0)) / 2
+                        need = APART * (getattr(z, "bulk", 1.0) + getattr(o, "bulk", 1.0)) / 2
                         if d < need:
                             if d < 0.1:
                                 dx, dy, d = random.uniform(-1, 1), random.uniform(-1, 1), 1.0
                             push = (need - d) * 0.25
-                            mz = 0.2 if getattr(z, "scale", 1.0) > 1.2 else 1.0
-                            mo = 0.2 if getattr(o, "scale", 1.0) > 1.2 else 1.0
+                            mz = 0.2 if getattr(z, "bulk", 1.0) > 1.2 else 1.0
+                            mo = 0.2 if getattr(o, "bulk", 1.0) > 1.2 else 1.0
                             z.x += dx / d * push * mz; z.y += dy / d * push * mz
                             o.x -= dx / d * push * mo; o.y -= dy / d * push * mo
             cells.setdefault((cx, cy), []).append(z)
@@ -1034,8 +1042,8 @@ class HordeGame(RedJacketGame):
         super().on_kill(z, shot, zx, zy, sx, sy)
         self.powers.killed(self, z)
         self.specials.killed(self, z)
-        s = getattr(z, "scale", 1.0)
-        self.juice.kill(self, z.x, z.y + 22 * s, s, getattr(z, "kind", ""))
+        s = getattr(z, "bulk", 1.0)
+        self.juice.kill(self, z.x, z.y + 22 * getattr(z, "scale", 1.0), s, getattr(z, "kind", ""))
         if shot:
             self.juice.confirm(self, zx, zy, s)
         if self.growth is not None:                      # 큰 놈은 결정을 쏟는다 (하나는 기본으로 떨어진다)
@@ -1286,8 +1294,8 @@ class HordeGame(RedJacketGame):
 
     def on_screen(self, x, y):
         """월드 자리 -> 픽셀 캔버스(640x360) 자리."""
-        return (round((x - self.cam[0]) * WIDTH / self.view_w / px.K),
-                round((HEIGHT - (y - self.cam[1]) * HEIGHT / self.view_h) / px.K))
+        k = self.zoom * DOT
+        return round((x - self.cam[0]) * k / px.K), round((HEIGHT - (y - self.cam[1]) * k) / px.K)
 
     def draw_screen(self):
         haze.draw(self)                      # 먼 곳은 흐리고 어둡게 (글자·HUD보다 먼저)
@@ -1320,8 +1328,8 @@ class HordeGame(RedJacketGame):
             if self.news is None:
                 self.draw_got_card()
             if not hero.dead and self.won_in is None:
-                self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70 * HERO_SCALE),
-                                          self.on_screen(hero.x, hero.y - 13)[1] + 9)
+                sx, sy = self.on_screen(hero.x, hero.y - 13)
+                self.skills.draw_over_hero(self, sx, sy + 9)
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
                 share = max(0.0, hero.hp / 100)
