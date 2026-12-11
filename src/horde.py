@@ -9,6 +9,7 @@ src/main.py가 BUSAN_AREA=field(기본)일 때 이 게임을 쓴다. BUSAN_AREA=
 """
 import json
 import os
+from contextlib import contextmanager
 import random
 from math import atan2, cos, hypot, pi, sin
 from pathlib import Path
@@ -385,6 +386,25 @@ BEAT_SHARE = 0.45             # 박자 = (총의 한 동작 + 쉼) x 이것  -> 
 STOP_KEEP = 0.2               # 이보다 짧은 '멈칫'은 쓰지 않는다 (보스 처치의 긴 멈춤만 남음)
 
 
+# 화면 넓게 (2026-12-11 "화면 축소를 더 하고"): 배율 3 -> 2 로 보이는 범위가 1.5배. 주인공만 1.5배로 그려서
+# 화면에서 크기(와 조준 모션)는 그대로이고 도트도 고르게 남는다.
+HORDE_ZOOM = 2
+HERO_SCALE = 1.5
+
+
+@contextmanager
+def enlarged():
+    """이 안에서는 HERO_SCALE배로 그린다. 좌표는 (x / HERO_SCALE, y / HERO_SCALE)로 넘긴다."""
+    height = canvas.canvas_height
+    sdl2.SDL_RenderSetScale(canvas.renderer, DOT * HERO_SCALE, DOT * HERO_SCALE)
+    canvas.canvas_height = height / HERO_SCALE
+    try:
+        yield
+    finally:
+        canvas.canvas_height = height
+        sdl2.SDL_RenderSetScale(canvas.renderer, DOT, DOT)
+
+
 class HordeGame(RedJacketGame):
     horde = True
     hero_choice = "pistol"          # "rifle": 이전 라이플 그림
@@ -410,7 +430,19 @@ class HordeGame(RedJacketGame):
         self.gun_looks["pistol"].LINGER = 0.4             # 박자(0.25~0.3초) 사이에 총을 내리지 않게
         # 2026-12-11 사용자 "그게(권총) 더 완성도가 있어 보이긴 하던데": 권총 주인공이 기본. 총 성능은 그대로.
         self.hero_choice = "rifle" if os.environ.get("BUSAN_LOOK") == "rifle" else "pistol"   # 되돌리기: BUSAN_LOOK=rifle
+        self.zoom, self.zoom_shown = HORDE_ZOOM, float(HORDE_ZOOM)
+        self.scale_muzzle(self.gun_looks["pistol"], "muzzle")
+        self.scale_muzzle(self.gun_looks["rifle"], "_at")
         self.reset()
+
+    def scale_muzzle(self, look, name):
+        """크게 그린 만큼 총구 위치도 몸에서 멀어진다."""
+        original = getattr(look, name)
+
+        def scaled(hero, *args):
+            x, y = original(hero, *args)
+            return hero.x + (x - hero.x) * HERO_SCALE, hero.y + (y - hero.y) * HERO_SCALE
+        setattr(look, name, scaled)
 
     def outline_hero(self, look, pistol=False):
         """난전에서도 주인공이 보이게: 주인공 그림 뒤에 밝은 테두리를 깐다."""
@@ -422,7 +454,11 @@ class HordeGame(RedJacketGame):
         else:
             edges = {key: pico2d.load_image(str(field / "hero_outline" / f"{key[0]}_{key[1]}_{key[2]}.png"))
                      for key in look.rifle}
-        draw = look.draw
+        small = look.draw
+
+        def draw(pose, time, x, feet_y, facing, *args, **kwargs):
+            with enlarged():
+                return small(pose, time, x / HERO_SCALE, feet_y / HERO_SCALE, facing, *args, **kwargs)
 
         def outlined(pose, time, x, feet_y, facing, *args, **kwargs):
             from rifle_look import FALLBACK
@@ -432,12 +468,13 @@ class HordeGame(RedJacketGame):
             if look.sprite not in FALLBACK:
                 if pistol:                     # 64점 그림 한 장을 좌우로 뒤집어 쓴다 (pistol_hero._blit 과 같은 자리)
                     self.hero_edge = (edges[look.sprite], "" if facing > 0 else "h",
-                                      x, feet_y + 26 / PISTOL_K, 64 / PISTOL_K)
+                                      x / HERO_SCALE, feet_y / HERO_SCALE + 26 / PISTOL_K, 64 / PISTOL_K)
                 else:
-                    self.hero_edge = (edges[look.visual(facing)], "",
-                                      x, feet_y + (ORIGIN[1] - 48) * look.scale, 96 * look.scale)
+                    self.hero_edge = (edges[look.visual(facing)], "", x / HERO_SCALE,
+                                      feet_y / HERO_SCALE + (ORIGIN[1] - 48) * look.scale, 96 * look.scale)
                 img, flip, ex, ey, size = self.hero_edge
-                img.composite_draw(0, flip, ex, ey, size, size)
+                with enlarged():
+                    img.composite_draw(0, flip, ex, ey, size, size)
             if len(args) <= 2 and kwargs.get("alpha", 1.0) == 1.0:      # 좀비 위에 한 번 더 그릴 것
                 self.hero_again = (draw, (pose, time, x, feet_y, facing) + args, kwargs)
                 if look.sprite not in FALLBACK:
@@ -1036,7 +1073,7 @@ class HordeGame(RedJacketGame):
         u = 1 / DOT
         if not self.hero.dead:                          # 발밑의 밝은 발판: 내가 어디 있는지
             img = self.hero_disc
-            img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w * u, img.h * u)
+            img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w * u * HERO_SCALE, img.h * u * HERO_SCALE)
         for x, y, age in self.heals:                    # 회복약: 흰 상자에 빨간 십자
             if age > 20 and int(age * 8) % 2:
                 continue
@@ -1065,12 +1102,13 @@ class HordeGame(RedJacketGame):
         if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 윤곽이 비친다
             img, flip, x, y, size = self.hero_edge
             img.opacify(0.6)
-            img.composite_draw(0, flip, x, y, size, size)
+            with enlarged():
+                img.composite_draw(0, flip, x, y, size, size)
             img.opacify(1.0)
         if not self.hero.dead:                          # 발판 테두리는 좀비에 가려도 비친다
             img = self.hero_ring
             img.opacify(0.5)
-            img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w / DOT, img.h / DOT)
+            img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w / DOT * HERO_SCALE, img.h / DOT * HERO_SCALE)
             img.opacify(1.0)
         self.draw_laser(cx, cy)
         self.juice.draw_muzzle(cx, cy)
@@ -1189,7 +1227,7 @@ class HordeGame(RedJacketGame):
             hero = self.hero
             self.draw_build()
             if not hero.dead:
-                self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70))
+                self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70 * HERO_SCALE))
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
                 share = max(0.0, hero.hp / 100)
