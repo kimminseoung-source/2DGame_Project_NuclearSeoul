@@ -33,7 +33,7 @@ import infected
 import pixel_ui as px
 import ui
 from infected import Zombie
-from pistol_hero import Bullet, RedJacketGame
+from pistol_hero import Bullet, RedJacketGame, K as PISTOL_K
 from settings import CHEST, DOT, HEIGHT, ROOT, WIDTH, ZOMBIE_REACH
 from slash_fx import Blood, Spark
 from spitter import Spitter
@@ -387,6 +387,7 @@ STOP_KEEP = 0.2               # 이보다 짧은 '멈칫'은 쓰지 않는다 (�
 
 class HordeGame(RedJacketGame):
     horde = True
+    hero_choice = "pistol"          # "rifle": 이전 라이플 그림
 
     @property
     def shake_on(self):
@@ -404,13 +405,21 @@ class HordeGame(RedJacketGame):
         self.hero_ring = pico2d.load_image(str(folder / "hero_ring.png"))
         self.ground_img = None
         self.outline_hero(self.gun_looks["rifle"])
+        self.outline_hero(self.gun_looks["pistol"], pistol=True)
+        # 2026-12-11 사용자 "그게(권총) 더 완성도가 있어 보이긴 하던데": 권총 주인공이 기본. 총 성능은 그대로.
+        self.hero_choice = "rifle" if os.environ.get("BUSAN_LOOK") == "rifle" else "pistol"   # 되돌리기: BUSAN_LOOK=rifle
         self.reset()
 
-    def outline_hero(self, look):
-        """난전에서도 주인공이 보이게: 라이플 그림 뒤에 밝은 테두리를 깐다."""
+    def outline_hero(self, look, pistol=False):
+        """난전에서도 주인공이 보이게: 주인공 그림 뒤에 밝은 테두리를 깐다."""
         from rifle_look import ORIGIN
-        edges = {key: pico2d.load_image(str(ROOT / "assets/areas/field/hero_outline" / f"{key[0]}_{key[1]}_{key[2]}.png"))
-                 for key in look.rifle}
+        field = ROOT / "assets/areas/field"
+        if pistol:
+            edges = {key: pico2d.load_image(str(field / "hero_outline_pistol" / f"{key}.png"))
+                     for key in look.images if key not in ("fall", "down")}
+        else:
+            edges = {key: pico2d.load_image(str(field / "hero_outline" / f"{key[0]}_{key[1]}_{key[2]}.png"))
+                     for key in look.rifle}
         draw = look.draw
 
         def outlined(pose, time, x, feet_y, facing, *args, **kwargs):
@@ -419,13 +428,18 @@ class HordeGame(RedJacketGame):
             kick_x, kick_y = self.hero_offset()          # 걷는 출렁임 + 쏠 때 뒤로 밀리는 반동
             x, feet_y = x + kick_x, feet_y + kick_y
             if look.sprite not in FALLBACK:
-                size = 96 * look.scale
-                self.hero_edge = (edges[look.visual(facing)], x, feet_y + (ORIGIN[1] - 48) * look.scale, size)
-                self.hero_edge[0].draw(x, self.hero_edge[2], size, size)
+                if pistol:                     # 64점 그림 한 장을 좌우로 뒤집어 쓴다 (pistol_hero._blit 과 같은 자리)
+                    self.hero_edge = (edges[look.sprite], "" if facing > 0 else "h",
+                                      x, feet_y + 26 / PISTOL_K, 64 / PISTOL_K)
+                else:
+                    self.hero_edge = (edges[look.visual(facing)], "",
+                                      x, feet_y + (ORIGIN[1] - 48) * look.scale, 96 * look.scale)
+                img, flip, ex, ey, size = self.hero_edge
+                img.composite_draw(0, flip, ex, ey, size, size)
             if len(args) <= 2 and kwargs.get("alpha", 1.0) == 1.0:      # 좀비 위에 한 번 더 그릴 것
                 self.hero_again = (draw, (pose, time, x, feet_y, facing) + args, kwargs)
                 if look.sprite not in FALLBACK:
-                    self.hero_image = look.rifle[look.visual(facing)]
+                    self.hero_image = look.images[look.sprite] if pistol else look.rifle[look.visual(facing)]
                     for gx, gy, age in self.trail:        # 구르기 잔상
                         draw(pose, time, gx - self.draw_cam[0], gy - self.draw_cam[1], facing,
                              **{"alpha": max(0.0, 0.3 * (1 - age / TRAIL_LIFE))})
@@ -493,6 +507,9 @@ class HordeGame(RedJacketGame):
         super().reset()
         if not hasattr(self, "pistol_look"):
             return
+        self.gun_show = {"name": "권총", "sprite": "pistol"} if self.hero_choice == "pistol" else {}
+        self.pistol_look = self.gun_looks[self.hero_choice]
+        self.pistol_look.reset()
         self.kind_looks = {k: TintLook(self.zombie_look, v["tint"]) for k, v in KINDS.items() if v["tint"]}
         self.senses = False                  # 숨기·소리 없이 모두 달려든다
         self.vision = OpenView()
@@ -1044,9 +1061,9 @@ class HordeGame(RedJacketGame):
             draw(*args, **{**kwargs, "alpha": HERO_OVER})
             self.glow_hero()
         if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 윤곽이 비친다
-            img, x, y, size = self.hero_edge
+            img, flip, x, y, size = self.hero_edge
             img.opacify(0.6)
-            img.draw(x, y, size, size)
+            img.composite_draw(0, flip, x, y, size, size)
             img.opacify(1.0)
         if not self.hero.dead:                          # 발판 테두리는 좀비에 가려도 비친다
             img = self.hero_ring

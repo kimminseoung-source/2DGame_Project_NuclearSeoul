@@ -91,7 +91,7 @@ def body_rect(game):
 
 def gun_rect(game):
     """The gun plate (l, t, r, b), bottom right: the part slots on top, the weapon row under them."""
-    w = game.hero.weapon
+    w = {**game.hero.weapon, **getattr(game, "gun_show", {})}     # 그림만 바꾼 총은 이름·그림도
     img = px.image(f"../weapons/{w['sprite']}.png")
     gun = magazine_width(game) + 4 if "shot" in w else 0
     row = img.w * 2 + 10 + max(px.width(w["name"]) + gun, px.width("Q 바꾸기"))
@@ -386,7 +386,7 @@ def draw_status(game):
     """Bottom left: health (number + a square pixel bar with the pale trail) and only the statuses
     that ask for something - bleeding (bandage), slowed - plus sneaking. Wounds are in the bag."""
     hero, cond = game.hero, game.condition
-    w = hero.weapon                                     # the weapon in hand: the gun plate, bottom right
+    w = {**hero.weapon, **getattr(game, "gun_show", {})}  # the weapon in hand: the gun plate, bottom right
     img = px.image(f"../weapons/{w['sprite']}.png")
     gl, gt, gr, gb = gun_rect(game)
     kick = 1 if game.clock - getattr(game, "shot_at", -9) < 0.08 else 0   # 쏠 때 틀이 1도트 뒤로

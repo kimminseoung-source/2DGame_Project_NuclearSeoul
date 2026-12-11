@@ -97,10 +97,28 @@ def hero_outlines():
                 ring.putalpha(ImageChops.subtract(grown, solid).point(lambda a: 235 if a else 0))
                 ring.save(dest / f"{side}_{state}_{i}.png")
 
+def pistol_outlines():
+    """권총 그림(시험 스위치 BUSAN_LOOK=pistol)의 테두리. 그림 점이 더 커서 둘레는 1점."""
+    art = OUT.parents[1] / "characters/previews/hero_pistol_gait_v4/identity"
+    dest = OUT / "hero_outline_pistol"
+    dest.mkdir(exist_ok=True)
+    names = ["low", "raise", "aim", "recoil", "settle", "hurt"]
+    names += [f"{g}_{i}" for g in ("walk", "aim_walk") for i in range(8)]
+    for name in names:
+        folder = art / "refinement" if name[-2:] in ("_2", "_6") else art
+        src = Image.open(folder / f"{name}.png").convert("RGBA")
+        solid = src.getchannel("A").point(lambda a: 255 if a > 40 else 0)
+        grown = solid.filter(ImageFilter.MaxFilter(3))
+        ring = Image.new("RGBA", src.size, EDGE + (0,))
+        ring.putalpha(ImageChops.subtract(grown, solid).point(lambda a: 235 if a else 0))
+        ring.save(dest / f"{name}.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     ground().save(OUT / "ground_tile.png")
     for i, kind in enumerate(KINDS):
         decal(kind, 40 + i).save(OUT / f"decal_{kind}.png")
     hero_outlines()
+    pistol_outlines()
     print("saved", OUT)
