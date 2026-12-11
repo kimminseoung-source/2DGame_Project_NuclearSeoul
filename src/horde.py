@@ -87,7 +87,10 @@ MIX = {"shot": 0.55, "kill_thud": 0.8, "pop": 0.55, "hit_flesh": 0.8, "infected_
        "boom": 0.9, "ai_infected_scream": 0.75, "reload": 0.8}
 LEVEL_PAUSE = 0.5          # s: 레벨업 순간 느려지는 시간
 SHAKE_MAX = 3.0            # 화면 흔들림의 가장 큰 폭 (캔버스 점)
-HERO_OVER = 0.72           # 좀비 위에 겹쳐 그리는 주인공의 진하기
+WAVE_R, WAVE_PUSH = 150.0, 55.0     # world px: 강화를 고를 때의 충격파
+KIND_RING = {"bomber": (255, 130, 30), "charger": (255, 55, 45), "splitter": (190, 110, 255),
+             "armored": (110, 190, 255), "spitter": (130, 255, 90)}      # 발밑 고리: 위험한 놈 구분
+HERO_OVER = 1.0            # 좀비 위에 겹쳐 그리는 주인공의 진하기
 TRAIL_LIFE = 0.28          # s: 구르기 잔상
 ROLL_SPEED = 175           # world px/s: 이보다 빠르면 구르는 중
 HURT_FLASH = 0.22          # s
@@ -120,7 +123,8 @@ BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
 LASER_MAX = 125            # world px (화면에서 약 150px)
 NUMBER_MERGE, NUMBER_MERGE_AGE = 30, 0.25     # 이만큼 가깝고 갓 뜬 숫자끼리는 더해서 하나로
-NUMBER_LIFE, NUMBER_MAX = 0.5, 30     # 피해 숫자: 맞을 때마다 작게 튀었다 사라진다
+NUMBER_CLEAR = 52           # 캔버스 점: 주인공 둘레 이 안의 숫자는 바깥으로 민다
+NUMBER_LIFE, NUMBER_MAX = 0.45, 12     # 피해 숫자: 맞을 때마다 작게 튀었다 사라진다
 NUMBER_BIG = 20                       # 이 이상이거나 머리에 맞으면 크고 노랗게
 STAINS_MAX = 140           # 바닥에 남기는 핏자국 점 수
 CRATE_GEMS = 6
@@ -149,7 +153,7 @@ STAT_CARDS = {
 
 # 이 모드에서 뜻이 없는 부품(소리·직접 조준·누르고 있기)은 빼고, 남는 것은 지금 총에 맞게 설명한다
 DROP_CARDS = ("silencer", "laser2", "reflex", "rapid", "tactical")
-CARD_TEXT = {"barrel": "사거리 +40% · 덜 빗나감", "bigmag": "탄창 +5발 / 장전 +0.2초",
+CARD_TEXT = {"barrel": "사거리 +40% · 명중 +15%", "bigmag": "탄창 +5발 / 장전 +0.2초",
              "dualmag": "장전 두 번 중 한 번은 즉시", "burst": "세 발씩 훨씬 빠르게 / 탄 빨리 씀",
              "hollow": "맞은 좀비가 멈칫한다", "ap": "총알이 한 놈을 뚫고 지나간다"}
 
@@ -619,7 +623,7 @@ class HordeGame(RedJacketGame):
         for z in self.zombies:                       # 첫 무리도 같은 색
             if getattr(z, "kind", None) in self.kind_looks:
                 z.look = self.kind_looks[z.kind]
-        self.big_news("10분 버티면 부산행 헬기!", "")
+        self.big_news("10분 뒤 거대한 놈을 잡으면 헬기 탈출!", "")
 
     def big_news(self, title, sub, ):
         self.news = [title, sub, 0.0]
@@ -822,6 +826,7 @@ class HordeGame(RedJacketGame):
             key = self.growth.picked[-1]
             self.got_card = [key, growth.CARDS[key]["name"], self.growth.taken.get(key, 1), 0.0]
             self.grow_stronger()
+            self.card_wave()
         if self.got_card is not None and not paused:
             self.got_card[3] += dt
             if self.got_card[3] > GOT_SHOW:
@@ -1101,6 +1106,15 @@ class HordeGame(RedJacketGame):
     def draw_area_edges(self, cx, cy):
         pass
 
+    def card_wave(self):
+        """강화를 고른 순간: 둥근 충격파가 퍼지고 가까운 좀비가 밀려난다 (피해는 없다)."""
+        hx, hy = self.hero.x, self.hero.y
+        for radius, life in ((WAVE_R, 0.45), (WAVE_R * 0.65, 0.32)):
+            self.juice.rings.append([hx, hy + 20, 0.0, radius, (150, 225, 255), life])
+        for z in self.zombies:
+            if z.alive and getattr(z, "kind", "") != "boss" and hypot(z.x - hx, z.y - hy) < WAVE_R:
+                z.reel(hx, hy, WAVE_PUSH, "stagger", 0.35)
+
     def draw_shadows(self, cx, cy):
         """산 좀비의 발밑 그림자: 바닥·시체와 떨어져 보이게."""
         for z in self.zombies:
@@ -1116,6 +1130,14 @@ class HordeGame(RedJacketGame):
             for w, hh in ((13, 3.2), (9, 5.5), (4.5, 7)):
                 pico2d.draw_rectangle(x - w * s * k, y - hh * s * k * 0.8, x + w * s * k, y + hh * s * k * 0.8,
                                       *colour[:3], colour[3] // 2, filled=True)
+            mark = KIND_RING.get(getattr(z, "kind", ""))
+            if getattr(z, "elite", False):
+                mark = (255, 212, 60)
+            if mark:
+                for i in range(20):
+                    a = i / 20 * 2 * pi
+                    rx, ry = x + cos(a) * 19 * s, y + sin(a) * 7 * s
+                    pico2d.draw_rectangle(rx - 2, ry - 1.2, rx + 2, ry + 1.2, *mark, 235, filled=True)
 
     def draw_world(self, cx, cy):
         u = 1 / DOT
@@ -1146,16 +1168,14 @@ class HordeGame(RedJacketGame):
         self.arsenal.draw(self, cx, cy)
         self.skills.draw_world(self, cx, cy)
         self.juice.draw(cx, cy)
-        if self.hero_again is not None and not self.hero.dead:     # 좀비에 가려도 주인공이 앞에 비친다
+        if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 밝은 테두리
+            img, flip, x, y, size = self.hero_edge
+            with enlarged():
+                img.composite_draw(0, flip, x, y, size, size)
+        if self.hero_again is not None and not self.hero.dead:     # 그 위에 주인공: 늘 맨 앞에 보인다
             draw, args, kwargs = self.hero_again
             draw(*args, **{**kwargs, "alpha": HERO_OVER})
             self.glow_hero()
-        if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 윤곽이 비친다
-            img, flip, x, y, size = self.hero_edge
-            img.opacify(0.6)
-            with enlarged():
-                img.composite_draw(0, flip, x, y, size, size)
-            img.opacify(1.0)
         if not self.hero.dead:                          # 발판 테두리는 좀비에 가려도 비친다
             img = self.hero_ring
             img.opacify(0.5)
@@ -1282,11 +1302,15 @@ class HordeGame(RedJacketGame):
                 k = age / NUMBER_LIFE
                 # 위로 튀어 올랐다가 살짝 떨어진다
                 sx, sy = self.on_screen(x + side * k, y + 44 * k - 28 * k * k)
+                hx, hy = self.on_screen(self.hero.x, self.hero.y + 30)
+                far = hypot(sx - hx, sy - hy)
+                if far < NUMBER_CLEAR:
+                    ux, uy = ((sx - hx) / far, (sy - hy) / far) if far > 1 else (side / (abs(side) or 1), -0.3)
+                    sx, sy = round(hx + ux * NUMBER_CLEAR), round(hy + uy * NUMBER_CLEAR)
                 if sy < 48 or sy > 338 or (sx < 266 and sy > 296):      # 위 상자 · 강화 아이콘 줄 자리
                     continue
                 if big:                               # 큰 피해: 잠깐 두 배, 그 뒤 노랗고 굵게
-                    pop = 2 if age < 0.12 else 1
-                    px.text(sx, sy - 4 * (pop - 1), text, (255, 208, 70), bold=True, anchor="m", scale=pop)
+                    px.text(sx, sy - (3 if age < 0.12 else 0), text, (255, 208, 70), bold=True, anchor="m")
                 elif age < 0.07:                      # 맞는 순간 하얗게 번쩍
                     px.text(sx, sy - 2, text, (255, 255, 255), bold=True, anchor="m")
                 else:

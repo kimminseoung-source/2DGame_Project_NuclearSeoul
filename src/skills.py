@@ -129,7 +129,8 @@ class Skills:
 
     # ---- 그리기 ----
     def draw_world(self, game, cx, cy):
-        if game.holding and game.aim[0] is not None and not game.hero.dead:      # 조준경
+        if (game.holding and game.aim[0] is not None and not game.hero.dead
+                and getattr(game, "won_in", None) is None):                    # 조준경
             mx, my = game.mouse_world(*game.aim)
             head = any(z.alive and abs(z.x - mx) < 60 and self.on_head(game, z) for z in game.zombies)
             colour = (255, 214, 60) if head else (255, 244, 224)

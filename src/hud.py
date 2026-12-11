@@ -208,7 +208,8 @@ def draw_hud(game):
     draw_cursor_ammo(game)
     # the latest message, a hard outline, gone after a while
     age = game.clock - game.message_at
-    if game.message and (age < MESSAGE_TIME or game.left):
+    quiet = horde and (game.message == "머리!" or getattr(game, "won_in", None) is not None)
+    if game.message and not quiet and (age < MESSAGE_TIME or game.left):
         if BIBLE_HUD:                                   # on a small plate (ART_BIBLE 6)
             half = px.width(game.message, True) // 2 + 8
             metal_plate(320 - half, 281, 320 + half, 300)
@@ -442,7 +443,7 @@ def draw_status(game):
     if hero.sneaking:
         shown_states.append((None, "은신", (150, 190, 160)))
     for icon, label, colour in shown_states:
-        if icon:
+        if icon and not getattr(game, "horde", False):
             px.blit(f"bag/icon_{icon}.png", ix, sy - 2)
             ix += 16
         px.text(ix, sy, label, colour)

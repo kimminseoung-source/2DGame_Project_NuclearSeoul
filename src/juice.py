@@ -26,8 +26,22 @@ COMBO_BIG = (10, 25, 50, 100, 200)
 SHAKE_SHARE = 0.45         # 화면 흔들림 세기 (2026-12-10 "너무 흔들린다": 절반 아래로)
 
 
+# 화력 0..4: (바깥 빛, 줄기, 속심)
+FIRE = (((255, 130, 40), (255, 176, 60), (255, 248, 214)),
+        ((255, 130, 40), (255, 190, 60), (255, 250, 220)),
+        ((255, 190, 20), (255, 226, 60), (255, 255, 225)),
+        ((30, 150, 255), (80, 215, 255), (235, 253, 255)),
+        ((170, 60, 255), (225, 120, 255), (255, 240, 255)))
+
+
 def box(x, y, r, colour, a=255):
     pico2d.draw_rectangle(x - r, y - r, x + r, y + r, *colour, a, filled=True)
+
+
+def glow(x, y, r, colour, a):
+    """둥근 빛 (네모 한 장은 임시 그림처럼 보인다): 가로줄 다섯 개로."""
+    for dy, w in ((-0.8, 0.45), (-0.4, 0.85), (0.0, 1.0), (0.4, 0.85), (0.8, 0.45)):
+        pico2d.draw_rectangle(x - r * w, y + r * (dy - 0.2), x + r * w, y + r * (dy + 0.2), *colour, a, filled=True)
 
 
 class Juice:
@@ -240,16 +254,19 @@ class Juice:
             for i in range(int(n * k * 0.8), n + 1):
                 s = i / n
                 x, y = x0 + (x1 - x0) * s - cx, y0 + (y1 - y0) * s - cy
+                outer, body, core = FIRE[min(4, int(self.might))]
                 if self.might >= 2 and i % 2 == 0:                # 화력 2단계부터 바깥에 옅은 빛
-                    box(x, y, wide * 2.1 * U, (255, 120, 30), round(60 * (1 - k)))
-                box(x, y, wide * U, (255, 176, 60), round(190 * (1 - k)))
-                box(x, y, wide * 0.45 * U, (255, 248, 214), round(255 * (1 - k * 0.5)))
+                    box(x, y, wide * 2.1 * U, outer, round(70 * (1 - k)))
+                box(x, y, wide * U, body, round(200 * (1 - k)))
+                box(x, y, wide * 0.45 * U, core, round(255 * (1 - k * 0.5)))
         for x, y, age, size in self.impacts:
             k = age / IMPACT_LIFE
             r = (4.5 + 4 * k) * size * U * (1 + 0.16 * self.might)
-            box(x - cx, y - cy, r * 0.55, (255, 255, 245), round(255 * (1 - k)))
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                box(x - cx + dx * r, y - cy + dy * r, r * 0.28, (255, 226, 140), round(255 * (1 - k)))
+            _, body, core = FIRE[min(4, int(self.might))]
+            glow(x - cx, y - cy, r * 0.5, core, round(235 * (1 - k)))
+            for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):       # 가늘어지는 네 갈래
+                for step, thick in ((0.65, 0.2), (0.95, 0.14), (1.25, 0.08)):
+                    box(x - cx + dx * r * step, y - cy + dy * r * step, r * thick, body, round(255 * (1 - k)))
         for x, y, age, size in self.marks:
             k = age / MARK_LIFE
             r = (7 + 7 * k) * size
@@ -270,13 +287,14 @@ class Juice:
         x, y, angle, age = self.muzzle
         x, y = x - cx, y - cy
         grow = (1 - age / FLASH_LIFE * 0.5) * (1 + 0.16 * self.might)
-        box(x, y, 9 * U * grow, (255, 170, 50), 120)
+        outer, body, core = FIRE[min(4, int(self.might))]
+        glow(x, y, 9 * U * grow, outer, 105)
         for spread, length in ((0.0, 24), (0.55, 13), (-0.55, 13), (1.6, 7), (-1.6, 7)):
             for i in range(1, 6):
                 d = length * grow * i / 5
                 box(x + cos(angle + spread) * d, y + sin(angle + spread) * d, (3.4 - i * 0.5) * U,
-                    (255, 246, 200) if i < 3 else (255, 190, 70))
-        box(x, y, 3.5 * U, (255, 255, 235))
+                    core if i < 3 else body)
+        glow(x, y, 4 * U, core, 255)
 
     def draw_screen(self):
         if self.boss_in > 0:                         # 위아래 검은 띠 + 붉은 테두리
