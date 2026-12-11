@@ -155,7 +155,8 @@ class Skills:
             mark = l + round(w * max(0.0, min(1.0, share)))
             px.rect(mark - 1, t - 4, mark + 1, t + 10, (242, 150, 44))
             if not self.reload_tried:
-                px.text(sx, t - 16, "장전 중 · 흰 칸에서 R", (255, 232, 150), bold=True, anchor="m")
+                if self.reload_seen <= 3:
+                    px.text(sx, t - 16, "장전 중 · 흰 칸에서 R", (255, 232, 150), bold=True, anchor="m")
         if self.said is not None:
             good = self.said[0].startswith("완벽")
             px.text(sx, sy - 18 - round(self.said[1] * 16), self.said[0],

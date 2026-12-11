@@ -1,11 +1,13 @@
-"""탈출 연출: 보스를 쓰러뜨리면 구조 헬기가 주인공 위로 내려온다 (코드로 그린 그림, 판정 없음)."""
-from math import cos, sin
+"""탈출 연출: 보스를 쓰러뜨리면 구조 헬기가 주인공 위로 내려온다 (판정 없음).
+몸체 그림은 tools/map/helicopter.py, 회전 날개·탐조등·바람은 여기서 움직인다."""
+from math import cos, pi, sin
 
 import pico2d
 
-from settings import DOT
+from settings import DOT, ROOT
 
-U = 1.9 / DOT            # 헬기의 그림 점 크기
+U = 1.9 / DOT            # 헬기의 그림 점 크기 (world)
+_body = None
 
 
 def box(x, y, left, bottom, right, top, colour, alpha=255):
@@ -14,39 +16,33 @@ def box(x, y, left, bottom, right, top, colour, alpha=255):
 
 def draw(game, cx, cy, k):
     """k: 0(막 나타남) → 1(내려앉음). 오른쪽 위에서 들어와 주인공 머리 위에 선다."""
+    global _body
+    if _body is None:
+        _body = pico2d.load_image(str(ROOT / "assets/areas/field/heli.png"))
     k = max(0.0, min(1.0, k))
     ease = 1 - (1 - min(1.0, k / 0.8)) ** 3
     hero = game.hero
     ground = hero.y - cy
-    x = hero.x - cx + 260 * (1 - ease) + 3 * sin(game.clock * 7)
-    y = ground + 130 + 230 * (1 - ease) + 2 * sin(game.clock * 11)
-    # 바닥의 그림자와 탐조등
-    size = 0.4 + 0.6 * ease
-    box(hero.x - cx, ground, -34 * size, -4, 34 * size, 1, (0, 0, 0), 90)
-    for i in range(10):
-        f = i / 10
+    x = hero.x - cx + 280 * (1 - ease) + 3 * sin(game.clock * 7)
+    y = ground + 135 + 230 * (1 - ease) + 2 * sin(game.clock * 11)
+    # 바닥의 빛과 날개 바람
+    for i in range(12):
+        f = i / 11
         lx = x + (hero.x - cx - x) * f
-        ly = y + (ground - y) * f
-        box(lx, ly, -4 - 16 * f, -3, 4 + 16 * f, 3, (255, 246, 190), round(55 * ease))
-    line, body, light, glass = (20, 24, 20), (96, 116, 80), (136, 158, 108), (150, 220, 240)
-    box(x, y, 10, -1, 40, 5, line)                       # 꼬리
-    box(x, y, 10, 0, 39, 4, body)
-    box(x, y, 36, -2, 42, 14, line)
-    box(x, y, 37, -1, 41, 13, body)
-    spin = 8 * abs(sin(game.clock * 31))
-    box(x, y, 39 - 1, 6 - spin, 39 + 1, 6 + spin, (225, 232, 236), 220)    # 꼬리 날개
-    box(x, y, -20, -11, 13, 12, line)                    # 몸통
-    box(x, y, -23, -7, -20, 7, line)
-    box(x, y, -19, -10, 12, 11, body)
-    box(x, y, -22, -6, -19, 6, body)
-    box(x, y, -19, 5, 12, 11, light)
-    box(x, y, -21, -2, -11, 7, glass)                    # 조종석 창
-    box(x, y, -6, -8, 5, 5, line)                        # 열린 문
-    box(x, y, -4, -11, 3, -2, (255, 232, 150))
-    for foot in (-14, 6):                                # 다리와 스키드
-        box(x, y, foot, -16, foot + 2, -11, line)
-    box(x, y, -20, -18, 14, -16, line)
-    box(x, y, -3, 12, 1, 17, line)                       # 회전축
-    blade = 18 + 30 * abs(cos(game.clock * 23))
-    box(x, y, -1 - blade, 16, -1 + blade, 18, (230, 236, 240), 235)
-    box(x, y, -49, 17, 47, 17.6, (230, 236, 240), 80)
+        ly = y - 24 + (ground - y + 24) * f
+        box(lx, ly, -5 - 17 * f, -4, 5 + 17 * f, 4, (255, 246, 190), round(48 * ease))
+    for i in range(22):
+        a = i / 22 * 2 * pi + game.clock * 5
+        r = 52 + 16 * ((game.clock * 2.2 + i * 0.13) % 1)
+        box(hero.x - cx + cos(a) * r * 1.4, ground + sin(a) * r * 0.4, -1, -0.5, 1, 0.5,
+            (214, 214, 200), round(150 * ease))
+    # 몸체 (그림 속 회전축은 왼쪽에서 36, 위에서 3)
+    _body.draw(x + 12 * U, y - 21 * U, 96 * U, 48 * U)
+    spin = 9 * abs(sin(game.clock * 31))                           # 꼬리 날개
+    box(x + 52 * U, y - 12 * U, -1, -spin, 1, spin, (228, 234, 238), 230)
+    box(x + 52 * U, y - 12 * U, -2, -2, 2, 2, (20, 22, 20))
+    blade = 22 + 30 * abs(cos(game.clock * 23))                    # 큰 날개
+    box(x, y, -blade - 1, -1.6, blade + 1, 1.6, (20, 22, 20), 235)
+    box(x, y, -blade, -0.8, blade, 0.8, (232, 238, 242), 245)
+    box(x, y, -54, -0.5, 54, 0.5, (232, 238, 242), 70)
+    box(x, y, -2, -1, 2, 2.5, (20, 22, 20))

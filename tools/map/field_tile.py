@@ -13,6 +13,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 OUT = Path(__file__).resolve().parents[2] / "assets" / "areas" / "field"
 N = 256                                  # 타일 한 변 (캔버스 점)
 BASE = (55, 62, 72)
+# 2026-12-11 "전체가 탁한 남회색": 다 그린 뒤 밝게, 푸른 기를 덜고 따뜻하게
+LIFT = (1.52, 1.42, 1.22)
 
 
 def wrap_px(img, x, y, colour):
@@ -47,7 +49,9 @@ def ground():
             wrap_px(img, x, y, (33, 38, 46))
             x += rng.choice((1, 1, 0, -1))
             y += rng.choice((1, 0, 0, -1))
-    return img
+    r, g, b, a = img.split()
+    r, g, b = (band.point(lambda v, k=k: min(255, round(v * k))) for band, k in zip((r, g, b), LIFT))
+    return Image.merge("RGBA", (r, g, b, a))
 
 
 def decal(kind, seed):

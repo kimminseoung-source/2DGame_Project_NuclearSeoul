@@ -236,15 +236,17 @@ class Juice:
             k = age / TRACER_LIFE
             length = hypot(x1 - x0, y1 - y0)
             n = max(2, int(length / (3.0 * U)))
-            wide = (1.5 + 0.45 * self.might) * (1 - k * 0.6)
+            wide = (1.6 + 0.85 * self.might) * (1 - k * 0.6)
             for i in range(int(n * k * 0.8), n + 1):
                 s = i / n
                 x, y = x0 + (x1 - x0) * s - cx, y0 + (y1 - y0) * s - cy
-                box(x, y, wide * U, (255, 176, 60), round(170 * (1 - k)))
+                if self.might >= 2 and i % 2 == 0:                # 화력 2단계부터 바깥에 옅은 빛
+                    box(x, y, wide * 2.1 * U, (255, 120, 30), round(60 * (1 - k)))
+                box(x, y, wide * U, (255, 176, 60), round(190 * (1 - k)))
                 box(x, y, wide * 0.45 * U, (255, 248, 214), round(255 * (1 - k * 0.5)))
         for x, y, age, size in self.impacts:
             k = age / IMPACT_LIFE
-            r = (4.5 + 4 * k) * size * U
+            r = (4.5 + 4 * k) * size * U * (1 + 0.16 * self.might)
             box(x - cx, y - cy, r * 0.55, (255, 255, 245), round(255 * (1 - k)))
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 box(x - cx + dx * r, y - cy + dy * r, r * 0.28, (255, 226, 140), round(255 * (1 - k)))

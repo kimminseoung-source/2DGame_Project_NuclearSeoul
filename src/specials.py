@@ -212,10 +212,10 @@ class Specials:
             phase = getattr(z, "phase", None)
             if phase and phase[0] == "aim":
                 reach = CHARGE_SPEED * CHARGE_TIME
-                for i in range(2, int(reach / 9)):
-                    px_, py_ = x + phase[2] * i * 9, y + phase[3] * i * 9
-                    pico2d.draw_rectangle(px_ - 2.2 * U, py_ - 2.2 * U, px_ + 2.2 * U, py_ + 2.2 * U,
-                                          255, 60, 40, 230 if i % 2 else 130, filled=True)
+                for i in range(4, int(reach / 4)):
+                    px_, py_ = x + phase[2] * i * 4, y + phase[3] * i * 4
+                    pico2d.draw_rectangle(px_ - 5, py_ - 3, px_ + 5, py_ + 3, 255, 60, 40, 55, filled=True)
+                    pico2d.draw_rectangle(px_ - 2, py_ - 1.2, px_ + 2, py_ + 1.2, 255, 130, 90, 150, filled=True)
             if getattr(z, "fuse", None) is not None:
                 ring(x, y, BLAST_R * (1 - max(0.0, z.fuse) / FUSE_TIME), (255, 90, 40), 2.0)
                 ring(x, y, BLAST_R, (255, 150, 60), 1.4)

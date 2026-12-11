@@ -69,7 +69,7 @@ KINDS = {
     "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (238, 252, 204), "gems": 1},
     "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (245, 196, 170), "gems": 1},
     "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (178, 218, 164), "gems": 7},
-    "boss":   {"soft": 0.0125, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
+    "boss":   {"soft": 0.0125, "scale": 2.9, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
 WALKER_PACE = 0.93          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
@@ -619,7 +619,7 @@ class HordeGame(RedJacketGame):
         for z in self.zombies:                       # 첫 무리도 같은 색
             if getattr(z, "kind", None) in self.kind_looks:
                 z.look = self.kind_looks[z.kind]
-        self.big_news("부산행 헬기가 올 때까지 버텨라", "")
+        self.big_news("10분 버티면 부산행 헬기!", "")
 
     def big_news(self, title, sub, ):
         self.news = [title, sub, 0.0]
@@ -1101,6 +1101,22 @@ class HordeGame(RedJacketGame):
     def draw_area_edges(self, cx, cy):
         pass
 
+    def draw_shadows(self, cx, cy):
+        """산 좀비의 발밑 그림자: 바닥·시체와 떨어져 보이게."""
+        for z in self.zombies:
+            if not z.alive:
+                continue
+            x, y = z.x - cx, z.y - cy
+            if not (-40 < x < self.view_w + 40 and -40 < y < self.view_h + 40):
+                continue
+            s = getattr(z, "scale", 1.0)
+            boss = getattr(z, "kind", "") == "boss"
+            colour = (120, 10, 6, 150) if boss else (8, 10, 8, 125)
+            k = 1.5 if boss else 1.0
+            for w, hh in ((13, 3.2), (9, 5.5), (4.5, 7)):
+                pico2d.draw_rectangle(x - w * s * k, y - hh * s * k * 0.8, x + w * s * k, y + hh * s * k * 0.8,
+                                      *colour[:3], colour[3] // 2, filled=True)
+
     def draw_world(self, cx, cy):
         u = 1 / DOT
         if not self.hero.dead:                          # 발밑의 밝은 발판: 내가 어디 있는지
@@ -1117,6 +1133,7 @@ class HordeGame(RedJacketGame):
             pico2d.draw_rectangle(x - 1 * u, y + 1 * u, x + 1 * u, y + 6 * u, 200, 48, 40, filled=True)
             pico2d.draw_rectangle(x - 3 * u, y + 3 * u, x + 3 * u, y + 4 * u, 200, 48, 40, filled=True)
         self.juice.draw_ground(cx, cy)                  # 탄피·살점
+        self.draw_shadows(cx, cy)
         self.arsenal.draw_ground(self, cx, cy)
         self.specials.draw_ground(self, cx, cy)
         self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
@@ -1181,7 +1198,7 @@ class HordeGame(RedJacketGame):
         return self.pistol_look.muzzle(hero, None), end, target
 
     def draw_laser(self, cx, cy):
-        """빨간 레이저 조준선: 총구에서 짧게. 자동 조준은 연한 점선, 직접 조준은 실선. 자동 대상에는 네 귀퉁이 표시."""
+        """빨간 레이저 조준선: 총구에서 짧게. 자동 조준은 더 짧고 연하게, 직접 조준은 진하고 끝에 점. 자동 대상에는 네 귀퉁이 표시."""
         ends = self.laser_ends()
         if ends is None:
             return
@@ -1191,12 +1208,13 @@ class HordeGame(RedJacketGame):
         shown = min(1.0, LASER_MAX / (length or 1))
         steps = int(length * shown / u)
         manual = target is None
+        if not manual:                                   # 자동: 더 짧고 아주 연하게
+            shown *= 0.6
+            steps = int(length * shown / u)
         for i in range(2, steps):
-            if not manual and i % 5 > 1:                 # 자동: 점선
-                continue
             f = i / steps
             x, y = x0 + (x1 - x0) * shown * f - cx, y0 + (y1 - y0) * shown * f - cy
-            alpha = round((150 if manual else 105) * (1 - 0.7 * f))
+            alpha = round((165 if manual else 80) * (1 - 0.7 * f))
             pico2d.draw_rectangle(x, y - 0.5 * u, x + u - 0.01, y + 0.9 * u, 255, 52, 40, alpha, filled=True)
         x, y = x1 - cx, y1 - cy
         if manual:
