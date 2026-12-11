@@ -85,7 +85,16 @@ GUN_R, GUN_B = 634, 354
 SLOT_W, SLOT_GAP = 20, 2
 
 
+# 벌판 모드: 맨 위 경험치 줄 아래에 큰 체력바 (2026-12-11 화면 채점)
+XP_H = 8                           # canvas px: 경험치 줄 두께 (그중 안쪽 7)
+HORDE_BODY = (6, 12, 170, 40)      # l, t, r, b
+LEVEL_RECT = (175, 12, 213, 40)    # 레벨 배지: 체력과 시계 사이
+LEVEL_POP = 0.45                   # s: 레벨이 오르면 배지가 튄다
+
+
 def body_rect(game):
+    if getattr(game, "horde", False):
+        return HORDE_BODY
     return BODY_L, BODY_T, BODY_L + BODY_W, BODY_T + BODY_H
 
 
@@ -148,6 +157,11 @@ def draw_hud(game):
     the goal on a taped note, health and the statuses that ask for something, quick slots, the
     latest message. No boxes, no rounded chips; Galmuri with a 1 px outline."""
     hero = game.hero
+    if getattr(game, "horde", False) and (hero.dead or game.left):
+        return                                     # 결과 화면 뒤에는 HUD를 남기지 않는다
+    if getattr(game, "horde", False) and getattr(game, "won_in", None) is not None:
+        game.draw_horde_hud()                      # 구조 장면: 큰 알림만
+        return
     # the screen edge goes red, dithered: while bleeding, and for a moment when hit (2026-11-16 C:
     # the old "긁힘! 체력 -12%" line is gone, the hit is felt instead)
     if (game.condition.bleeding or game.hurt_flash > 0) and not hero.dead:
@@ -421,7 +435,9 @@ def draw_status(game):
     bl, bt, br, bb = body_rect(game)
     jolt = round(health_shake(game) / 2)                # 맞으면 몸 틀이 1~2도트 덜컹
     x, y = bl + 6 + jolt, bt + 4
-    if BIBLE_HUD:                                       # ART_BIBLE 6: a metal plate, a ticked bar
+    if getattr(game, "horde", False):
+        draw_horde_health(game, jolt, shown)
+    elif BIBLE_HUD:                                     # ART_BIBLE 6: a metal plate, a ticked bar
         ui.frame9(bl + jolt, bt, br + jolt, bb, "hud")
         px.text(x, y, f"{pct}", PAPER if pct > 50 else BIBLE_AMBER if pct > 25 else BIBLE_RED, bold=True, scale=2)
         tick_bar(x + px.width(f"{pct}", True) * 2 + 6 + health_shake(game), y + 8, HP_TICKS, shown, trail,
@@ -449,6 +465,72 @@ def draw_status(game):
             ix += 16
         px.text(ix, sy, label, colour)
         ix += px.width(label) + 8
+
+
+HEART = ("0110110", "1111111", "1111111", "0111110", "0011100", "0001000")
+SKULL = ("0111110", "1111111", "1001001", "1111111", "0110110", "0101010")
+
+
+def pixel_icon(rows, x, y, colour, k=1):
+    """작은 그림 글자: 1인 칸만 k배로 찍는다."""
+    for j, row in enumerate(rows):
+        for i, on in enumerate(row):
+            if on == "1":
+                px.rect(x + i * k, y + j * k, x + i * k + k - 1, y + j * k + k - 1, colour)
+
+
+def draw_horde_health(game, jolt, shown):
+    """왼쪽 위 큰 체력바: 하트 + 막대 + 가운데 숫자. 잃은 만큼은 잠깐 흰 조각으로 남는다."""
+    l, t, r, b = body_rect(game)
+    l, r = l + jolt, r + jolt
+    hp = max(0, round(game.hero.hp))
+    low = shown <= 0.25 and not game.hero.dead
+    ui.panel(l, t, r, b, hot=low and int(game.clock * 6) % 2 == 0)
+    pixel_icon(HEART, l + 6, t + 8, (232, 72, 58) if not low else (255, 120, 90), 2)
+    bl, bt, br, bb = l + 25, t + 5, r - 6, b - 5
+    w = br - bl + 1
+    px.rect(bl - 1, bt - 1, br + 1, bb + 1, ui.UNI_OUT)
+    px.rect(bl, bt, br, bb, (58, 30, 24))
+    for lo, hi, *_ in game.hp_ghosts:
+        a, z = bl + round(w * lo), bl + round(w * hi) - 1
+        if z >= a:
+            px.rect(a, bt, min(br, z), bb, HP_TRAIL_C)
+    fill = round(w * shown)
+    if fill > 0:
+        colour = (190, 52, 40) if shown > 0.5 else (214, 112, 32) if shown > 0.25 else (214, 44, 32)
+        px.rect(bl, bt, bl + fill - 1, bb, colour)
+        px.rect(bl, bt, bl + fill - 1, bt + 2, tuple(min(255, c + 36) for c in colour))
+    px.text((bl + br) // 2, bt + 3, f"{hp} / {round(HERO_HP)}", (255, 250, 238), bold=True, anchor="m")
+
+
+def draw_xp(game, grow):
+    """맨 위를 가로지르는 경험치 줄 + 레벨 배지. 레벨이 오르면 배지가 커지며 번쩍한다."""
+    if game.hero.dead or game.left or getattr(game, "won_in", None) is not None:
+        return
+    import growth
+    share = max(0.0, min(1.0, grow.xp / grow.need()))
+    px.rect(0, 0, 639, XP_H, ui.UNI_OUT)
+    px.rect(0, 0, 639, XP_H - 2, (40, 32, 26))
+    if share > 0:
+        right = round(639 * share)
+        full = share >= 0.9 and int(grow.clock * 6) % 2 == 0
+        px.rect(0, 0, right, XP_H - 2, growth.GREEN_LIGHT if full else growth.GREEN)
+        px.rect(0, 0, right, 1, growth.GREEN_LIGHT)
+        px.rect(max(0, right - 1), 0, right, XP_H - 2, (255, 255, 255))     # 차오르는 끝
+    for x in range(64, 640, 64):                                          # 눈금
+        px.rect(x, 0, x, XP_H - 2, (18, 12, 8, 150))
+    px.rect(0, XP_H - 1, 639, XP_H - 1, ui.UNI_EDGE)
+    level = grow.level + 1
+    if level != getattr(game, "hud_level", level) and level > 1:
+        game.hud_level_at = game.clock
+    game.hud_level = level
+    age = game.clock - getattr(game, "hud_level_at", -9)
+    pop = round(3 * max(0.0, 1 - age / LEVEL_POP)) if age >= 0 else 0
+    l, t, r, b = LEVEL_RECT
+    mid = (l + r) // 2
+    ui.panel(l - pop, t - min(pop, 2), r + pop, b + pop, hot=True)
+    px.text(mid, t + 2, "레벨", (236, 228, 206), anchor="m")
+    px.text(mid, t + 14, str(level), (255, 255, 255) if pop else ui.HOT, bold=True, anchor="m")
 
 
 def draw_stamina(game):

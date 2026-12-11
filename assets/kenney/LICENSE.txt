@@ -1,0 +1,8 @@
+assets/kenney/ 의 그림은 Kenney (www.kenney.nl) 팩을 잘라 색을 바꾼 것.
+라이선스: Creative Commons Zero (CC0 1.0)  https://creativecommons.org/publicdomain/zero/1.0/
+
+- Roguelike Modern City   https://kenney.nl/assets/roguelike-modern-city
+- RPG Urban Pack          https://kenney.nl/assets/rpg-urban-pack  (차·나무·문·창문)
+- UI Pack - Pixel Adventure  https://kenney.nl/assets/ui-pack-pixel-adventure
+
+변환 스크립트: tools/map/kenney_import.py

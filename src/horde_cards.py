@@ -4,14 +4,16 @@ import random
 from math import cos, pi, sin
 
 import growth
+import hud
 import pixel_ui as px
+import ui
 
 W, H, GAP, TOP = 150, 176, 14, 96
 
 # (이름, 테두리 색, 카드 바탕)
-GRADES = {"common": ("일반", (170, 176, 180), (40, 38, 38)),
-          "rare":   ("희귀", (84, 170, 245), (24, 36, 52)),
-          "epic":   ("영웅", (190, 112, 240), (40, 26, 52)),
+GRADES = {"common": ("일반", (190, 156, 112), ui.UNI_FILL),
+          "rare":   ("희귀", (84, 170, 245), (30, 34, 40)),
+          "epic":   ("영웅", (190, 112, 240), (42, 27, 38)),
           "evo":    ("진화", (255, 200, 60), (58, 40, 16))}
 EPIC = {"split", "grenade", "turret", "flash", "crit", "headboom", "drone", "mine", "bolt"}
 RARE = {"power", "frost", "regen", "burst", "ap", "hollow", "deadeye", "giant", "blast", "armor"}
@@ -85,9 +87,14 @@ def draw_buttons(grow, game):
     for key, label in (("reroll", f"R  다시 뽑기 ({rerolls(grow)})"), ("skip", f"X  건너뛰기 (체력 +{SKIP_HEAL:.0f})")):
         l, t, r, b = BUTTONS[key]
         off = key == "reroll" and rerolls(grow) <= 0
-        px.rect(l, t, r, b, (58, 44, 30) if over == key and not off else (30, 24, 20))
-        px.frame(l, t, r, b, GOLD if over == key and not off else (110, 92, 70))
-        px.text((l + r) // 2, t + 3, label, DIM if off else PAPER, anchor="m")
+        hot = over == key and not off
+        k = 2 if hot else 0                         # 올리면 살짝 커진다
+        ui.panel(l - k, t - k, r + k, b + k, hot=hot)
+        px.text((l + r) // 2, t + 3, label, DIM if off else ui.HOT if hot else PAPER, bold=hot, anchor="m")
+    if over != getattr(grow, "over_button", None):
+        grow.over_button = over
+        if over:
+            game.sounds.play("grab", 0.25)
 
 
 def grade(key):
@@ -150,6 +157,10 @@ def draw(grow, game):
     px.text(320, 72, "하나 고르세요", PAPER, anchor="m")
     if game.aim[0] is not None:
         grow.hover = grow.card_at(*game.aim)
+    if grow.hover != getattr(grow, "heard_hover", None):     # 카드에 올리면 작은 소리
+        grow.heard_hover = grow.hover
+        if grow.hover is not None and age >= growth.BENCH_INTRO:
+            game.sounds.play("grab", 0.25)
     grow.drawn_text = []
     rects = card_rects(grow)
     grow.bench_rect = None
@@ -167,6 +178,7 @@ def draw(grow, game):
             pulse = 0.7 + 0.3 * sin(grow.clock * 7)
             for k in range(1, 5):
                 px.frame(l - k, t - k, r + k, b + k, (*edge, round(150 * pulse / k)))
+        px.rect(l - 1, t - 1, r + 1, b + 1, ui.UNI_OUT)
         px.rect(l, t, r, b, fill)
         px.rect(l, t, r, t + 15, edge)
         px.text(mid, t + 2, name, (20, 16, 14), bold=True, anchor="m", outline=False)
@@ -211,3 +223,17 @@ def draw(grow, game):
             px.text(mid, b - 17, tip[1], DIM, anchor="m")
         px.text(mid, b + 6, f"[{i + 1}]", GOLD if hot else DIM, bold=hot, anchor="m")
     draw_buttons(grow, game)
+
+
+_plain_bar = growth.Growth.draw_bar
+
+
+def _draw_bar(grow, game):
+    """벌판 모드의 경험치 줄·레벨은 HUD(hud.draw_xp)가 그린다."""
+    if getattr(game, "horde", False):
+        hud.draw_xp(game, grow)
+    else:
+        _plain_bar(grow, game)
+
+
+growth.Growth.draw_bar = _draw_bar

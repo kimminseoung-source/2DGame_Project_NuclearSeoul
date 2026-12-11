@@ -72,14 +72,19 @@ HORDE_HELP_BIG = (("WASD", "이동"),
                   ("마우스", "총은 알아서 쏜다 · 누르면 직접 조준"),
                   ("Space", "구르기 (잠깐 무적)"))
 HORDE_HELP_GOAL = ("파란 결정을 모아 강해지고, 10분 뒤 거대한 놈을 잡으면 헬기 탈출",)
-HORDE_HELP_KEYS = (("R", "장전"), ("E", "탄 종류"), ("카드 화면 R / X", "다시 뽑기 / 건너뛰기"),
-                   ("V / F11", "흔들림 / 전체 화면"), ("Esc", "멈춤"))
+HORDE_HELP_KEYS = (("R", "장전"), ("E", "탄 종류 바꾸기"), ("휠 또는 + / -", "화면 확대·축소"),
+                   ("카드 화면 R / X", "다시 뽑기 / 건너뛰기"), ("V / F11", "흔들림 / 전체 화면"), ("Esc", "멈춤"))
+# 멈춤 화면 오른쪽의 조작 정리 (실제로 되는 키만)
+PAUSE_KEYS = (("WASD", "이동"), ("자동", "가까운 적에게 사격"), ("왼쪽 누르기", "직접 조준"),
+              ("Space", "구르기"), ("R", "장전"), ("E", "탄 종류 바꾸기"), ("휠 · + -", "확대·축소"),
+              ("1 2 3", "레벨업 카드 고르기"), ("R / X", "카드: 다시 뽑기 / 건너뛰기"),
+              ("V", "화면 흔들림"), ("F11", "전체 화면"), ("Esc", "이어하기"))
 HORDE_CREDITS = ("효과음·음악: 직접 합성 · 글꼴 Galmuri (SIL OFL)",
                  "대학 과제 게임 · 전체 출처: docs/references/ASSETS.md")
 CREDITS = ("지도 © OpenStreetMap contributors (ODbL) · 글꼴 Galmuri (SIL OFL)",
            "대학 과제 게임 · 전체 출처: docs/references/ASSETS.md")
 # 첫 판 안내 (벌판 모드): (시작 뒤 몇 초에, 글자). 시작하고 10초 동안 한 번만.
-HORDE_TIPS = ((0.5, "WASD 이동 · 총은 알아서 쏜다 (마우스를 누르면 직접 조준) · Space 구르기"),)
+HORDE_TIPS = ((0.5, "WASD 이동 · 총은 알아서 쏜다 (마우스를 누르면 직접 조준)\nSpace 구르기 · 휠 또는 +/- 확대·축소 · Esc 조작법"),)
 TIP_TIME = 10.0
 
 
@@ -110,7 +115,8 @@ def draw_boards(items, hover, pressed=None, clock=0.0):
         hot = label == hover
         dx = round(sin(clock * 30)) if hot else 0       # 올리면 판이 살짝 흔들림
         dy = 1 if label == pressed else 0               # 누르면 "탁"
-        ui.frame9(l + dx, t + dy, r + dx, b + dy, "board", hot=hot)
+        k = 2 if hot and label != pressed else 0        # 올리면 살짝 커진다
+        ui.frame9(l + dx - k, t + dy - min(k, 1), r + dx + k, b + dy + min(k, 1), "board", hot=hot)
         px.text((l + r) // 2 + dx, t + 5 + dy, label, HOT if hot else PAPER, bold=True, anchor="m")
 
 
@@ -196,7 +202,8 @@ class App:
         return boards(("시작", "조작법", "설정", "나가기"), 198)
 
     def pause_boards(self):
-        return boards(("이어하기", "조작법", "설정", "처음으로", "게임 끄기"), 124)
+        return boards(("이어하기", "조작법", "설정", "처음으로", "게임 끄기"), 124,
+                      x=170 if horde_mode(self.game) else 320)
 
     def result_boards(self):
         return [(label, (x - 50, 288, x + 50, 288 + BOARD_H)) for label, x in (("다시", 270), ("처음으로", 370))]
@@ -247,6 +254,8 @@ class App:
     def choose(self, label, step=1):
         """A board or row was clicked (or chosen with the keys)."""
         self.log.append((self.clock, f"choose {label}"))
+        if label != "시작":                         # "시작"은 무전 소리가 있다
+            self.game.sounds.play("pickup", 0.5)
         if self.settings:
             self.change(label, step)
             return
@@ -372,7 +381,11 @@ class App:
         if e.type == sdl2.SDL_KEYDOWN:
             return self.key(e.key, keys), not self.quit
         if e.type == sdl2.SDL_MOUSEMOTION:
+            before = self.hover()
             self.mouse = px.to_canvas(e.x, e.y)
+            now = self.hover()
+            if now is not None and now != before:      # 단추에 올리면 작은 소리
+                self.game.sounds.play("grab", 0.25)
             return self.blocking(), True
         if e.type == sdl2.SDL_MOUSEBUTTONDOWN:
             return self.mouse_down(e.x, e.y, e.button == sdl2.SDL_BUTTON_RIGHT), not self.quit
@@ -413,6 +426,8 @@ class App:
         if (g.hero.dead or g.left) and self.result_at is None:
             self.result_at = self.clock
             self.won = not g.hero.dead
+            if horde_mode(g):
+                g.juice.combo_left = 0.0             # 결과 화면 뒤에 "연속 처치"가 남지 않게
             self.log.append((self.clock, "win" if self.won else "death"))
         if (self.result_at is not None and self.result_shown is None
                 and self.clock - self.result_at >= (HORDE_FADE if horde_mode(g) else RESULT_FADE)):
@@ -523,9 +538,12 @@ class App:
         text = self.tip()
         if text is None:
             return
-        w = px.width(text, True) // 2 + 8
-        px.rect(320 - w, 286, 320 + w, 302, (12, 14, 18, 200))
-        px.text(320, 288, text, PAPER, bold=True, anchor="m")
+        lines = text.split("\n")
+        w = max(px.width(line, True) for line in lines) // 2 + 10
+        top = 274 - 15 * len(lines)
+        ui.panel(320 - w, top, 320 + w, top + 15 * len(lines) + 5)
+        for i, line in enumerate(lines):
+            px.text(320, top + 4 + 15 * i, line, PAPER, bold=True, anchor="m")
 
     # ---- drawing ----
     def draw(self):
@@ -572,7 +590,7 @@ class App:
         if not self.settings:
             goal = HORDE_GOAL if horde_mode(self.game) else GOAL
             w = px.width(goal, False) // 2 + 8
-            px.rect(320 - w, 161, 320 + w, 178, (12, 14, 18, 200))
+            ui.panel(320 - w, 161, 320 + w, 178)
             px.text(320, 164, goal, PAPER, anchor="m")
         if not self.settings:
             draw_boards(self.title_boards(), self.hover(), self.pressed, self.clock)
@@ -583,9 +601,23 @@ class App:
         px.rect(0, 0, 639, 359, (8, 10, 12, 150))     # the game laid dark
         if self.settings:
             return
-        ui.frame9(240, 94, 400, 268, "cloth")
-        px.text(320, 102, "멈춤", PAPER, bold=True, anchor="m")
+        horde = horde_mode(self.game)
+        cx = 170 if horde else 320
+        ui.frame9(cx - 80, 94, cx + 80, 268, "cloth")
+        px.text(cx, 102, "멈춤", HOT, bold=True, anchor="m")
         draw_boards(self.pause_boards(), self.hover(), self.pressed, self.clock)
+        if horde:
+            self.draw_pause_keys()
+
+    def draw_pause_keys(self):
+        l, t, r = 262, 60, 558
+        ui.panel(l, t, r, t + 36 + 17 * len(PAUSE_KEYS))
+        px.text((l + r) // 2, t + 8, "조작법", HOT, bold=True, anchor="m")
+        px.rect(l + 12, t + 24, r - 12, t + 24, ui.UNI_EDGE)
+        for i, (key, what) in enumerate(PAUSE_KEYS):
+            y = t + 31 + i * 17
+            px.text(l + 100, y, key, HOT, bold=True, anchor="r")
+            px.text(l + 114, y, what, PAPER)
 
     def draw_settings(self):
         ui.frame9(184, 90, 456, 280, "cloth")
@@ -606,8 +638,9 @@ class App:
         px.text(320, 262, "클릭 올리기 · 우클릭 내리기", DIM, anchor="m")
 
     def draw_help(self):
-        px.rect(0, 0, 639, 359, (10, 12, 16, 255))
-        px.text(320, 14, "조작법", PAPER, bold=True, anchor="m", scale=2)
+        px.rect(0, 0, 639, 359, (*ui.UNI_OUT, 255))
+        ui.panel(20, 6, 619, 356)
+        px.text(320, 14, "조작법", HOT, bold=True, anchor="m", scale=2)
         horde = horde_mode(self.game)
         if horde:
             for i, (key, what) in enumerate(HORDE_HELP_BIG):
@@ -620,9 +653,9 @@ class App:
             for i, line in enumerate(HELP_GOAL):
                 px.text(320, 50 + i * 15, line, PAPER, anchor="m")
         for i, (key, what) in enumerate(HORDE_HELP_KEYS if horde else HELP_KEYS):
-            y = (206 if horde else 108) + i * 17
-            px.text(300, y, key, HOT if not horde else DIM, bold=True, anchor="r")
-            px.text(318, y, what, PAPER if not horde else DIM)
+            y = (190 if horde else 108) + i * (18 if horde else 17)
+            px.text(300, y, key, HOT, bold=True, anchor="r")
+            px.text(318, y, what, PAPER)
         for i, line in enumerate(HORDE_CREDITS if horde else CREDITS):
             px.text(320, 306 + i * 13, line, DIM, anchor="m")
         px.text(320, 340, "클릭하거나 Esc를 누르면 닫힘", HOT, anchor="m")

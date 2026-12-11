@@ -14,14 +14,14 @@ def box(x, y, left, bottom, right, top, colour, alpha=255):
     pico2d.draw_rectangle(x + left * U, y + bottom * U, x + right * U, y + top * U, *colour, alpha, filled=True)
 
 
-def draw(game, cx, cy, k):
-    """k: 0(막 나타남) → 1(내려앉음). 오른쪽 위에서 들어와 주인공 머리 위에 선다."""
+def draw(game, cx, cy, k, at=None):
+    """k: 0(막 나타남) → 1(내려앉음). 오른쪽 위에서 들어와 주인공(at을 주면 그 자리) 머리 위에 선다."""
     global _body
     if _body is None:
         _body = pico2d.load_image(str(ROOT / "assets/areas/field/heli.png"))
     k = max(0.0, min(1.0, k))
     ease = 1 - (1 - min(1.0, k / 0.8)) ** 3
-    hero = game.hero
+    hero = at or game.hero
     ground = hero.y - cy
     x = hero.x - cx + 280 * (1 - ease) + 3 * sin(game.clock * 7)
     y = ground + 135 + 230 * (1 - ease) + 2 * sin(game.clock * 11)

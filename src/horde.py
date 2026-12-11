@@ -11,7 +11,7 @@ import json
 import os
 from contextlib import contextmanager
 import random
-from math import atan2, cos, hypot, pi, sin
+from math import atan2, ceil, cos, hypot, pi, sin
 from pathlib import Path
 
 import pico2d
@@ -22,8 +22,10 @@ import field_things
 import growth
 import haze
 import horde_cards
+import hud
 import arsenal
 import juice
+import map_events
 import play as play_rules
 import user_data
 import horde_music
@@ -124,9 +126,9 @@ BARREL_R = 85              # world px: 폭발통이 터지는 범위
 BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
 LASER_MAX = 125            # world px (화면에서 약 150px)
-NUMBER_MERGE, NUMBER_MERGE_AGE = 30, 0.25     # 이만큼 가깝고 갓 뜬 숫자끼리는 더해서 하나로
+NUMBER_MERGE, NUMBER_MERGE_AGE = 30, 0.3      # 같은 놈, 또는 이만큼 가까운 갓 뜬 숫자는 더해서 하나로
 NUMBER_CLEAR = 52           # 캔버스 점: 주인공 둘레 이 안의 숫자는 바깥으로 민다
-NUMBER_LIFE, NUMBER_MAX = 0.45, 12     # 피해 숫자: 맞을 때마다 작게 튀었다 사라진다
+NUMBER_LIFE, NUMBER_MAX = 0.45, 6      # 피해 숫자: 맞을 때마다 작게 튀었다 사라진다 (한꺼번에 6개까지)
 NUMBER_BIG = 20                       # 이 이상이거나 머리에 맞으면 크고 노랗게
 STAINS_MAX = 140           # 바닥에 남기는 핏자국 점 수
 CRATE_GEMS = 6
@@ -393,7 +395,8 @@ class Waves:
             self.wave_at += WAVE_EVERY
             size = min(WAVE_MAX, WAVE_SIZE[0] + WAVE_SIZE[1] * self.waves)
             self.waves += 1
-            a = random.uniform(-pi, pi)
+            ahead = game.events.come_from()[0]               # 가끔 가려는 앞길에서
+            a = random.uniform(-pi, pi) if ahead is None else ahead
             for _ in range(max(0, min(size, ALIVE_HARD - len(alive)))):
                 self.make(game, *self.spot(game, a, 0.45))
             game.edge_warn = [a, 0.0]                        # 글자 없이: 그쪽 가장자리가 붉게
@@ -403,7 +406,7 @@ class Waves:
             more = 1 + HEAT_MORE * self.heat
             self.next_in = curve(GAP, t) / more
             if len(alive) < min(ALIVE_HARD, curve(ALIVE, t) * more):
-                self.make(game, *self.spot(game))
+                self.make(game, *self.spot(game, *game.events.come_from()))
 
 
 # 총의 박자 (2026-12-11 "총 쏘는 속도가 일정하지 않고"): 서 있으면 0.64초, 걸으면 0.28초에 한 발이었고
@@ -445,12 +448,8 @@ class HordeGame(RedJacketGame):
         return play_rules.SHAKE_ON
 
     def __init__(self):
-        self.ground_tile = None
         super().__init__()
         folder = ROOT / "assets/areas/field"
-        self.ground_tile = pico2d.load_image(str(folder / "ground_tile.png"))
-        self.decals = [pico2d.load_image(str(folder / f"decal_{k}.png"))
-                       for k in ("rubble", "blood", "papers", "grass", "grass")]
         self.hero_disc = pico2d.load_image(str(folder / "hero_disc.png"))
         self.hero_ring = pico2d.load_image(str(folder / "hero_ring.png"))
         self.ground_img = None
@@ -619,6 +618,7 @@ class HordeGame(RedJacketGame):
         self.blasts = []                     # [x, y, age]
         self.grenade_in = GRENADE_EVERY[0]
         self.field = field_things.Field((self.hero.x, self.hero.y))
+        self.events = map_events.MapEvents()       # 보급 투하·생존자·구역 이름
         self.numbers = []                    # 피해 숫자 [x, y, 글자, 큰가, age]
         self.recorded = None
         self.holding = False                 # 마우스를 누르고 있다 = 직접 조준
@@ -855,6 +855,7 @@ class HordeGame(RedJacketGame):
         if hero.hp < hp_before and not hero.dead:
             hero.hp += (hp_before - hero.hp) * self.arsenal.armor_share(self)
         self.update_pickups(dt)
+        self.events.update(self, dt)
         self.update_numbers(dt)
         self.clear_corpses(dt)
         self.update_grenade(dt)
@@ -893,7 +894,9 @@ class HordeGame(RedJacketGame):
                 for t in self.field.near(hero.x, hero.y, 24, 18):
                     if t.kind == "crate":
                         self.break_thing(t)
-            self.field.push_out(body, getattr(body, "bulk", 1.0))
+            self.field.push_out(body, getattr(body, "bulk", 1.0),
+                                goal=None if body is hero else (hero.x, hero.y),
+                                was=(x, y) if body is hero else None)
 
     def break_thing(self, t):
         if t.gone:
@@ -1091,24 +1094,9 @@ class HordeGame(RedJacketGame):
 
     # ---- 그리기 ----
     def draw_plain_ground(self, cx, cy):
-        if self.ground_tile is None:
+        if getattr(self, "field", None) is None:
             return
-        size = self.ground_tile.w / DOT
-        x0, y0 = int(cx // size), int(cy // size)
-        for i in range(x0, x0 + int(self.view_w // size) + 2):
-            for j in range(y0, y0 + int(self.view_h // size) + 2):
-                self.ground_tile.draw((i + 0.5) * size - cx, (j + 0.5) * size - cy, size + 1, size + 1)
-        cell = 230                                      # 장식: 칸마다 있거나 없거나 (같은 자리는 늘 같다)
-        for i in range(int(cx // cell) - 1, int((cx + self.view_w) // cell) + 2):
-            for j in range(int(cy // cell) - 1, int((cy + self.view_h) // cell) + 2):
-                h = (i * 73856093 ^ j * 19349663) & 0xffffff
-                if h % 5 > 2:
-                    continue
-                img = self.decals[(h >> 4) % len(self.decals)]
-                grow = 0.75 + ((h >> 3) % 6) / 10
-                x = (i + ((h >> 8) % 100) / 100) * cell - cx
-                y = (j + ((h >> 15) % 100) / 100) * cell - cy
-                img.composite_draw(0, "h" if h & 8 else "", x, y, img.w / DOT * grow, img.h / DOT * grow)
+        self.field.draw_ground(cx, cy, self.view_w, self.view_h)
         self.field.draw_flat(cx, cy, self.view_w, self.view_h)
 
     def draw_area_edges(self, cx, cy):
@@ -1166,8 +1154,10 @@ class HordeGame(RedJacketGame):
         self.draw_shadows(cx, cy)
         self.arsenal.draw_ground(self, cx, cy)
         self.specials.draw_ground(self, cx, cy)
+        self.events.draw_ground(self, cx, cy)
         self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
+        self.standing += self.events.standing()
         self.hero_edge = self.hero_again = None
         self.draw_cam = (cx, cy)
         super().draw_world(cx, cy)
@@ -1175,6 +1165,7 @@ class HordeGame(RedJacketGame):
         self.specials.draw(self, cx, cy)
         self.arsenal.draw(self, cx, cy)
         self.skills.draw_world(self, cx, cy)
+        self.events.draw_air(self, cx, cy)
         self.juice.draw(cx, cy)
         if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 밝은 테두리
             img, flip, x, y, size = self.hero_edge
@@ -1272,6 +1263,7 @@ class HordeGame(RedJacketGame):
         """맞을 때마다 그 피해가 숫자로 튄다. 머리·큰 피해는 크고 노랗게. 같은 놈은 좌우로 흩는다."""
         for n in self.numbers:
             n[4] += dt
+            n[7] += dt                          # 처음 뜬 뒤 흐른 시간 (합쳐도 안 되돌린다)
         self.numbers = [n for n in self.numbers if n[4] < NUMBER_LIFE]
         for z in self.zombies:
             seen = getattr(z, "seen_hp", z.full_health)
@@ -1283,13 +1275,13 @@ class HordeGame(RedJacketGame):
             z.hits_shown = getattr(z, "hits_shown", 0) + 1
             side = (-1, 1)[z.hits_shown % 2] * (5 + 4 * (z.hits_shown % 3))
             nx, ny = z.x + side, z.y + 48 * getattr(z, "scale", 1.0)
-            near = next((n for n in self.numbers if n[4] < NUMBER_MERGE_AGE
-                         and abs(n[0] - nx) < NUMBER_MERGE and abs(n[1] - ny) < NUMBER_MERGE), None)
+            near = next((n for n in self.numbers if n[7] < NUMBER_MERGE_AGE
+                         and (n[6] is z or abs(n[0] - nx) < NUMBER_MERGE and abs(n[1] - ny) < NUMBER_MERGE)), None)
             if near is not None:
                 total = min(999, int(near[2]) + points)
                 near[2], near[3], near[4] = str(total), near[3] or big or total >= NUMBER_BIG * 2, 0.05
                 continue
-            self.numbers.append([nx, ny, str(min(points, 999)), big, 0.0, side])
+            self.numbers.append([nx, ny, str(min(points, 999)), big, 0.0, side, z, 0.0])
         del self.numbers[:-NUMBER_MAX]
 
     def on_screen(self, x, y):
@@ -1302,11 +1294,12 @@ class HordeGame(RedJacketGame):
         self.juice.draw_screen()
         if self.growth is not None and self.growth.paused:
             self.message = ""                # 카드 화면 뒤에 "레벨 N!" 글자가 남지 않게
-        calm = not (getattr(self, "menu_open", False) or self.left or (self.growth and self.growth.paused))
+        calm = not (getattr(self, "menu_open", False) or self.left or self.hero.dead
+                    or (self.growth and self.growth.paused))
         if calm:
             if self.edge_warn is not None:
                 self.draw_edge_warn()
-            for x, y, text, big, age, side in self.numbers:
+            for x, y, text, big, age, side, *_ in self.numbers:
                 k = age / NUMBER_LIFE
                 # 위로 튀어 올랐다가 살짝 떨어진다
                 sx, sy = self.on_screen(x + side * k, y + 44 * k - 28 * k * k)
@@ -1315,7 +1308,7 @@ class HordeGame(RedJacketGame):
                 if far < NUMBER_CLEAR:
                     ux, uy = ((sx - hx) / far, (sy - hy) / far) if far > 1 else (side / (abs(side) or 1), -0.3)
                     sx, sy = round(hx + ux * NUMBER_CLEAR), round(hy + uy * NUMBER_CLEAR)
-                if sy < 48 or sy > 338 or (sx < 266 and sy > 296):      # 위 상자 · 강화 아이콘 줄 자리
+                if sy < 54 or sy > 338 or (sx < 266 and sy > 296):      # 위 상자 · 강화 아이콘 줄 자리
                     continue
                 if big:                               # 큰 피해: 잠깐 두 배, 그 뒤 노랗고 굵게
                     px.text(sx, sy - (3 if age < 0.12 else 0), text, (255, 208, 70), bold=True, anchor="m")
@@ -1324,13 +1317,15 @@ class HordeGame(RedJacketGame):
                 else:
                     px.text(sx, sy, text, (244, 238, 222), anchor="m")
             hero = self.hero
-            self.draw_build()
+            if self.won_in is None:
+                self.draw_build()
+                self.events.draw_screen(self)
             if self.news is None:
                 self.draw_got_card()
             if not hero.dead and self.won_in is None:
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
                 self.skills.draw_over_hero(self, sx, sy + 9)
-            if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
+            if not hero.dead and self.won_in is None:     # 발밑 체력 막대: 눈을 떼지 않고 본다
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
                 share = max(0.0, hero.hp / 100)
                 px.rect(sx - 15, sy, sx + 15, sy + 3, (20, 14, 10))
@@ -1389,11 +1384,10 @@ class HordeGame(RedJacketGame):
         if self.got_card is None:
             return
         key, name, level, age = self.got_card
-        y = 46 - round(max(0.0, 1 - age / 0.15) * 12)
+        y = 48 - round(max(0.0, 1 - age / 0.15) * 4)
         text = f"{name} Lv{level}" if level > 1 else name
         half = px.width(text, True) + 24
-        px.rect(320 - half, y, 320 + half, y + 30, (20, 26, 34, 225))
-        px.frame(320 - half, y, 320 + half, y + 30, (150, 220, 255))
+        ui.panel(320 - half, y, 320 + half, y + 30, hot=True)
         growth.icon(key, 24, 320 - half + 5, y + 3, 1)
         px.text(332, y + 3, text, (255, 255, 255), bold=True, anchor="m", scale=2)
 
@@ -1419,9 +1413,8 @@ class HordeGame(RedJacketGame):
         if self.won_in is not None:
             self.draw_horde_news(300)
             return
-        w, l, t = 200, 220, 8
-        px.rect(l - 2, t - 2, l + w + 1, t + 25, (30, 22, 16, 220))
-        px.frame(l - 2, t - 2, l + w + 1, t + 25, (150, 104, 52))
+        w, l, t = 200, 220, 14
+        ui.panel(l - 2, t - 2, l + w + 1, t + 26)
         if boss is None:
             label = f"부산행 헬기까지 {left // 60}:{left % 60:02d}"
             share, colour = min(1.0, self.clock / BOSS_AT), (242, 181, 68)
@@ -1429,21 +1422,29 @@ class HordeGame(RedJacketGame):
             label = "거대한 감염체 처치!"
             share, colour = 1.0, (242, 181, 68)
         else:
-            label = "거대한 감염체"
             share, colour = max(0.0, boss.health / boss.full_health), (200, 52, 40)
+            label = f"거대한 감염체  {max(1, ceil(share * 100))}%"
         px.text(320, t + 1, label, (236, 228, 206), bold=True, anchor="m")
-        px.rect(l + 6, t + 17, l + w - 7, t + 20, (60, 46, 34))
+        thick = 6 if boss is not None else 4
+        px.rect(l + 5, t + 16, l + w - 6, t + 17 + thick, ui.UNI_OUT)
+        px.rect(l + 6, t + 17, l + w - 7, t + 16 + thick, (60, 46, 34))
         if share > 0:
-            px.rect(l + 6, t + 17, l + 6 + round((w - 13) * share), t + 20, colour)
+            right = l + 6 + round((w - 13) * share)
+            px.rect(l + 6, t + 17, right, t + 16 + thick, colour)
+            px.rect(l + 6, t + 17, right, t + 17, tuple(min(255, c + 45) for c in colour))
         if boss is None:                          # 위험도: 새 종류가 풀릴 때마다 한 칸
             danger = 1 + sum(1 for since, *_ in specials.SCHEDULE if self.clock >= since)
-            px.rect(l + w + 5, t - 2, l + w + 56, t + 25, (30, 22, 16, 220))
+            ui.panel(l + w + 5, t - 2, l + w + 56, t + 26)
             px.text(l + w + 10, t + 1, "위험도", (236, 228, 206))
             for i in range(len(specials.SCHEDULE) + 1):
                 on = i < danger
                 px.rect(l + w + 10 + i * 8, t + 17, l + w + 15 + i * 8, t + 21,
                         ((242, 181, 68) if i < 2 else (232, 110, 44) if i < 4 else (214, 52, 40)) if on else (60, 46, 34))
-        px.text(632, 10, f"처치 {self.kills}", (236, 228, 206), bold=True, anchor="r")
+        label = f"처치 {self.kills}"
+        left_edge = 634 - px.width(label, True) - 24
+        ui.panel(left_edge, 12, 634, 30)
+        hud.pixel_icon(hud.SKULL, left_edge + 6, 18, (236, 228, 206))
+        px.text(628, 15, label, (236, 228, 206), bold=True, anchor="r")
         self.draw_horde_news()
 
     def draw_horde_news(self, at=None):
@@ -1453,10 +1454,9 @@ class HordeGame(RedJacketGame):
             title, sub, age = self.news
             drop = round(max(0.0, 1 - age / 0.2) * 10)
             half = max(px.width(title, True) * 2, px.width(sub)) // 2 + 14
-            top = at if at is not None else (38 if half <= 130 else 80) - drop      # 좁으면 시계 바로 아래, 넓으면 체력 상자 아래
+            top = at if at is not None else (56 if half <= 140 else 80) - drop      # 위 상자들 아래
             bottom = top + (44 if sub else 30)
-            px.rect(320 - half, top, 320 + half, bottom, (30, 22, 16, 200))
-            px.frame(320 - half, top, 320 + half, bottom, (242, 181, 68))
+            ui.panel(320 - half, top, 320 + half, bottom, hot=True)
             px.text(320, top + 3, title, (242, 181, 68), bold=True, anchor="m", scale=2)
             if sub:
                 px.text(320, top + 29, sub, (236, 228, 206), anchor="m")
