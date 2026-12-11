@@ -130,6 +130,19 @@ def fold_mark(x, y, right):
             px.rect(col, y + j, col, y + j, INK_C if edge else FOLD_SHADE)
 
 
+def horde_gun_note(game):
+    """총 칸 아래 한 줄: 장전 중이면 그것, 탄 종류가 여럿이면 지금 것과 바꾸는 키."""
+    grow = game.growth
+    if grow is None:
+        return ""
+    if grow.reload is not None:
+        return "장전 중"
+    if len(grow.kinds) > 1:
+        import growth
+        return f"E 탄: {growth.AMMO[grow.kind][0]}"
+    return "기본 탄"
+
+
 def draw_hud(game):
     """The HUD of UI v2 on the pixel canvas (2026-11-16, "AI 티가 안 나게" -> v2, now in the game):
     the goal on a taped note, health and the statuses that ask for something, quick slots, the
@@ -400,7 +413,7 @@ def draw_status(game):
         draw_magazine(game, wx + img.w * 2 + 8 + px.width(w["name"]), y + 5)
     if "shot" in w and not BIBLE_HUD:                   # a gun: its rounds (bible: by the cursor instead)
         px.text(wx + img.w * 2 + 8 + px.width(w["name"]), y + 2, f"{game.ammo}발", BLOOD if game.ammo <= 0 else ORANGE, bold=True)
-    px.text(wx + img.w * 2 + 4, y + 16, "R 장전" if getattr(game, "horde", False) else "Q 바꾸기", GREY_C)
+    px.text(wx + img.w * 2 + 4, y + 16, horde_gun_note(game) if getattr(game, "horde", False) else "Q 바꾸기", GREY_C)
     pct = max(0, round(hero.hp / HERO_HP * 100))
     shown, trail = health_shares(game)
     bl, bt, br, bb = body_rect(game)

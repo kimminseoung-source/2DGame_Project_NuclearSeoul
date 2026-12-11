@@ -28,6 +28,7 @@ import play as play_rules
 import user_data
 import horde_music
 import powers
+import rescue
 import skills
 import specials
 import infected
@@ -125,7 +126,7 @@ STAINS_MAX = 140           # 바닥에 남기는 핏자국 점 수
 CRATE_GEMS = 6
 CRATE_HEAL = 0.35          # 상자에서 회복약이 나올 확률
 WARN_TIME = 1.3            # s: 무리가 오는 쪽 가장자리가 붉게 번쩍이는 시간
-VICTORY_WAIT = 2.5         # s: 보스가 쓰러지고 결과 화면까지
+VICTORY_WAIT = 3.2         # s: 보스가 쓰러지고 결과 화면까지
 
 # 총 부품 카드(growth.GUN_CARDS)에 더하는 능력 카드: 여러 번 고를 수 있다
 # 화력 단계 (2026-12-11 "주인공도 강해지는 게 느껴지도록"): 공격 강화를 모은 만큼 불꽃·탄·총소리가 커진다
@@ -618,7 +619,7 @@ class HordeGame(RedJacketGame):
         for z in self.zombies:                       # 첫 무리도 같은 색
             if getattr(z, "kind", None) in self.kind_looks:
                 z.look = self.kind_looks[z.kind]
-        self.big_news("부산행 헬기가 올 때까지 버텨라", "WASD 이동 · 마우스를 눌러 겨누면 더 세다 · Space 구르기")
+        self.big_news("부산행 헬기가 올 때까지 버텨라", "")
 
     def big_news(self, title, sub, ):
         self.news = [title, sub, 0.0]
@@ -1145,6 +1146,8 @@ class HordeGame(RedJacketGame):
             img.opacify(1.0)
         self.draw_laser(cx, cy)
         self.juice.draw_muzzle(cx, cy)
+        if self.won_in is not None:
+            rescue.draw(self, cx, cy, 1 - max(0.0, self.won_in) / VICTORY_WAIT)
         boss = self.spawner.boss
         if boss is not None and boss.alive:             # 보스 머리 위의 붉은 화살표
             x, y = boss.x - cx, boss.y - cy + 68 * boss.scale + 8 + 4 * sin(self.clock * 8)
@@ -1387,7 +1390,6 @@ class HordeGame(RedJacketGame):
                 px.rect(l + w + 10 + i * 8, t + 17, l + w + 15 + i * 8, t + 21,
                         ((242, 181, 68) if i < 2 else (232, 110, 44) if i < 4 else (214, 52, 40)) if on else (60, 46, 34))
         px.text(632, 10, f"처치 {self.kills}", (236, 228, 206), bold=True, anchor="r")
-        px.text(632, 24, f"{int(self.clock) // 60}:{int(self.clock) % 60:02d}", (190, 170, 140), anchor="r")
         if (self.news is not None and not getattr(self, "menu_open", False)
                 and not (self.growth is not None and self.growth.paused)):
             title, sub, age = self.news

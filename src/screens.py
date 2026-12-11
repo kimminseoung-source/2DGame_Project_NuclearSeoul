@@ -68,24 +68,20 @@ HELP_KEYS = (("WASD", "이동"), ("마우스 왼쪽", "쏘기 · 공격"), ("마
              ("Tab", "배낭"), ("Esc", "멈춤"))
 # 뱀서 모드 (horde.py, 2026-12-10)
 HORDE_GOAL = "부산행 헬기가 올 때까지 10분을 버텨라"
-HORDE_HELP_GOAL = ("1. 총은 알아서 쏘지만, 마우스를 눌러 직접 겨누면 훨씬 세다",
-                   "2. 파란 결정을 주우면 레벨업. 숫자 1·2·3이나 클릭으로 하나 고른다",
-                   "3. 10분에 나오는 거대한 놈을 쓰러뜨리면 헬기를 타고 탈출",
+HORDE_HELP_BIG = (("WASD", "이동"),
+                  ("마우스", "총은 알아서 쏜다 · 누르면 직접 조준"),
+                  ("Space", "구르기 (잠깐 무적)"))
+HORDE_HELP_GOAL = ("파란 결정을 모아 강해지고, 10분에 나오는 거대한 놈을 쓰러뜨리면 탈출",
                    "상자는 부수면 보급 · 붉은 통은 쏘면 폭발 · 초록 웅덩이는 느려진다")
-HORDE_HELP_KEYS = (("WASD", "이동"), ("마우스 왼쪽 누르기", "조준 사격 (머리를 겨누면 치명타)"), 
-                   ("Space", "구르기 (잠깐 무적)"), ("R", "장전 (흰 칸에서 한 번 더: 즉시+강화)"), ("E", "탄 종류 바꾸기"),
-                   ("카드 화면 R / X", "다시 뽑기 / 건너뛰고 체력 회복"), ("V / F11", "화면 흔들림 / 전체 화면"), ("Esc", "멈춤"))
+HORDE_HELP_KEYS = (("R", "장전"), ("E", "탄 종류"), ("카드 화면 R / X", "다시 뽑기 / 건너뛰기"),
+                   ("V / F11", "흔들림 / 전체 화면"), ("Esc", "멈춤"))
 HORDE_CREDITS = ("효과음·음악: 직접 합성 · 글꼴 Galmuri (SIL OFL)",
                  "대학 과제 게임 · 전체 출처: docs/references/ASSETS.md")
 CREDITS = ("지도 © OpenStreetMap contributors (ODbL) · 글꼴 Galmuri (SIL OFL)",
            "대학 과제 게임 · 전체 출처: docs/references/ASSETS.md")
-# 첫 판 팁 (벌판 모드): (시작 뒤 몇 초에, 글자). 하나씩 TIP_TIME초 보인다.
-HORDE_TIPS = ((6.0, "마우스를 누른 채 겨누면 훨씬 세다 (머리 = 치명타)"),
-              (13.0, "파란 결정을 주우면 레벨업"),
-              (20.0, "둘러싸이면 Space로 굴러서 빠져나간다"),
-              (27.0, "좀비가 몰린 붉은 통을 쏘면 폭발"),
-              (34.0, "장전 막대가 흰 칸일 때 R = 즉시 장전 + 강화"))
-TIP_TIME = 5.0
+# 첫 판 안내 (벌판 모드): (시작 뒤 몇 초에, 글자). 시작하고 10초 동안 한 번만.
+HORDE_TIPS = ((0.5, "WASD 이동 · 총은 알아서 쏜다 (마우스를 누르면 직접 조준) · Space 구르기"),)
+TIP_TIME = 10.0
 
 
 def set_fullscreen(on):
@@ -614,12 +610,20 @@ class App:
         px.rect(0, 0, 639, 359, (10, 12, 16, 255))
         px.text(320, 14, "조작법", PAPER, bold=True, anchor="m", scale=2)
         horde = horde_mode(self.game)
-        for i, line in enumerate(HORDE_HELP_GOAL if horde else HELP_GOAL):
-            px.text(320, (42 if horde else 50) + i * 15, line, PAPER, anchor="m")
+        if horde:
+            for i, (key, what) in enumerate(HORDE_HELP_BIG):
+                y = 52 + i * 34
+                px.text(190, y, key, HOT, bold=True, anchor="r", scale=2)
+                px.text(206, y, what, PAPER, bold=True, scale=2 if px.width(what, True) * 2 < 420 else 1)
+            for i, line in enumerate(HORDE_HELP_GOAL):
+                px.text(320, 164 + i * 15, line, PAPER, anchor="m")
+        else:
+            for i, line in enumerate(HELP_GOAL):
+                px.text(320, 50 + i * 15, line, PAPER, anchor="m")
         for i, (key, what) in enumerate(HORDE_HELP_KEYS if horde else HELP_KEYS):
-            y = (118 if horde else 108) + i * 17
-            px.text(300, y, key, HOT, bold=True, anchor="r")
-            px.text(318, y, what, PAPER)
+            y = (206 if horde else 108) + i * 17
+            px.text(300, y, key, HOT if not horde else DIM, bold=True, anchor="r")
+            px.text(318, y, what, PAPER if not horde else DIM)
         for i, line in enumerate(HORDE_CREDITS if horde else CREDITS):
             px.text(320, 306 + i * 13, line, DIM, anchor="m")
         px.text(320, 340, "클릭하거나 Esc를 누르면 닫힘", HOT, anchor="m")
