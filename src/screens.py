@@ -36,6 +36,7 @@ DEATH_SLOW_TIME = 0.5     # s (real) of slow motion after the death
 TITLE_BG = os.path.join(os.path.dirname(__file__), "..", "assets", "ui", "title_bg.png")
 _title_bg = []
 RESULT_FADE = 1.4          # s: the screen goes red-dark after the death
+HORDE_FADE, HORDE_FREEZE = 0.8, 0.12     # 벌판: 이 초 동안 거의 멈췄다가 결과표 (세상이 도는 빠르기)
 RESULT_LINE_GAP = 0.2      # s between the paper's lines
 FADE_HALF = 0.25           # s: scene change darkens this long, then brightens as long (2026-12-02)
 INTRO_TIME = 1.8           # s of "치직… 부산까지" before the game starts
@@ -151,8 +152,12 @@ def result_lines(game):
         grow = game.growth
         names = [f"{c['name']}" + (f" {grow.taken[k]}" if c.get("stat") and c["max"] > 1 else "")
                  for k, c in _gun_cards().items() if grow.taken.get(k) and k != "medkit"]
+        cards = _gun_cards()
+        best = sorted((k for k in cards if grow.taken.get(k) and k != "medkit"),
+                      key=lambda k: ("needs" in cards[k], grow.taken[k]), reverse=True)[:2]
         return [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"), ("처치", f"{game.kills}"),
-                ("레벨", f"{grow.level + 1}"), ("가진 강화", f"{len(names)}가지 · 화력 {game.might()}/4"),
+                ("레벨", f"{grow.level + 1} · 화력 {game.might()}/4"),
+                ("주요 강화", " · ".join(cards[k]["name"] for k in best) or "없음"),
                 ("최고 기록", game.record())]
     return saved + [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"),
             ("처치", f"{game.kills}"),
@@ -415,14 +420,17 @@ class App:
             self.won = not g.hero.dead
             self.log.append((self.clock, "win" if self.won else "death"))
         if (self.result_at is not None and self.result_shown is None
-                and self.clock - self.result_at >= RESULT_FADE):
+                and self.clock - self.result_at >= (HORDE_FADE if horde_mode(g) else RESULT_FADE)):
             self.result_shown = result_lines(g)
             g.message = ""                           # 게임 중 안내 띠가 버튼과 겹치지 않게
             self.paper_at = self.clock
             self.log.append((self.clock, "result"))
         if self.world_runs():
             slow = self.result_at is not None and self.clock - self.result_at < DEATH_SLOW_TIME
-            g.update(dt * DEATH_SLOW if slow else dt, keys)
+            if horde_mode(g) and g.hero.dead and self.result_at is not None and self.clock - self.result_at < HORDE_FADE:
+                g.update(dt * HORDE_FREEZE, keys)            # 쓰러진 순간을 잠깐 붙잡는다
+            else:
+                g.update(dt * DEATH_SLOW if slow else dt, keys)
             if self.guide_on and not g.hero.dead:
                 self.guide_t += dt
                 if g.used & {"pick"}:
@@ -617,8 +625,10 @@ class App:
         px.text(320, 340, "클릭하거나 Esc를 누르면 닫힘", HOT, anchor="m")
 
     def draw_result(self):
-        k = min(1.0, (self.clock - self.result_at) / RESULT_FADE)
-        shade = (8, 18, 34, round(215 * k)) if self.won else (60, 6, 6, round(190 * k))
+        horde = horde_mode(self.game)
+        k = min(1.0, (self.clock - self.result_at) / (HORDE_FADE if horde else RESULT_FADE))
+        red = 85 if horde else 190
+        shade = (8, 18, 34, round(215 * k)) if self.won else (60, 6, 6, round(red * k))
         px.rect(0, 0, 639, 359, shade)               # 천천히 어두워짐: 탈출은 푸르게, 죽음은 붉게
         if self.result_shown is None:
             return

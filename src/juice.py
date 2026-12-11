@@ -41,6 +41,7 @@ class Juice:
         self.sparks = []            # [x, y, angle, age]
         self.shards = []            # [x, y, vx, vy, age, colour, size]
         self.rings = []             # [x, y, age, radius, colour, life]
+        self.hero_at = None
         self.white = 0.0            # 화면이 번쩍 (남은 s)
         self.white_colour = (255, 244, 214)
         self.litter = []            # 바닥의 탄피·살점 [x, y, vx, vy, 높이, 위속도, age, colour, w, h]
@@ -223,6 +224,8 @@ class Juice:
             k = age / life
             r = radius * (0.25 + 0.75 * (1 - (1 - k) ** 2))
             a = round(235 * (1 - k))
+            if self.hero_at is not None and abs(x - self.hero_at[0]) < 40 and abs(y - self.hero_at[1]) < 50:
+                a //= 2                                   # 주인공 둘레의 효과 고리는 연하게: 몸이 먼저 보이게
             n = max(18, int(r * 0.7))
             for i in range(n):
                 t = i / n * 2 * pi
@@ -278,10 +281,8 @@ class Juice:
             k = min(1.0, (2.2 - self.boss_in) * 4, self.boss_in * 2.5)
             h = round(16 * k)
             if h > 0:
-                px.rect(0, 0, 639, h, (8, 4, 4, 235))
-                px.rect(0, 359 - h, 639, 359, (8, 4, 4, 235))
-                px.rect(0, h + 1, 639, h + 2, (200, 30, 24, 220))
-                px.rect(0, 357 - h, 639, 358 - h, (200, 30, 24, 220))
+                px.rect(0, 0, 639, h // 8 + 1, (200, 30, 24, 220))
+                px.rect(0, 358 - h // 8, 639, 359, (200, 30, 24, 220))
         if self.combo >= COMBO_SHOW and self.combo_left > 0:
             big = self.combo_pop > 0
             colour = (255, 214, 70) if self.combo >= 25 else (255, 240, 214)

@@ -107,6 +107,7 @@ CONTACT_R = 15             # world px (그리는 크기를 곱한다)
 # 2026-12-11: 거리 전투 뒤로 결정이 멀리 떨어져 2분에 레벨 3~6에 머물렀다 -> 결정이 저절로 날아온다(GEM_FLY)
 XP = (6, 5.0, 0.75)
 GEM_FLY = 1.1                # s
+NEWS_TIME = 3.5              # s: 큰 알림이 떠 있는 시간
 GOT_SHOW = 1.4               # s: 방금 고른 강화 이름을 크게 보이는 시간
 AUTO_RANGE = 520           # world px: 알아서 쏘는 거리 (화면 가장자리 근처까지)
 BOSS_FIRST = 90            # world px: 이보다 가까운 놈이 없으면 보스를 쏜다
@@ -116,7 +117,9 @@ GRENADE_R = 70
 BARREL_R = 85              # world px: 폭발통이 터지는 범위
 BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
-NUMBER_LIFE, NUMBER_MAX = 0.5, 40     # 피해 숫자: 맞을 때마다 작게 튀었다 사라진다
+LASER_MAX = 125            # world px (화면에서 약 150px)
+NUMBER_MERGE, NUMBER_MERGE_AGE = 30, 0.25     # 이만큼 가깝고 갓 뜬 숫자끼리는 더해서 하나로
+NUMBER_LIFE, NUMBER_MAX = 0.5, 30     # 피해 숫자: 맞을 때마다 작게 튀었다 사라진다
 NUMBER_BIG = 20                       # 이 이상이거나 머리에 맞으면 크고 노랗게
 STAINS_MAX = 140           # 바닥에 남기는 핏자국 점 수
 CRATE_GEMS = 6
@@ -282,7 +285,7 @@ class Dusk:
 
     def update(self, dt):
         self.t += dt
-        self.light = 1.0 - 0.55 * min(1.0, self.t / BOSS_AT)
+        self.light = 1.0 - 0.34 * min(1.0, self.t / BOSS_AT)
 
 
 class Waves:
@@ -368,6 +371,7 @@ class Waves:
             side = random.choice((0.0, pi))          # 옆에서: 위 알림에 가리지 않게
             self.boss = self.make(game, *self.spot(game, side, 0.2), kind="boss")
             game.big_news("거대한 놈이 온다!", "쓰러뜨리면 헬기가 내려온다")
+            game.news[2] = NEWS_TIME - 2.0                  # 2초만
             game.sounds.play("ai_infected_scream", 1.0)
             game.juice.boss_arrives(game)
         if self.boss is not None and self.boss.alive:
@@ -400,10 +404,10 @@ BEAT_SHARE = 0.45             # 박자 = (총의 한 동작 + 쉼) x 이것  -> 
 STOP_KEEP = 0.2               # 이보다 짧은 '멈칫'은 쓰지 않는다 (보스 처치의 긴 멈춤만 남음)
 
 
-# 화면 넓게 (2026-12-11 "화면 축소를 더 하고"): 배율 3 -> 2 로 보이는 범위가 1.5배. 주인공만 1.5배로 그려서
-# 화면에서 크기(와 조준 모션)는 그대로이고 도트도 고르게 남는다.
+# 화면 넓게 (2026-12-11 "화면 축소를 더 하고"): 배율 3 -> 2 로 보이는 범위가 1.5배. 주인공은 조준 모션이 보이게
+# 조금 크게. 1.5배는 "왜 캐릭터만 커짐?"이라 1.25배.
 HORDE_ZOOM = 2
-HERO_SCALE = 1.5
+HERO_SCALE = 1.25
 
 
 @contextmanager
@@ -650,8 +654,7 @@ class HordeGame(RedJacketGame):
             return
         hero = self.hero
         self.big_news(MIGHT_NAMES[level], "총이 더 크게 울린다" if level == 3 else "탄과 불꽃이 커진다")
-        for delay, r in ((0.0, 60), (-0.1, 100), (-0.2, 140)):
-            self.juice.rings.append([hero.x, hero.y + 20, delay, r, (255, 176, 60), 0.4])
+        self.juice.rings.append([hero.x, hero.y + 20, 0.0, 90, (255, 176, 60), 0.4])
         self.juice.burst(hero.x, hero.y + 30, 34, ((255, 176, 60), (255, 232, 160)), 250, 1.6)
         self.sounds.play("evolve", 0.7)
 
@@ -787,6 +790,7 @@ class HordeGame(RedJacketGame):
         super().update(dt, keys)
         if self.hero is not hero:
             return
+        self.juice.hero_at = (hero.x, hero.y + 20)
         self.juice.update(dt)
         self.juice.update_later(self, dt)
         self.juice.shake_on = self.shake_on
@@ -847,7 +851,7 @@ class HordeGame(RedJacketGame):
                 self.edge_warn = None
         if self.news is not None:
             self.news[2] += dt
-            if self.news[2] > 3.5:
+            if self.news[2] > NEWS_TIME:
                 self.news = None
         boss = self.spawner.boss
         if boss is not None and not boss.alive and self.won_in is None and not hero.dead:
@@ -1100,7 +1104,9 @@ class HordeGame(RedJacketGame):
         u = 1 / DOT
         if not self.hero.dead:                          # 발밑의 밝은 발판: 내가 어디 있는지
             img = self.hero_disc
+            img.opacify(0.5)
             img.draw(self.hero.x - cx, self.hero.y - cy + 2, img.w * u * HERO_SCALE, img.h * u * HERO_SCALE)
+            img.opacify(1.0)
         for x, y, age in self.heals:                    # 회복약: 흰 상자에 빨간 십자
             if age > 20 and int(age * 8) % 2:
                 continue
@@ -1172,21 +1178,26 @@ class HordeGame(RedJacketGame):
         return self.pistol_look.muzzle(hero, None), end, target
 
     def draw_laser(self, cx, cy):
-        """빨간 레이저 조준선: 얇고 반투명하게, 끝에 점. 자동 대상에는 네 귀퉁이 표시."""
+        """빨간 레이저 조준선: 총구에서 짧게. 자동 조준은 연한 점선, 직접 조준은 실선. 자동 대상에는 네 귀퉁이 표시."""
         ends = self.laser_ends()
         if ends is None:
             return
         (x0, y0), (x1, y1), target = ends
         u = 1 / DOT
         length = hypot(x1 - x0, y1 - y0)
-        steps = int(length / u)
+        shown = min(1.0, LASER_MAX / (length or 1))
+        steps = int(length * shown / u)
+        manual = target is None
         for i in range(2, steps):
+            if not manual and i % 5 > 1:                 # 자동: 점선
+                continue
             f = i / steps
-            x, y = x0 + (x1 - x0) * f - cx, y0 + (y1 - y0) * f - cy
-            pico2d.draw_rectangle(x, y - 0.5 * u, x + u - 0.01, y + 0.9 * u, 255, 52, 40, 175, filled=True)
+            x, y = x0 + (x1 - x0) * shown * f - cx, y0 + (y1 - y0) * shown * f - cy
+            alpha = round((150 if manual else 105) * (1 - 0.7 * f))
+            pico2d.draw_rectangle(x, y - 0.5 * u, x + u - 0.01, y + 0.9 * u, 255, 52, 40, alpha, filled=True)
         x, y = x1 - cx, y1 - cy
-        pico2d.draw_rectangle(x - 2 * u, y - 2 * u, x + 2 * u, y + 2 * u, 255, 52, 40, 90, filled=True)
-        pico2d.draw_rectangle(x - u, y - u, x + u, y + u, 255, 210, 190, 255, filled=True)
+        if manual:
+            pico2d.draw_rectangle(x - u, y - u, x + u, y + u, 255, 210, 190, 255, filled=True)
         if target is None:
             return
         s = getattr(target, "scale", 1.0)
@@ -1197,9 +1208,9 @@ class HordeGame(RedJacketGame):
             for dy in (-1, 1):
                 px_, py_ = tx + dx * w, ty + dy * h
                 pico2d.draw_rectangle(min(px_, px_ - dx * 7 * u), py_ - u, max(px_, px_ - dx * 7 * u), py_ + u,
-                                      255, 60, 44, 255, filled=True)
+                                      255, 60, 44, 180, filled=True)
                 pico2d.draw_rectangle(px_ - u, min(py_, py_ - dy * 7 * u), px_ + u, max(py_, py_ - dy * 7 * u),
-                                      255, 60, 44, 255, filled=True)
+                                      255, 60, 44, 180, filled=True)
 
     def clear_corpses(self, dt):
         """시체는 잠깐 남았다가 치운다: 쌓이면 산 놈과 주울 것이 안 보인다 (핏자국은 남는다)."""
@@ -1222,8 +1233,14 @@ class HordeGame(RedJacketGame):
             big = points >= NUMBER_BIG or getattr(z, "last_part", "") == "head"
             z.hits_shown = getattr(z, "hits_shown", 0) + 1
             side = (-1, 1)[z.hits_shown % 2] * (5 + 4 * (z.hits_shown % 3))
-            self.numbers.append([z.x + side, z.y + 48 * getattr(z, "scale", 1.0),
-                                 str(min(points, 999)), big, 0.0, side])
+            nx, ny = z.x + side, z.y + 48 * getattr(z, "scale", 1.0)
+            near = next((n for n in self.numbers if n[4] < NUMBER_MERGE_AGE
+                         and abs(n[0] - nx) < NUMBER_MERGE and abs(n[1] - ny) < NUMBER_MERGE), None)
+            if near is not None:
+                total = min(999, int(near[2]) + points)
+                near[2], near[3], near[4] = str(total), near[3] or big or total >= NUMBER_BIG * 2, 0.05
+                continue
+            self.numbers.append([nx, ny, str(min(points, 999)), big, 0.0, side])
         del self.numbers[:-NUMBER_MAX]
 
     def on_screen(self, x, y):
@@ -1246,11 +1263,11 @@ class HordeGame(RedJacketGame):
                 sx, sy = self.on_screen(x + side * k, y + 44 * k - 28 * k * k)
                 if sy < 48 or sy > 338 or (sx < 266 and sy > 296):      # 위 상자 · 강화 아이콘 줄 자리
                     continue
-                if big:
-                    pop = 3 if age < 0.05 else 2 if age < 0.2 else 1
+                if big:                               # 큰 피해: 잠깐 두 배, 그 뒤 노랗고 굵게
+                    pop = 2 if age < 0.12 else 1
                     px.text(sx, sy - 4 * (pop - 1), text, (255, 208, 70), bold=True, anchor="m", scale=pop)
-                elif age < 0.07:                      # 맞는 순간 크게 튀었다가 작아진다
-                    px.text(sx, sy - 4, text, (255, 255, 255), bold=True, anchor="m", scale=2)
+                elif age < 0.07:                      # 맞는 순간 하얗게 번쩍
+                    px.text(sx, sy - 2, text, (255, 255, 255), bold=True, anchor="m")
                 else:
                     px.text(sx, sy, text, (244, 238, 222), anchor="m")
             hero = self.hero
@@ -1376,7 +1393,7 @@ class HordeGame(RedJacketGame):
             title, sub, age = self.news
             drop = round(max(0.0, 1 - age / 0.2) * 10)
             half = max(px.width(title, True) * 2, px.width(sub)) // 2 + 14
-            top = 80 - drop                       # 왼쪽 위 체력 상자 아래
+            top = (38 if half <= 130 else 80) - drop      # 좁으면 시계 바로 아래, 넓으면 체력 상자 아래
             bottom = top + (44 if sub else 30)
             px.rect(320 - half, top, 320 + half, bottom, (30, 22, 16, 200))
             px.frame(320 - half, top, 320 + half, bottom, (242, 181, 68))

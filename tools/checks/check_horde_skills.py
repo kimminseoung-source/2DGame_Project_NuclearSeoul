@@ -12,7 +12,7 @@ _setup = (_here / "check_horde.py").read_text(encoding="utf-8").split('frames(5)
 exec(compile(_setup, str(_here / "check_horde.py"), "exec"))
 
 random.seed(3)
-app.state = "play"; g.dev.god = True
+app.state = "play"; g.dev.god = True; g.growth.need = lambda: 10 ** 9      # 카드 화면이 뜨면 조준 점검이 멈춘다
 def step(n=1):
     for i in range(n):
         app.update(1/60, keys); pico2d.clear_canvas(); app.draw()
