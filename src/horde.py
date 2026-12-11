@@ -69,7 +69,7 @@ KINDS = {
     "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (238, 252, 204), "gems": 1},
     "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (245, 196, 170), "gems": 1},
     "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (178, 218, 164), "gems": 7},
-    "boss":   {"soft": 0.0125, "scale": 2.9, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
+    "boss":   {"soft": 0.016, "scale": 2.9, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
 WALKER_PACE = 0.93          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
@@ -1320,7 +1320,8 @@ class HordeGame(RedJacketGame):
             if self.news is None:
                 self.draw_got_card()
             if not hero.dead and self.won_in is None:
-                self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70 * HERO_SCALE))
+                self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70 * HERO_SCALE),
+                                          self.on_screen(hero.x, hero.y - 13)[1] + 9)
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
                 share = max(0.0, hero.hp / 100)
@@ -1376,11 +1377,11 @@ class HordeGame(RedJacketGame):
         return [(k, got[k]) for k in order if got.get(k) and k != "medkit"]
 
     def draw_got_card(self):
-        """방금 고른 강화: 아이콘과 이름을 주인공 위에 크게."""
+        """방금 고른 강화: 아이콘과 이름을 화면 위쪽에 크게."""
         if self.got_card is None:
             return
         key, name, level, age = self.got_card
-        y = 118 - round(max(0.0, 1 - age / 0.15) * 12)
+        y = 46 - round(max(0.0, 1 - age / 0.15) * 12)
         text = f"{name} Lv{level}" if level > 1 else name
         half = px.width(text, True) + 24
         px.rect(320 - half, y, 320 + half, y + 30, (20, 26, 34, 225))
@@ -1407,6 +1408,9 @@ class HordeGame(RedJacketGame):
             return
         left = max(0, int(BOSS_AT - self.clock + 0.99))
         boss = self.spawner.boss
+        if self.won_in is not None:
+            self.draw_horde_news(300)
+            return
         w, l, t = 200, 220, 8
         px.rect(l - 2, t - 2, l + w + 1, t + 25, (30, 22, 16, 220))
         px.frame(l - 2, t - 2, l + w + 1, t + 25, (150, 104, 52))
@@ -1432,12 +1436,16 @@ class HordeGame(RedJacketGame):
                 px.rect(l + w + 10 + i * 8, t + 17, l + w + 15 + i * 8, t + 21,
                         ((242, 181, 68) if i < 2 else (232, 110, 44) if i < 4 else (214, 52, 40)) if on else (60, 46, 34))
         px.text(632, 10, f"처치 {self.kills}", (236, 228, 206), bold=True, anchor="r")
+        self.draw_horde_news()
+
+    def draw_horde_news(self, at=None):
+        """큰 알림 한 장. at을 주면 그 높이에 (탈출 장면은 아래쪽)."""
         if (self.news is not None and not getattr(self, "menu_open", False)
                 and not (self.growth is not None and self.growth.paused)):
             title, sub, age = self.news
             drop = round(max(0.0, 1 - age / 0.2) * 10)
             half = max(px.width(title, True) * 2, px.width(sub)) // 2 + 14
-            top = (38 if half <= 130 else 80) - drop      # 좁으면 시계 바로 아래, 넓으면 체력 상자 아래
+            top = at if at is not None else (38 if half <= 130 else 80) - drop      # 좁으면 시계 바로 아래, 넓으면 체력 상자 아래
             bottom = top + (44 if sub else 30)
             px.rect(320 - half, top, 320 + half, bottom, (30, 22, 16, 200))
             px.frame(320 - half, top, 320 + half, bottom, (242, 181, 68))

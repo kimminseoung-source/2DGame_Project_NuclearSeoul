@@ -143,12 +143,12 @@ class Skills:
                 pico2d.draw_rectangle(x + dx * r * 0.6 - U, y + dy * r * 0.6 - U,
                                       x + dx * r * 1.5 + U, y + dy * r * 1.5 + U, *colour, 255, filled=True)
 
-    def draw_over_hero(self, game, sx, sy):
-        """주인공 머리 위: 장전 막대(흰 칸에서 R)와 방금의 결과."""
+    def draw_over_hero(self, game, sx, sy, bar_y):
+        """발밑에 장전 막대(흰 칸에서 R), 머리 위에 방금의 결과."""
         share = self.reload_share(game)
         if share is not None:
             w = 64
-            l, t = sx - w // 2, sy
+            l, t = sx - w // 2, bar_y
             px.rect(l - 2, t - 2, l + w + 2, t + 8, (14, 10, 8))
             px.rect(l, t, l + w, t + 6, (88, 76, 62))
             if not self.reload_tried:
@@ -157,7 +157,7 @@ class Skills:
             px.rect(mark - 1, t - 4, mark + 1, t + 10, (242, 150, 44))
             if not self.reload_tried:
                 if self.reload_seen <= 3:
-                    px.text(sx, t - 16, "장전 중 · 흰 칸에서 R", (255, 232, 150), bold=True, anchor="m")
+                    px.text(sx, t + 12, "장전 중 · 흰 칸에서 R", (255, 232, 150), bold=True, anchor="m")
         if self.said is not None:
             good = self.said[0].startswith("완벽")
             px.text(sx, sy - 18 - round(self.said[1] * 16), self.said[0],
