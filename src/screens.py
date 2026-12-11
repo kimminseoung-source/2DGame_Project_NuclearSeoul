@@ -152,7 +152,7 @@ def result_lines(game):
         names = [f"{c['name']}" + (f" {grow.taken[k]}" if c.get("stat") and c["max"] > 1 else "")
                  for k, c in _gun_cards().items() if grow.taken.get(k) and k != "medkit"]
         return [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"), ("처치", f"{game.kills}"),
-                ("레벨", f"{grow.level + 1}"), ("가진 강화", f"{len(names)}가지"),
+                ("레벨", f"{grow.level + 1}"), ("가진 강화", f"{len(names)}가지 · 화력 {game.might()}/4"),
                 ("최고 기록", game.record())]
     return saved + [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"),
             ("처치", f"{game.kills}"),

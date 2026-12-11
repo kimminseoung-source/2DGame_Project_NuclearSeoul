@@ -69,7 +69,7 @@ KINDS = {
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
 CORPSE_TINT = (112, 96, 92)
-CORPSE_STAY = 6.0          # s
+CORPSE_STAY = 3.5          # s: 시체가 많으면 산 놈이 안 보인다
 BOB = 1.0                  # 걷는 출렁임 (world). 2026-12-10 사용자 "캐릭터가 너무 흔들린다": 3.2 -> 1.0
 FACE_SIDE = 26             # 겨눈 곳이 이만큼은 옆이어야 돌아본다
 KEEP_TARGET = 1.2          # 새 좀비가 이 배수 넘게 가깝지 않으면 겨누던 놈을 계속
@@ -116,6 +116,13 @@ WARN_TIME = 1.3            # s: 무리가 오는 쪽 가장자리가 붉게 번�
 VICTORY_WAIT = 2.5         # s: 보스가 쓰러지고 결과 화면까지
 
 # 총 부품 카드(growth.GUN_CARDS)에 더하는 능력 카드: 여러 번 고를 수 있다
+# 화력 단계 (2026-12-11 "주인공도 강해지는 게 느껴지도록"): 공격 강화를 모은 만큼 불꽃·탄·총소리가 커진다
+MIGHT_CARDS = ("power", "hands", "split", "giant", "blast", "crit", "ap", "burst", "headboom", "grenade",
+               "drone", "mine", "bolt", "blades")
+EVOLUTIONS = ("storm", "chain", "shock", "swarm", "thunder")
+MIGHT_STEPS = (2, 5, 9, 13)           # 이만큼 모으면 1~4단계 (진화 하나는 3으로 친다)
+MIGHT_NAMES = ("", "화력 1단계", "화력 2단계", "화력 3단계", "화력 최대!")
+
 STAT_CARDS = {
     "power":   {"name": "강화 화약", "stat": True, "max": 5, "text": ("총알 피해 +25%",)},
     "hands":   {"name": "빠른 손", "stat": True, "max": 4, "text": ("연사 +12%",)},
@@ -552,6 +559,29 @@ class HordeGame(RedJacketGame):
             return super().click(sx, sy)
         self.aim = (sx, sy)
 
+    def might(self):
+        """지금의 화력 단계 0..4."""
+        if self.growth is None:
+            return 0
+        got = self.growth.taken
+        n = sum(got.get(k, 0) for k in MIGHT_CARDS) + 3 * sum(1 for k in EVOLUTIONS if got.get(k))
+        return sum(1 for step in MIGHT_STEPS if n >= step)
+
+    def grow_stronger(self):
+        """카드를 고른 뒤: 단계가 올랐으면 알리고, 총소리와 불꽃을 키운다."""
+        level = self.might()
+        up = level > self.juice.might
+        self.juice.might = level
+        self.sounds.family["shot"] = self.gun_sounds["gunbig" if level >= 3 else "gun"]
+        if not up:
+            return
+        hero = self.hero
+        self.big_news(MIGHT_NAMES[level], "총이 더 크게 울린다" if level == 3 else "탄과 불꽃이 커진다")
+        for delay, r in ((0.0, 60), (-0.1, 100), (-0.2, 140)):
+            self.juice.rings.append([hero.x, hero.y + 20, delay, r, (255, 176, 60), 0.4])
+        self.juice.burst(hero.x, hero.y + 30, 34, ((255, 176, 60), (255, 232, 160)), 250, 1.6)
+        self.sounds.play("evolve", 0.7)
+
     def beat_period(self):
         w = self.hero.weapon
         return (w["time"] + w["cooldown"]) * BEAT_SHARE      # 빠른 손·직접 조준은 w에 이미 곱해져 있다
@@ -707,6 +737,7 @@ class HordeGame(RedJacketGame):
                 self.juice.white, self.juice.white_colour = 0.35, (255, 220, 130)
             else:
                 self.sounds.play("pickup", 0.8)
+            self.grow_stronger()
         if paused or self.left:
             return
         self.feel_hero(dt, next((x, y) for b, x, y in before if b is hero))
@@ -1137,6 +1168,7 @@ class HordeGame(RedJacketGame):
                 else:
                     px.text(sx, sy, text, (244, 238, 222), anchor="m")
             hero = self.hero
+            self.draw_build()
             if not hero.dead:
                 self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70))
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
@@ -1184,6 +1216,28 @@ class HordeGame(RedJacketGame):
             self.recorded = f"{mark}{best['secs'] // 60}분 {best['secs'] % 60:02d}초"
         return self.recorded
 
+    def build_list(self):
+        """가진 강화 [(카드, 단계)] - 얻은 순서대로."""
+        if self.growth is None:
+            return []
+        got = self.growth.taken
+        order = list(dict.fromkeys(self.growth.picked))
+        order += [k for k in got if got[k] and k not in order]
+        return [(k, got[k]) for k in order if got.get(k) and k != "medkit"]
+
+    def draw_build(self):
+        """왼쪽 아래: 가진 강화 아이콘 줄. 진화는 금색 테두리."""
+        for i, (key, n) in enumerate(self.build_list()[:20]):
+            x, y = 8 + (i % 10) * 25, 332 - (i // 10) * 25
+            evo = key in EVOLUTIONS
+            px.rect(x, y, x + 19, y + 19, (58, 40, 16, 235) if evo else (24, 18, 14, 215))
+            px.frame(x, y, x + 19, y + 19, (255, 206, 70) if evo else (110, 90, 66))
+            if not growth.icon(key, 24, x - 2, y - 2, 1):
+                px.text(x + 10, y + 4, growth.CARDS[key]["name"][:1], (238, 232, 218), anchor="m")
+            if n > 1:                                  # 단계: 아래 가장자리의 점
+                for k in range(min(n, 5)):
+                    px.rect(x + 2 + k * 4, y + 17, x + 4 + k * 4, y + 18, (255, 220, 90))
+
     def draw_horde_hud(self):
         """위 가운데: 헬기까지 남은 시간(보스 때는 보스 체력), 처치 수, 큰 알림."""
         if self.left or self.hero.dead > 0.4:       # 결과 화면에는 안 겹치게
@@ -1206,6 +1260,14 @@ class HordeGame(RedJacketGame):
         px.rect(l + 6, t + 17, l + w - 7, t + 20, (60, 46, 34))
         if share > 0:
             px.rect(l + 6, t + 17, l + 6 + round((w - 13) * share), t + 20, colour)
+        if boss is None:                          # 위험도: 새 종류가 풀릴 때마다 한 칸
+            danger = 1 + sum(1 for since, *_ in specials.SCHEDULE if self.clock >= since)
+            px.rect(l + w + 5, t - 2, l + w + 56, t + 25, (30, 22, 16, 220))
+            px.text(l + w + 10, t + 1, "위험도", (236, 228, 206))
+            for i in range(len(specials.SCHEDULE) + 1):
+                on = i < danger
+                px.rect(l + w + 10 + i * 8, t + 17, l + w + 15 + i * 8, t + 21,
+                        ((242, 181, 68) if i < 2 else (232, 110, 44) if i < 4 else (214, 52, 40)) if on else (60, 46, 34))
         px.text(632, 10, f"처치 {self.kills}", (236, 228, 206), bold=True, anchor="r")
         px.text(632, 24, f"{int(self.clock) // 60}:{int(self.clock) % 60:02d}", (190, 170, 140), anchor="r")
         if (self.news is not None and not getattr(self, "menu_open", False)

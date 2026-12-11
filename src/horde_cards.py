@@ -20,7 +20,7 @@ WEIGHT = {"common": 1.0, "rare": 0.8, "epic": 0.65, "evo": 1.0}    # 뽑힐 무�
 AUX = ("drone", "mine", "bolt", "blades")     # 보조 무기: 초반에 하나는 보이게
 REROLLS = 2                                   # 한 판에 다시 뽑기 횟수
 SKIP_HEAL = 25.0                              # 건너뛰면 차는 체력
-BUTTONS = {"reroll": (176, 300, 312, 318), "skip": (328, 300, 464, 318)}
+BUTTONS = {"reroll": (146, 300, 306, 318), "skip": (334, 300, 494, 318)}
 
 
 def deal(grow, avoid=()):

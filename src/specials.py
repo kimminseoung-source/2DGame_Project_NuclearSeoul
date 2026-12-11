@@ -230,23 +230,30 @@ class Specials:
             if kind not in ("bomber", "armored") and not elite:
                 continue
             s = getattr(z, "scale", 1.0)
-            x, y = z.x - cx, z.y - cy + 66 * s
+            x, y = z.x - cx, z.y - cy + 54 * s
             if elite:                       # 남은 체력
                 share = max(0.0, min(1.0, z.health / z.full_health))
                 w = 17 * s
                 pico2d.draw_rectangle(x - w - U, y + 5 - U, x + w + U, y + 9 + U, 20, 14, 8, 255, filled=True)
                 pico2d.draw_rectangle(x - w, y + 5, x - w + 2 * w * share, y + 9, 255, 200, 50, 255, filled=True)
-            if kind == "bomber":
+            if kind == "bomber":                    # 깜빡이는 폭탄: 검은 알 + 주황/노랑 불
                 on = int(game.clock * (14 if getattr(z, "fuse", None) is not None else 4)) % 2 == 0
-                r = 4.5 * U
-                pico2d.draw_rectangle(x - r, y - 6 - r, x + r, y - 6 + r, 40, 10, 6, 255, filled=True)
-                if on:
-                    pico2d.draw_rectangle(x - r * 0.6, y - 6 - r * 0.6, x + r * 0.6, y - 6 + r * 0.6,
-                                          255, 220, 80, 255, filled=True)
-            elif kind == "armored":
-                for dy, w in ((0, 6), (-3, 6), (-6, 4), (-9, 2)):
-                    pico2d.draw_rectangle(x - w * U, y - 4 + dy * U, x + w * U, y - 4 + (dy + 3) * U,
-                                          196, 214, 232, 255, filled=True)
+                blob(x, y + 4, 8.0, (20, 8, 4))
+                blob(x, y + 4, 5.5, (255, 226, 70) if on else (255, 110, 30))
+                blob(x + 6 * U, y + 4 + 9 * U, 2.2, (255, 250, 220) if on else (255, 150, 40))
+            elif kind == "armored":                 # 방패 모양: 검은 테두리 + 밝은 속
+                for grow, colour in ((2.0, (16, 20, 28)), (0.0, (214, 232, 250))):
+                    for dy, w in ((6, 8), (3, 8), (0, 8), (-3, 6), (-6, 4), (-9, 2)):
+                        pico2d.draw_rectangle(x - (w + grow) * U, y + 4 + (dy - grow) * U,
+                                              x + (w + grow) * U, y + 4 + (dy + 3 + grow) * U, *colour, 255, filled=True)
+                pico2d.draw_rectangle(x - 1.5 * U, y + 4 - 6 * U, x + 1.5 * U, y + 4 + 8 * U, 80, 110, 150, 255,
+                                      filled=True)
+
+
+def blob(x, y, r, colour):
+    """모서리를 깎은 둥근 점."""
+    for w, h in ((r, r * 0.55), (r * 0.55, r), (r * 0.82, r * 0.82)):
+        pico2d.draw_rectangle(x - w * U, y - h * U, x + w * U, y + h * U, *colour, 255, filled=True)
 
 
 def ring(x, y, r, colour, size):

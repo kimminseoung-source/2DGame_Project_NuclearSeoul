@@ -82,4 +82,25 @@ l, t, r, b = horde_cards.BUTTONS["skip"]
 g.press((l + r) / 2 * px.K, (t + b) / 2 * px.K)
 assert g.growth.choice is None and g.hero.hp == 75.0, (g.growth.choice, g.hero.hp)
 print("reroll x2, skip heals")
+# 5. 강해지면 화력 단계가 오르고 총소리가 바뀐다. 가진 강화는 화면에 줄로 보인다
+for key in list(g.growth.taken):
+    g.growth.taken[key] = 0
+g.juice.might = 0
+g.grow_stronger()
+assert g.might() == 0 and g.sounds.family["shot"][0].startswith("gun__")
+for key, n in (("power", 3), ("hands", 3), ("split", 2), ("drone", 2), ("storm", 1)):
+    g.growth.taken[key] = n
+g.grow_stronger()
+assert g.might() >= 3 and g.juice.might == g.might() and g.sounds.family["shot"][0].startswith("gunbig")
+assert {"power", "hands", "split", "drone", "storm"} <= {k for k, _ in g.build_list()}
+g.clock, g.news = 340.0, None
+g.zombies[:] = []
+for _ in range(25):
+    g.spawner.make(g, *g.spawner.spot(g))
+for _ in range(90):
+    app.update(1 / 60, keys)
+    if g.growth.paused:
+        g.growth.choice, g.growth.freeze = None, 0.0
+save("build")
+print("might", g.might(), "build", g.build_list())
 print("check_arsenal: OK")

@@ -194,13 +194,14 @@ class Arsenal:
     def draw(self, game, cx, cy):
         for dx, dy in self.drone_spots(game):
             x, y = dx - cx, dy - cy + sin(self.turn * 5 + dx) * 2
-            pico2d.draw_rectangle(x - 6 * U, y - 3 * U, x + 6 * U, y + 3 * U, 24, 22, 22, 255, filled=True)
-            pico2d.draw_rectangle(x - 4.5 * U, y - 2 * U, x + 4.5 * U, y + 2 * U, 242, 150, 44, 255, filled=True)
-            pico2d.draw_rectangle(x - U, y - U, x + U, y + U, 140, 230, 255, 255, filled=True)
-            spin = 6 * U * abs(cos(self.turn * 22))
-            for side in (-8 * U, 8 * U):
-                pico2d.draw_rectangle(x + side - spin, y + 3.5 * U, x + side + spin, y + 5 * U,
-                                      220, 228, 232, 230, filled=True)
+            pico2d.draw_rectangle(x - 9 * U, y - 22 * U, x + 9 * U, y - 19 * U, 0, 0, 0, 80, filled=True)   # 그림자
+            for side in (-12 * U, 12 * U):          # 팔과 도는 날개
+                pico2d.draw_rectangle(min(x, x + side), y + U, max(x, x + side), y + 3 * U, 60, 66, 74, 255, filled=True)
+                spin = 8 * U * abs(cos(self.turn * 22))
+                pico2d.draw_rectangle(x + side - spin, y + 5 * U, x + side + spin, y + 7 * U, 225, 235, 240, 235, filled=True)
+            for w, h2, colour in ((8, 6, (22, 20, 20)), (6.5, 4.5, (242, 150, 44)), (3, 2.5, (20, 40, 54)),
+                                  (1.8, 1.4, (140, 235, 255))):
+                pico2d.draw_rectangle(x - w * U, y - h2 * U, x + w * U, y + h2 * U, *colour, 255, filled=True)
         for points, age in self.bolts:
             a = round(255 * (1 - age / BOLT_LIFE))
             for (x0, y0), (x1, y1) in zip(points, points[1:]):
