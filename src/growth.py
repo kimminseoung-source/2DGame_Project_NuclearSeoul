@@ -205,6 +205,8 @@ def key_fitted(grow, slot):
 
 class Growth:
     """One run's experience, cards and magazine (kept on the game as game.growth)."""
+    FLY_AFTER = None              # s: 벌판 모드는 멀리 떨어진 결정도 이때부터 날아온다
+    XP_PER_MAGNET = 0.0           # 자석 카드 한 장마다 경험치가 더 (벌판 모드)
 
     def __init__(self):
         for k, w in _BASE.items():                         # a fresh gun table for this run
@@ -445,7 +447,8 @@ class Growth:
             c.age += dt
             dx, dy = hero.x - c.x, hero.y + 6 - c.y
             d = hypot(dx, dy)
-            if c.pull <= 0 and d <= MAGNET * (1 + 0.7 * self.taken.get("magnet", 0)) and not hero.dead:
+            near = d <= MAGNET * (1 + 0.7 * self.taken.get("magnet", 0))
+            if c.pull <= 0 and (near or (self.FLY_AFTER is not None and c.age > self.FLY_AFTER)) and not hero.dead:
                 c.pull = PULL
             if c.pull > 0:
                 c.pull += PULL_GAIN * dt
@@ -454,7 +457,7 @@ class Growth:
                 c.y += dy / (d or 1) * step
                 if d - step <= GRAB:
                     c.taken = True
-                    self.xp += CRYSTAL_VALUE
+                    self.xp += CRYSTAL_VALUE * (1 + self.XP_PER_MAGNET * self.taken.get("magnet", 0))
                     self.collected += 1
                     # 손맛 ③: one after another, each a step higher; a pause starts it over
                     self.chain = min(CHAIN_STEPS - 1, self.chain + 1) if self.clock - self.chain_at <= CHAIN_GAP else 0

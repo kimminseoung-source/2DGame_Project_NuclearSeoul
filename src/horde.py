@@ -42,12 +42,12 @@ from spitter import Spitter
 
 # ---- 시간표 ----------------------------------------------------------------------------------
 BOSS_AT = 600.0            # s: 마지막 큰 놈이 나온다
-ALIVE = ((0, 12), (30, 25), (60, 33), (150, 42), (300, 63), (450, 80), (600, 90))   # 동시에 살아 있는 수
-GAP = ((0, 0.52), (30, 0.32), (60, 0.23), (180, 0.18), (360, 0.12), (600, 0.08))   # s: 한 마리 나오는 간격
+ALIVE = ((0, 9), (30, 15), (60, 24), (120, 40), (180, 54), (300, 80), (450, 92), (600, 102))   # 동시에 살아 있는 수
+GAP = ((0, 0.52), (30, 0.34), (60, 0.23), (120, 0.16), (300, 0.1), (600, 0.07))   # s: 한 마리 나오는 간격
 WAVE_EVERY = 60.0          # s: 한쪽에서 몰려오는 무리
 WAVE_SIZE = (8, 3)         # 첫 무리 수, 무리마다 늘어나는 수
 WAVE_MAX = 26
-ALIVE_HARD = 110            # 무리가 와도 이보다 많이는 안 둔다 (속도)
+ALIVE_HARD = 120            # 무리가 와도 이보다 많이는 안 둔다 (속도)
 RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 55.0
 RUNNER_SHARE, BRUTE_SHARE, SPITTER_SHARE = 0.14, 0.06, 0.09
 SPITTERS_AT_ONCE = 6
@@ -104,7 +104,10 @@ CONTACT = 6.0              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE�
 CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
 CONTACT_R = 15             # world px (그리는 크기를 곱한다)
 # 레벨업에 드는 결정: XP[0] + XP[1] * n + XP[2] * n²
-XP = (5, 3.5, 0.28)
+# 2026-12-11: 거리 전투 뒤로 결정이 멀리 떨어져 2분에 레벨 3~6에 머물렀다 -> 결정이 저절로 날아온다(GEM_FLY)
+XP = (6, 5.0, 0.75)
+GEM_FLY = 1.1                # s
+GOT_SHOW = 1.4               # s: 방금 고른 강화 이름을 크게 보이는 시간
 AUTO_RANGE = 520           # world px: 알아서 쏘는 거리 (화면 가장자리 근처까지)
 BOSS_FIRST = 90            # world px: 이보다 가까운 놈이 없으면 보스를 쏜다
 APART = 22                 # world px: 좀비끼리 이만큼은 떨어진다
@@ -133,7 +136,7 @@ STAT_CARDS = {
     "power":   {"name": "강화 화약", "stat": True, "max": 5, "text": ("총알 피해 +25%",)},
     "hands":   {"name": "전술 장갑", "stat": True, "max": 4, "text": ("연사 +12%",)},
     "legs":    {"name": "전투화", "stat": True, "max": 3, "text": ("이동 +10%",)},
-    "magnet":  {"name": "결정 자석", "stat": True, "max": 3, "text": ("결정을 더 멀리서 끌어옴",)},
+    "magnet":  {"name": "전투 기록칩", "stat": True, "max": 3, "text": ("경험치 +15%",)},
     "split":   {"name": "산탄 사격", "stat": True, "max": 3, "text": ("옆의 좀비 한 놈을 더 맞힘",)},
     "grenade": {"name": "유탄 발사기", "stat": True, "max": 3, "text": ("몇 초마다 몰린 곳에 자동 폭발",)},
     "medkit":  {"name": "응급 주사", "stat": True, "max": 99, "text": ("체력 40 회복",)},
@@ -163,6 +166,8 @@ def activate():
     STAT_CARDS.update(arsenal.CARDS)
     growth.Growth.deal = horde_cards.deal
     spitter.ATTACK_RANGE = SPITTER_RANGE
+    growth.Growth.FLY_AFTER = GEM_FLY
+    growth.Growth.XP_PER_MAGNET = 0.15
     growth.CARDS["ap"] = {**growth.CARDS["ap"], "name": "관통 저격탄"}
     growth.ICONS.update({k: f"stat_{k}" for k in STAT_CARDS})     # tools/map/stat_icons.py
     growth.Growth.card_rects = horde_cards.card_rects              # 레벨업 화면 (큰 카드 세 장)
@@ -582,6 +587,7 @@ class HordeGame(RedJacketGame):
         self.draw_cam = (0.0, 0.0)
         self.powers = powers.Powers()
         self.arsenal = arsenal.Arsenal()
+        self.got_card = None                 # 방금 고른 강화 [키, 이름, 단계, 지난 시간]
         self.specials = specials.Specials()
         self.skills = skills.Skills()
         self.sounds.trim = MIX
@@ -806,7 +812,15 @@ class HordeGame(RedJacketGame):
                 self.juice.white, self.juice.white_colour = 0.35, (255, 220, 130)
             else:
                 self.sounds.play("pickup", 0.8)
+                self.sounds.play("evolve", 0.35)
+                self.juice.white, self.juice.white_colour = 0.3, (180, 230, 255)
+            key = self.growth.picked[-1]
+            self.got_card = [key, growth.CARDS[key]["name"], self.growth.taken.get(key, 1), 0.0]
             self.grow_stronger()
+        if self.got_card is not None and not paused:
+            self.got_card[3] += dt
+            if self.got_card[3] > GOT_SHOW:
+                self.got_card = None
         if paused or self.left:
             return
         self.feel_hero(dt, next((x, y) for b, x, y in before if b is hero))
@@ -1241,6 +1255,8 @@ class HordeGame(RedJacketGame):
                     px.text(sx, sy, text, (244, 238, 222), anchor="m")
             hero = self.hero
             self.draw_build()
+            if self.news is None:
+                self.draw_got_card()
             if not hero.dead:
                 self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70 * HERO_SCALE))
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
@@ -1296,6 +1312,19 @@ class HordeGame(RedJacketGame):
         order = list(dict.fromkeys(self.growth.picked))
         order += [k for k in got if got[k] and k not in order]
         return [(k, got[k]) for k in order if got.get(k) and k != "medkit"]
+
+    def draw_got_card(self):
+        """방금 고른 강화: 아이콘과 이름을 주인공 위에 크게."""
+        if self.got_card is None:
+            return
+        key, name, level, age = self.got_card
+        y = 118 - round(max(0.0, 1 - age / 0.15) * 12)
+        text = f"{name} Lv{level}" if level > 1 else name
+        half = px.width(text, True) + 24
+        px.rect(320 - half, y, 320 + half, y + 30, (20, 26, 34, 225))
+        px.frame(320 - half, y, 320 + half, y + 30, (150, 220, 255))
+        growth.icon(key, 24, 320 - half + 5, y + 3, 1)
+        px.text(332, y + 3, text, (255, 255, 255), bold=True, anchor="m", scale=2)
 
     def draw_build(self):
         """왼쪽 아래: 가진 강화 아이콘 줄. 진화는 금색 테두리."""
