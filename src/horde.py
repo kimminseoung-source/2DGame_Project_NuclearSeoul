@@ -21,6 +21,7 @@ import field_things
 import growth
 import haze
 import horde_cards
+import arsenal
 import juice
 import play as play_rules
 import user_data
@@ -144,6 +145,8 @@ def activate():
     growth.Growth.need = need
     STAT_CARDS.update(powers.CARDS)
     STAT_CARDS.update(skills.CARDS)
+    STAT_CARDS.update(arsenal.CARDS)
+    growth.Growth.deal = horde_cards.deal
     growth.ICONS.update({k: f"stat_{k}" for k in STAT_CARDS})     # tools/map/stat_icons.py
     growth.Growth.card_rects = horde_cards.card_rects              # 레벨업 화면 (큰 카드 세 장)
     growth.Growth.draw_cards = horde_cards.draw
@@ -498,6 +501,7 @@ class HordeGame(RedJacketGame):
         self.hero_image = self.hero_again = None
         self.draw_cam = (0.0, 0.0)
         self.powers = powers.Powers()
+        self.arsenal = arsenal.Arsenal()
         self.skills = skills.Skills()
         self.sounds.trim = MIX
         self.gun_sounds = {big: sorted(n for n in self.sounds.wavs if n.startswith(f"{big}__"))
@@ -570,6 +574,10 @@ class HordeGame(RedJacketGame):
 
     def press(self, sx, sy):
         if self.growth is not None and self.growth.paused:
+            button = horde_cards.button_at(sx, sy) if self.growth.choice else None
+            if button is not None and not self.growth.skip_intro():
+                (horde_cards.reroll if button == "reroll" else horde_cards.skip)(self.growth, self)
+                return
             return super().press(sx, sy)
         self.set_aiming(True)
         self.aim = (sx, sy)
@@ -592,6 +600,13 @@ class HordeGame(RedJacketGame):
             user_data.save()
             self.big_news("화면 흔들림 " + ("켬" if self.shake_on else "끔"), "")
             return
+        if self.growth is not None and self.growth.paused:
+            if key == sdl2.SDLK_r:
+                horde_cards.reroll(self.growth, self)
+                return
+            if key == sdl2.SDLK_x:
+                horde_cards.skip(self.growth, self)
+                return
         if not (self.growth is not None and self.growth.paused):
             if key == sdl2.SDLK_r and self.skills.press_reload(self):
                 return
@@ -656,6 +671,7 @@ class HordeGame(RedJacketGame):
             self.gun_beat(dt)
         hero = self.hero
         before = [(b, b.x, b.y) for b in [hero] + [z for z in self.zombies if z.alive]]
+        hp_before = hero.hp
         super().update(dt, keys)
         if self.hero is not hero:
             return
@@ -689,6 +705,7 @@ class HordeGame(RedJacketGame):
         self.feel_hero(dt, next((x, y) for b, x, y in before if b is hero))
         self.steady_facing()
         self.powers.update(self, dt)
+        self.arsenal.update(self, dt)
         self.skills.update(self, dt)
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
         if len(self.stains) > STAINS_MAX:    # 핏자국이 쌓이면 느려진다: 오래된 것부터 지움
@@ -696,6 +713,8 @@ class HordeGame(RedJacketGame):
         self.apart()
         self.terrain(before)
         self.contact()
+        if hero.hp < hp_before and not hero.dead:
+            hero.hp += (hp_before - hero.hp) * self.arsenal.armor_share(self)
         self.update_pickups(dt)
         self.update_numbers(dt)
         self.clear_corpses(dt)
@@ -911,6 +930,7 @@ class HordeGame(RedJacketGame):
                     struck.x += cos(angle) * k
                     struck.y += sin(angle) * k
                 self.powers.shot(self, struck, ox, oy)
+                self.arsenal.on_shot(self, struck, ox, oy)
                 if self.holding:
                     self.skills.aimed_shot(self, struck, ox, oy)
         self.shot_things(struck)
@@ -967,12 +987,14 @@ class HordeGame(RedJacketGame):
             pico2d.draw_rectangle(x - 1 * u, y + 1 * u, x + 1 * u, y + 6 * u, 200, 48, 40, filled=True)
             pico2d.draw_rectangle(x - 3 * u, y + 3 * u, x + 3 * u, y + 4 * u, 200, 48, 40, filled=True)
         self.juice.draw_ground(cx, cy)                  # 탄피·살점
+        self.arsenal.draw_ground(self, cx, cy)
         self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
         self.hero_edge = self.hero_again = None
         self.draw_cam = (cx, cy)
         super().draw_world(cx, cy)
         self.powers.draw(self, cx, cy)
+        self.arsenal.draw(self, cx, cy)
         self.skills.draw_world(self, cx, cy)
         self.juice.draw(cx, cy)
         if self.hero_again is not None and not self.hero.dead:     # 좀비에 가려도 주인공이 앞에 비친다

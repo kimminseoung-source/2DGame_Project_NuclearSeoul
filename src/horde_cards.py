@@ -1,10 +1,10 @@
 """벌판 모드의 레벨업 화면: 큰 카드 세 장, 희귀도 색, 아이콘, 지금 단계 → 다음 단계, 진화 안내.
 (2026-12-10 사용자 "업글하는 걸 UI를 더 좋게". growth.Growth 의 card_rects·draw_cards 를 갈아 끼운다.)"""
+import random
 from math import cos, pi, sin
 
 import growth
 import pixel_ui as px
-import powers
 
 W, H, GAP, TOP = 150, 176, 14, 96
 
@@ -13,9 +13,81 @@ GRADES = {"common": ("일반", (170, 176, 180), (40, 38, 38)),
           "rare":   ("희귀", (84, 170, 245), (24, 36, 52)),
           "epic":   ("영웅", (190, 112, 240), (40, 26, 52)),
           "evo":    ("진화", (255, 200, 60), (58, 40, 16))}
-EPIC = {"split", "grenade", "blades", "crit", "headboom"}
-RARE = {"power", "frost", "regen", "burst", "ap", "hollow", "deadeye"}
+EPIC = {"split", "grenade", "blades", "crit", "headboom", "drone", "mine", "bolt"}
+RARE = {"power", "frost", "regen", "burst", "ap", "hollow", "deadeye", "giant", "blast", "armor"}
 PAPER, DIM, GOLD = (238, 232, 218), (170, 160, 146), (255, 208, 70)
+WEIGHT = {"common": 1.0, "rare": 0.8, "epic": 0.65, "evo": 1.0}    # 뽑힐 무게
+AUX = ("drone", "mine", "bolt", "blades")     # 보조 무기: 초반에 하나는 보이게
+REROLLS = 2                                   # 한 판에 다시 뽑기 횟수
+SKIP_HEAL = 25.0                              # 건너뛰면 차는 체력
+BUTTONS = {"reroll": (176, 300, 312, 318), "skip": (328, 300, 464, 318)}
+
+
+def deal(grow, avoid=()):
+    """카드 세 장: 완성된 진화는 반드시, 나머지는 무게를 두고 뽑되 방금 본 카드는 덜 나온다."""
+    open_ = grow.open_cards()
+    hand = [k for k in open_ if "needs" in growth.CARDS[k]][:1]
+    last = set(getattr(grow, "last_hand", ()))
+
+    def weight(k):
+        w = WEIGHT[grade(k)]
+        if k == "medkit":
+            w *= 0.35
+        if k in last:
+            w *= 0.3
+        if k in avoid:
+            w *= 0.05
+        if grow.taken.get(k, 0):
+            w *= 1.25                          # 키우던 것은 조금 더 자주
+        return w
+
+    rest = sorted((k for k in open_ if k not in hand), key=lambda k: random.random() ** (1 / weight(k)), reverse=True)
+    hand += rest[:3 - len(hand)]
+    if grow.level <= 3 and hand and not any(grow.taken.get(k) for k in AUX) and not set(hand) & set(AUX):
+        spare = [k for k in AUX if k in rest]
+        if spare:
+            hand[-1] = random.choice(spare)
+    grow.last_hand = tuple(hand)
+    return hand
+
+
+def rerolls(grow):
+    return getattr(grow, "rerolls", REROLLS)
+
+
+def reroll(grow, game):
+    if not grow.choice or grow.freeze > 0 or rerolls(grow) <= 0:
+        return False
+    grow.rerolls = rerolls(grow) - 1
+    grow.choice = deal(grow, avoid=tuple(grow.choice))
+    grow.cards_at, grow.placed = grow.clock, 0
+    game.sounds.play("grab", 0.8)
+    return True
+
+
+def skip(grow, game):
+    if not grow.choice or grow.freeze > 0:
+        return False
+    game.hero.hp = min(100.0, game.hero.hp + SKIP_HEAL)
+    grow.choice = None
+    game.message = f"건너뜀: 체력 +{SKIP_HEAL:.0f}"
+    game.sounds.play("pickup", 0.8)
+    return True
+
+
+def button_at(sx, sy):
+    cx, cy = px.to_canvas(sx, sy)
+    return next((k for k, (l, t, r, b) in BUTTONS.items() if l <= cx <= r and t <= cy <= b), None)
+
+
+def draw_buttons(grow, game):
+    over = button_at(*game.aim) if game.aim[0] is not None else None
+    for key, label in (("reroll", f"R  다시 뽑기 ({rerolls(grow)})"), ("skip", f"X  건너뛰기 (체력 +{SKIP_HEAL:.0f})")):
+        l, t, r, b = BUTTONS[key]
+        off = key == "reroll" and rerolls(grow) <= 0
+        px.rect(l, t, r, b, (58, 44, 30) if over == key and not off else (30, 24, 20))
+        px.frame(l, t, r, b, GOLD if over == key and not off else (110, 92, 70))
+        px.text((l + r) // 2, t + 3, label, DIM if off else PAPER, anchor="m")
 
 
 def grade(key):
@@ -51,7 +123,7 @@ def level_line(grow, key):
 
 def hint(grow, key):
     """이 카드가 어떤 진화의 재료인지."""
-    for evo, card in powers.CARDS.items():
+    for evo, card in list(growth.CARDS.items()):
         need = card.get("needs", {})
         if key in need and not grow.taken.get(evo, 0):
             other, n = next((k, v) for k, v in need.items() if k != key)
@@ -138,3 +210,4 @@ def draw(grow, game):
             px.text(mid, b - 30, tip[0], GOLD, anchor="m")
             px.text(mid, b - 17, tip[1], DIM, anchor="m")
         px.text(mid, b + 6, f"[{i + 1}]", GOLD if hot else DIM, bold=hot, anchor="m")
+    draw_buttons(grow, game)

@@ -144,7 +144,58 @@ def bomber(d):     # 폭탄 가방
     d.line((14, 12, 18, 7), fill=YELLOW, width=2)
 
 
-ICONS = {"deadeye": deadeye, "headboom": headboom, "bomber": bomber, "power": power, "hands": hands, "legs": legs, "magnet": magnet, "split": split,
+def drone(d):      # 프로펠러 달린 기계
+    for x in (2, 15):
+        d.rectangle((x, 5, x + 7, 6), fill=WHITE)
+        d.line((x + 3, 6, x + 3, 10), fill=STEEL, width=2)
+    d.ellipse((5, 9, 19, 19), fill=ORANGE)
+    d.ellipse((10, 12, 14, 16), fill=CYAN)
+
+
+def mine(d):       # 지뢰
+    d.ellipse((3, 12, 21, 21), fill=(96, 122, 62, 255))
+    d.ellipse((6, 9, 18, 16), fill=(130, 150, 86, 255))
+    d.ellipse((10, 6, 14, 11), fill=RED)
+    for a, b in (((12, 1), (12, 3)), ((6, 3), (8, 5)), ((18, 3), (16, 5))):
+        d.line(a + b, fill=YELLOW, width=2)
+
+
+def bolt(d):       # 번개
+    d.polygon([(14, 1), (5, 13), (11, 13), (8, 22), (19, 9), (13, 9), (18, 1)], fill=YELLOW)
+
+
+def giant(d):      # 큰 총알
+    d.rectangle((7, 10, 17, 21), fill=YELLOW)
+    d.polygon([(7, 10), (9, 4), (12, 1), (15, 4), (17, 10)], fill=ORANGE)
+    d.rectangle((7, 18, 17, 19), fill=LINE)
+
+
+def blast(d):      # 터지는 총알
+    d.polygon([(12, 1), (15, 8), (22, 5), (18, 12), (23, 17), (15, 16), (13, 23), (9, 16), (2, 18), (6, 12), (2, 5), (9, 8)], fill=ORANGE)
+    d.ellipse((8, 8, 16, 16), fill=YELLOW)
+
+
+def armor(d):      # 방패
+    d.polygon([(4, 3), (20, 3), (20, 13), (12, 22), (4, 13)], fill=STEEL)
+    d.polygon([(7, 6), (17, 6), (17, 12), (12, 18), (7, 12)], fill=CYAN)
+
+
+def swarm(d):      # 드론 넷
+    for x, y in ((3, 3), (14, 3), (3, 14), (14, 14)):
+        d.ellipse((x, y, x + 7, y + 7), fill=ORANGE)
+        d.rectangle((x + 3, y + 3, x + 4, y + 4), fill=CYAN)
+    d.line((8, 12, 16, 12), fill=YELLOW, width=2)
+    d.line((12, 8, 12, 16), fill=YELLOW, width=2)
+
+
+def thunder(d):    # 번개 둘
+    for dx in (0, 9):
+        d.polygon([(8 + dx, 2), (1 + dx, 13), (6 + dx, 13), (3 + dx, 22), (12 + dx, 9), (7 + dx, 9), (11 + dx, 2)], fill=YELLOW)
+    d.line((2, 23, 22, 23), fill=CYAN, width=2)
+
+
+ICONS = {"drone": drone, "mine": mine, "bolt": bolt, "giant": giant, "blast": blast, "armor": armor,
+         "swarm": swarm, "thunder": thunder, "deadeye": deadeye, "headboom": headboom, "power": power, "hands": hands, "legs": legs, "magnet": magnet, "split": split,
          "grenade": grenade, "medkit": medkit, "crit": crit, "frost": frost, "regen": regen,
          "blades": blades, "storm": storm, "chain": chain, "shock": shock}
 
