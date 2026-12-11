@@ -26,7 +26,7 @@ LOW = 2 * HALF + 0.1      # 이하면(1칸) 붉은 테두리·심장 소리
 SAFE = 0.9                # s: 맞은 뒤 무적 + 깜빡임
 
 # style, wind(예고 s), cool(타격 뒤 다음 예고까지 s), halves(반 칸 수), near(예고를 시작하는 거리), r(내려찍기 원)
-CLAW = {"style": "claw", "wind": 0.35, "cool": 0.7, "halves": 2}
+CLAW = {"style": "claw", "wind": 0.35, "cool": 1.1, "halves": 2}
 SMALL = {**CLAW, "halves": 1}
 ATTACKS = {
     "walker": CLAW, "runner": {**CLAW, "wind": 0.3, "halves": 1}, "splitter": CLAW, "armored": CLAW,

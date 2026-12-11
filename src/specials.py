@@ -43,7 +43,7 @@ ELITE_TOUGH, ELITE_SCALE, ELITE_GEMS = 3.0, 1.16, 8
 ELITE_KINDS = ("walker", "runner", "bomber", "charger", "splitter", "armored")
 
 FUSE_NEAR, FUSE_TIME = 48, 0.95
-BLAST_R, BLAST_HURT, BLAST_SHARE = 62, 4, 2.0       # HURT 는 반 칸 수 (4 = 하트 2칸)
+BLAST_R, BLAST_HURT, BLAST_SHARE = 62, 3, 2.0       # HURT 는 반 칸 수 (3 = 하트 1칸 반)
 CHARGE_NEAR, CHARGE_AIM, CHARGE_TIME, CHARGE_SPEED, CHARGE_REST = 330, 0.9, 1.0, 360, 5.0
 CHARGE_HURT = 4           # 반 칸 수
 CHARGE_STUN = 0.9         # s: 달린 뒤 비틀거린다 (반격할 틈)

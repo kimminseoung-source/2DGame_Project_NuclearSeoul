@@ -67,7 +67,7 @@ def first_hit(kind, dx, limit=240):
 
 for kind, dx, most, halves in (("walker", 24, 0.5, 2), ("runner", 24, 0.5, 1), ("crawler", 22, 0.5, 1),
                                ("dog", 60, 0.65, 1), ("brute", 40, 0.9, 4), ("boss", 70, 0.9, 4),
-                               ("charger", 150, 2.3, 4), ("bomber", 40, 1.1, 4), ("spitter", 150, 2.5, 1)):
+                               ("charger", 150, 2.3, 4), ("bomber", 40, 1.1, 3), ("spitter", 150, 2.5, 1)):
     t, got = first_hit(kind, dx)
     print(f"{kind:8s} first hit {t if t is None else round(t, 2)} s, {got} half hearts")
     assert t is not None and t <= most and got == halves, (kind, t, got)
