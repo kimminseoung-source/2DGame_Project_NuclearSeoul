@@ -56,7 +56,7 @@ names = {n for _, n, _ in g.sounds.log}
 for need in ("hit_flesh", "reload_perfect", "shot"):
     assert need in names, need
 shots = {r for (_, n, _), r in zip(g.sounds.log, g.sounds.real) if n == "shot"}
-assert len(shots) >= 5 and any(r.startswith("hshot") for r in shots), shots
+assert len(shots) >= 4 and all(s.startswith("gun") for s in shots), shots
 g.clock = 10.0; g.zombies = []; frames(60 * 4)
 early = dict(g.music.vol)
 g.clock = horde.BOSS_AT; frames(60 * 4, bot=True)

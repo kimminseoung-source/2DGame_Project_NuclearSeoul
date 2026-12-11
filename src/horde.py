@@ -73,7 +73,7 @@ KEEP_TARGET = 1.2          # 새 좀비가 이 배수 넘게 가깝지 않으면
 TURN_COST = 1.15           # 등 뒤의 좀비는 이만큼 먼 것으로 친다 (자꾸 돌아보지 않게)
 TURN_ALWAYS = 120          # 이보다 가까우면 뒤라도 바로 쏜다
 # 소리 균형: 늘 나는 것(총·터짐)은 낮추고, 알아야 하는 것(맞음·기술·보상)은 그대로
-MIX = {"shot": 0.5, "pop": 0.75, "hit_flesh": 0.8, "infected_down": 0.4, "slash_hit": 0.6, "pickup": 0.7,
+MIX = {"shot": 0.55, "kill_thud": 0.8, "pop": 0.55, "hit_flesh": 0.8, "infected_down": 0.4, "slash_hit": 0.6, "pickup": 0.7,
        "boom": 0.9, "ai_infected_scream": 0.75, "reload": 0.8}
 LEVEL_PAUSE = 0.5          # s: 레벨업 순간 느려지는 시간
 SHAKE_MAX = 3.0            # 화면 흔들림의 가장 큰 폭 (캔버스 점)
@@ -81,7 +81,8 @@ HERO_OVER = 0.72           # 좀비 위에 겹쳐 그리는 주인공의 진하�
 TRAIL_LIFE = 0.28          # s: 구르기 잔상
 ROLL_SPEED = 175           # world px/s: 이보다 빠르면 구르는 중
 HURT_FLASH = 0.22          # s
-KNOCK = 4.0                # world px: 총에 맞으면 뒤로 밀리는 거리
+KNOCK = 8.0                # world px: 총에 맞으면 뒤로 밀리는 거리
+KILL_PUSH = 1.7            # 총에 쓰러질 때는 더 멀리 나가떨어진다
 BOSS_CALL = 7.0            # s: 보스가 달리는 놈들을 부르는 간격
 BOSS_CALLS = 4
 
@@ -204,7 +205,7 @@ class HordeZombie(Zombie):
         return self.kind in ("brute", "boss")
 
     def kill(self, dx, dy, push=1.0):
-        super().kill(dx, dy, push)
+        super().kill(dx, dy, push * KILL_PUSH)
         base = getattr(self.look, "base", self.look)
         self.look = TintLook(base, CORPSE_TINT)     # 시체는 어둡게: 산 놈과 헷갈리지 않게
 
@@ -499,8 +500,9 @@ class HordeGame(RedJacketGame):
         self.powers = powers.Powers()
         self.skills = skills.Skills()
         self.sounds.trim = MIX
-        shots = self.sounds.family.get("shot", [])     # 총소리: 높낮이가 다른 것을 더 섞어 덜 반복되게
-        shots += [n for n in sorted(self.sounds.wavs) if n.startswith("hshot_") and n not in shots]
+        self.gun_sounds = {big: sorted(n for n in self.sounds.wavs if n.startswith(f"{big}__"))
+                           for big in ("gun", "gunbig")}
+        self.sounds.family["shot"] = self.gun_sounds["gun"]      # 낮은 '쿵'이 있는 묵직한 총소리
         self.music = horde_music.HordeMusic(self.sounds)
         self.aim_pace = 1.0
         self.picked_seen = 0
@@ -882,6 +884,8 @@ class HordeGame(RedJacketGame):
         self.powers.killed(self, z)
         s = getattr(z, "scale", 1.0)
         self.juice.kill(self, z.x, z.y + 22 * s, s, getattr(z, "kind", ""))
+        if shot:
+            self.juice.confirm(self, zx, zy, s)
         if self.growth is not None:                      # 큰 놈은 결정을 쏟는다 (하나는 기본으로 떨어진다)
             for _ in range(getattr(z, "gems", 1) - 1):
                 self.growth.drop(z)
@@ -899,6 +903,7 @@ class HordeGame(RedJacketGame):
             if struck is not None:
                 angle = atan2(ay - oy, ax - ox)
                 self.juice.hit(ax, ay, angle)
+                self.juice.impact(ax, ay)
                 self.sounds.play("hit_flesh", 0.5, at=(ax, ay))
                 if struck.alive:                         # 하얗게 번쩍이며 뒤로 밀린다
                     struck.flash = 0.09
@@ -1092,8 +1097,10 @@ class HordeGame(RedJacketGame):
                 # 위로 튀어 올랐다가 살짝 떨어진다
                 sx, sy = self.on_screen(x + side * k, y + 44 * k - 28 * k * k)
                 if big:
-                    pop = 2 if age < 0.2 else 1
+                    pop = 3 if age < 0.05 else 2 if age < 0.2 else 1
                     px.text(sx, sy - 4 * (pop - 1), text, (255, 208, 70), bold=True, anchor="m", scale=pop)
+                elif age < 0.07:                      # 맞는 순간 크게 튀었다가 작아진다
+                    px.text(sx, sy - 4, text, (255, 255, 255), bold=True, anchor="m", scale=2)
                 else:
                     px.text(sx, sy, text, (244, 238, 222), anchor="m")
             hero = self.hero

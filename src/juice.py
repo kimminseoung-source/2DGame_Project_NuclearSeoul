@@ -10,6 +10,9 @@ import pixel_ui as px
 from settings import DOT
 
 FLASH_LIFE = 0.07          # s: 총구 불꽃
+TRACER_LIFE = 0.065        # s: 총알이 지나간 굵은 빛줄기
+IMPACT_LIFE = 0.09         # s: 맞은 자리의 흰 번쩍
+MARK_LIFE = 0.2            # s: 쓰러뜨렸다는 X 표시
 SPARK_LIFE = 0.16
 SHARD_LIFE = 0.45
 RING_LIFE = 0.35
@@ -31,6 +34,10 @@ class Juice:
     def __init__(self):
         self.shake_on = True
         self.muzzle = None          # [x, y, angle, age]
+        self.tracers = []           # [x0, y0, x1, y1, age]
+        self.impacts = []           # [x, y, age, 크기]
+        self.marks = []             # 처치 확정 [x, y, age, 크기]
+        self.might = 0              # 주인공이 얼마나 세졌나 0..4: 불꽃·빛줄기가 커진다
         self.sparks = []            # [x, y, angle, age]
         self.shards = []            # [x, y, vx, vy, age, colour, size]
         self.rings = []             # [x, y, age, radius, colour, life]
@@ -55,7 +62,17 @@ class Juice:
     def shot(self, game, x, y, tx, ty):
         angle = atan2(ty - y, tx - x)
         self.muzzle = [x, y, angle, 0.0]
+        self.tracers.append([x + cos(angle) * 10, y + sin(angle) * 10, tx, ty, 0.0])
         self.casing(x, y, angle)
+
+    def impact(self, x, y, size=1.0):
+        self.impacts.append([x, y, 0.0, size])
+
+    def confirm(self, game, x, y, scale):
+        """마지막 한 발: X 표시 + 큰 번쩍 + 낮은 '퍽'."""
+        self.marks.append([x, y, 0.0, min(2.0, scale)])
+        self.impact(x, y, 1.8 * min(1.6, scale))
+        game.sounds.play("kill_thud", 0.55, at=(x, y))
 
     def casing(self, x, y, angle):
         """탄피: 총 옆으로 튀어 바닥에 잠깐 남는다."""
@@ -147,6 +164,15 @@ class Juice:
             self.muzzle[3] += dt
             if self.muzzle[3] > FLASH_LIFE:
                 self.muzzle = None
+        for t in self.tracers:
+            t[4] += dt
+        self.tracers = [t for t in self.tracers if t[4] < TRACER_LIFE]
+        for p in self.impacts:
+            p[2] += dt
+        self.impacts = [p for p in self.impacts if p[2] < IMPACT_LIFE][-30:]
+        for m in self.marks:
+            m[2] += dt
+        self.marks = [m for m in self.marks if m[2] < MARK_LIFE][-20:]
         for s in self.sparks:
             s[3] += dt
         self.sparks = [s for s in self.sparks if s[3] < SPARK_LIFE][-60:]
@@ -203,6 +229,30 @@ class Juice:
                 box(x - cx + cos(t) * r, y - cy + sin(t) * r * 0.62, (2.6 - 1.6 * k) * U, colour, a)
         for x, y, vx, vy, age, colour, size in self.shards:
             box(x - cx, y - cy, size * U, colour, round(255 * (1 - (age / SHARD_LIFE) ** 3)))
+        for x0, y0, x1, y1, age in self.tracers:          # 굵은 빛줄기: 꼬리부터 사라진다
+            k = age / TRACER_LIFE
+            length = hypot(x1 - x0, y1 - y0)
+            n = max(2, int(length / (3.0 * U)))
+            wide = (1.5 + 0.45 * self.might) * (1 - k * 0.6)
+            for i in range(int(n * k * 0.8), n + 1):
+                s = i / n
+                x, y = x0 + (x1 - x0) * s - cx, y0 + (y1 - y0) * s - cy
+                box(x, y, wide * U, (255, 176, 60), round(170 * (1 - k)))
+                box(x, y, wide * 0.45 * U, (255, 248, 214), round(255 * (1 - k * 0.5)))
+        for x, y, age, size in self.impacts:
+            k = age / IMPACT_LIFE
+            r = (4.5 + 4 * k) * size * U
+            box(x - cx, y - cy, r * 0.55, (255, 255, 245), round(255 * (1 - k)))
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                box(x - cx + dx * r, y - cy + dy * r, r * 0.28, (255, 226, 140), round(255 * (1 - k)))
+        for x, y, age, size in self.marks:
+            k = age / MARK_LIFE
+            r = (7 + 7 * k) * size
+            for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+                for i in range(3):
+                    d = r + i * 3.2 * U
+                    box(x - cx + dx * d * 0.7, y - cy + dy * d * 0.7, 1.6 * U,
+                        (255, 255, 240) if k < 0.4 else (255, 190, 70), round(255 * (1 - k ** 2)))
         for x, y, angle, age in self.sparks:
             d = 5 + age * 120
             for k in range(3):
@@ -214,7 +264,7 @@ class Juice:
             return
         x, y, angle, age = self.muzzle
         x, y = x - cx, y - cy
-        grow = 1 - age / FLASH_LIFE * 0.5
+        grow = (1 - age / FLASH_LIFE * 0.5) * (1 + 0.16 * self.might)
         box(x, y, 9 * U * grow, (255, 170, 50), 120)
         for spread, length in ((0.0, 24), (0.55, 13), (-0.55, 13), (1.6, 7), (-1.6, 7)):
             for i in range(1, 6):
