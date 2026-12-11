@@ -66,6 +66,12 @@ def main(window_x=None):
         screens.set_fullscreen(True)
     game = Game()
     app = screens.App(game)              # 시작·일시정지·결과 화면 (2026-12-01, BUSAN_SKIP_TITLE=1 건너뜀)
+    if os.environ.get("BUSAN_SELFTEST"):  # 배포판 점검: 창을 숨기고 한 판 돌려 본 뒤 끝낸다
+        sdl2.SDL_HideWindow(canvas.window)
+        import selftest
+        selftest.run(app, os.environ["BUSAN_SELFTEST"])
+        pico2d.close_canvas()
+        return
     focused = False
     last = pico2d.get_time()
     running = True

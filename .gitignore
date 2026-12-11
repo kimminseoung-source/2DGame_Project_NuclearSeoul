@@ -33,3 +33,6 @@ docs/CLAUDE_HANDOFF.md
 
 # 게임이 만드는 최고 기록
 record.json
+
+# exe 빌드 결과
+*.spec
