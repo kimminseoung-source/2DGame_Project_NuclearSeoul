@@ -88,7 +88,7 @@ SLOT_W, SLOT_GAP = 20, 2
 
 
 # 벌판 모드: 맨 위 경험치 줄 아래에 큰 체력바 (2026-12-11 화면 채점)
-XP_H = 11                          # canvas px: 경험치 줄 두께 (그중 안쪽 9) — 8은 너무 얇아 보였다
+XP_H = 13                          # canvas px: 경험치 줄 두께 (그중 안쪽 9) — 8은 너무 얇아 보였다
 HORDE_BODY = (6, 12, 170, 40)      # l, t, r, b
 LEVEL_RECT = (175, 12, 213, 40)    # 레벨 배지: 체력과 시계 사이
 LEVEL_POP = 0.45                   # s: 레벨이 오르면 배지가 튄다
@@ -678,8 +678,8 @@ def draw_xp(game, grow):
     for x in range(64, 640, 64):                                          # 눈금
         px.rect(x, 0, x, XP_H - 2, (18, 12, 8, 150))
     px.rect(0, XP_H - 1, 639, XP_H - 1, ui.UNI_EDGE)
-    px.rect(0, 0, 40, XP_H - 2, (20, 14, 10, 235))                          # 라벨 바탕: 차오른 색 위에서도 읽히게
-    px.text(3, -1, "경험치", (255, 252, 238), anchor="l", outline=False)
+    px.rect(0, 0, 4 + px.width("경험치"), XP_H - 2, (20, 14, 10, 235))                          # 라벨 바탕: 차오른 색 위에서도 읽히게
+    px.text(2, 0, "경험치", (255, 252, 238), anchor="l", outline=False)
     level = grow.level + 1
     if level != getattr(game, "hud_level", level) and level > 1:
         game.hud_level_at = game.clock

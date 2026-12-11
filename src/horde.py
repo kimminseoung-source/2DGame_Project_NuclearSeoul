@@ -114,6 +114,7 @@ HERO_PACE = 1.1              # 벌판의 걸음 (2026-12-12 "그냥 움직일 �
 AIM_MOVE = 0.7               # 직접 조준 중에 더 곱한다. 실제 걸음이 알아서 쏠 때의 0.65배가 된다
                              # (2026-12-12 "조준하면 공속이 빨라지니 이속은 느려져야")
 ZOMBIE_PACE = 1.0           # 주인공이 빨라진 만큼 좀비 걸음도 (안 그러면 도망이 너무 쉽다)
+NEAR_OUTLINE = 120        # 이 안의 좀비에만 선명한 외곽선
 HERO_OVER = 1.0            # 좀비 위에 겹쳐 그리는 주인공의 진하기
 TRAIL_LIFE = 0.28          # s: 구르기 잔상
 ROLL_SPEED = 175           # world px/s: 이보다 빠르면 구르는 중
@@ -305,6 +306,15 @@ class TintLook:
             self.shades[k] = TintLook(self.base, tuple(min(255, round(c * k)) for c in self.tint))
         return self.shades[k]
 
+    def muted(self, k, mix):
+        """명암 k, 채도를 mix만큼 뺀 사본 (캐시)."""
+        key = ("m", k, mix)
+        if key not in self.shades:
+            tint = [c * k for c in self.tint]
+            grey = sum(tint) / 3
+            self.shades[key] = TintLook(self.base, tuple(min(255, round(c + (grey - c) * mix)) for c in tint))
+        return self.shades[key]
+
     def __getattr__(self, name):
         return getattr(self.base, name)
 
@@ -378,8 +388,17 @@ class HordeZombie(Zombie):
         """뒤쪽(화면 위쪽)이나 먼 놈은 살짝 어둡게: 앞줄이 또렷해 겹쳐도 낱개로 보인다. 0.05 단위."""
         hx, hy = self.dim_from
         back = max(0.0, min(1.0, (self.y - hy + 30) / 230))
-        far = max(0.0, min(1.0, (hypot(self.x - hx, self.y - hy) - 220) / 300))
-        return round((1.0 - DEPTH_DIM * back - 0.06 * far) * 20) / 20
+        far = max(0.0, min(1.0, (hypot(self.x - hx, self.y - hy) - 200) / 260))
+        return round((1.0 - DEPTH_DIM * back - 0.10 * far) * 20) / 20
+
+    def far_mix(self):
+        """멀리 있는 놈일수록 채도를 조금 뺀다 (0~0.25, 0.05 단위): 가까운 놈이 더 선명해 보이게."""
+        hx, hy = self.dim_from
+        return round(max(0.0, min(1.0, (hypot(self.x - hx, self.y - hy) - 200) / 260)) * 5) / 20
+
+    def near_threat(self):
+        hx, hy = self.dim_from
+        return self.alive and self.kind != "boss" and hypot(self.x - hx, self.y - hy) < NEAR_OUTLINE
 
     def draw(self, cx, cy):
         if self.kind == "boss" and self.alive and not self.on_top:
@@ -387,10 +406,21 @@ class HordeZombie(Zombie):
         atk = getattr(self, "atk", None)
         if atk is None or not self.alive or atk["phase"] != "wind" or not isinstance(self.look, TintLook):
             if self.alive and self.kind != "boss" and isinstance(self.look, TintLook):
-                dim = self.depth_dim()
-                if dim < 1.0:
-                    look = self.look
-                    self.look = look.shade(dim)
+                dim, mix = self.depth_dim(), self.far_mix()
+                look = self.look
+                if self.near_threat() and look.__dict__.get("rim") is None and look.base is not None:
+                    look.rim = TintLook(look.base, (24, 4, 4))
+                if self.near_threat():                  # 근접한 위협: 어두운 붉은 외곽선 한 줄
+                    flash, rim = look.flash, look.rim
+                    rim.flash = 0.0
+                    self.look = rim
+                    try:
+                        for ox, oy in ((-1.6, 0), (1.6, 0), (0, -1.6), (0, 1.6)):
+                            self.draw_sized(cx + ox, cy + oy)
+                    finally:
+                        self.look = look
+                if dim < 1.0 or mix > 0:
+                    self.look = look.muted(dim, mix)
                     try:
                         return self.draw_sized(cx, cy)
                     finally:
@@ -1900,12 +1930,35 @@ class HordeGame(RedJacketGame):
                     pico2d.draw_rectangle(x - cx - w, y - cy + dy - 2, x - cx + w, y - cy + dy + 2,
                                           255, 150 + k % 60, 50, a // 5, filled=True)
 
+    def hero_dust(self, cx, cy):
+        """움직이는 동안 이동 반대 방향으로 흩어지는 작은 먼지 점 (흔들림 없음)."""
+        hero = self.hero
+        now = self.clock
+        puffs = self.__dict__.setdefault("dust_puffs", [])
+        last = self.__dict__.get("dust_at", (hero.x, hero.y, now))
+        moved = hypot(hero.x - last[0], hero.y - last[1])
+        if moved > 7 and now - last[2] > 0.05:
+            ang = atan2(hero.y - last[1], hero.x - last[0]) + pi
+            puffs.append((hero.x, hero.y - 6, ang, now))
+            self.dust_at = (hero.x, hero.y, now)
+        elif now - last[2] > 0.5:
+            self.dust_at = (hero.x, hero.y, now)
+        puffs[:] = [q for q in puffs if now - q[3] < 0.45][-14:]
+        for x, y, ang, t0 in puffs:
+            k = (now - t0) / 0.45
+            r = 1.4 + 2.6 * k
+            qx, qy = x - cx + cos(ang) * 14 * k, y - cy + sin(ang) * 8 * k + 5 * k
+            pico2d.draw_rectangle(qx - r, qy - r * 0.7, qx + r, qy + r * 0.7, 200, 184, 150, round(110 * (1 - k)), filled=True)
+
     def draw_hero_on_top(self, cx, cy, ring=True):
         """발밑 고리 → 테두리 → 주인공. 좀비·폭발·표시보다 나중에 그린다."""
         if self.hero.dead:
             return
         if ring:
             x, y = self.hero.x - cx, self.hero.y - cy + 2
+            for k, (rx, al) in enumerate(((42, 14), (31, 16), (21, 18))):       # 뒤에 은은한 밝은 발광 (알파 낮게)
+                rescue.disc(x, y + 20, rx, rx * 0.95, (255, 244, 200), al)
+            self.hero_dust(cx, cy)
             crowd = sum(1 for z in self.zombies if z.alive and abs(z.x - self.hero.x) < 90 and abs(z.y - self.hero.y) < 90)
             if crowd >= 5:                              # 덩어리 속: 어두운 받침 위에 주인공이 또렷하게
                 rescue.disc(x, y + 20, 26, 22, (6, 4, 4), min(110, 40 + crowd * 8))
@@ -2145,7 +2198,7 @@ class HordeGame(RedJacketGame):
         if boss is None or not boss.alive:
             return
         sx, sy = self.on_screen(boss.x, boss.y + 30 * boss.scale)
-        if map_events.SAFE_L < sx < map_events.SAFE_R and map_events.SAFE_T + 20 < sy < map_events.SAFE_B:
+        if -10 < sx < 650 and 20 < sy < 370:          # 몸이 화면에 보이면 머리 위 표식만 (가장자리 화살표 없음)
             _, top = self.on_screen(boss.x, boss.y + 50 * boss.scale)
             x = max(48, min(592, sx))
             y = max(94, min(318, top - 8))

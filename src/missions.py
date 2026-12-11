@@ -40,7 +40,7 @@ REWARD_HEAL = 30.0
 HURT_ENOUGH = 55.0            # 체력이 이보다 낮으면 보상이 회복
 COLOUR = (120, 214, 255)      # 보급(금색)·구조(초록)와 다른 하늘색
 DONE_SHOW = 1.6               # s: 완료 표시가 칸에 남는 시간
-PANEL = (222, 41, 417, 69)    # 640x360 글자 좌표: 시계 바로 아래
+PANEL = (222, 41, 417, 76)    # 640x360 글자 좌표: 시계 바로 아래
 
 
 class Mission:
@@ -329,12 +329,12 @@ class Missions:
             near = (m.target.x, m.target.y)
         if near is not None:                                  # 가장 가까운 목표까지의 거리 (한눈에)
             label += f" · {round(hypot(near[0] - game.hero.x, near[1] - game.hero.y) / 10)}m"
-        px.text(l + 8, t + 16, label, (236, 228, 206))
+        px.text(l + 8, t + 15, label, (236, 228, 206))
         if m.kind == "elite":
             share = 1 - max(0.0, m.target.health / m.target.full_health)
         else:
             share = min(1.0, m.have / m.need)
-        game.top_bar(l + 62, t + 19, r - l - 62, 4, share, COLOUR)
+        game.top_bar(l + 3, t + 29, r - l - 3, 3, share, COLOUR)
 
 
 def oval(x, y, r, colour, alpha, count, upto=None, size=2.5):
