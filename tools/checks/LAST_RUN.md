@@ -1,4 +1,4 @@
-# 점검 결과 (2026-12-10 20:21, 109개 중 108개 통과, 849초)
+# 점검 결과 (2026-12-11 14:31, 110개 중 109개 통과, 474초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -38,6 +38,7 @@
 | check_facing | PASS | OK |  |
 | check_feel | PASS | ok |  |
 | check_fence | PASS | ok |  |
+| check_final_polish | PASS | check_final_polish OK |  |
 | check_full_run | PASS | check_full_run: OK |  |
 | check_gap | PASS | shove early in the warning: {'windup': 40} / |  |
 | check_growth | PASS | FAILS: none |  |
@@ -64,7 +65,7 @@
 | check_nolegs | PASS | ok |  |
 | check_notice | PASS | check_notice: PASS |  |
 | check_paperdoll | PASS | ok |  |
-| check_perf_corpses | PASS | alive 120 bodies 30 stains 630 cases 50 / frame avg 32.7 ms, p95 56.9 ms, max 99.8 ms (update avg 8.3) over 600 frames |  |
+| check_perf_corpses | PASS | alive 120 bodies 30 stains 700 cases 50 / frame avg 11.9 ms, p95 22.6 ms, max 27.8 ms (update avg 3.4) over 600 frames |  |
 | check_perf_hud | PASS | PASS |  |
 | check_perf_zombies | PASS | 저장 C:\Users\doboh\Desktop\Universitiy\2026 - 2\2D 겜플\2D_Game_Project\docs\plans\2026-11-28_좀비_성능측정.json |  |
 | check_pick | PASS | ok |  |
@@ -96,7 +97,7 @@
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
 | check_sound_dynamics | PASS | BAD 0 |  |
-| check_spawn | PASS | after a slash: next arrival 8.02s later, target (1204, 572) (hero at 120,120) |  |
+| check_spawn | PASS | after a slash: next arrival 8.02s later, target (925, 378) (hero at 120,120) |  |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
 | check_spot | PASS | 살금 {30: True, 95: True, 135: True, 145: True, 240: True, 260: False} / 등 돌림 80: True 150: False 30: True |  |
