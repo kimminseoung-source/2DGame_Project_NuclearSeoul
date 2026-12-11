@@ -84,7 +84,7 @@ KINDS = {
     "walker": {"soft": 4.2, "scale": 1.26, "bulk": 1.0, "pace": None, "tint": (222, 232, 204), "gems": 1},
     "runner": {"soft": 4.2, "scale": 1.2, "bulk": 0.88, "pace": 1.65, "tint": (238, 214, 200), "gems": 1},
     "brute":  {"soft": 0.28, "scale": 1.52, "bulk": 1.55, "pace": 0.72, "tint": (206, 232, 192), "gems": 7},
-    "boss":   {"soft": 0.0117, "scale": 3.0, "bulk": 2.9, "pace": 0.85, "tint": (255, 168, 150), "gems": 30},
+    "boss":   {"soft": 0.0117 * 0.86, "scale": 3.5, "bulk": 2.9, "pace": 0.85, "tint": (255, 168, 150), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
 KINDS.update({
@@ -149,7 +149,8 @@ APART_Y = 1.25             # 세로 거리는 이 배수로 센다 (세로 간�
 APART_PUSH, APART_STEP = 0.6, 9.0      # 한 프레임에 겹친 만큼의 몫, 최대 world px
 ON_SCREEN_CAP = 66         # 화면 안 좀비 수 상한: 넘치면 밖에서 기다린다 (가독성·속도)
 DEPTH_DIM = 0.2            # 주인공보다 위(화면 뒤쪽)에 선 놈은 최대 이만큼 어둡게
-BOSS_CLEAR_R = 150         # world px: 보스 둘레 이 안은 졸개를 밀어낸다
+CROWD_R, CROWD_MAX = 70, 6      # world px / 주인공 둘레에 겹쳐 서는 좀비 상한 (나머지는 바깥 링 대기)
+BOSS_CLEAR_R = 175       # world px: 보스 둘레 이 안은 졸개를 밀어낸다
 BOSS_MINIONS = 26          # 보스전 중 졸개 수 상한
 GRENADE_EVERY = (7.0, 5.5, 4.0)
 GRENADE_R = 70
@@ -162,7 +163,8 @@ LASER_MAX = 125            # world px (화면에서 약 150px)
 NUMBER_MERGE, NUMBER_MERGE_AGE = 40, 0.25      # 같은 놈, 또는 이만큼 가까운 갓 뜬 숫자는 더해서 하나로
 NUMBER_CLEAR = 52           # 캔버스 점: 주인공 둘레 이 안의 숫자는 바깥으로 민다
 NUMBER_LIFE, NUMBER_MAX = 0.45, 4      # 피해 숫자: 큰 놈·치명타만, 한꺼번에 4개까지
-NUMBER_LEAST = 10                     # 이보다 작은 피해는 모아 뒀다 보인다
+NUMBER_NEAR_MAX = 3                   # 주인공 반경(CROWD_R) 안에 동시에 보이는 숫자
+NUMBER_LEAST = 10                    # 이보다 작은 피해는 모아 뒀다 보인다
 NUMBER_BIG = 20                       # 이 이상이거나 머리에 맞으면 크고 노랗게
 BLASTS_SHOWN = 3             # 폭발 원은 한꺼번에 이만큼만 (분홍·주황이 화면을 덮지 않게)
 STAINS_MAX = 45            # 바닥에 남기는 핏자국 점 수
@@ -582,6 +584,7 @@ class Waves:
         if self.boss is None and t >= BOSS_AT:
             self.boss = self.make(game, *self.boss_spot(game), kind="boss")
             self.boss.base_pace = self.boss.pace
+            self.boss_at = (self.boss.x, self.boss.y)
             game.juice.rings.append([self.boss.x, self.boss.y + 40, 0.0, 130, (255, 80, 60), 0.6])
             self.boss_born = t
             game.big_news("거대한 놈이 온다!", "쓰러뜨리면 헬기가 내려온다", colour=(255, 120, 96), urgent=True)
@@ -1139,7 +1142,7 @@ class HordeGame(RedJacketGame):
             self.big_news("화면 흔들림 " + ("켬" if self.shake_on else "끔"), urgent=True)
             return
         if self.growth is not None and self.growth.paused:
-            if key == sdl2.SDLK_r:
+            if key == sdl2.SDLK_t:
                 horde_cards.reroll(self.growth, self)
                 return
             if key == sdl2.SDLK_x:
@@ -1284,6 +1287,7 @@ class HordeGame(RedJacketGame):
             del self.stains[:len(self.stains) - STAINS_MAX]
         self.apart()
         self.clear_boss(dt)
+        self.ring_cap(dt)
         self.terrain(before)
         self.hold_line(before)
         zombie_attacks.update(self, dt)
@@ -1523,6 +1527,26 @@ class HordeGame(RedJacketGame):
                                 o.x -= ux * mo; o.y -= uy * mo
             cells.setdefault((cx, cy), []).append(z)
 
+    def ring_cap(self, dt):
+        """주인공 둘레 CROWD_R 안에는 CROWD_MAX마리까지만 겹쳐 선다. 나머지는 바깥 링에서 기다린다."""
+        hx, hy = self.hero.x, self.hero.y
+        near = []
+        for z in self.zombies:
+            if not z.alive or getattr(z, "kind", "") in ("boss", "spitter") or getattr(z, "atk", None) is not None:
+                continue
+            d = hypot(z.x - hx, z.y - hy)
+            if d < CROWD_R:
+                near.append((d, z))
+        if len(near) <= CROWD_MAX:
+            return
+        near.sort(key=lambda p: p[0])
+        for d, z in near[CROWD_MAX:]:
+            dx, dy = (z.x - hx, z.y - hy) if d > 1 else (1.0, 0.0)
+            d = d if d > 1 else 1.0
+            step = min(CROWD_R + 4 - d, 240 * dt)
+            z.x += dx / d * step
+            z.y += dy / d * step
+
     def clear_boss(self, dt):
         """보스 둘레의 졸개는 바깥으로 밀려난다 (보스가 무리에 묻히지 않게)."""
         boss = self.spawner.boss
@@ -1744,7 +1768,7 @@ class HordeGame(RedJacketGame):
             s = getattr(z, "scale", 1.0)
             boss = getattr(z, "kind", "") == "boss"
             colour = (120, 10, 6, 150) if boss else (8, 10, 8, 125)
-            k = 1.5 if boss else 1.0
+            k = 1.9 if boss else 1.0
             if boss:                                        # 붉게 일렁이는 발밑: 멀리서도 위압적
                 beat = 0.5 + 0.5 * sin(self.clock * 5)
                 for r, a in ((46, 40), (36, 55), (26, 75)):
@@ -1766,6 +1790,36 @@ class HordeGame(RedJacketGame):
         for colour, boxes in batch.items():
             fast_rects.fill(boxes, *colour)
 
+    BOSS_CRACK = 0.8            # s: 보스가 나올 때 바닥이 갈라지고 붉은 원이 퍼지는 시간 (흔들림 아님)
+
+    def draw_boss_crack(self, cx, cy):
+        boss = self.spawner.boss
+        at = getattr(self.spawner, "boss_at", None)
+        if boss is None or at is None:
+            return
+        age = self.clock - self.spawner.boss_born
+        if not 0 <= age < self.BOSS_CRACK:
+            return
+        k = age / self.BOSS_CRACK
+        x, y = at[0] - cx, at[1] - cy
+        fade = 1.0 - k * k
+        for i, r in enumerate((150, 105, 60)):
+            grown = r * min(1.0, k * 1.6 + 0.2 - i * 0.1)
+            map_events.ring(x, y, grown, (255, 52 + 40 * i, 34), round(235 * fade), 28, 3.2 - i * 0.6)
+        rng = random.Random(7)
+        for n in range(9):                                 # 갈라진 금: 중심에서 바깥으로 꺾이며 자란다
+            a, reach = n / 9 * 2 * pi + rng.uniform(-0.2, 0.2), rng.uniform(70, 125) * min(1.0, k * 2.2)
+            px_, py_ = x, y
+            steps = int(reach // 8)
+            for s in range(steps):
+                a += rng.uniform(-0.45, 0.45)
+                px_ += cos(a) * 8
+                py_ += sin(a) * 8 * 0.5
+                w = 2.6 - 1.6 * s / max(1, steps)
+                pico2d.draw_rectangle(px_ - w, py_ - w * 0.6, px_ + w, py_ + w * 0.6, 22, 6, 4, round(230 * fade), filled=True)
+                pico2d.draw_rectangle(px_ - w * 0.4, py_ - w * 0.25, px_ + w * 0.4, py_ + w * 0.25, 255, 90, 50,
+                                      round(200 * fade), filled=True)
+
     def draw_world(self, cx, cy):
         u = 1 / DOT
         if not self.hero.dead:                          # 발밑의 밝은 발판: 내가 어디 있는지
@@ -1784,7 +1838,8 @@ class HordeGame(RedJacketGame):
         self.draw_lights(cx, cy)
         self.juice.draw_ground(cx, cy)                  # 탄피·살점
         self.draw_shadows(cx, cy)
-        fighting = self.won_in is None                  # 탈출 장면에는 무기 효과를 치운다
+        self.draw_boss_crack(cx, cy)
+        fighting = self.won_in is None                 # 탈출 장면에는 무기 효과를 치운다
         if fighting:
             self.arsenal.draw_ground(self, cx, cy)
             self.specials.draw_ground(self, cx, cy)
@@ -1983,7 +2038,12 @@ class HordeGame(RedJacketGame):
             if self.edge_warn is not None:
                 self.draw_edge_warn()
             placed = []
+            close = 0                                         # 주인공 반경 안 숫자: 동시에 3개까지
             for x, y, text, big, age, side, *_ in sorted(self.numbers, key=lambda n: -n[4]):
+                if hypot(x - self.hero.x, y - self.hero.y - 30) < CROWD_R:
+                    close += 1
+                    if close > NUMBER_NEAR_MAX:
+                        continue
                 k = age / NUMBER_LIFE
                 # 위로 튀어 올랐다가 살짝 떨어진다
                 sx, sy = self.on_screen(x + side * k, y + 44 * k - 28 * k * k)
@@ -2094,6 +2154,8 @@ class HordeGame(RedJacketGame):
             px.rect(x - 34, y + 2, x + 34, y + 4, (70, 30, 26))
             px.rect(x - 34, y + 2, x - 34 + round(68 * self.boss_lag(share)), y + 4, (255, 240, 200))
             px.rect(x - 34, y + 2, x - 34 + round(68 * share), y + 4, (238, 58, 40))
+            px.rect(x - 44, y - 21, x + 44, y - 4, (14, 6, 6, 215))                  # 무리 위 맨 앞: 바탕을 깔아 묻히지 않게
+            px.rect(x - 44, y - 21, x + 44, y - 20, (238, 58, 40))
             px.text(x, y - 13, "거대한 감염체", (255, 176, 150), bold=True, anchor="m")      # 머리 위 이름
             return
         map_events.edge_mark(self, boss.x, boss.y, "보스", (255, 60, 42), [], 30 * boss.scale)

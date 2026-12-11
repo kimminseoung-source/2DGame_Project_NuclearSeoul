@@ -28,6 +28,27 @@ HERO_BOX = 0.8             # 주인공이 부딪치는 상자의 크기 몫
 GROUND_KEEP = 14           # 바닥 그림을 이만큼만 기억
 
 
+FLIPPABLE = {"trash", "trashcan", "box", "box_open", "tires", "block", "rubble", "barrel_broken", "box_stack",
+             "box_pair", "cone", "bush", "low_wall", "crate", "hydrant", "ac", "machine", "bench", "dead_tree"}
+
+
+class Mirror:
+    """좌우 반전해서 그리는 그림 (같은 w·h·draw)."""
+    def __init__(self, img):
+        self.img = img
+
+    @property
+    def w(self):
+        return self.img.w
+
+    @property
+    def h(self):
+        return self.img.h
+
+    def draw(self, x, y, w=None, h=None):
+        self.img.composite_draw(0, "h", x, y, w if w is not None else self.img.w, h if h is not None else self.img.h)
+
+
 class Thing:
     def __init__(self, kind, x, y, art=None, half=None, foot=0.0):
         self.kind, self.x, self.y, self.art = kind, x, y, art
@@ -56,7 +77,8 @@ class Field:
         self.made = set()                  # 만든 구역
         self.bins = {}                     # (칸) -> [Thing]
         self.images = {}
-        self.ground = {}                   # (i, j) -> 바닥 그림 (오래 안 쓴 것부터 버림)
+        self.flips = {}
+        self.ground = {}                  # (i, j) -> 바닥 그림 (오래 안 쓴 것부터 버림)
         self.shadow = pico2d.load_image(str(ROOT / "assets/areas/field/shadow.png"))
         self.scorches = []                 # 터진 차의 그을음 (x, y)
         # 시작 화면: 모닥불 하나와 가로등 하나 (따뜻한 빛, 막지 않는다)
@@ -141,6 +163,12 @@ class Field:
                         yield t
 
     # ---- 그리기 ----
+    def mirrored(self, img):
+        got = self.flips.get(id(img))
+        if got is None:
+            got = self.flips[id(img)] = Mirror(img)
+        return got
+
     def standing(self, x, y, dx, dy):
         """play.draw_world의 self.standing 모양: 서 있는 것들을 인물과 앞뒤 순서를 맞춰 그리게."""
         out = []
@@ -148,6 +176,8 @@ class Field:
             if t.kind in ("puddle", "fire"):
                 continue
             img = self.image(t.art)
+            if t.art in FLIPPABLE and (int(t.x) * 7 + int(t.y) * 13) % 2:
+                img = self.mirrored(img)                     # 같은 소품이 반복돼 보이지 않게 절반은 좌우 반전
             w, h = img.w / DOT, img.h / DOT
             foot = t.y - t.foot
             out.append((t.y, "block", ((t.x - w / 2, foot, t.x + w / 2, foot + h), img, None)))

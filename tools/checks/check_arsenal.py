@@ -90,12 +90,12 @@ first = list(g.growth.choice)
 for _ in range(40):                          # frames()는 카드를 골라 버리므로 직접 돌린다
     app.update(1 / 60, keys)
 save("cards")
-g.key_down(sdl2.SDLK_r, keys)
+g.key_down(sdl2.SDLK_t, keys)
 assert horde_cards.rerolls(g.growth) == 1 and g.growth.choice != first, (first, g.growth.choice)
 g.growth.skip_intro()
-g.key_down(sdl2.SDLK_r, keys)
+g.key_down(sdl2.SDLK_t, keys)
 g.growth.skip_intro()
-g.key_down(sdl2.SDLK_r, keys)
+g.key_down(sdl2.SDLK_t, keys)
 assert horde_cards.rerolls(g.growth) == 0 and g.growth.choice
 g.growth.skip_intro()
 g.hero.hp = 50.0

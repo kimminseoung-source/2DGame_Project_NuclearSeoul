@@ -406,7 +406,7 @@ def parking_trucks(rng, inner, barrels, scatter, jitter):
         inner(rng.choice(("box_stack", "box_pair", "crate", "box_stack")), jitter(x), jitter(y))
     inner("lamp2", 30, 530)
     inner("lamp2", 780, 280)
-    scatter(("box", "box_open", "tires", "cone"), 14)
+    scatter(("box", "bush", "tires", "cone", "barrel_broken", "sign"), 10)
 
 
 def parking_scrap(rng, inner, barrels, scatter, jitter):
@@ -468,7 +468,7 @@ def ruins_street(rng, inner, barrels, scatter, jitter):
     inner("crate", jitter(630), jitter(420))
     inner("lamp", 330, 400)
     inner("lamp", 480, 400)
-    scatter(("trash", "box", "trashcan", "box_open"), 14)
+    scatter(("trash", "bush", "cone", "box_open", "hydrant", "barrel_broken"), 10)
 
 
 def ruins_site(rng, inner, barrels, scatter, jitter):
@@ -477,7 +477,7 @@ def ruins_site(rng, inner, barrels, scatter, jitter):
     for x, y in ((200, 180), (560, 160), (620, 420), (260, 380), (430, 620), (140, 700)):
         inner(rng.choice(("low_wall", "low_wall", "ruin_grey")), jitter(x, 25), jitter(y, 25))
     for x, y in ((400, 250), (660, 640), (110, 480), (460, 440), (700, 250), (330, 90)):
-        inner(rng.choice(("rubble", "block", "rubble")), jitter(x, 25), jitter(y, 25))
+        inner(rng.choice(("rubble", "rubble", "tires", "bush", "block")), jitter(x, 25), jitter(y, 25))
     inner("machine", jitter(560), jitter(310))
     inner("mesh", 640, 750)
     inner("crate", jitter(390), jitter(350))
@@ -500,7 +500,7 @@ def camp_evac(rng, inner, barrels, scatter, jitter):
     barrels(280, 400)
     inner("lamp2", 240, 300)
     inner("lamp2", 580, 480)
-    scatter(("box", "box_open", "trashcan", "trash"), 12, 120, 690)
+    scatter(("box_open", "trash", "cone", "sign", "barrel_broken", "hydrant"), 9, 120, 690)
 
 
 def camp_burnt(rng, inner, barrels, scatter, jitter):

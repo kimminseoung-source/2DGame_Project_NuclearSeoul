@@ -74,11 +74,11 @@ HORDE_HELP_BIG = (("WASD", "이동"),
 HORDE_HELP_GOAL = ("직접 조준 중엔 세고 빠르게 쏘지만 걸음이 느려진다",
                    "파란 결정을 모아 강해지고, 10분 뒤 거대한 놈을 잡으면 헬기 탈출")
 HORDE_HELP_KEYS = (("R", "장전"), ("E", "탄 종류 바꾸기"), ("휠 또는 + / -", "화면 확대·축소"),
-                   ("카드 화면 R / X", "다시 뽑기 / 건너뛰기"), ("V / F11", "흔들림 / 전체 화면"), ("Esc", "멈춤"))
+                   ("카드 화면 T / X", "다시 뽑기 / 건너뛰기"), ("V / F11", "흔들림 / 전체 화면"), ("Esc", "멈춤"))
 # 멈춤 화면 오른쪽의 조작 정리 (실제로 되는 키만)
 PAUSE_KEYS = (("WASD", "이동"), ("자동", "가까운 적에게 사격"), ("왼쪽 누르기", "조준 (조준 중엔 느리게)"),
               ("Space", "구르기"), ("R", "장전"), ("E", "탄 종류 바꾸기"), ("휠 · + -", "확대·축소"),
-              ("1 2 3", "레벨업 카드 고르기"), ("R / X", "카드: 다시 뽑기 / 건너뛰기"),
+              ("1 2 3", "레벨업 카드 고르기"), ("T / X", "카드 다시뽑기·건너뛰기"),
               ("V", "화면 흔들림"), ("F11", "전체 화면"), ("Esc", "이어하기"))
 HORDE_CREDITS = ("효과음·음악: 직접 합성 · 글꼴 Galmuri (SIL OFL)",
                  "대학 과제 게임 · 전체 출처: docs/references/ASSETS.md")
@@ -157,8 +157,10 @@ def result_lines(game):
         cards = _gun_cards()
         best = sorted((k for k in cards if grow.taken.get(k) and k != "medkit"),
                       key=lambda k: ("needs" in cards[k], grow.taken[k]), reverse=True)[:2]
+        import horde
+        stage = game.might()
         return [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"), ("처치", f"{game.kills}"),
-                ("레벨", f"{grow.level + 1} · 화력 {game.might()}/4"),
+                ("무기", f"{horde.GUNS[stage][0]} ({stage + 1}/5 단계) · 레벨 {grow.level + 1}"),
                 ("주요 강화", " · ".join(cards[k]["name"] for k in best) or "없음"),
                 ("완료한 임무", f"{game.missions.done}개"),
                 ("최고 기록", game.record())]
@@ -203,9 +205,15 @@ class App:
     def title_boards(self):
         return boards(("시작", "조작법", "설정", "나가기"), 198)
 
+    PAUSE_WIN = (56, 80, 584, 278)            # 벌판 모드: 정지 창 하나 (가운데). 위 줄 버튼, 아래 칸 조작법
+
     def pause_boards(self):
-        return boards(("이어하기", "조작법", "설정", "처음으로", "게임 끄기"), 124,
-                      x=170 if horde_mode(self.game) else 320)
+        labels = ("이어하기", "조작법", "설정", "처음으로", "게임 끄기")
+        if not horde_mode(self.game):
+            return boards(labels, 124)
+        top = self.PAUSE_WIN[1] + 28
+        return [(label, (320 + (i - 2) * 100 - 48, top, 320 + (i - 2) * 100 + 48, top + BOARD_H))
+                for i, label in enumerate(labels)]
 
     def result_boards(self):
         return [(label, (x - 50, 288, x + 50, 288 + BOARD_H)) for label, x in (("다시", 256), ("처음으로", 384))]
@@ -602,22 +610,30 @@ class App:
         if self.settings:
             return
         horde = horde_mode(self.game)
-        cx = 170 if horde else 320
-        ui.frame9(cx - 80, 94, cx + 80, 268, "cloth")
-        px.text(cx, 102, "멈춤", HOT, bold=True, anchor="m")
-        draw_boards(self.pause_boards(), self.hover(), self.pressed, self.clock)
         if horde:
+            l, t, r, b = self.PAUSE_WIN
+            ui.frame9(l, t, r, b, "cloth")
+            px.text(320, t + 8, "멈춤", HOT, bold=True, anchor="m")
+            draw_boards(self.pause_boards(), self.hover(), self.pressed, self.clock)
             self.draw_pause_keys()
+            return
+        ui.frame9(240, 94, 400, 268, "cloth")
+        px.text(320, 102, "멈춤", HOT, bold=True, anchor="m")
+        draw_boards(self.pause_boards(), self.hover(), self.pressed, self.clock)
 
     def draw_pause_keys(self):
-        l, t, r = 262, 60, 558
-        ui.panel(l, t, r, t + 36 + 17 * len(PAUSE_KEYS))
-        px.text((l + r) // 2, t + 8, "조작법", HOT, bold=True, anchor="m")
-        px.rect(l + 12, t + 24, r - 12, t + 24, ui.UNI_EDGE)
+        """같은 창 아래 칸: 조작법을 두 줄로."""
+        l, t, r, _ = self.PAUSE_WIN
+        y0 = t + 62
+        px.rect(l + 14, y0, r - 14, y0, ui.UNI_EDGE)
+        px.text(320, y0 + 6, "조작법", HOT, bold=True, anchor="m")
+        half = (len(PAUSE_KEYS) + 1) // 2
         for i, (key, what) in enumerate(PAUSE_KEYS):
-            y = t + 31 + i * 17
-            px.text(l + 100, y, key, HOT, bold=True, anchor="r")
-            px.text(l + 114, y, what, PAPER)
+            col, row = divmod(i, half)
+            x = l + 14 + col * 262
+            y = y0 + 24 + row * 17
+            px.text(x + 92, y, key, HOT, bold=True, anchor="r")
+            px.text(x + 102, y, what, PAPER)
 
     def draw_settings(self):
         ui.frame9(184, 90, 456, 280, "cloth")

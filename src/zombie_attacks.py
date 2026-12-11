@@ -41,7 +41,8 @@ SWIPE_REACH = 7           # world px: 예고를 시작한 거리보다 이만큼
 AFTER = 0.22              # s: 휘두른 뒤 멈춰 있는 시간
 LEAP_TIME, LEAP_HIT, LEAP_MORE = 0.16, 22, 26     # 뛰는 시간, 무는 거리, 노린 곳보다 더 가는 거리
 SWIPE_LIFE = 0.2
-WARN_GAP = 0.16           # s: 여럿이 한꺼번에 예고해도 경고음은 이 간격으로
+LATE_FROM, LATE_FULL, LATE_QUICK = 420.0, 600.0, 0.18    # 7분~10분: 공격 사이 쉬는 시간이 최대 18% 줄어든다
+WARN_GAP = 0.16          # s: 여럿이 한꺼번에 예고해도 경고음은 이 간격으로
 
 
 def text(halves):
@@ -197,7 +198,8 @@ def step(z, dt, hero, game):
     z.state = "recover"
     if atk["t"] <= 0:
         z.atk, z.state = None, "chase"
-        z.atk_cool = max(0.0, spec["cool"] - AFTER)
+        late = max(0.0, min(1.0, (game.clock - LATE_FROM) / (LATE_FULL - LATE_FROM)))      # 7분 뒤부터 조금씩 더 자주
+        z.atk_cool = max(0.0, spec["cool"] * (1 - LATE_QUICK * late) - AFTER)
     return True
 
 
