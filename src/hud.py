@@ -443,7 +443,7 @@ def magazine(game):
 def magazine_width(game):
     rounds, size = magazine(game)
     w = px.width(str(rounds), True) + 4
-    return w + (size * (TICK_W + TICK_GAP) if size <= AMMO_TICKS else 0)
+    return w + min(size, AMMO_TICKS) * (TICK_W + TICK_GAP)       # 큰 탄창도 같은 길이의 막대
 
 
 def draw_magazine(game, x, y):
@@ -455,6 +455,13 @@ def draw_magazine(game, x, y):
             l = x + i * (TICK_W + TICK_GAP)
             px.rect(l, y, l + TICK_W - 1, y + TICK_H - 1, ROUND_LIT if i < rounds else ROUND_SPENT)
         x += size * (TICK_W + TICK_GAP) + 3
+    else:                                                 # 큰 탄창(진화한 총): 같은 길이의 막대가 비율만큼 찬다
+        whole = AMMO_TICKS * (TICK_W + TICK_GAP) - TICK_GAP
+        px.rect(x, y, x + whole - 1, y + TICK_H - 1, ROUND_SPENT)
+        lit = round(whole * rounds / size) if size else 0
+        if lit > 0:
+            px.rect(x, y, x + lit - 1, y + TICK_H - 1, ROUND_LIT)
+        x += AMMO_TICKS * (TICK_W + TICK_GAP) + 3
     px.text(x, y - 3, str(rounds), BIBLE_RED if rounds <= 0 else PAPER, bold=True)
 
 

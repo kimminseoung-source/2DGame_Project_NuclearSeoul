@@ -321,10 +321,20 @@ def edge_mark(game, x, y, name, colour, placed, lift=40.0, allow=True):
             else:
                 ay = oy + (26 if oy < 180 else -26)
     ax, ay = max(SAFE_L, min(SAFE_R, ax)), max(SAFE_T, min(SAFE_B, ay))
+    label = f"{name} {hypot(x - game.hero.x, y - game.hero.y) / METRE:.0f}m"
+    right = ax > 470
+    wide = px.width(label, True) + 16
+    reserved = game.reserved_rects() if hasattr(game, "reserved_rects") else []
+    for _ in range(8):                               # HUD·알림 띠 칸과 겹치면 아래(아래쪽이면 위)로 비킨다
+        l, r = (ax - wide, ax + 9) if right else (ax - 9, ax + wide)
+        hit = next((q for q in reserved if l < q[2] and r > q[0] and ay - 9 < q[3] and ay + 9 > q[1]), None)
+        if hit is None:
+            break
+        ay = hit[1] - 11 if ay > 200 else hit[3] + 11
+        ay = max(SAFE_T, min(SAFE_B, ay))
     placed.append((ax, ay))
     arrow(round(ax), round(ay), atan2(dy, dx), colour)
-    label = f"{name} {hypot(x - game.hero.x, y - game.hero.y) / METRE:.0f}m"
-    if ax > 470:
+    if right:
         px.text(round(ax) - 14, round(ay) - 6, label, colour, bold=True, anchor="r")
     else:
         px.text(round(ax) + 14, round(ay) - 6, label, colour, bold=True, anchor="l")
