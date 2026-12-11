@@ -290,6 +290,7 @@ class Hero:
         length = hypot(mx, my)
         speed = RUN_SPEED * (SNEAK_SPEED if self.sneaking else 1.0) * (1 - self.slowed)
         speed *= getattr(self, "speed_up", 1.0)          # 운동화 card (growth.py)
+        speed *= getattr(self, "move_k", 1.0)            # 벌판 모드: 평소 조금 빠르게, 직접 조준 중엔 느리게
         if self.aiming is not None and "shot" in self.weapon:   # aiming the gun: the gun table's pace
             speed *= self.weapon["shot"]["aim_speed"]
         elif raised:

@@ -71,11 +71,12 @@ HORDE_GOAL = "부산행 헬기가 올 때까지 10분을 버텨라"
 HORDE_HELP_BIG = (("WASD", "이동"),
                   ("마우스", "총은 알아서 쏜다 · 누르면 직접 조준"),
                   ("Space", "구르기 (잠깐 무적)"))
-HORDE_HELP_GOAL = ("파란 결정을 모아 강해지고, 10분 뒤 거대한 놈을 잡으면 헬기 탈출",)
+HORDE_HELP_GOAL = ("직접 조준 중엔 세고 빠르게 쏘지만 걸음이 느려진다",
+                   "파란 결정을 모아 강해지고, 10분 뒤 거대한 놈을 잡으면 헬기 탈출")
 HORDE_HELP_KEYS = (("R", "장전"), ("E", "탄 종류 바꾸기"), ("휠 또는 + / -", "화면 확대·축소"),
                    ("카드 화면 R / X", "다시 뽑기 / 건너뛰기"), ("V / F11", "흔들림 / 전체 화면"), ("Esc", "멈춤"))
 # 멈춤 화면 오른쪽의 조작 정리 (실제로 되는 키만)
-PAUSE_KEYS = (("WASD", "이동"), ("자동", "가까운 적에게 사격"), ("왼쪽 누르기", "직접 조준"),
+PAUSE_KEYS = (("WASD", "이동"), ("자동", "가까운 적에게 사격"), ("왼쪽 누르기", "조준 (조준 중엔 느리게)"),
               ("Space", "구르기"), ("R", "장전"), ("E", "탄 종류 바꾸기"), ("휠 · + -", "확대·축소"),
               ("1 2 3", "레벨업 카드 고르기"), ("R / X", "카드: 다시 뽑기 / 건너뛰기"),
               ("V", "화면 흔들림"), ("F11", "전체 화면"), ("Esc", "이어하기"))
@@ -84,7 +85,7 @@ HORDE_CREDITS = ("효과음·음악: 직접 합성 · 글꼴 Galmuri (SIL OFL)",
 CREDITS = ("지도 © OpenStreetMap contributors (ODbL) · 글꼴 Galmuri (SIL OFL)",
            "대학 과제 게임 · 전체 출처: docs/references/ASSETS.md")
 # 첫 판 안내 (벌판 모드): (시작 뒤 몇 초에, 글자). 시작하고 10초 동안 한 번만.
-HORDE_TIPS = ((0.5, "WASD 이동 · 총은 알아서 쏜다 (마우스를 누르면 직접 조준)\nSpace 구르기 · 휠 또는 +/- 확대·축소 · Esc 조작법"),)
+HORDE_TIPS = ((0.5, "WASD 이동 · 총은 알아서 쏜다 (누르면 직접 조준 · 조준 중엔 느리게)\nSpace 구르기 · 휠 또는 +/- 확대·축소 · Esc 조작법"),)
 TIP_TIME = 10.0
 
 
@@ -159,6 +160,7 @@ def result_lines(game):
         return [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"), ("처치", f"{game.kills}"),
                 ("레벨", f"{grow.level + 1} · 화력 {game.might()}/4"),
                 ("주요 강화", " · ".join(cards[k]["name"] for k in best) or "없음"),
+                ("완료한 임무", f"{game.missions.done}개"),
                 ("최고 기록", game.record())]
     return saved + [("버틴 시간", f"{secs // 60}분 {secs % 60:02d}초"),
             ("처치", f"{game.kills}"),
@@ -648,7 +650,7 @@ class App:
                 px.text(190, y, key, HOT, bold=True, anchor="r", scale=2)
                 px.text(206, y, what, PAPER, bold=True, scale=2 if px.width(what, True) * 2 < 420 else 1)
             for i, line in enumerate(HORDE_HELP_GOAL):
-                px.text(320, 164 + i * 15, line, PAPER, anchor="m")
+                px.text(320, 154 + i * 15, line, PAPER, anchor="m")
         else:
             for i, line in enumerate(HELP_GOAL):
                 px.text(320, 50 + i * 15, line, PAPER, anchor="m")

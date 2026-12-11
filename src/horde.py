@@ -27,6 +27,7 @@ import hud
 import arsenal
 import juice
 import map_events
+import missions
 import play as play_rules
 import user_data
 import horde_music
@@ -104,6 +105,10 @@ SHAKE_MAX = 1.2            # 화면 흔들림의 가장 큰 폭 (캔버스 점)
 WAVE_R, WAVE_PUSH = 150.0, 55.0     # world px: 강화를 고를 때의 충격파
 KIND_RING = {"bomber": (255, 130, 30), "charger": (255, 55, 45), "splitter": (190, 110, 255),
              "armored": (110, 190, 255), "spitter": (130, 255, 90)}      # 발밑 고리: 위험한 놈 구분
+HERO_PACE = 1.1              # 벌판의 걸음 (2026-12-12 "그냥 움직일 때는 이속 살짝 올리기")
+AIM_MOVE = 0.7               # 직접 조준 중에 더 곱한다. 실제 걸음이 알아서 쏠 때의 0.65배가 된다
+                             # (2026-12-12 "조준하면 공속이 빨라지니 이속은 느려져야")
+ZOMBIE_PACE = 1.1            # 주인공이 빨라진 만큼 좀비 걸음도 (안 그러면 도망이 너무 쉽다)
 HERO_OVER = 1.0            # 좀비 위에 겹쳐 그리는 주인공의 진하기
 TRAIL_LIFE = 0.28          # s: 구르기 잔상
 ROLL_SPEED = 175           # world px/s: 이보다 빠르면 구르는 중
@@ -122,7 +127,7 @@ BRUTE_HEAL = 0.3           # 덩치를 쓰러뜨리면
 HEAL_AMOUNT = 20.0
 TOUGHER = 95.0             # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 7배, 보스는 그대로)
 QUICKER = 0.45             # 10분째 좀비는 이만큼 더 빠르다
-CONTACT = 6.25              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
+CONTACT = 6.7               # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
 CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
 CONTACT_R = 15             # world px (그리는 크기를 곱한다)
 # 레벨업에 드는 결정: XP[0] + XP[1] * n + XP[2] * n²
@@ -137,6 +142,8 @@ APART = 27                 # world px: 좀비끼리 이만큼은 떨어진다
 GRENADE_EVERY = (7.0, 5.5, 4.0)
 GRENADE_R = 70
 BARREL_R = 85              # world px: 폭발통이 터지는 범위
+PUMP_R = 130                # world px: 주유기가 터지는 범위
+CACHE_GEMS, CACHE_HEAL = 8, 15   # 장소의 보상 상자
 BARREL_HURT = 12.0         # 가까이 있다가 터지면 깎이는 체력
 BARREL_CROWD = 3           # 둘레에 이만큼 몰려 있으면 총이 폭발통을 겨눈다
 LASER_MAX = 125            # world px (화면에서 약 150px)
@@ -435,6 +442,7 @@ class Waves:
         if kind == "walker":
             z.pace *= WALKER_PACE
         if kind != "boss":
+            z.pace *= ZOMBIE_PACE
             z.soft /= (1 + t / TOUGHER) * tough
             z.pace *= (1 + QUICKER * min(1.0, t / BOSS_AT)) * (1 + HEAT_QUICK * self.heat)
         else:
@@ -711,6 +719,7 @@ class HordeGame(RedJacketGame):
         self.grenade_in = GRENADE_EVERY[0]
         self.field = field_things.Field((self.hero.x, self.hero.y))
         self.events = map_events.MapEvents()       # 보급 투하·생존자·구역 이름
+        self.missions = missions.Missions()        # 판 중간의 작은 임무
         self.numbers = []                    # 피해 숫자 [x, y, 글자, 큰가, age]
         self.recorded = None
         self.holding = False                 # 마우스를 누르고 있다 = 직접 조준
@@ -904,7 +913,7 @@ class HordeGame(RedJacketGame):
                 best, best_d = z, d
         if best_d > 80:                          # 급하지 않으면: 좀비가 몰린 폭발통
             for t in self.field.near(hero.x, hero.y, min(half_w, AUTO_RANGE), half_h):
-                if t.kind == "barrel" and hypot(t.x - hero.x, t.y - hero.y) > BARREL_R and sum(
+                if t.kind in ("barrel", "pump") and hypot(t.x - hero.x, t.y - hero.y) > BARREL_R and sum(
                         z.alive and hypot(z.x - t.x, z.y - t.y) < BARREL_R * 0.8 for z in self.zombies) >= BARREL_CROWD:
                     return t
         boss = self.spawner.boss                 # 코앞에 다른 놈이 없으면 보스부터
@@ -957,6 +966,7 @@ class HordeGame(RedJacketGame):
         hero = self.hero
         if not hero.dead and (self.holding or self.auto_target is not None):
             self.pistol_look.linger = max(self.pistol_look.linger, 0.3)    # 겨눌 상대가 있으면 총을 계속 든다
+        hero.move_k = HERO_PACE * (AIM_MOVE if self.holding else 1.0)
         before = [(b, b.x, b.y) for b in [hero] + [z for z in self.zombies if z.alive]]
         hp_before = hero.hp
         super().update(dt, keys)
@@ -1018,6 +1028,7 @@ class HordeGame(RedJacketGame):
             hero.hp += (hp_before - hero.hp) * self.arsenal.armor_share(self)
         self.update_pickups(dt)
         self.events.update(self, dt)
+        self.missions.update(self, dt)
         self.update_numbers(dt)
         self.clear_corpses(dt)
         self.update_grenade(dt)
@@ -1067,6 +1078,8 @@ class HordeGame(RedJacketGame):
                 for t in self.field.near(hero.x, hero.y, 24, 18):
                     if t.kind == "crate":
                         self.break_thing(t)
+                    elif t.kind == "cache":
+                        self.open_cache(t)
             self.field.push_out(body, getattr(body, "bulk", 1.0),
                                 goal=None if body is hero else (hero.x, hero.y),
                                 was=(x, y) if body is hero else None)
@@ -1087,15 +1100,35 @@ class HordeGame(RedJacketGame):
             if random.random() < CRATE_HEAL * rich:
                 self.heals.append([t.x, t.y, 0.0])
             return
-        self.explode(t.x, t.y, BARREL_R, 3.0, shake=True)      # 폭발통은 화면이 울린다
+        pump = t.kind == "pump"                          # 주유기는 더 크게 터진다 (화면은 안 흔든다)
+        radius = PUMP_R if pump else BARREL_R
+        self.explode(t.x, t.y, radius, 4.0 if pump else 3.0, shake=not pump)
+        if pump:
+            self.juice.burst(t.x, t.y + 16, 34, ((255, 214, 110), (255, 120, 30), (60, 54, 50)), 300, 1.8)
+            self.scorches.append((t.x, t.y))
+            del self.scorches[:-12]
         hero = self.hero
-        if hypot(hero.x - t.x, hero.y - t.y) < BARREL_R * 0.7 and not (hero.invulnerable or self.dev.god):
+        if hypot(hero.x - t.x, hero.y - t.y) < radius * (0.5 if pump else 0.7) and not (
+                hero.invulnerable or self.dev.god):
             hero.hp = max(1.0, hero.hp - BARREL_HURT)
             hero.hurt = CONTACT_SAFE
             self.hurt_flash = 0.25
-        for other in list(self.field.near(t.x, t.y, BARREL_R, BARREL_R)):
+        for other in list(self.field.near(t.x, t.y, radius, radius)):
             if other.breakable:
                 self.break_thing(other)                  # 이어서 터진다
+
+    def open_cache(self, t):
+        """장소의 보상 상자: 결정이 쏟아지고 체력이 조금 찬다."""
+        t.gone = True
+        self.events.caches += 1
+        self.events.fountain(self, t.x, t.y, CACHE_GEMS)
+        got = self.heal(CACHE_HEAL)
+        self.sounds.play("pickup", 1.0)
+        self.sounds.play("evolve", 0.6)
+        self.juice.rings.append([t.x, t.y + 10, 0.0, 80, (255, 214, 90), 0.45])
+        self.juice.burst(t.x, t.y + 16, 28, ((255, 214, 90), (255, 244, 214)), 220, 1.3)
+        self.big_news(f"보물 상자! {got}", "")
+        self.news[2] = NEWS_TIME - 1.8
 
     def explode(self, x, y, radius, share, shake=False):
         self.blasts.append([x, y, 0.0, radius])
@@ -1459,6 +1492,8 @@ class HordeGame(RedJacketGame):
             self.arsenal.draw_ground(self, cx, cy)
             self.specials.draw_ground(self, cx, cy)
         self.events.draw_ground(self, cx, cy)
+        if fighting:
+            self.missions.draw_ground(self, cx, cy)
         self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
         self.standing += self.events.standing()
@@ -1475,7 +1510,16 @@ class HordeGame(RedJacketGame):
             self.arsenal.draw(self, cx, cy)
         self.skills.draw_world(self, cx, cy)
         self.events.draw_air(self, cx, cy)
+        if fighting:
+            self.missions.draw_air(self, cx, cy)
         self.juice.draw(cx, cy)
+        if self.holding and not self.hero.dead and fighting:      # 조준 중: 발밑의 주황 고리 (느려진 표시)
+            x, y = self.hero.x - cx, self.hero.y - cy + 2
+            map_events.ring(x, y, 27, (20, 12, 8), 200, 28, 2.6)
+            map_events.ring(x, y, 27, (255, 138, 60), 255, 28, 1.5)
+            for dx, dy in ((-36, 0), (36, 0), (0, -17), (0, 17)):
+                w, h = (5, 1.6) if dx else (1.6, 4)
+                pico2d.draw_rectangle(x + dx - w, y + dy - h, x + dx + w, y + dy + h, 255, 170, 90, 255, filled=True)
         if self.hero_edge is not None and not self.hero.dead:     # 좀비에 묻혀도 밝은 테두리
             img, flip, x, y, size = self.hero_edge
             with enlarged():
@@ -1630,6 +1674,7 @@ class HordeGame(RedJacketGame):
             if self.won_in is None:
                 self.draw_build()
                 self.events.draw_screen(self)
+                self.missions.draw_screen(self)
                 self.draw_boss_mark()
             if self.news is None:
                 self.draw_got_card()
@@ -1722,7 +1767,8 @@ class HordeGame(RedJacketGame):
             return
         key, name, level, age = self.got_card
         boss = self.spawner.boss
-        y = (78 if boss is not None and boss.alive else 48) - round(max(0.0, 1 - age / 0.15) * 4)
+        high = 80 if self.missions.showing else 78 if boss is not None and boss.alive else 48
+        y = high - round(max(0.0, 1 - age / 0.15) * 4)
         text = f"{name} Lv{level}" if level > 1 else name
         wide = "관통" in text                     # 굵은 글꼴의 "통"은 "동"처럼 보인다: 가는 글꼴을 크게
         half = (px.width(text) * 3 // 2 if wide else px.width(text, True)) + 24
@@ -1779,6 +1825,7 @@ class HordeGame(RedJacketGame):
         ui.panel(left_edge, 12, 634, 30)
         hud.pixel_icon(hud.SKULL, left_edge + 6, 18, (236, 228, 206))
         px.text(628, 15, label, (236, 228, 206), bold=True, anchor="r")
+        self.missions.draw_hud(self)
         self.draw_horde_news()
 
     def top_bar(self, l, t, w, thick, share, colour):
@@ -1805,7 +1852,7 @@ class HordeGame(RedJacketGame):
             wide = "관통" in title                # 굵은 글꼴의 "통"은 "동"처럼 보인다: 가는 글꼴을 크게
             k, bold = (3, False) if wide else (2, True)
             half = max(px.width(title, bold) * k, px.width(sub)) // 2 + 14
-            under = 80 if fighting else 56 if half <= 140 else 80
+            under = 80 if fighting or self.missions.showing else 56 if half <= 140 else 80
             top = at if at is not None else under - drop                             # 위 상자들 아래
             low = top + (42 if wide else 29)
             ui.panel(320 - half, top, 320 + half, low + (15 if sub else 1), hot=True)

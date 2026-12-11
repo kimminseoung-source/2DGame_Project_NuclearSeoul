@@ -62,6 +62,27 @@ print("music early", {k: round(v, 1) for k, v in early.items() if v > 0.05})
 print("music boss ", {k: round(v, 1) for k, v in late.items() if v > 0.05}, "boss layer", round(g.music.boss_vol, 2))
 assert late["bass"] > early["bass"] and g.music.boss_vol > 0.8
 print("shot versions", sorted(shots))
+# 걸음: 평소보다 직접 조준 중에 느리다
+_update, _push, _wet = g.spawner.update, g.field.push_out, g.field.in_puddle
+g.spawner.update = lambda *a: None
+g.field.push_out = lambda *a, **k: None; g.field.in_puddle = lambda *a: False
+app.state = "play"; g.clock = 30.0
+def walked(hold):
+    g.zombies = []
+    z = g.spawner.make(g, g.hero.x + 260, g.hero.y, kind="brute"); z.pace = 0.0
+    z.health = z.full_health = 10 ** 9
+    for i in range(sdl2.SDL_NUM_SCANCODES): keys[i] = 0
+    if hold: g.press(900, 360)
+    keys[sdl2.SDL_SCANCODE_D] = 1; step(30); x = g.hero.x; step(60); d = g.hero.x - x
+    if hold:
+        save("aiming")
+        g.release(900, 360)
+    keys[sdl2.SDL_SCANCODE_D] = 0; step(30)
+    return d
+free, aimed = walked(False), walked(True)
+print(f"walk speed: auto {free:.0f} px/s, aiming {aimed:.0f} px/s ({aimed / free:.2f}x)")
+assert 0.55 < aimed / free < 0.75, (free, aimed)
+g.spawner.update, g.field.push_out, g.field.in_puddle = _update, _push, _wet
 # 줌: 시작 1.5, +/- 키와 휠로 1.5~3, 마우스 좌표 -> 월드 -> 화면이 그대로
 app.state = "play"; g.clock = 30.0; g.left = False
 assert g.zoom_default == 1.5 and g.zoom_steps == (1.5, 2.0, 2.5, 3.0)

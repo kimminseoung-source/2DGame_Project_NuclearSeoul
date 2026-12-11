@@ -4,6 +4,8 @@
 안쪽은 구역 종류(사거리·주차장·공원·무너진 상가·보급 캠프)마다 바닥과 소품이 다르다.
 배치는 (칸 번호, 판의 seed)로만 정해져 같은 자리는 늘 같다.
 바닥은 칸 하나를 그림 한 장(640x640)으로 미리 합쳐 둔다(그리는 것은 화면에 보이는 몇 장뿐).
+같은 종류라도 칸마다 변형(0~2)과 좌우 반전, 바닥 색조가 달라 똑같아 보이지 않고,
+드물게 눈에 띄는 장소(landmarks.py)가 섞인다.
 그림: assets/kenney/field (CC0), assets/areas/field."""
 import random
 
@@ -12,6 +14,7 @@ import sdl2
 from pico2d import pico2d as canvas
 from sdl2 import sdlimage
 
+import landmarks
 from settings import DOT, ROOT
 
 TILE_PX = 32                        # 바닥 타일 한 칸의 그림 점
@@ -79,7 +82,15 @@ PROPS = {
     "crate": (OWN / "prop_crate.png", 13, 8),
     "barrel": (OWN / "prop_barrel.png", 10, 7),
     "puddle": (OWN / "prop_puddle.png", 0, 0),
+    **landmarks.PROPS,
 }
+
+# 바닥 색조: 종류마다 변형 셋 (따뜻하게: 풀색 좀비가 도드라진다)
+SHADES = {"street": ((246, 218, 184), (214, 206, 204), (240, 200, 164)),
+          "parking": ((252, 226, 196), (216, 212, 212), (236, 198, 160)),
+          "park": ((244, 230, 188), (255, 208, 150), (212, 194, 166)),
+          "ruins": ((244, 208, 172), (210, 200, 196), (255, 214, 160)),
+          "camp": ((255, 218, 172), (226, 214, 190), (222, 184, 156))}
 
 # 건물: 이름 -> (너비 점, 벽, 지붕, 무너졌나, 막는 반폭, 반높이)
 BUILDINGS = {
@@ -185,6 +196,9 @@ def building(name):
 
 # ---- 구역 종류 ----
 def zone_kind(seed, i, j):
+    place = landmarks.pick(seed, i, j)
+    if place is not None:
+        return landmarks.KINDS[place][1]
     if i in (-1, 0) and j in (-1, 0):                    # 시작 사거리를 둘러싼 네 칸은 서로 다르게
         first = ["parking", "park", "ruins", "camp"]
         random.Random(seed).shuffle(first)
@@ -198,10 +212,21 @@ def zone_rng(seed, i, j, salt=0):
     return random.Random((i * 73856093) ^ (j * 19349663) ^ seed ^ salt)
 
 
+def zone_style(seed, i, j):
+    """(변형 0~2, 좌우 반전인가)."""
+    rng = zone_rng(seed, i, j, 0x9911)
+    rng.random()
+    return rng.randrange(3), rng.random() < 0.5
+
+
 # ---- 바닥 ----
 def paint(seed, i, j):
     """구역 (i, j)의 바닥 그림 한 장. 타일 좌표 (col, row)는 왼쪽 아래가 (0, 0)."""
     kind = zone_kind(seed, i, j)
+    place = landmarks.pick(seed, i, j)
+    variant, mirror = zone_style(seed, i, j)
+    if place is not None:
+        variant = 0
     rng = zone_rng(seed, i, j, 0x1234)
     s = blank(ZONE_PX, ZONE_PX)
 
@@ -232,6 +257,10 @@ def paint(seed, i, j):
             elif kind == "ruins":
                 name = rng.choice(("tile_concrete", "tile_concrete", "tile_concrete", "tile_gravel",
                                    "tile_sidewalk_broken_a"))
+                if variant == 1 and 5 <= c <= 9:            # 가운데로 난 상점가 길
+                    name = rng.choice(sidewalk)
+                elif variant == 2:
+                    name = rng.choice(("tile_gravel",) * 11 + ("tile_dirt_a",))
             elif kind == "camp":
                 name = rng.choice(("tile_dirt_a", "tile_dirt_b", "tile_dirt_a", "tile_dirt_sprouts"))
                 if 4 <= c <= 10 and 4 <= r <= 10:
@@ -251,6 +280,20 @@ def paint(seed, i, j):
                     name = "tile_crosswalk_a"
                 if (c == 7 and r in (4, 10)):
                     name = "tile_crosswalk_b"
+            if variant and place is None:
+                if kind == "parking" and variant == 2 and name == "tile_road":
+                    name = rng.choice(("tile_road",) * 9 + ("tile_gravel",))
+                elif kind == "park" and variant == 1:       # 연못 둘레: 길 없는 풀밭
+                    name = rng.choice(("tile_grass_a", "tile_grass_a", "tile_grass_b"))
+                    if (c - 7) ** 2 + (r - 7) ** 2 in range(12, 26):
+                        name = rng.choice(("tile_dirt_a", "tile_dirt_b"))
+                elif kind == "park" and variant == 2:       # 말라 버린 숲
+                    name = rng.choice(("tile_dirt_a", "tile_dirt_b", "tile_dirt_sprouts", "tile_grass_b"))
+                elif kind == "camp" and variant == 1 and name == "tile_gravel":
+                    name = "tile_concrete"
+                elif kind == "street" and variant == 2 and name.startswith("tile_sidewalk"):
+                    name = rng.choice(("tile_sidewalk", "tile_gravel", "tile_sidewalk_broken_a",
+                                       "tile_sidewalk_broken_b"))
             tile(name, col, row)
     if kind == "parking":                                # 주차 칸 선
         for row_y in (150, 405, 660):
@@ -321,11 +364,192 @@ def paint(seed, i, j):
         x, y = rng.randrange(20, ZONE_PX - 60), rng.randrange(20, ZONE_PX - 40)
         for w, h in ((40, 10), (28, 18), (14, 24)):
             fill(s, x + (40 - w) // 2, y + (24 - h) // 2, w, h, (8, 8, 8), 45)
+    if place is not None:
+        def rect(x, y, w, h, colour, alpha):
+            if mirror:
+                x = INNER - x - w
+            left, bottom = at(x, y)
+            fill(s, left, bottom - h * DOT, max(1, w * DOT), max(1, h * DOT), colour, alpha)
+
+        def mirrored(name, x, y):
+            decal(name, INNER - x if mirror else x, y)
+
+        landmarks.ground(place, rect, mirrored, zone_rng(seed, i, j, 0x4321))
     img = to_image(s)
-    shade = {"park": (244, 230, 188), "camp": (255, 218, 172), "ruins": (244, 208, 172),
-             "street": (246, 218, 184), "parking": (252, 226, 196)}[kind]      # 따뜻하게: 풀색 좀비가 도드라진다
-    sdl2.SDL_SetTextureColorMod(img.texture, *shade)
+    light = rng.uniform(0.94, 1.0)                       # 칸마다 밝기도 조금씩
+    sdl2.SDL_SetTextureColorMod(img.texture, *(int(c * light) for c in SHADES[kind][variant]))
     return img
+
+
+# ---- 변형 배치: (종류, 변형) -> 함수. 변형 0은 layout 안의 기본 배치 ----
+def parking_trucks(rng, inner, barrels, scatter, jitter):
+    """화물 터미널: 트럭이 줄지어 서고 짐이 쌓였다."""
+    barrels(405, 280)
+    for x, y in ((150, 160), (390, 160), (640, 160), (270, 405), (560, 405), (150, 660), (640, 660)):
+        if rng.random() < 0.8:
+            inner("truck_side", jitter(x, 24), jitter(y, 10))
+    for x, y in ((405, 660), (110, 405), (720, 405), (405, 520), (200, 290), (610, 530)):
+        inner(rng.choice(("box_stack", "box_pair", "crate", "box_stack")), jitter(x), jitter(y))
+    inner("lamp2", 30, 530)
+    inner("lamp2", 780, 280)
+    scatter(("box", "box_open", "tires", "cone"), 14)
+
+
+def parking_scrap(rng, inner, barrels, scatter, jitter):
+    """폐차장: 타 버린 뼈대와 타이어."""
+    barrels(*rng.choice(((250, 400), (560, 400))))
+    for x, y in ((130, 150), (330, 190), (590, 140), (720, 330), (400, 400), (150, 560), (330, 650),
+                 (560, 610), (700, 700), (130, 340)):
+        if rng.random() < 0.8:
+            inner(rng.choice(("wreck_0", "wreck_1", "wreck_2", "wreck_3", "car_rust_up", "car_rust_left",
+                              "car_rust_right", "tires")), jitter(x, 30), jitter(y, 22))
+    inner("mesh", 160, 30)
+    inner("mesh", 640, 780)
+    inner("crate", jitter(480), jitter(260))
+    scatter(("tires", "barrel_broken", "trash", "tires"), 20)
+
+
+def park_pond(rng, inner, barrels, scatter, jitter):
+    """연못 공원: 가운데 초록 물, 둘레에 단풍나무와 벤치."""
+    for x, y in ((330, 400), (405, 440), (480, 395), (370, 350), (450, 345), (405, 390)):
+        inner("puddle", jitter(x, 12), jitter(y, 10))
+    for x, y in ((120, 150), (300, 110), (540, 120), (700, 180), (100, 420), (720, 450), (150, 680),
+                 (330, 720), (560, 700), (700, 640)):
+        inner(rng.choice(("tree_autumn_big", "tree_autumn_small", "tree_autumn_big", "tree_round_big")),
+              jitter(x, 30), jitter(y, 30))
+    for x, y in ((405, 590), (405, 200), (200, 400)):
+        inner("bench", x, y)
+    barrels(620, 300)
+    inner("lamp", 240, 560)
+    inner("lamp", 580, 240)
+    inner("crate", jitter(610, 40), jitter(560, 40))
+    scatter(("bush",), 24)
+
+
+def park_dead(rng, inner, barrels, scatter, jitter):
+    """말라 버린 숲: 죽은 나무가 빽빽하고 부서진 울타리."""
+    barrels(jitter(405, 60), jitter(405, 60))
+    for gx in (110, 290, 520, 700):
+        for gy in (120, 300, 520, 700):
+            if rng.random() < 0.7:
+                inner("dead_tree", jitter(gx, 55), jitter(gy, 55))
+    for x, y in ((200, 210), (610, 600), (600, 210)):
+        inner("fence_broken", jitter(x), jitter(y))
+    for _ in range(2):
+        inner("crate", rng.uniform(150, 660), rng.uniform(150, 660))
+    scatter(("bush", "barrel_broken", "trash", "box_open"), 18)
+
+
+def ruins_street(rng, inner, barrels, scatter, jitter):
+    """상점가: 긴 가게가 두 줄로 마주 보고 가운데가 길."""
+    for y in (180, 610):
+        for x in (150, 660):
+            inner(rng.choice(("shop_long", "shop_long", "house_brick", "ruin_brick")), x, jitter(y, 10))
+    barrels(jitter(405, 20), rng.choice((250, 540)))
+    inner("car_rust_up", 385, jitter(660, 30))
+    inner("car_grey_down", 430, jitter(130, 30))
+    for x in (110, 280, 530, 700):
+        inner(rng.choice(("box_stack", "ac", "box_pair", "machine")), x, jitter(390, 40))
+    inner("crate", jitter(190), jitter(380))
+    inner("crate", jitter(630), jitter(420))
+    inner("lamp", 330, 400)
+    inner("lamp", 480, 400)
+    scatter(("trash", "box", "trashcan", "box_open"), 14)
+
+
+def ruins_site(rng, inner, barrels, scatter, jitter):
+    """철거 현장: 낮은 벽과 콘크리트 덩이, 잔해 더미."""
+    barrels(jitter(250, 30), jitter(560, 30))
+    for x, y in ((200, 180), (560, 160), (620, 420), (260, 380), (430, 620), (140, 700)):
+        inner(rng.choice(("low_wall", "low_wall", "ruin_grey")), jitter(x, 25), jitter(y, 25))
+    for x, y in ((400, 250), (660, 640), (110, 480), (460, 440), (700, 250), (330, 90)):
+        inner(rng.choice(("rubble", "block", "rubble")), jitter(x, 25), jitter(y, 25))
+    inner("machine", jitter(560), jitter(310))
+    inner("mesh", 640, 750)
+    inner("crate", jitter(390), jitter(350))
+    inner("crate", jitter(180), jitter(290))
+    scatter(("barrel_broken", "cone", "cone", "trash", "tires"), 16)
+
+
+def camp_evac(rng, inner, barrels, scatter, jitter):
+    """대피소: 줄 맞춰 쌓은 짐과 떠나지 못한 차들."""
+    inner("fire", 405, 385)
+    for y in (200, 590):
+        for x in (150, 290, 520, 660):
+            inner(rng.choice(("box_stack", "box_pair", "crate", "crate")), jitter(x, 8), jitter(y, 8))
+    for x, d in ((90, "up"), (720, "down")):
+        for y in (330, 480):
+            inner(f"car_{rng.choice(('grey', 'green'))}_{d}", x, jitter(y, 10))
+    for x in (160, 405, 650):
+        inner("barrier_y", x, 55)
+        inner("barrier_o", x, 760)
+    barrels(280, 400)
+    inner("lamp2", 240, 300)
+    inner("lamp2", 580, 480)
+    scatter(("box", "box_open", "trashcan", "trash"), 12, 120, 690)
+
+
+def camp_burnt(rng, inner, barrels, scatter, jitter):
+    """습격당한 캠프: 불길과 부서진 울타리."""
+    for x, y in ((405, 385), (230, 560), (590, 230)):
+        inner("fire", x, y)
+    for x, y in ((150, 60), (660, 60), (150, 750), (660, 750)):
+        inner("fence_broken", x, y)
+    inner("wreck_1", 590, 560)
+    inner("wreck_3", 200, 260)
+    for x, y in ((330, 500), (500, 470), (480, 270), (320, 280), (650, 400)):
+        if rng.random() < 0.7:
+            inner("crate", jitter(x), jitter(y))
+    barrels(160, 420)
+    inner("block", 405, 150)
+    inner("block", 405, 660)
+    scatter(("barrel_broken", "box_open", "trash", "tires"), 18, 100, 710)
+
+
+def street_jam(rng, inner, barrels, scatter, jitter):
+    """멈춰 선 차량 행렬."""
+    for x in (90, 215, 600, 725):
+        for y, d in ((365, "left"), (455, "right")):
+            if rng.random() < 0.7:
+                inner(f"car_{rng.choice(('green', 'grey', 'rust'))}_{d}", jitter(x, 10), jitter(y, 5))
+    for y in (110, 240, 580, 710):
+        if rng.random() < 0.7:
+            inner(rng.choice(("taxi_back", "red_front", "car_grey_up", "car_rust_down")), 365, jitter(y, 10))
+        if rng.random() < 0.7:
+            inner(rng.choice(("taxi_front", "car_green_up", "wreck_3")), 455, jitter(y, 10))
+    barrels(200, 200)
+    inner("house_grey", 660, 680)
+    inner("shop_long", 190, 660)
+    inner("light", 255, 255)
+    inner("light", 560, 560)
+    inner("crate", jitter(600), jitter(180))
+    inner("lamp", 650, 280)
+    inner("lamp", 160, 540)
+    scatter(("cone", "trash", "box", "tires"), 10)
+
+
+def street_blocked(rng, inner, barrels, scatter, jitter):
+    """바리케이드로 막은 사거리."""
+    for x in (150, 320, 490, 660):
+        inner(rng.choice(("barrier_o", "barrier_y", "barricade", "block")), jitter(x, 18), jitter(250, 14))
+        inner(rng.choice(("barrier_o", "barrier_y", "barricade", "block")), jitter(x, 18), jitter(560, 14))
+    barrels(jitter(405, 30), jitter(405, 30))
+    inner("truck_side", 160, 405)
+    inner("car_rust_left", 660, 410)
+    for x, y in ((130, 110), (680, 700), (680, 110), (130, 700)):
+        inner(rng.choice(("ruin_brick", "ruin_tan", "house_tan", "rubble")), x, y)
+    inner("crate", jitter(330), jitter(360))
+    inner("crate", jitter(480), jitter(460))
+    inner("sign", 250, 330)
+    inner("hydrant", 560, 480)
+    scatter(("cone", "cone", "cone", "box_open", "trash"), 16)
+
+
+VARIANTS = {("parking", 1): parking_trucks, ("parking", 2): parking_scrap,
+            ("park", 1): park_pond, ("park", 2): park_dead,
+            ("ruins", 1): ruins_street, ("ruins", 2): ruins_site,
+            ("camp", 1): camp_evac, ("camp", 2): camp_burnt,
+            ("street", 1): street_jam, ("street", 2): street_blocked}
 
 
 # ---- 배치 ----
@@ -333,9 +557,17 @@ def layout(seed, i, j, add):
     """구역 (i, j)에 놓을 것들을 add(이름, x, y, ...)로 알린다. x, y는 구역 왼쪽 아래에서 world px.
     add는 다른 막는 것과 너무 붙으면 놓지 않는다(몸이 끼지 않게)."""
     kind = zone_kind(seed, i, j)
+    place = landmarks.pick(seed, i, j)
+    variant, mirror = zone_style(seed, i, j)
     rng = zone_rng(seed, i, j)
 
     def inner(name, x, y, **kw):
+        if mirror:
+            x = INNER - x
+            if name.endswith("_left"):
+                name = name[:-4] + "right"
+            elif name.endswith("_right"):
+                name = name[:-5] + "left"
         return add(name, ROAD_W + x, ROAD_W + y, **kw)
 
     def jitter(v, d=14):
@@ -355,7 +587,11 @@ def layout(seed, i, j, add):
     cars = [f"car_{c}_{d}" for c in ("green", "grey", "rust") for d in ("up", "down")]
     sides = [f"car_{c}_{d}" for c in ("green", "grey", "rust") for d in ("left", "right")]
 
-    if kind == "parking":
+    if place is not None:
+        landmarks.layout(place, inner, rng, scatter)
+    elif variant and (kind, variant) in VARIANTS:
+        VARIANTS[kind, variant](rng, inner, barrels, scatter, jitter)
+    elif kind == "parking":
         barrels(*rng.choice(((250, 280), (560, 530), (400, 280))))
         for row_y in (150, 405, 660):
             for k in range(5):

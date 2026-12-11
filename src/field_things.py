@@ -44,7 +44,7 @@ class Thing:
 
     @property
     def breakable(self):
-        return self.kind in ("crate", "barrel")
+        return self.kind in ("crate", "barrel", "pump")
 
 
 class Field:
@@ -73,6 +73,9 @@ class Field:
         if (x - self.origin[0]) - i * zones.ZONE < zones.ROAD_W or (y - self.origin[1]) - j * zones.ZONE < zones.ROAD_W:
             return None
         kind = zones.zone_kind(self.seed, i, j)
+        place = zones.landmarks.pick(self.seed, i, j)
+        if place is not None:
+            return (i, j), place, zones.landmarks.KINDS[place][0]
         return (i, j), kind, zones.NAMES[kind]
 
     def image(self, name):
@@ -105,7 +108,8 @@ class Field:
                 kind = "solid"
             else:
                 hw, hh = zones.PROPS[name][1:]
-                kind = name if name in ("crate", "barrel", "puddle") else "solid" if hw else "deco"
+                kind = (name if name in ("crate", "barrel", "pump", "puddle", "cache")
+                        else "solid" if hw else "deco")
             if hw and not close:
                 for sx, sy, sw, sh in solids:
                     if abs(wx - sx) < hw + sw + GAP and abs(wy - sy) < hh + sh + GAP:
@@ -177,6 +181,11 @@ class Field:
                 img.draw(t.x - cx, t.y - cy, img.w / DOT, img.h / DOT)
             elif t.kind == "fire":
                 self.draw_fire(t.x - cx, t.y - cy, now)
+            elif t.kind == "cache":                          # 금빛 바닥: 멀리서도 눈에 띈다
+                x, y, k = t.x - cx, t.y - cy, 1 + 0.14 * sin(now * 5)
+                for w, h, a in ((34, 10, 46), (26, 15, 52), (15, 18, 60)):
+                    pico2d.draw_rectangle(x - w * k, y - h * k, x + w * k, y + h * k, 255, 206, 70, a, filled=True)
+                pico2d.draw_rectangle(x - 2, y + 24, x + 2, y + 70 + 8 * sin(now * 3), 255, 220, 110, 90, filled=True)
             else:
                 w = self.image(t.art).w / DOT * 1.12
                 if t.art.startswith("tree") or t.art in ("dead_tree", "lamp", "lamp2"):

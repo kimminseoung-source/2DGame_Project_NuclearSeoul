@@ -64,7 +64,7 @@ class MapEvents:
         self.zone = None                             # 지금 구역 번호
         self.label = None                            # [이름, 지난 시간]
         self.box = None
-        self.opened = self.rescued = 0
+        self.opened = self.rescued = self.caches = 0
 
     # ---- 진행 ----
     def update(self, game, dt):
@@ -287,6 +287,8 @@ class MapEvents:
             marks.append((self.drop.x, self.drop.y, "보급", (255, 214, 90)))
         if self.saved is not None and self.saved.state == "wait" and not fighting:
             marks.append((self.saved.x, self.saved.y, "구조", (150, 240, 160)))
+        if not fighting:
+            marks += game.missions.marks(game)
         placed = []                                      # 이미 놓은 화살표 자리: 겹치면 세로로 비킨다
         for x, y, name, colour in marks:
             sx = (x - game.cam[0]) / game.view_w * 640
@@ -296,6 +298,8 @@ class MapEvents:
             dx, dy = sx - 320, sy - 180
             k = min(304 / (abs(dx) or 1e-6), (122 if dy < 0 else 142) / (abs(dy) or 1e-6))      # 가장자리에 붙인다
             ax, ay = 320 + dx * k, 180 + dy * k
+            if game.missions.showing and ay < 96 and 120 < ax < 560:      # 위의 임무 칸·상자들 아래로
+                ay = 96
             for ox, oy in placed:
                 if abs(ax - ox) < 120 and abs(ay - oy) < 36:
                     ay = oy + (38 if oy < 180 else -38)
@@ -311,7 +315,7 @@ class MapEvents:
             age = self.label[1]
             slide = int(8 * max(0.0, 1 - age / 0.15))
             wide = px.width(self.label[0], True) / 2 + 14
-            y = 62 - slide
+            y = (80 if game.missions.showing else 62) - slide
             fade = min(1.0, (NAME_TIME - age) / 0.3)
             px.rect(int(320 - wide), y - 3, int(320 + wide), y + 15, (16, 14, 12, int(150 * fade)))
             px.rect(int(320 - wide), y + 15, int(320 + wide), y + 16, (214, 178, 84, int(220 * fade)))
