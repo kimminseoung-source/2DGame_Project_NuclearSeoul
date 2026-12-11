@@ -19,7 +19,7 @@ def draw(game, cx, cy, k):
     hero = game.hero
     ground = hero.y - cy
     x = hero.x - cx + 260 * (1 - ease) + 3 * sin(game.clock * 7)
-    y = ground + 95 + 230 * (1 - ease) + 2 * sin(game.clock * 11)
+    y = ground + 130 + 230 * (1 - ease) + 2 * sin(game.clock * 11)
     # 바닥의 그림자와 탐조등
     size = 0.4 + 0.6 * ease
     box(hero.x - cx, ground, -34 * size, -4, 34 * size, 1, (0, 0, 0), 90)

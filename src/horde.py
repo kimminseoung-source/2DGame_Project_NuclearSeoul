@@ -66,15 +66,15 @@ FAR = 1100                 # world px: 이보다 멀어진 놈은 주인공 앞�
 
 # 종류: soft = 받는 피해 배수 (라이플 몸통 3발 기준: 1.5 → 2발), scale = 그리는 크기
 KINDS = {
-    "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (205, 222, 172), "gems": 1},
-    "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (200, 160, 140), "gems": 1},
-    "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (140, 172, 130), "gems": 7},
+    "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (238, 252, 204), "gems": 1},
+    "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (245, 196, 170), "gems": 1},
+    "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (178, 218, 164), "gems": 7},
     "boss":   {"soft": 0.0125, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
 WALKER_PACE = 0.93          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
-CORPSE_TINT = (112, 96, 92)
-CORPSE_STAY = 3.5          # s: 시체가 많으면 산 놈이 안 보인다
+CORPSE_TINT = (92, 78, 76)
+CORPSE_STAY = 2.2          # s: 시체가 많으면 산 놈이 안 보인다
 AIM_KICK = 5.0             # world px: 한 발마다 몸이 뒤로 밀리는 반동
 RECOIL_SHOWN = 0.11        # s: pistol_hero 가 반동 그림을 보이는 시간
 BOB = 1.0                  # 걷는 출렁임 (world). 2026-12-10 사용자 "캐릭터가 너무 흔들린다": 3.2 -> 1.0
@@ -286,7 +286,7 @@ class Dusk:
 
     def update(self, dt):
         self.t += dt
-        self.light = 1.0 - 0.34 * min(1.0, self.t / BOSS_AT)
+        self.light = 1.0 - 0.24 * min(1.0, self.t / BOSS_AT)
 
 
 class Waves:
@@ -1277,7 +1277,7 @@ class HordeGame(RedJacketGame):
             self.draw_build()
             if self.news is None:
                 self.draw_got_card()
-            if not hero.dead:
+            if not hero.dead and self.won_in is None:
                 self.skills.draw_over_hero(self, *self.on_screen(hero.x, hero.y + 70 * HERO_SCALE))
             if not hero.dead:                 # 발밑 체력 막대: 눈을 떼지 않고 본다
                 sx, sy = self.on_screen(hero.x, hero.y - 13)
@@ -1361,7 +1361,7 @@ class HordeGame(RedJacketGame):
 
     def draw_horde_hud(self):
         """위 가운데: 헬기까지 남은 시간(보스 때는 보스 체력), 처치 수, 큰 알림."""
-        if self.left or self.hero.dead > 0.4:       # 결과 화면에는 안 겹치게
+        if self.left or self.hero.dead:             # 결과 화면에는 안 겹치게
             return
         left = max(0, int(BOSS_AT - self.clock + 0.99))
         boss = self.spawner.boss

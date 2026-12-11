@@ -1,4 +1,4 @@
-# 점검 결과 (2026-12-11 17:38, 114개 중 111개 통과, 3314초)
+# 점검 결과 (2026-12-11 18:48, 114개 중 113개 통과, 567초)
 
 `tools/checks/run_all.py`가 씀. PASS는 끝까지 돌았다는 뜻 — 숫자는 마지막 줄을 읽을 것.
 
@@ -40,7 +40,7 @@
 | check_feel | PASS | ok |  |
 | check_fence | PASS | ok |  |
 | check_final_polish | PASS | check_final_polish OK |  |
-| check_full_run | TIMEOUT |  |  |
+| check_full_run | PASS | check_full_run: OK |  |
 | check_gap | PASS | shove early in the warning: {'windup': 40} / |  |
 | check_growth | PASS | FAILS: none |  |
 | check_gun_cards | PASS | FAILS: none |  |
@@ -68,9 +68,9 @@
 | check_nolegs | PASS | ok |  |
 | check_notice | PASS | check_notice: PASS |  |
 | check_paperdoll | PASS | ok |  |
-| check_perf_corpses | PASS | alive 120 bodies 30 stains 673 cases 50 / frame avg 47.9 ms, p95 86.6 ms, max 113.1 ms (update avg 13.2) over 600 frames |  |
+| check_perf_corpses | PASS | alive 120 bodies 30 stains 608 cases 50 / frame avg 17.0 ms, p95 33.5 ms, max 56.5 ms (update avg 4.3) over 600 frames |  |
 | check_perf_hud | PASS | PASS |  |
-| check_perf_zombies | FAIL | 40 밤-mood   살아있음   41.1 화면안  13.1 / 업데이트 {'avg': 1.04, 'p95': 1.79, 'max': 6.81} / 그리기 {'avg': 10.33, 'p95': 14.05, 'max': 19.18} / 합 {'avg': 11.38, ' |  |
+| check_perf_zombies | PASS | 저장 C:\Users\doboh\Desktop\Universitiy\2026 - 2\2D 겜플\2D_Game_Project\docs\plans\2026-11-28_좀비_성능측정.json |  |
 | check_pick | PASS | ok |  |
 | check_pistol | PASS | fire frame caught: False |  |
 | check_pistol_flow | PASS | {"checks": ["normal walk uses all four full-body keys", "stationary raise reaches planted A-like aim", "aimed movement uses short-step keys, then sett |  |
@@ -100,7 +100,7 @@
 | check_slider | PASS | ok |  |
 | check_sneak8 | PASS | ok |  |
 | check_sound_dynamics | PASS | BAD 0 |  |
-| check_spawn | PASS | after a slash: next arrival 8.02s later, target (282, 817) (hero at 120,120) |  |
+| check_spawn | PASS | after a slash: next arrival 8.02s later, target (545, 531) (hero at 120,120) |  |
 | check_specials | PASS | check_specials: OK |  |
 | check_spitter | PASS | OK |  |
 | check_spitter_mix | PASS | PASS |  |
