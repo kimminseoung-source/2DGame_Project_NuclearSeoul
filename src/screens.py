@@ -538,14 +538,12 @@ class App:
 
     def draw_tip(self):
         text = self.tip()
-        if text is None:
-            return
-        lines = text.split("\n")
-        w = max(px.width(line, True) for line in lines) // 2 + 10
-        top = 310 - 15 * len(lines)                 # 아래쪽: 화면 가운데를 비운다
-        ui.panel(320 - w, top, 320 + w, top + 15 * len(lines) + 5)
-        for i, line in enumerate(lines):
-            px.text(320, top + 4 + 15 * i, line, PAPER, anchor="m")
+        if text is None or getattr(self.game, "ticker", None) is not None and self.game.ticker.now is not None:
+            return                                  # 위쪽 띠는 한 번에 한 줄: 알림이 끝난 뒤에
+        line = text.replace("\n", " · ")
+        w = px.width(line) // 2 + 10
+        ui.panel(320 - w, 43, 320 + w, 60)          # 위쪽 띠: 아래에서 오는 적을 안 가린다
+        px.text(320, 46, line, PAPER, anchor="m")
 
     # ---- drawing ----
     def draw(self):
@@ -695,7 +693,6 @@ class App:
             self.draw_result_build(l, r, b - 36)
         if since >= 0.25 + RESULT_LINE_GAP * len(self.result_shown):
             draw_boards(self.result_boards(), self.hover(), self.pressed, self.clock)
-            px.text(320, 318, "R 다시", DIM, anchor="m")
 
     def draw_result_build(self, l, r, y):
         """결과표 맨 아래: 마지막에 든 총(크게)과 모은 강화 아이콘."""

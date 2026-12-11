@@ -17,7 +17,10 @@ MARK_LIFE = 0.2            # s: 쓰러뜨렸다는 X 표시
 SPARK_LIFE = 0.16
 SHARD_LIFE = 0.45
 RING_LIFE = 0.35
-PARTS_MAX = 140            # 한꺼번에 그리는 조각 수 (속도)
+CLEAR_R = 90               # world px: 주인공 둘레 이 안의 효과·숫자·표시는 비친다
+CLEAR_A = 0.4
+RINGS_MAX = 9              # 한꺼번에 그리는 고리 수
+PARTS_MAX = 80            # 한꺼번에 그리는 조각 수 (속도)
 U = 1 / DOT                # 캔버스 점 하나의 world 크기
 LITTER_LIFE = 3.5          # s: 탄피·살점이 바닥에 남는 시간
 LITTER_MAX = 90
@@ -175,6 +178,7 @@ class Juice:
                 self.slow, self.slow_share = 0.09, 0.15
             self.burst(x, y, 22, ((255, 232, 170), (190, 224, 96), (110, 30, 30)), 260, 1.7)
             self.rings.append([x, y, 0.0, 52, (255, 232, 170), 0.25])
+            self.impact(x, y, 3.2)
         elif kind == "boss":
             self.stop(game, 0.35)
             self.shake(game, 8, 0.8)
@@ -275,30 +279,36 @@ class Juice:
 
     def draw(self, cx, cy):
         batch = Batch()
-        for x, y, age, radius, colour, life in self.rings:
+        hx, hy = self.hero_at or (-1e9, -1e9)
+
+        def thin(x, y):
+            return CLEAR_A if (x - hx) ** 2 + (y - hy) ** 2 < CLEAR_R ** 2 else 1.0
+
+        for x, y, age, radius, colour, life in self.rings[-RINGS_MAX:]:
             if age < 0:
                 continue
             k = age / life
             r = radius * (0.25 + 0.75 * (1 - (1 - k) ** 2))
             a = round(235 * (1 - k))
-            if self.hero_at is not None and abs(x - self.hero_at[0]) < 40 and abs(y - self.hero_at[1]) < 50:
-                a //= 2                                   # 주인공 둘레의 효과 고리는 연하게: 몸이 먼저 보이게
             n = max(18, int(r * 0.7))
             for i in range(n):
                 t = i / n * 2 * pi
-                batch.box(x - cx + cos(t) * r, y - cy + sin(t) * r * 0.62, (2.6 - 1.6 * k) * U, colour, a)
+                qx, qy = x + cos(t) * r, y + sin(t) * r * 0.62
+                batch.box(qx - cx, qy - cy, (2.6 - 1.6 * k) * U, colour, round(a * thin(qx, qy)))
         for x, y, vx, vy, age, colour, size in self.shards:
-            batch.box(x - cx, y - cy, size * U, colour, round(255 * (1 - (age / SHARD_LIFE) ** 3)))
+            batch.box(x - cx, y - cy, size * U, colour, round(255 * (1 - (age / SHARD_LIFE) ** 3) * thin(x, y)))
         batch.flush()
         self.draw_lines(cx, cy)
         for x, y, age, size in self.impacts:
             k = age / IMPACT_LIFE
             r = (4.5 + 4 * k) * size * U * (1 + 0.16 * self.might)
             _, body, core = FIRE[min(4, int(self.might))]
-            glow(x - cx, y - cy, r * 0.5, core, round(235 * (1 - k)))
+            seen = thin(x, y)
+            glow(x - cx, y - cy, r * 0.5, core, round(235 * (1 - k) * seen))
             for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):       # 가늘어지는 네 갈래
                 for step, thick in ((0.65, 0.2), (0.95, 0.14), (1.25, 0.08)):
-                    batch.box(x - cx + dx * r * step, y - cy + dy * r * step, r * thick, body, round(255 * (1 - k)))
+                    batch.box(x - cx + dx * r * step, y - cy + dy * r * step, r * thick, body,
+                              round(255 * (1 - k) * seen))
         for x, y, age, size in self.marks:
             k = age / MARK_LIFE
             r = (7 + 7 * k) * size
@@ -306,7 +316,7 @@ class Juice:
                 for i in range(3):
                     d = r + i * 3.2 * U
                     batch.box(x - cx + dx * d * 0.7, y - cy + dy * d * 0.7, 1.6 * U,
-                              (255, 255, 240) if k < 0.4 else (255, 190, 70), round(255 * (1 - k ** 2)))
+                              (255, 255, 240) if k < 0.4 else (255, 190, 70), round(255 * (1 - k ** 2) * thin(x, y)))
         for x, y, angle, age in self.sparks:
             d = 5 + age * 120
             for k in range(3):
@@ -352,7 +362,7 @@ class Juice:
             for i in range(5, -1, -1):
                 g = max(0.0, f - i * 0.08)
                 x, y = x0 + (x1 - x0) * g - cx, y0 + (y1 - y0) * g - cy
-                glow(x, y, (8.5 - i) * U, outer if i > 2 else body, 235 - i * 30)
+                glow(x, y, (7.0 - i * 0.8) * U, outer if i > 2 else body, 205 - i * 30)
             glow(x0 + (x1 - x0) * f - cx, y0 + (y1 - y0) * f - cy, 3.6 * U, core, 255)
 
     def draw_muzzle(self, cx, cy):
@@ -398,8 +408,8 @@ class Juice:
             batch.flush()
             glow(x, y, 9 * U * grow, core, 255)
         else:                                    # 폭발 소총: 둥근 불덩이
-            glow(x, y, 26 * U * grow, outer, 120)
-            glow(x + cos(angle) * 8, y + sin(angle) * 8, 17 * U * grow, body, 220)
+            glow(x, y, 19 * U * grow, outer, 80)
+            glow(x + cos(angle) * 8, y + sin(angle) * 8, 12 * U * grow, body, 180)
             spikes(((0.9, 22), (-0.9, 22), (2.4, 16), (-2.4, 16)), 5.0)
             batch.flush()
             glow(x + cos(angle) * 10, y + sin(angle) * 10, 10 * U * grow, core, 255)
@@ -413,4 +423,4 @@ class Juice:
             w = round(48 * self.combo_left / COMBO_GAP)
             px.rect(628 - w, 30, 628, 31, (236, 150, 44, 230))
         if self.white > 0:
-            px.rect(0, 0, 639, 359, (*self.white_colour, min(150, round(430 * self.white))))
+            px.rect(0, 0, 639, 359, (*self.white_colour, min(70, round(260 * self.white))))

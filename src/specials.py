@@ -20,11 +20,11 @@ U = 1 / DOT
 
 # horde.KINDS 에 더해진다
 KINDS = {
-    "bomber":    {"soft": 1.7, "scale": 1.36, "bulk": 1.05, "pace": 1.2, "tint": (255, 196, 150), "gems": 2},
-    "charger":   {"soft": 0.65, "scale": 1.42, "bulk": 1.22, "pace": 0.9, "tint": (188, 206, 255), "gems": 4},
-    "splitter":  {"soft": 0.55, "scale": 1.46, "bulk": 1.34, "pace": 0.8, "tint": (236, 202, 250), "gems": 3},
+    "bomber":    {"soft": 1.7, "scale": 1.18, "bulk": 1.05, "pace": 1.2, "tint": (255, 196, 150), "gems": 2},
+    "charger":   {"soft": 0.65, "scale": 1.36, "bulk": 1.22, "pace": 0.9, "tint": (188, 206, 255), "gems": 4},
+    "splitter":  {"soft": 0.55, "scale": 1.34, "bulk": 1.34, "pace": 0.8, "tint": (236, 202, 250), "gems": 3},
     "spawnling": {"soft": 3.2, "scale": 1.18, "bulk": 0.68, "pace": 1.45, "tint": (220, 160, 240), "gems": 1},
-    "armored":   {"soft": 0.38, "scale": 1.4, "bulk": 1.18, "pace": 0.75, "tint": (226, 232, 240), "gems": 4},
+    "armored":   {"soft": 0.38, "scale": 1.22, "bulk": 1.18, "pace": 0.75, "tint": (226, 232, 240), "gems": 4},
 }
 
 # 등장표: (나오는 때 s, 종류, 나올 몫, 한꺼번에 최대, 알림 제목, 알림 설명)
@@ -37,7 +37,7 @@ SCHEDULE = (
 GROW = 600.0              # s마다 몫이 처음만큼 더해진다
 ARMOR_BODY = 0.45         # 장갑: 머리가 아니면 이만큼만
 ELITE_FROM, ELITE_EVERY = 110.0, (65.0, 45.0)     # 첫 엘리트, 간격(처음 → 10분)
-ELITE_TOUGH, ELITE_SCALE, ELITE_GEMS = 3.0, 1.28, 8
+ELITE_TOUGH, ELITE_SCALE, ELITE_GEMS = 3.0, 1.16, 8
 ELITE_KINDS = ("walker", "runner", "bomber", "charger", "splitter", "armored")
 
 FUSE_NEAR, FUSE_TIME = 48, 0.95

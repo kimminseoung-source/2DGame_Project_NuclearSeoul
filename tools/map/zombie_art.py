@@ -747,7 +747,7 @@ def boss_sheets():
 
     def one(pose, i, n):
         img = human(boss, BOSS, pose, i, n, cell, ground, k=1.9)
-        for colour in (INK, (255, 52, 30, 235)):
+        for colour in (INK, (112, 30, 28, 200)):
             pen = Pen(*cell, ground)
             pen.img = img
             pen.outline(colour)

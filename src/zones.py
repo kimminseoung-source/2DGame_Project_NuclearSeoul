@@ -241,6 +241,12 @@ def paint(seed, i, j):
         px, py = at(x, y)
         paste(s, OWN / f"decal_{name}.png", px - img.w / 2, py - img.h / 2)
 
+    paint = zone_rng(seed, i, j, 0x5151)                 # 길의 생김새만 정한다 (물건 자리는 그대로)
+    cross_h = paint.choice(((), (), (), (4,), (10,)))    # 사거리 안쪽 횡단보도: 없거나 한 곳
+    cross_v = paint.choice(((), (), (), (4,), (10,)))
+    zebra_v = paint.choice((None, None, None, None, ROAD, TILES - 1))      # 바깥 길: 가끔 한 곳
+    zebra_h = paint.choice((None, None, None, None, ROAD, TILES - 1))
+    worn = [paint.choice(("line", "line", "bare", "broken")) for _ in range(2)]      # 세로 길, 가로 길
     sidewalk = ["tile_sidewalk"] * 8 + ["tile_sidewalk_broken_a", "tile_sidewalk_broken_b", "tile_sidewalk_drain"]
     # 안쪽 바닥
     for col in range(ROAD, TILES):
@@ -276,9 +282,9 @@ def paint(seed, i, j):
                         name = "tile_road_arrow_up" if c == 8 else "tile_road_arrow_down"
                 else:
                     name = rng.choice(sidewalk)
-                if (r == 7 and c in (4, 10)):
+                if r == 7 and c in cross_h:
                     name = "tile_crosswalk_a"
-                if (c == 7 and r in (4, 10)):
+                if c == 7 and r in cross_v:
                     name = "tile_crosswalk_b"
             if variant and place is None:
                 if kind == "parking" and variant == 2 and name == "tile_road":
@@ -310,13 +316,21 @@ def paint(seed, i, j):
             if k >= ROAD:
                 v = (rng.choice(sidewalk) if n in (0, ROAD - 1)
                      else "tile_road_yellow_v" if n == 2 else "tile_road")
-                if k in (ROAD, TILES - 1) and 0 < n < ROAD - 1:
+                if k == zebra_v and 0 < n < ROAD - 1:
                     v = "tile_crosswalk_b"
+                elif 0 < n < ROAD - 1 and worn[0] != "line":       # 지워진 차선, 깨진 길
+                    v = "tile_road"
+                    if worn[0] == "broken" and paint.random() < 0.12:
+                        v = paint.choice(("tile_gravel", "tile_sidewalk_broken_a"))
                 tile(v, n, k)
                 h = (rng.choice(sidewalk) if n in (0, ROAD - 1)
                      else "tile_road_yellow_h" if n == 2 else "tile_road")
-                if k in (ROAD, TILES - 1) and 0 < n < ROAD - 1:
+                if k == zebra_h and 0 < n < ROAD - 1:
                     h = "tile_crosswalk_a"
+                elif 0 < n < ROAD - 1 and worn[1] != "line":
+                    h = "tile_road"
+                    if worn[1] == "broken" and paint.random() < 0.12:
+                        h = paint.choice(("tile_gravel", "tile_sidewalk_broken_a"))
                 tile(h, k, n)
             else:
                 corner = k in (0, ROAD - 1) and n in (0, ROAD - 1)

@@ -88,7 +88,7 @@ def button_at(sx, sy):
 
 def draw_buttons(grow, game):
     over = button_at(*game.aim) if game.aim[0] is not None else None
-    for key, label in (("reroll", f"R  다시 뽑기 ({rerolls(grow)})"), ("skip", "X  건너뛰기 (" + ("하트 1칸" if zombie_attacks.ON else f"체력 +{SKIP_HEAL:.0f}") + ")")):
+    for key, label in (("reroll", f"R  다시 뽑기 ({rerolls(grow)})"), ("skip", "X  건너뛰고 " + ("하트 1칸" if zombie_attacks.ON else f"체력 {SKIP_HEAL:.0f}") + " 회복")):
         l, t, r, b = BUTTONS[key]
         off = key == "reroll" and rerolls(grow) <= 0
         hot = over == key and not off

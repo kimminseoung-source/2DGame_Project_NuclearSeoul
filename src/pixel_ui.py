@@ -96,7 +96,7 @@ def width(s, bold=False):
     return _text_image(s, (255, 255, 255), bold).w if s else 0
 
 
-def text(x, y, s, colour, bold=False, anchor="l", outline=True, scale=1):
+def text(x, y, s, colour, bold=False, anchor="l", outline=True, scale=1, alpha=1.0):
     """Text with its top at canvas y; anchor l / m / r on x; `scale` 2 for big numbers (each font
     pixel 2 x 2 canvas pixels, still on the grid)."""
     if not s:
@@ -107,9 +107,13 @@ def text(x, y, s, colour, bold=False, anchor="l", outline=True, scale=1):
     cx, cy = (x + w / 2) * K, HEIGHT - (y + h / 2) * K
     if outline:
         edge = _text_image(s, EDGE, bold)
+        edge.opacify(alpha * 0.7 if alpha < 1 else 1.0)
         for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1), (1, 1)):
             edge.draw(cx + ox * K, cy - oy * K, w * K, h * K)
+        edge.opacify(1.0)
+    img.opacify(alpha)
     img.draw(cx, cy, w * K, h * K)
+    img.opacify(1.0)
 
 
 def key_cap(x, y, key, label, light, ink, label_colour):

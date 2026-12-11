@@ -290,7 +290,10 @@ class MapEvents:
         if not fighting:
             marks += game.missions.marks(game)
         placed = []                                      # 이미 놓은 화살표 자리: 겹치면 세로로 비킨다
+        marks.sort(key=lambda m: hypot(m[0] - game.hero.x, m[1] - game.hero.y))
         for x, y, name, colour in marks:
+            if len(placed) >= ARROWS_MAX:
+                break
             sx = (x - game.cam[0]) / game.view_w * 640
             sy = 360 - (y - game.cam[1]) / game.view_h * 360
             if 12 < sx < 628 and 12 < sy < 348:
@@ -312,6 +315,9 @@ class MapEvents:
             n = hypot(dx, dy) or 1
             label, lx = f"{name} {metres:.0f}m", int(ax - dx / n * 52)
             px.text(lx, ticker.outside(lx, int(ay - dy / n * 22) - 6, label), label, colour, bold=True, anchor="m")
+
+
+ARROWS_MAX = 2             # 가장자리 화살표는 가까운 것부터 이만큼
 
 
 def ring(x, y, r, colour, alpha, count=28, size=2.5):

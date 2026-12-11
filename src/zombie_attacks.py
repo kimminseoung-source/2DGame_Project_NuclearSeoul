@@ -275,16 +275,16 @@ def draw_ground(game, cx, cy):
             edge(tx, ty, 18, (180, 255, 100), 1.0)
 
 
-def mark(x, y, hot, big):
+def mark(x, y, hot, big, a=255):
     """머리 위의 "!": 검은 테두리 + 노랑, 곧 때릴 때는 빨강."""
     k = (1.5 if big else 1.0) * U
     colour = (255, 64, 40) if hot else (255, 222, 60)
     parts = ((-1.5, 5.0, 1.5, 14.0), (-1.5, 0.0, 1.5, 3.0))
     for l, b, r, t in parts:
         pico2d.draw_rectangle(x + (l - 1.2) * k, y + (b - 1.2) * k, x + (r + 1.2) * k, y + (t + 1.2) * k,
-                              24, 6, 4, 255, filled=True)
+                              24, 6, 4, a, filled=True)
     for l, b, r, t in parts:
-        pico2d.draw_rectangle(x + l * k, y + b * k, x + r * k, y + t * k, *colour, 255, filled=True)
+        pico2d.draw_rectangle(x + l * k, y + b * k, x + r * k, y + t * k, *colour, a, filled=True)
 
 
 def draw(game, cx, cy):
@@ -300,7 +300,8 @@ def draw(game, cx, cy):
         done = 1 - max(0.0, atk["t"]) / wind
         top = (36 if z.kind in ("crawler", "spawnling", "dog") else 56) * getattr(z, "scale", 1.0)
         pop = 3 * max(0.0, 1 - done * 5)                 # 튀어나왔다가 제자리
-        mark(x, y + top + pop, done > 0.6, atk["spec"]["style"] == "slam")
+        near = hypot(z.x - game.hero.x, z.y - game.hero.y) < 90
+        mark(x, y + top + pop, done > 0.6, atk["spec"]["style"] == "slam", 130 if near else 255)
     for sx, sy, age, hit, facing in game.swipes:
         f = age / SWIPE_LIFE
         x, y = sx - cx, sy - cy
