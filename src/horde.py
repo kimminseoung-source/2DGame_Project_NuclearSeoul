@@ -28,6 +28,7 @@ import user_data
 import horde_music
 import powers
 import skills
+import specials
 import infected
 import pixel_ui as px
 import ui
@@ -66,6 +67,7 @@ KINDS = {
     "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (140, 172, 130), "gems": 7},
     "boss":   {"soft": 0.013, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
+KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
 CORPSE_TINT = (112, 96, 92)
 CORPSE_STAY = 6.0          # s
 BOB = 1.0                  # 걷는 출렁임 (world). 2026-12-10 사용자 "캐릭터가 너무 흔들린다": 3.2 -> 1.0
@@ -205,7 +207,7 @@ class HordeZombie(Zombie):
 
     @property
     def heavy(self):
-        return self.kind in ("brute", "boss")
+        return self.kind in ("brute", "boss", "armored") or getattr(self, "elite", False)
 
     def kill(self, dx, dy, push=1.0):
         super().kill(dx, dy, push * KILL_PUSH)
@@ -214,6 +216,8 @@ class HordeZombie(Zombie):
 
     def hurt(self, from_x, from_y, damage, part, *args, **kwargs):
         self.last_part = part
+        if self.kind == "armored" and part != "head":
+            damage *= specials.ARMOR_BODY
         return super().hurt(from_x, from_y, damage, part, *args, **kwargs)
 
     def reel(self, from_x, from_y, push, state, time):
@@ -303,6 +307,8 @@ class Waves:
 
     def make(self, game, x, y, kind=None):
         t = game.clock
+        if kind is None and getattr(game, "specials", None) is not None:
+            kind = game.specials.pick(game, t)
         if kind is None:
             roll = random.random()
             spitting = sum(1 for z in game.zombies if z.alive and getattr(z, "ranged", False))
@@ -502,6 +508,7 @@ class HordeGame(RedJacketGame):
         self.draw_cam = (0.0, 0.0)
         self.powers = powers.Powers()
         self.arsenal = arsenal.Arsenal()
+        self.specials = specials.Specials()
         self.skills = skills.Skills()
         self.sounds.trim = MIX
         self.gun_sounds = {big: sorted(n for n in self.sounds.wavs if n.startswith(f"{big}__"))
@@ -706,6 +713,7 @@ class HordeGame(RedJacketGame):
         self.steady_facing()
         self.powers.update(self, dt)
         self.arsenal.update(self, dt)
+        self.specials.update(self, dt)
         self.skills.update(self, dt)
         self.condition.bleeding = False      # 붕대가 없으니 출혈도 없다
         if len(self.stains) > STAINS_MAX:    # 핏자국이 쌓이면 느려진다: 오래된 것부터 지움
@@ -901,6 +909,7 @@ class HordeGame(RedJacketGame):
     def on_kill(self, z, shot, zx, zy, sx, sy):
         super().on_kill(z, shot, zx, zy, sx, sy)
         self.powers.killed(self, z)
+        self.specials.killed(self, z)
         s = getattr(z, "scale", 1.0)
         self.juice.kill(self, z.x, z.y + 22 * s, s, getattr(z, "kind", ""))
         if shot:
@@ -988,12 +997,14 @@ class HordeGame(RedJacketGame):
             pico2d.draw_rectangle(x - 3 * u, y + 3 * u, x + 3 * u, y + 4 * u, 200, 48, 40, filled=True)
         self.juice.draw_ground(cx, cy)                  # 탄피·살점
         self.arsenal.draw_ground(self, cx, cy)
+        self.specials.draw_ground(self, cx, cy)
         self.standing = self.field.standing(cx + self.view_w / 2, cy + self.view_h / 2,
                                             self.view_w / 2 + 60, self.view_h / 2 + 90)
         self.hero_edge = self.hero_again = None
         self.draw_cam = (cx, cy)
         super().draw_world(cx, cy)
         self.powers.draw(self, cx, cy)
+        self.specials.draw(self, cx, cy)
         self.arsenal.draw(self, cx, cy)
         self.skills.draw_world(self, cx, cy)
         self.juice.draw(cx, cy)
