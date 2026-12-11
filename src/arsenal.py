@@ -16,6 +16,7 @@ from pistol_hero import Bullet
 from settings import DOT
 
 U = 1 / DOT
+BIG = 1.7 * U              # 드론·지뢰·포탑의 그림 점 (화면이 넓어져 작게 보였다)
 
 # 카드 (horde.STAT_CARDS 에 더해진다)
 CARDS = {
@@ -42,9 +43,9 @@ MINE_EVERY = (3.2, 2.5, 1.9)
 MINE_R, MINE_SHARE, MINE_TOUCH, MINE_MAX, MINE_ARM = 62, 1.3, 20, 8, 0.4
 MINE_THROW = 130                                   # world px: 이만큼 앞까지 던진다
 BOLT_EVERY = (3.8, 3.0, 2.3)                     # 박격포
-BOLT_SHARE, MORTAR_R, MORTAR_FALL = 2.0, 62, 0.75
+BOLT_SHARE, MORTAR_R, MORTAR_FALL = 1.7, 60, 0.75
 TURRET_EVERY = (11.0, 9.0, 7.5)
-TURRET_LIFE, TURRET_BEAT, TURRET_SHARE, TURRET_REACH = 7.0, 0.38, 0.5, 330
+TURRET_LIFE, TURRET_BEAT, TURRET_SHARE, TURRET_REACH = 6.0, 0.42, 0.4, 300
 FORTRESS_BEAT = 0.17
 FLASH_EVERY = (10.0, 8.0, 6.5)
 FLASH_R, FLASH_STUN, FLASH_NEED = 170, 1.4, 3     # 둘레에 이만큼은 있어야 터뜨린다
@@ -259,22 +260,22 @@ class Arsenal:
                                       255, 90, 50, 220, filled=True)
         for x, y, age in self.mines:
             x, y = x - cx, y - cy
-            pico2d.draw_rectangle(x - 7 * U, y - 3 * U, x + 7 * U, y + 3 * U, 28, 28, 30, 255, filled=True)
-            pico2d.draw_rectangle(x - 5 * U, y - 2 * U, x + 5 * U, y + 4 * U, 96, 108, 74, 255, filled=True)
+            pico2d.draw_rectangle(x - 7 * BIG, y - 3 * BIG, x + 7 * BIG, y + 3 * BIG, 28, 28, 30, 255, filled=True)
+            pico2d.draw_rectangle(x - 5 * BIG, y - 2 * BIG, x + 5 * BIG, y + 4 * BIG, 96, 108, 74, 255, filled=True)
             if age > MINE_ARM and int(age * 4) % 2 == 0:
-                pico2d.draw_rectangle(x - 1.5 * U, y + 2 * U, x + 1.5 * U, y + 5 * U, 255, 80, 50, 255, filled=True)
+                pico2d.draw_rectangle(x - 1.5 * BIG, y + 2 * BIG, x + 1.5 * BIG, y + 5 * BIG, 255, 80, 50, 255, filled=True)
 
     def draw(self, game, cx, cy):
         for dx, dy in self.drone_spots(game):
             x, y = dx - cx, dy - cy + sin(self.turn * 5 + dx) * 2
-            pico2d.draw_rectangle(x - 9 * U, y - 22 * U, x + 9 * U, y - 19 * U, 0, 0, 0, 80, filled=True)   # 그림자
-            for side in (-12 * U, 12 * U):          # 팔과 도는 날개
-                pico2d.draw_rectangle(min(x, x + side), y + U, max(x, x + side), y + 3 * U, 60, 66, 74, 255, filled=True)
-                spin = 8 * U * abs(cos(self.turn * 22))
-                pico2d.draw_rectangle(x + side - spin, y + 5 * U, x + side + spin, y + 7 * U, 225, 235, 240, 235, filled=True)
+            pico2d.draw_rectangle(x - 9 * BIG, y - 22 * BIG, x + 9 * BIG, y - 19 * BIG, 0, 0, 0, 80, filled=True)   # 그림자
+            for side in (-12 * BIG, 12 * BIG):          # 팔과 도는 날개
+                pico2d.draw_rectangle(min(x, x + side), y + U, max(x, x + side), y + 3 * BIG, 60, 66, 74, 255, filled=True)
+                spin = 8 * BIG * abs(cos(self.turn * 22))
+                pico2d.draw_rectangle(x + side - spin, y + 5 * BIG, x + side + spin, y + 7 * BIG, 225, 235, 240, 235, filled=True)
             for w, h2, colour in ((8, 6, (22, 20, 20)), (6.5, 4.5, (242, 150, 44)), (3, 2.5, (20, 40, 54)),
                                   (1.8, 1.4, (140, 235, 255))):
-                pico2d.draw_rectangle(x - w * U, y - h2 * U, x + w * U, y + h2 * U, *colour, 255, filled=True)
+                pico2d.draw_rectangle(x - w * BIG, y - h2 * BIG, x + w * BIG, y + h2 * BIG, *colour, 255, filled=True)
         for x, y, wait in self.shells:                    # 떨어지는 포탄
             if wait > MORTAR_FALL:
                 continue
@@ -285,15 +286,15 @@ class Arsenal:
         for t in self.turrets:                            # 포탑: 삼각대 + 몸통 + 총신
             x, y = t[0] - cx, t[1] - cy
             face = 1 if t[4] >= 0 else -1
-            pico2d.draw_rectangle(x - 13 * U, y - 3 * U, x + 13 * U, y, 0, 0, 0, 90, filled=True)
+            pico2d.draw_rectangle(x - 13 * BIG, y - 3 * BIG, x + 13 * BIG, y, 0, 0, 0, 90, filled=True)
             for leg in (-9, 0, 9):
                 for k in range(5):
-                    lx, ly = x + leg * U * k / 4, y + (14 - 3.5 * k) * U
-                    pico2d.draw_rectangle(lx - 1.5 * U, ly - 2 * U, lx + 1.5 * U, ly + 2 * U, 40, 44, 48, 255, filled=True)
+                    lx, ly = x + leg * BIG * k / 4, y + (14 - 3.5 * k) * BIG
+                    pico2d.draw_rectangle(lx - 1.5 * BIG, ly - 2 * BIG, lx + 1.5 * BIG, ly + 2 * BIG, 40, 44, 48, 255, filled=True)
             for l, b, r, top, colour in ((-8, 13, 8, 27, (18, 20, 18)), (-6.5, 14.5, 6.5, 25.5, (112, 132, 80)),
                                          (-6.5, 22, 6.5, 25.5, (156, 176, 110))):
-                pico2d.draw_rectangle(x + l * U, y + b * U, x + r * U, y + top * U, *colour, 255, filled=True)
-            bx0, bx1 = sorted((x + face * 6 * U, x + face * 20 * U))
-            pico2d.draw_rectangle(bx0, y + 17 * U, bx1, y + 22 * U, 20, 20, 22, 255, filled=True)
+                pico2d.draw_rectangle(x + l * BIG, y + b * BIG, x + r * BIG, y + top * BIG, *colour, 255, filled=True)
+            bx0, bx1 = sorted((x + face * 6 * BIG, x + face * 20 * BIG))
+            pico2d.draw_rectangle(bx0, y + 17 * BIG, bx1, y + 22 * BIG, 20, 20, 22, 255, filled=True)
             lamp = (120, 255, 120) if t[2] > 1.5 or int(t[2] * 8) % 2 else (255, 80, 60)
-            pico2d.draw_rectangle(x - 2 * U, y + 27 * U, x + 2 * U, y + 30 * U, *lamp, 255, filled=True)
+            pico2d.draw_rectangle(x - 2 * BIG, y + 27 * BIG, x + 2 * BIG, y + 30 * BIG, *lamp, 255, filled=True)

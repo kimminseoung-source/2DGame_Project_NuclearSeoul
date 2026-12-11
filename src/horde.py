@@ -42,12 +42,12 @@ from spitter import Spitter
 
 # ---- 시간표 ----------------------------------------------------------------------------------
 BOSS_AT = 600.0            # s: 마지막 큰 놈이 나온다
-ALIVE = ((0, 11), (30, 22), (60, 28), (150, 34), (300, 52), (450, 66), (600, 74))   # 동시에 살아 있는 수
-GAP = ((0, 0.55), (30, 0.36), (60, 0.27), (180, 0.22), (360, 0.15), (600, 0.1))   # s: 한 마리 나오는 간격
+ALIVE = ((0, 12), (30, 25), (60, 33), (150, 42), (300, 63), (450, 80), (600, 90))   # 동시에 살아 있는 수
+GAP = ((0, 0.52), (30, 0.32), (60, 0.23), (180, 0.18), (360, 0.12), (600, 0.08))   # s: 한 마리 나오는 간격
 WAVE_EVERY = 60.0          # s: 한쪽에서 몰려오는 무리
 WAVE_SIZE = (8, 3)         # 첫 무리 수, 무리마다 늘어나는 수
 WAVE_MAX = 26
-ALIVE_HARD = 100            # 무리가 와도 이보다 많이는 안 둔다 (속도)
+ALIVE_HARD = 110            # 무리가 와도 이보다 많이는 안 둔다 (속도)
 RUNNER_FROM, BRUTE_FROM, SPITTER_FROM = 45.0, 120.0, 55.0
 RUNNER_SHARE, BRUTE_SHARE, SPITTER_SHARE = 0.14, 0.06, 0.09
 SPITTERS_AT_ONCE = 6
@@ -68,10 +68,10 @@ KINDS = {
     "walker": {"soft": 1.5, "scale": 1.0, "pace": None, "tint": (205, 222, 172), "gems": 1},
     "runner": {"soft": 3.0, "scale": 0.88, "pace": 1.65, "tint": (200, 160, 140), "gems": 1},
     "brute":  {"soft": 0.28, "scale": 1.55, "pace": 0.72, "tint": (140, 172, 130), "gems": 7},
-    "boss":   {"soft": 0.013, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
+    "boss":   {"soft": 0.0125, "scale": 2.2, "pace": 0.85, "tint": (255, 110, 100), "gems": 30},
 }
 KINDS.update(specials.KINDS)           # 자폭·돌진·분열·장갑 (specials.py)
-WALKER_PACE = 0.88          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
+WALKER_PACE = 0.93          # 걷는 놈은 조금 느리게: 붙기 전에 쏠 틈
 CORPSE_TINT = (112, 96, 92)
 CORPSE_STAY = 3.5          # s: 시체가 많으면 산 놈이 안 보인다
 AIM_KICK = 5.0             # world px: 한 발마다 몸이 뒤로 밀리는 반동
@@ -98,7 +98,7 @@ BOSS_CALLS = 4
 HEAL_CHANCE = 0.01        # 처치 때 회복약이 떨어질 확률
 BRUTE_HEAL = 0.3           # 덩치를 쓰러뜨리면
 HEAL_AMOUNT = 20.0
-TOUGHER = 175.0            # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 3.5배, 보스는 그대로)
+TOUGHER = 163.0            # s마다 좀비 맷집이 처음만큼 더해진다 (10분: 3.5배, 보스는 그대로)
 QUICKER = 0.37             # 10분째 좀비는 이만큼 더 빠르다
 CONTACT = 6.0              # 몸이 닿으면 깎이는 체력 (큰 놈은 SIZE배)
 CONTACT_SAFE = 0.7         # s: 한 번 물린 뒤 이동안은 안 닿는다
@@ -1230,6 +1230,8 @@ class HordeGame(RedJacketGame):
                 k = age / NUMBER_LIFE
                 # 위로 튀어 올랐다가 살짝 떨어진다
                 sx, sy = self.on_screen(x + side * k, y + 44 * k - 28 * k * k)
+                if sy < 48 or sy > 338 or (sx < 266 and sy > 296):      # 위 상자 · 강화 아이콘 줄 자리
+                    continue
                 if big:
                     pop = 3 if age < 0.05 else 2 if age < 0.2 else 1
                     px.text(sx, sy - 4 * (pop - 1), text, (255, 208, 70), bold=True, anchor="m", scale=pop)
