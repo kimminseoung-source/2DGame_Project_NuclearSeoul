@@ -4,6 +4,8 @@
 
 ![게임 화면: 좀비 떼 속에서 드론·탄환 폭풍으로 버티는 주인공](docs/presentation/screenshot.png)
 
+**exe로 바로 실행**: `부산까지_v1.zip`을 풀고 `부산까지.exe`를 실행합니다. 서명 없는 exe라 Windows 경고(SmartScreen)가 뜰 수 있습니다.
+
 ## 실행 (Windows)
 
 1. [Python 3.12](https://www.python.org/downloads/)를 설치합니다. (설치 화면에서 "Add python.exe to PATH" 체크)

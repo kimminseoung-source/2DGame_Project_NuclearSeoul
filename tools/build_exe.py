@@ -15,7 +15,7 @@ DIST = ROOT / "dist" / NAME
 ZIP = ROOT / "dist" / f"{NAME}_v1.zip"
 
 # assets 중 게임이 읽는 것만. characters는 폴더가 크고(원화·시험판) 일부만 쓴다.
-ASSET_DIRS = ("area", "areas", "effects", "fonts", "furniture", "maps", "sounds", "ui", "weapons")
+ASSET_DIRS = ("area", "areas", "effects", "fonts", "furniture", "kenney", "maps", "sounds", "ui", "weapons")
 CHARACTER_DIRS = ("base", "costumes", "hero", "hero_3d", "hero_concept", "hero_dot", "hero_px", "hero_px40",
                   "infected", "infected_dot", "nurse", "worker")
 PREVIEW_DIRS = ("hero_pistol_flow_v3", "hero_pistol_gait_v4", "hero_redjacket_motion_v1", "hero_rifle_lr_v1",
@@ -48,6 +48,9 @@ def copy_assets(to):
     for rel in folders:
         if (src / rel).is_dir():
             shutil.copytree(src / rel, dst / rel, ignore=SKIP, dirs_exist_ok=True)
+    for f in src.glob("*.*"):  # assets 바로 아래 낱개 그림·소리 (shelter.png 등)
+        if f.suffix in (".png", ".wav"):
+            shutil.copy2(f, dst / f.name)
     for f in (src / "characters").glob("*.*"):
         if f.suffix in (".json", ".png"):
             shutil.copy2(f, dst / "characters" / f.name)
@@ -61,6 +64,7 @@ def credits():
     parts.append("타격 효과 그림: Viktor Hahn, CC-BY 4.0, https://opengameart.org/content/more-pixelated-attackhit-animations\n")
     parts.append("베기 효과 그림: tbbk, CC0\n")
     parts.append("3D 바탕·동작: Quaternius (CC0), Mixamo (Adobe)\n")
+    parts.append("맵 바닥·소품 그림: Kenney (CC0), https://kenney.nl\n")
     parts.append("\n" + (ROOT / "docs/references/ASSETS.md").read_text(encoding="utf-8"))
     return "".join(parts)
 
